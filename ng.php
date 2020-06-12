@@ -81,7 +81,9 @@
 		echo "Today is " . date("l"). ", ". date("Y-m-d") ;
 		?>
     </div>
-  
+	<p>
+	this is change</p>
+
   <div class="container">
     <!-- Example row of columns -->
 	<?php
