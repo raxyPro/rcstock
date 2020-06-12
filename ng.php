@@ -82,14 +82,11 @@
 		?>
     </div>
 	<p>
-<<<<<<< HEAD
 	this is change
 	this is more change
 	this is change from windows 1
-=======
 	this is change Simpel Change
 	i am doing more changes here
->>>>>>> fd38ccd0f1bcad0afa0d34e5389047b33b19129b
 	</p>
 
   <div class="container">
