@@ -82,7 +82,7 @@
 		?>
     </div>
 	<p>
-	this is change</p>
+	this is change Simpel Change</p>
 
   <div class="container">
     <!-- Example row of columns -->
