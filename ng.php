@@ -60,29 +60,29 @@
 <!--  -->
 <main role="main">
 
-  <div class="container">
+  <div class="container bg-success" >
   <h2>Stock Portfolio Management</h2>
   </div>
 
   <!-- Main jumbotron for a primary marketing message or call to action -->
-    <row>
+    <div class="container bg-warning">
       <h3>OpenPosition</h3>
 	  
 	  <?php
 		echo "Today is " . date("l"). ", ". date("Y-m-d h:m") ;
 		?>
-    </row>
+    </div>
 
-
+	<br>
   <div class="container">
 
 	<?php
 
 		$sql="SELECT * FROM tblportfolio where ac='Nilesh'";
 		$result = $pg_conn->query($sql);
-		printTable("start");
-		$h1 = "nse Code,Stock Name,Qty,Buy Price,Date Today,CMP,Inv Amt,Value Now,PL,PLP,Day Holding";
-		printTable("h-raw",h1);
+		printTable("start","");
+		$h1 = "ic Code,Stock Name,Start Date,Qty,Buy Price,Date Today,CMP,Inv Amt,Value Now,PL,PLP,Day Holding";
+		printTable("h-raw",$h1);
 		
 
 		if ($result->num_rows > 0) 
@@ -91,7 +91,7 @@
 		  while($row = $result->fetch_assoc()) 
 		  {
 			echo "<tr>";
-			echo "  <td>". $row["nseCode"]. "</td>";
+			echo "  <td>". $row["icCode"]. "</td>";
 			echo "  <td>". $row["stName"]. "</td>";
 			echo "  <td>". $row["sDate"]. "</td>";
 			echo "  <td>". $row["Qty"]. "</td>";
@@ -128,7 +128,7 @@
 <!--  -->
 
 <footer class="container">
-  <p>&copy; Company 2017-2020</p>
+  <p>&copy; rcPro.in 2017-2020</p>
 </footer>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
       <script>window.jQuery || document.write('<script src="/docs/4.5/assets/js/vendor/jquery.slim.min.js"><\/script>')</script><script src="/docs/4.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-1CmrxMRARb6aLqgBO7yyAxTOQE2AKb9GfXnEo760AUcUmFx3ibVJJAzGytlQcNXd" crossorigin="anonymous"></script></body>

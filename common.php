@@ -63,17 +63,23 @@ function printTable($tt,$d)
 {
   if ($tt=="start")
   {
-  echo "<table>";
+  echo "<table class='table table-bordered table-hover table-sm'>";
   }
-  if ($stt="h-raw")
+  if ($tt=="end")
+  {
+  echo "</table>";
+  }
+
+  if ($tt=="h-raw")
   {
     $a = explode(",",$d); // split the string to array
-    echo "tr";      
-    for ($x=0; $x<$a->count;$x++)
+    echo "<thead class='thead-dark'><tr>";      
+    for ($x=0; $x < count($a);$x++)
     {
-      echo "<td>".$a[$x]."</td";
+      echo "<th>".$a[$x]."</th>";
     }
-    echo "/tr";      
+    echo "</tr></thead>";      
   }
+  
 }
 ?>
