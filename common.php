@@ -1,6 +1,34 @@
 <?php
 
 
+function ConnectToDB()
+{
+  $h = $_SERVER['SERVER_NAME'];
+	if ($h == 'rcpro.in')
+	{
+		$servername="localhost";
+		$username="rcprhkdi_rax";
+		$password="HostingSQL00$";
+		$database = "rcprhkdi_rcpro";
+	}
+	else
+	{
+		$servername="localhost";
+		$username="rax";
+		$password="512";
+		$database = "rcpro";
+	}
+	
+	$conn = new mysqli($servername,$username,$password,$database);
+	if ($conn->connect_error)
+	{
+		die("connection failed :" . $conn->connect_error);
+	}
+	#echo "Connected Successfully";
+  $GLOBALS['conn']=$conn;
+}
+
+
 function PrintNavBar()
 {
 echo "<nav class='navbar navbar-expand-md navbar-dark fixed-top bg-dark'>
@@ -29,5 +57,23 @@ echo "<nav class='navbar navbar-expand-md navbar-dark fixed-top bg-dark'>
   <span class='text-primary'>Packing for India</span>
   </div>
 </nav>";
+}
+
+function printTable($tt,$d)
+{
+  if ($tt=="start")
+  {
+  echo "<table>";
+  }
+  if ($stt="h-raw")
+  {
+    $a = explode(",",$d); // split the string to array
+    echo "tr";      
+    for ($x=0; $x<$a->count;$x++)
+    {
+      echo "<td>".$a[$x]."</td";
+    }
+    echo "/tr";      
+  }
 }
 ?>
