@@ -47,139 +47,77 @@
     <link href="jumbotron.css" rel="stylesheet">
   </head>
   <body>
-  
+
+<?php  require 'common.php'; ?>
+
 
    
 <!-- Opening Database Connection -->
 <?php
-	$h = $_SERVER['SERVER_NAME'];
-	if ($h == 'rcpro.in')
-	{
-		$servername="localhost";
-		$username="rcprhkdi_rax";
-		$password="HostingSQL00$";
-		$database = "rcprhkdi_rcpro";
-	}
-	else
-	{
-		$servername="localhost";
-		$username="rax";
-		$password="512";
-		$database = "rcpro";
-	}
-	$conn = new mysqli($servername,$username,$password,$database);
-	if ($conn->connect_error)
-	{
-		die("connection failed :" . $conn->connect_error);
-	}
-	echo "Connected Successfully";
+	ConnectToDB();
 ?>
 <!--  -->
 <main role="main">
 
-  <div class="container bg-dark">
-	<row>
-     <a href="rc.php">Home </a>
-	 <row>
+  <div class="container">
+  <h2>Stock Portfolio Management</h2>
   </div>
 
   <!-- Main jumbotron for a primary marketing message or call to action -->
-    <div class="container">
-      <h3>Stock WatchList Management</h3>
-	  <p>
+    <row>
+      <h3>OpenPosition</h3>
+	  
 	  <?php
-		echo "Today is " . date("l"). ", ". date("Y-m-d") ;
+		echo "Today is " . date("l"). ", ". date("Y-m-d h:m") ;
 		?>
-    </div>
-	<p>
-	this is change
-	this is more change
-	this is change from windows 1
-	this is change Simpel Change
-	i am doing more changes here
-	</p>
+    </row>
+
 
   <div class="container">
     <!-- Example row of columns -->
+	<table class="table">
+	<tr>
+	<td>nse Code</td>
+  	<td>Stock Name</td>
+  	<td >Start Date</td>
+  	<td >Qty</td>
+  	<td >Buy Price</td>
+  	<td >Date Today</td>
+  	<td >CMP</td>
+  	<td >Inv Amt</td>
+  	<td >Value Now</td>
+  	<td >PL</td>
+  	<td >PLP</td>
+  	<td >Day Holding</td>
+ 	</tr>
+	
+
+
 	<?php
 
-
-		function PrintTaskBlock($conn,$r)
-		{
-			$g=$r['tgrp'];
-			echo "<div class='col-sm-6'>";
-			$newBtn="<a href='#'>New</a>";
-			$allBtn="<a href='#'>All-Task</a>";
-			echo "<b>".$g ." " .$newBtn ." " .$allBtn ."</b>";
-			$sql="SELECT * FROM task where tgrp='".$g."' limit 5";
-			$result = $conn->query($sql);
-			echo "<table class='table table-bordered table-sm'>";
-			echo "<thead>";
-			echo "<tr>";
-			echo "<th scope='col' width='05%'>#</th>";
-			echo "<th scope='col' width='55%'>Task</th>";
-			echo "<th scope='col' width='20%'>Remark</th>";
-			echo "<th scope='col' width='20%'>Action</th>";
-			echo "</tr>";
-			echo "</thead>";
-			echo "<tbody>";
-			$editBtn="<a href='#'>Edit</a>";
-			$doneBtn="<a href='#'>Done</a>";
-			$c=0;
-			if ($result->num_rows > 0) 
-			{
-				// output data of each row
-				while($row = $result->fetch_assoc()) 
-				{
-					echo "<tr>";
-					echo "<th scope='row'></th>";
-					echo "<td>". $row["tdesc"]   ."</td>";
-					echo "<td>". $row["tremark"] ."</td>";
-					echo "<td>". $editBtn ." " .$doneBtn ."</td>";
-					echo "</tr>";
-					$c=$c+1;
-					if ($c>5) break;
-				}
-			} 			
-			echo "</tbody>";
-			echo "</table>";
-			echo "</div>";
-		}
-		
-		$lcount=0;
-		$sql="SELECT distinct tgrp FROM task";
+		$sql="SELECT * FROM tblportfolio where ac='Nilesh'";
 		$result = $conn->query($sql);
-		$tot = $result->num_rows;
-		$lcount=$tot / 2;
-		//if (($tot % 3)>0)  { $lcount=$lcount+1;	}
-		//echo $lcount;
-		$c=0;
+		printTable();
+		printHeaderRow();
 
-		for ($x = 0; $x <= $lcount; $x++) 
-		{
-			
-			echo "<div class='row'>";
-			$row = $result->fetch_assoc();
-			PrintTaskBlock($conn,$row);
-			$row = $result->fetch_assoc();
-			PrintTaskBlock($conn,$row);
-			//$row = $result->fetch_assoc();
-			//PrintTaskBlock($conn,$row);
-			
-			echo "</div>";
-		}
-			
-
-		$sql="SELECT * FROM wl where tgrp='Finance'";
-		$result = $conn->query($sql);
 		if ($result->num_rows > 0) 
 		{
 		  // output data of each row
 		  while($row = $result->fetch_assoc()) 
 		  {
 			echo "<tr>";
-			echo "  <td>". $row["tdesc"]. "</td>";
-			echo "  <td>". $row["tremark"]. "</td>";
+			echo "  <td>". $row["nseCode"]. "</td>";
+			echo "  <td>". $row["stName"]. "</td>";
+			echo "  <td>". $row["sDate"]. "</td>";
+			echo "  <td>". $row["Qty"]. "</td>";
+			echo "  <td>". $row["bPrice"]. "</td>";
+			echo "  <td>". $row["uDate"]. "</td>";
+			echo "  <td>". $row["uPrice"]. "</td>";
+			echo "  <td>".  "</td>";
+			echo "  <td>".  "</td>";
+			echo "  <td>". $row["pl"]. "</td>";
+			echo "  <td>". $row["plp"]. "</td>";
+			echo "  <td>".  "</td>";
 			echo "</tr>      ";
 		  }
 		} 
@@ -188,7 +126,7 @@
 		  //echo "0 results";
 		}
 	 ?>
-	
+		</table>
 
 
     <hr>
@@ -210,3 +148,4 @@
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
       <script>window.jQuery || document.write('<script src="/docs/4.5/assets/js/vendor/jquery.slim.min.js"><\/script>')</script><script src="/docs/4.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-1CmrxMRARb6aLqgBO7yyAxTOQE2AKb9GfXnEo760AUcUmFx3ibVJJAzGytlQcNXd" crossorigin="anonymous"></script></body>
 </html>
+

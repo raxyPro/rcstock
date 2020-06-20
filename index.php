@@ -1,1 +1,1 @@
-<?php header("Location: ng.php"); ?>
+<?php header("Location: ngDaily.htm"); ?>
