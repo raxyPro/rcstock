@@ -55,6 +55,7 @@
 <!-- Opening Database Connection -->
 <?php
 	ConnectToDB();
+	$pg_conn=$GLOBALS['conn']
 ?>
 <!--  -->
 <main role="main">
@@ -74,31 +75,15 @@
 
 
   <div class="container">
-    <!-- Example row of columns -->
-	<table class="table">
-	<tr>
-	<td>nse Code</td>
-  	<td>Stock Name</td>
-  	<td >Start Date</td>
-  	<td >Qty</td>
-  	<td >Buy Price</td>
-  	<td >Date Today</td>
-  	<td >CMP</td>
-  	<td >Inv Amt</td>
-  	<td >Value Now</td>
-  	<td >PL</td>
-  	<td >PLP</td>
-  	<td >Day Holding</td>
- 	</tr>
-	
-
 
 	<?php
 
 		$sql="SELECT * FROM tblportfolio where ac='Nilesh'";
-		$result = $conn->query($sql);
-		printTable();
-		printHeaderRow();
+		$result = $pg_conn->query($sql);
+		printTable("start");
+		$h1 = "nse Code,Stock Name,Qty,Buy Price,Date Today,CMP,Inv Amt,Value Now,PL,PLP,Day Holding";
+		printTable("h-raw",h1);
+		
 
 		if ($result->num_rows > 0) 
 		{
