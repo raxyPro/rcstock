@@ -64,6 +64,7 @@ function printTable($tt,$d)
   if ($tt=="start")
   {
   echo "<table class='table table-bordered table-hover table-sm'> ";
+  //echo "<table border=1 style='margin: 5px'>";
   }
   if ($tt=="end")
   {

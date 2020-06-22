@@ -5,12 +5,12 @@ function ShowPortfolio($pmode)
     $pg_conn=$GLOBALS['conn'];
     if ($pmode=="O") 
     { 
-        $h1 = "ic Code,Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Day Holding ";
+        $h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Day Holding ";
         $sql="SELECT * FROM tblportfolio where ac='Nilesh' and qsettle=0";
     }
     if ($pmode=="C") 
     { 
-        $h1 = "ic Code,Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,PLP,CMP Date,CMP ";
+        $h1 = "Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,TAX,NET-PL,PLP,CMP Date,CMP ";
         $sql="SELECT * FROM tblportfolio where ac='Nilesh' and qsettle<>0";
     }    
     $result = $pg_conn->query($sql);
@@ -21,13 +21,44 @@ function ShowPortfolio($pmode)
     if ($result->num_rows > 0) 
     {
         // output data of each row
+        $inv_tot = 0;
+        $val_tot = 0;
+        $pl_tot = 0;
         while($row = $result->fetch_assoc()) 
         {
-        
+        $tax=0;
+        $netpl =0;    
         $cmp_date = $row["uDate"];
+        $inv_tot = $inv_tot + $row["invAmt"];    
+        $val_tot = $val_tot + $row["valAmt"];    
+        if ($pmode=="O")
+        {
+            $pl = ($row["uPrice"]-$row["bPrice"]) * $row["Qty"]; 
+            $plp =  ($pl / ($row["bPrice"]  * $row["Qty"])) * 100 ;
+            if ($pl <0) {$pl_color="red";}
+            if ($pl >0) {$pl_color="green";}            
+            $pl_tot = $pl_tot + $pl;
+        }
+
+        if ($pmode=="C")
+        {
             
+            $pl = ($row["sPrice"]-$row["bPrice"]) * $row["Qty"]; 
+            $netpl = $pl;
+            if ($pl <0) {$pl_color="red";}
+            if ($pl >0) 
+            {
+                $pl_color="green";
+                $tax = $pl * .1770;
+                $netpl = $pl - $tax;
+            }
+            $plp =  ($netpl / ($row["bPrice"]  * $row["Qty"])) * 100 ;
+            $pl_tot = $pl_tot + $pl;
+        }
+
+        
+
         echo "<tr>";
-        echo "  <td>". $row["icCode"]. "</td>";
         echo "  <td>". $row["stName"]. "</td>";
         echo "  <td>". $row["sDate"]. "</td>";
         echo "  <td>". $row["Qty"]. "</td>";
@@ -38,16 +69,19 @@ function ShowPortfolio($pmode)
             echo "  <td align='right'>". number_format($row["uPrice"],2). "</td>";
             echo "  <td align='right'>". number_format($row["invAmt"],2). "</td>";
             echo "  <td align='right'>". number_format($row["valAmt"],2). "</td>";
-            echo "  <td align='right'>". number_format($row["pl"],2). "</td>";
-            echo "  <td align='right'>". number_format($row["plp"],2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($pl,2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($plp,2). "%</td>";
             echo "  <td>".  "</td>";
         }
         if ($pmode=="C")
         {
             echo "  <td align='right'>". number_format($row["qSettle"]). "</td>";
             echo "  <td align='right'>". number_format($row["sPrice"],2). "</td>";
-            echo "  <td align='right'>". number_format($row["pl"],2). "</td>";
-            echo "  <td align='right'>". number_format($row["plp"],2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($pl,2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($tax,2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($netpl,2). "</td>";
+            echo "  <td align='right' style='color: ".$pl_color."'>". number_format($plp,2). "</td>";
+
             echo "  <td>". $cmp_date . "</td>";
             echo "  <td align='right'>". number_format($row["uPrice"],2). "</td>";
         }
@@ -57,6 +91,21 @@ function ShowPortfolio($pmode)
     else 
     {
         //echo "0 results";
+    }
+    //- write the summary
+
+    if ($pmode=="O")
+    {
+        $plp_tot=($pl_tot/$inv_tot) * 100;
+        echo "<tr>";
+        echo "<td></td><td></td><td></td><td></td><td></td><td></td>";
+        echo "<td align='right'>" . number_format($inv_tot,2)   . "</td>";
+        echo "<td align='right'>" . number_format($val_tot,2)   . "</td>";
+        echo "<td align='right'>". number_format($pl_tot,2)   ."</td>";      
+        echo "<td align='right'>". number_format($plp_tot,2)   ."%</td>";
+        echo "<td></td>";
+        echo "<tr>";
+    
     }
     printTable("end","");
 }
