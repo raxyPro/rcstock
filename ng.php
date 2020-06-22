@@ -13,8 +13,8 @@
     </style>
     <!-- Custom styles for this template -->
     <style>
-	div.container-fluid {
-		 font-family: Helvetica 10px;
+	  table {
+		 font-family: verdana 10px;
 	}
 	</style>
   </head>
@@ -46,13 +46,15 @@
     
 
   <div class="container-fluid">
-    <div class="container-fluid bg-warning" style=""><h6>Portfolio - Open Position</h6></div>
-	<?php ShowOpenPosition(); ?>
+  <div class="container-fluid bg-warning" style=""><h6>Portfolio - Open Position</h6></div>
+	<?php //ShowPortfolio("O"); ?>
 	<div class="container-fluid bg-warning" style=""><h6>Portfolio - Closed Position</h6></div>
-	<?php ShowClosedPosition(); ?>
-	<div class="container-fluid bg-warning" style=""><h6>Google News</h6></div>
-	<?php ShowPortfolioNews(); ?>
-	?>
+	<?php ShowPortfolio("C"); ?>
+  
+	<!--<div class="container-fluid bg-warning" style=""><h6>Google News</h6></div>-->
+	<?php //ShowPortfolioNews(); ?>
+  
+	
 	 <!-- show the closed Position -->
     <hr>
   </div> <!-- /container -->
