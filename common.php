@@ -63,7 +63,7 @@ function printTable($tt,$d)
 {
   if ($tt=="start")
   {
-  echo "<table class='table table-bordered table-hover table-sm'>";
+  echo "<table class='table table-bordered table-hover table-sm'> ";
   }
   if ($tt=="end")
   {
