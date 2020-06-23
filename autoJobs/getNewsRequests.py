@@ -29,7 +29,7 @@ def saveNewsToDB(top_headlines):
         con = mydb.cursor(prepared=True)
         #print("Source=",source)
         #print("author=",author)
-        print("title=",title)
+        
         #print("desc=",desc)
         #print("url=",url)
         #print("urlimage=",urlimage)
@@ -38,9 +38,33 @@ def saveNewsToDB(top_headlines):
 
         #con.execute(sql,(source,author,title,desc,url,urlimage,pubdate,content))
         newskey="BlockChain"
+        print("title=",title)
         #con.execute(sql,(newskey, source,author,title,desc,url,urlimage,pubdate,content))
-        con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
-        mydb.commit()
+        try:
+            con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
+            mydb.commit()
+        except:
+            pass
+
+if __name__ == "__main__":
+
+    newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
+    # /v2/top-headlines
+    top_headlines = newsapi.get_everything(q='BlockChain+uae', language='en')
+    
+    #f = open("news.dict","wb+")
+    #pickle.dump(top_headlines, file=f)
+    #---- below is to save the google data to file
+    f = open("news.dict","wb+")
+    f.write(str(top_headlines).encode("utf-8"))
+    f.close()
+    saveNewsToDB(top_headlines)
+    #print(type(top_headlines))
+    #print(type(top_headlines["articles"]))
+    #print(top_headlines)
+    #print(len(top_headlines["articles"]))
+    #print(top_headlines["articles"][0])
+    #saveNewsToDB(top_headlines)
 
 if __name__ == "__main1__":
 
@@ -92,25 +116,6 @@ if __name__ == "__main1__":
 
 
 
-if __name__ == "__main__":
-
-    newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
-    # /v2/top-headlines
-    top_headlines = newsapi.get_everything(q='Reliance Industries', language='en')
-    
-    #f = open("news.dict","wb+")
-    #pickle.dump(top_headlines, file=f)
-    #---- below is to save the google data to file
-    f = open("news.dict","wb+")
-    f.write(str(top_headlines).encode("utf-8"))
-    f.close()
-    saveNewsToDB(top_headlines)
-    #print(type(top_headlines))
-    #print(type(top_headlines["articles"]))
-    #print(top_headlines)
-    #print(len(top_headlines["articles"]))
-    #print(top_headlines["articles"][0])
-    #saveNewsToDB(top_headlines)
 
 
         
