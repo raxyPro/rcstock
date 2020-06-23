@@ -1,3 +1,8 @@
+# --- generate portfolio from trade book
+# -- the trade book from icici bank should be downloaded and kept in location where this program can access
+# -- for the sake of simplicity, the portfolio is constructed from the scratch
+# -- does not support the partial closure
+
 import mysql.connector
 import csv
 from datetime import datetime
@@ -59,6 +64,5 @@ for r in res:
       print(f"{qt_bal} {status} {sql}")
       c2.execute(sql)
       
-
 c.close()
 mydb.close()

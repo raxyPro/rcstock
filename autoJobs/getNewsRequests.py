@@ -5,20 +5,118 @@ from bs4 import BeautifulSoup
 import mysql.connector
 from datetime import datetime
 from newsapi import NewsApiClient
+import pickle
+import pystock_conf as pyConf
+
+
+def saveNewsToDB(top_headlines):
+    for news in top_headlines["articles"]:
+        source = news["source"]["name"]
+        author = news["author"]
+        title = news["title"]
+        desc = news["description"]
+        url = news["url"]
+        urlimage = news["urlToImage"]
+        pubdate = news["publishedAt"]
+        content = news["content"]
+
+        #,desc,url,urlimage,pubdate,content)"
+        sql = "insert into tblnewsapi (newskey,title,author,source,content,url,urlimage,pubdate,ndesc)"
+        sql = sql +  " values (%s,%s,%s,%s,%s,%s,%s,%s,%s)" 
+        print(sql)
+        print("-------------------------------------------------")
+        mydb = pyConf.getMSCon()
+        con = mydb.cursor(prepared=True)
+        #print("Source=",source)
+        #print("author=",author)
+        print("title=",title)
+        #print("desc=",desc)
+        #print("url=",url)
+        #print("urlimage=",urlimage)
+        #print("pubdate=",pubdate)
+        #print("content=",content)
+
+        #con.execute(sql,(source,author,title,desc,url,urlimage,pubdate,content))
+        newskey="BlockChain"
+        #con.execute(sql,(newskey, source,author,title,desc,url,urlimage,pubdate,content))
+        con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
+        mydb.commit()
+
+if __name__ == "__main1__":
+
+    thisdict = {
+    "brand": "Ford",
+    "model": "Mustang",
+    "year": 1964
+    }
+    print(thisdict)
+    print(type(thisdict))
+    f = open("news.dict","r")
+    top_headlines=f.readlines()
+    f.close()
+    
+    news={'source': {'id': 'techcrunch', 'name': 'TechCrunch'}, 'author': 'Manish Singh', 'title': 'India’s Reliance Jio Platforms sells $1.5 billion stake to the Public Investment Fund', 'description': 'Billionaire Mukesh Ambani has found yet another high-profile firm to write a massive check to his telecom venture Reliance Jio Platforms at the height of a global pandemic. Saudi Arabia’s Public Investment Fund,\xa0one of the largest and most impactful sovereign…', 'url': 'http://techcrunch.com/2020/06/18/indias-reliance-jio-platforms-sells-1-5-billion-stake-to-the-public-investment-fund/', 'urlToImage': 'https://techcrunch.com/wp-content/uploads/2020/04/GettyImages-1194806874.jpg?w=600', 'publishedAt': '2020-06-18T10:59:52Z', 'content': 'Billionaire Mukesh Ambani has found yet another high-profile firm to write a massive check to his telecom venture Reliance Jio Platforms at the height of a global pandemic.\r\nSaudi Arabias Public Inve… [+2485 chars]'}
+    print(type(news))
+    source = news["source"]["name"]
+    author = news["author"]
+    title = news["title"]
+    desc = news["description"]
+    url = news["url"]
+    urlimage = news["urlToImage"]
+    pubdate = news["publishedAt"]
+    content = news["content"]
+
+    #,desc,url,urlimage,pubdate,content)"
+    sql = "insert into tblnewsapi (newskey,title,author,source,content,url,urlimage,pubdate,ndesc)"
+    sql = sql +  " values (%s,%s,%s,%s,%s,%s,%s,%s,%s)" 
+    print(sql)
+    print("-------------------------------------------------")
+    mydb = pyConf.getMSCon()
+    con = mydb.cursor(prepared=True)
+    #print("Source=",source)
+    #print("author=",author)
+    #print("title=",title)
+    #print("desc=",desc)
+    #print("url=",url)
+    #print("urlimage=",urlimage)
+    #print("pubdate=",pubdate)
+    #print("content=",content)
+
+    #con.execute(sql,(source,author,title,desc,url,urlimage,pubdate,content))
+    newskey="BlockChain"
+    #con.execute(sql,(newskey, source,author,title,desc,url,urlimage,pubdate,content))
+    con.execute("truncate table tblnewsapi")
+    mydb.commit()
+    con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
+    mydb.commit()
+
+
 
 if __name__ == "__main__":
 
-
-
-
     newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
-
     # /v2/top-headlines
-    top_headlines = newsapi.get_everything(q='blockchain', language='en')
-
-    print(type(top_headlines))
-    print(type(top_headlines["articles"]))
+    top_headlines = newsapi.get_everything(q='Reliance Industries', language='en')
     
+    #f = open("news.dict","wb+")
+    #pickle.dump(top_headlines, file=f)
+    #---- below is to save the google data to file
+    f = open("news.dict","wb+")
+    f.write(str(top_headlines).encode("utf-8"))
+    f.close()
+    saveNewsToDB(top_headlines)
+    #print(type(top_headlines))
+    #print(type(top_headlines["articles"]))
+    #print(top_headlines)
+    #print(len(top_headlines["articles"]))
+    #print(top_headlines["articles"][0])
+    #saveNewsToDB(top_headlines)
+
+
+        
+        
+
+
 
 if __name__ == "__main2__":
 
