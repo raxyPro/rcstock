@@ -2,7 +2,7 @@ import mysql.connector
 import os
 def getMSCon():
     if (os.name=="nt"):
-        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\pyStock\\pystock.config","r")
+        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\pyStock\\pystock.config","r")
     else:
         f = open("pystock.config","r")
     l = f.readline()

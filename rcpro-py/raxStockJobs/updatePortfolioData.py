@@ -25,14 +25,14 @@ def updateportfolio():
     bPrice=r[4]
     qt=r[5]
 
-    sql = f"select nsecode,o_p,data_dt from stockdata where nsecode='{ns}'"
+    sql = f"select nsecode,o_c,data_dt from stockdata where nsecode='{ns}'"
     c.execute(sql)
     res1 = c.fetchall()
     
     if not res1:
       continue
     
-    print(res1)
+    #print(res1)
     x=res1[0]
     uPrice = x[1]
 
@@ -46,9 +46,10 @@ def updateportfolio():
 
     sql=f"update tblportfolio set stname='{st}',uDate='{uDate}',visualDate='{uDate}',uPrice={uPrice},"
     sql = sql + f"pl={pl},plp={plp},invAmt={iamt},valAmt={vamt} where id={id1}"
-    print(sql)
+    #print(sql)
     e_res=c.execute(sql)
     mydb.commit()
+    print(f"{st} data updated {uDate} {uPrice}")
   c.close()
   mydb.close()
 

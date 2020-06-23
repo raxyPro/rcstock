@@ -1,13 +1,9 @@
-from flask import Flask, escape, request
-
+from flask import Flask
 app = Flask(__name__)
 
-@app.route('/test')
-def hello():
-    name = request.args.get("name", "World this is a indication that flask is working")
-    return f'Hello, {escape(name)}!'
-    
 @app.route('/')
-def index():
-    user = {'username': 'Miguel'}
-    return render_template('pmp.html', title='Home', user=user)
+def hello_world():
+   return "This is place of something very cool. please wait"
+
+if __name__ == "__main__":
+   app.run(debug = True)

@@ -1,0 +1,43 @@
+
+C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\pyStock\raxStockJobs>python updateportfoliodata.py  
+[('HDFCBANK', Decimal('1032.45'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='HDFC Bank',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=1032.45,pl=1475.00,plp=6.060917355796394267810365196,invAmt=24336.25,valAmt=25811.25 where id=77
+HDFC Bank data updated 2020-06-23 14:29:00 1032.45
+[('MARICO', Decimal('336.50'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='Marico',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=336.50,pl=97.50,plp=0.3878281622911694510739856802,invAmt=25140.00,valAmt=25237.50 where id=78
+Marico data updated 2020-06-23 14:29:00 336.50
+[('RELIANCE', Decimal('1719.95'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='Reliance Industries',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=1719.95,pl=2228.25,plp=9.453353697339951635484281532,invAmt=23571.00,valAmt=25799.25 where id=79
+Reliance Industries data updated 2020-06-23 14:29:00 1719.95
+[('PIIND', Decimal('1534.05'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='P I Industries',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=1534.05,pl=-969.00,plp=-4.040909517405310730929221531,invAmt=23979.75,valAmt=23010.75 where id=82
+P I Industries data updated 2020-06-23 14:29:00 1534.05
+[('PIDILITIND', Decimal('1409.15'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='Pidilite Industries',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=1409.15,pl=-274.50,plp=-1.070626228587475428250491435,invAmt=25639.20,valAmt=25364.70 where id=80
+Pidilite Industries data updated 2020-06-23 14:29:00 1409.15
+[('DABUR', Decimal('457.05'), datetime.datetime(2020, 6, 23, 14, 29))]
+update tblportfolio set stname='Dabur India',uDate='2020-06-23 14:29:00',visualDate='2020-06-23 14:29:00',uPrice=457.05,pl=123.75,plp=0.4947229551451187335092348285,invAmt=25014.00,valAmt=25137.75 where id=81
+Dabur India data updated 2020-06-23 14:29:00 457.05
+[('DEEPAKNTR', Decimal('502.90'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='Deepak Niterate',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=502.90,pl=1066.00,plp=4.427094148428090867560945222,invAmt=24079.00,valAmt=25145.00 where id=83
+Deepak Niterate data updated 2020-06-23 14:26:00 502.90
+[('ACC', Decimal('1296.85'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='ACC',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=1296.85,pl=644.00,plp=2.546159016328628474281421737,invAmt=25293.00,valAmt=25937.00 where id=84
+ACC data updated 2020-06-23 14:26:00 1296.85
+[('OFSS', Decimal('2750.00'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='Oracle Financials Services',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=2750.00,pl=1792.00,plp=6.970592811576163062081842228,invAmt=25708.00,valAmt=27500.00 where id=85
+Oracle Financials Services data updated 2020-06-23 14:26:00 2750.00
+[('JUBILANT', Decimal('671.95'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='Jubiliant Life Sciences',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=671.95,pl=3010.00,plp=12.61102731690966985084632143,invAmt=23868.00,valAmt=26878.00 where id=86
+Jubiliant Life Sciences data updated 2020-06-23 14:26:00 671.95
+[('ITC', Decimal('185.75'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='India Tobacco Company ',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=185.75,pl=-1068.75,plp=-4.400411734431291816778178075,invAmt=24287.50,valAmt=23218.75 where id=87
+India Tobacco Company  data updated 2020-06-23 14:26:00 185.75
+[('ICICIBANK', Decimal('369.70'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='ICICI Bank',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=369.70,pl=1858.50,plp=7.737141191898586623925397057,invAmt=24020.50,valAmt=25879.00 where id=88
+ICICI Bank data updated 2020-06-23 14:26:00 369.70
+[('COROMANDEL', Decimal('723.10'), datetime.datetime(2020, 6, 23, 14, 26))]
+update tblportfolio set stname='Coromandel International
+',uDate='2020-06-23 14:26:00',visualDate='2020-06-23 14:26:00',uPrice=723.10,pl=1341.25,plp=5.277717114362670160879376865,invAmt=25413.45,valAmt=26754.70 where id=89
+Coromandel International
+ data updated 2020-06-23 14:26:00 723.10
