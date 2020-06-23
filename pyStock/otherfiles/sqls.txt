@@ -1,0 +1,13 @@
+#truncate TABLE tblportfolio
+
+LOAD DATA INFILE 'ngDaily.csv' INTO TABLE tblportfolio
+FIELDS TERMINATED BY ',' 
+LINES TERMINATED BY '\n'
+
+IGNORE 1 ROWS;
+
+(@sDate,@uDate)
+
+SET uDate = STR_TO_DATE(@uDate, '%m/%d/%Y')
+;
+

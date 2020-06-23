@@ -1,0 +1,12 @@
+#using beautiful soap to write parse table
+
+soup = BS(t, 'html5lib')
+rows = [tr.findAll('td') for tr in soup.findAll('tr')]
+print(rows)
+
+
+f=open('result.csv', 'w+') 
+
+for it in rows:
+    f.write(", ".join(str(e).replace('<td>','').replace('</td>','') for e in it) + '\n')
+f.close

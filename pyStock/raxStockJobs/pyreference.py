@@ -1,0 +1,1 @@
+d1 = datetime.strptime(d,"%d %b, %I:%M %p")

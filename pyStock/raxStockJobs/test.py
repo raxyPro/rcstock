@@ -1,0 +1,20 @@
+import mysql.connector
+import os
+import json
+
+print(os.name)
+path = os.getcwd()
+print(path)
+f = open(".pyconfig","r")
+j = f.readlines()
+h=j[0].split(":")[1]
+u=j[1].split(":")[1]
+p=j[2].split(":")[1]
+d=j[3].split(":")[1]
+print(h,u,p,d)
+#data = json.load(f) 
+
+from datetime import datetime
+dt="01-Jan-2020"
+dt1 = datetime.strptime(dt, '%d-%b-%Y')
+print(dt1)

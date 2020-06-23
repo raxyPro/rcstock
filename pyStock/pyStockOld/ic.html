@@ -1,0 +1,619 @@
+<html xmlns="http://www.w3.org/1999/xhtml"><head id="Head1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>ICICI Direct</title>
+    <link type="text/css" rel="stylesheet" href="../BaseMasterPage/styles/main.css?v=2"><link type="text/css" rel="stylesheet" href="../BaseMasterPage/styles/jquery.autocomplete.css"><link type="text/css" rel="stylesheet" href="../BaseMasterPage/styles/tinybox.css"><link type="text/css" rel="stylesheet" href="../BaseMasterPage/styles/tabstyle.css">
+    <script src="https://secure.icicidirect.com/IDirectTrading/basemasterpage/Scripts/jquery-1.10.2.min.js" type="text/javascript"></script>
+    <script src="https://secure.icicidirect.com/IDirectTrading/basemasterpage/Scripts/jquery.autocomplete.js" type="text/javascript"></script>        
+    <script src="https://secure.icicidirect.com/IDirectTrading/basemasterpage/Scripts/main.js?v=22" type="text/javascript"></script>
+   
+    <script src="https://secure.icicidirect.com/IDirectTrading/basemasterpage/Scripts/tinybox.js" type="text/javascript"></script>    
+
+    <script type="text/javascript" language="javascript">
+        var appurl = "https://secure.icicidirect.com/IDirectTrading";
+        var quoteurl = "https://secure.icicidirect.com/IDirectTrading/trading/trading_stock_quote.aspx";
+        var isSubmitPostBack = false;
+        var isPostBack = false;
+        var isJSRefresh = false;        
+////        $(document).ready(function () {
+////            window.history.forward();
+////            BindEvent();
+        ////        });  
+        $(document).ready(function () {
+            window.name="iDirectTrade";
+            
+                });                         
+        isdebug = "N";
+         let oldHTMLFocus = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function () {
+            if ($(this).is("[type=text]")) {
+                $(this).select();
+            }
+             oldHTMLFocus.apply(this, arguments);
+        };
+    </script>
+    <style type="text/css">
+         .gcb-startChat{display:none !important;}
+        .gcb-startBtnsContainer{position:relative;margin-top:0px;}
+        .gcb-startBtnsContainer.gcb-hasCobrowseBtn{margin-top:0px;}
+        .gcb-dialog-title, .gcb-toolbar-top, .gcb-appStatus{background:#e77817 !important;}      
+        .gcb-startBtnsContainer.gcb-hasCobrowseBtn.gcb-hasChatBtn{margin-top:0px;height:auto;display:inline;}
+        .gcb-startBtnsContainer.gcb-hasCobrowseBtn{width:0px;}
+        ._gcb_toast-yellow{background:#e77817 !important;color:#fff ;}
+        .gcb-smoke-alert .gcb-dialog-buttons button,
+        .gcb-smoke-alert .gcb-dialog-buttons button:hover{background-color:#e77817 !important;background-image:-webkit-gradient(linear,left top,left bottom,from(#e77817),to(#e77817))}
+   </style>
+<title>
+
+</title><link type="text/css" rel="stylesheet" href="https://secure.icicidirect.com/IDirectTrading/customer/styles/virtualkey.css"></head>
+<body style="">
+     
+    <form method="post" action="./login.aspx" id="form1">
+<div class="aspNetHidden">
+
+</div>
+
+    <div>        
+        
+<script type="text/javascript">    
+    var fileURL = "https://www.icicidirect.com/idirectcontent";
+    var appurl = "https://secure.icicidirect.com/IDirectTrading";
+    optype = 'Q';
+    $(document).ready(function () {
+        MktData();
+        $('#txtTopSearch').val(quotetxt);
+    });
+
+    $(function () {
+        $("#drpStock").change(function () {
+            MktData();
+        });
+        $("#hyprefresh").click(function () {
+            MktData();
+        });
+        $(document).ready(function () {
+            if (optype == "Q") {
+                setauto();
+            }
+        });
+        $('#txtTopSearch').on('keypress', function (event) {
+            var regex = new RegExp("^[a-zA-Z0-9]+$");
+            var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+            if (!regex.test(key)) {
+                event.preventDefault();
+                return false;
+            }
+        });
+        
+        $("#txtTopSearch").bind('blur', function () { if ($("#txtTopSearch").val() == "") { $("#txtTopSearch").val(quotetxt); } else { $('#txtTopSearch').val($('#txtTopSearch').val().replace(/[^a-zA-Z0-9]+/g, '')); } });
+    });
+    function setauto() {
+        $("#txtTopSearch").autocomplete($("#hidHandler").val() + '?ForRpt=search&ccode=' + $("#txtTopSearch").val(), { minChars: 3 });
+    }
+
+</script>
+<div id="dvtopWrapper" class="topWrapper">
+    <div class="topPanel">
+        <div class="topHead">
+            <div class="topHead1">
+                <a href="javascript:void(0)" class="iciciLogo">
+                    <img src="https://secure.icicidirect.com/IDirectTrading/Basemasterpage/images/iciciLogo.png" alt="iciciLogo"></a>
+            </div>
+            <div style="float:left; width:370px; padding-left:40px; ">
+              <div class="topHead2">
+                <div style="float:left;">
+                <select name="ctl00$Hearder1$drpStock" id="drpStock">
+	<option value="India">India</option>
+	<option value="World">World</option>
+	<option value="Gainers">Gainers</option>
+	<option value="Losers">Losers</option>
+
+</select>                
+                </div>
+                <div class="marketWrapper" style="padding-left:10px;">
+                    <div class="buttons">
+                        <a href="javascript:void(0)" class="pre" style="display: none;">Previous</a> <a href="javascript:void(0)" class="nxt">Next</a>
+                    </div>
+                    <div id="dvSensex"><ul><li class="active" style="display: list-item;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>SENSEX</strong></label> <span class="reading">38,305.41</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-361.92 (-0.94%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>NIFTY</strong></label> <span class="reading">11,359.90</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-114.55 (-1.01%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>USD/INR</strong></label> <span class="reading">70.64</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-0.20 (-0.28%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>Crude($/BBL)</strong></label> <span class="reading">60.78</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-1.64 (-2.63%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>MSCI INDIA</strong></label> <span class="reading">894.96</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-7.92 (-0.88%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>GOLD</strong></label> <span class="reading">37,201.00</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-274.00 (-0.73%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>SILVER</strong></label> <span class="reading">44,139.00</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-51.00 (-0.12%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>EURO</strong></label> <span class="reading">77.01</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-0.31 (-0.41%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>UK POUND</strong></label> <span class="reading">86.79</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">-0.53 (-0.61%)</span></div></div></li><li style="display: none;"><div class="sensex"><div style="float:left;min-width:130px;"><label><strong>YEN</strong></label> <span class="reading">.65</span></div><div style="float:left"><span class="low">&nbsp;&nbsp;&nbsp;</span> <span class="diff">0.00 (-0.47%)</span></div></div></li></ul></div>
+                </div>
+            </div>
+            <div class="topHead3">                               
+                <div class="search">
+                    <input name="ctl00$Hearder1$txtTopSearch" type="text" id="txtTopSearch" autocomplete="off" class="ac_input">                   
+                    <input type="button" id="btnSearch" onclick="GetSearch(optype,txtTopSearch,fileURL); return false;">
+                    
+                </div>
+                <ul id="dvDate" style="width:140px !important;font-size:11px;float:right;"><li class="last" id="liTDDate" style="padding:5px;float:right;">Oct 01, 2019, 22:58 IST</li></ul>
+                
+            </div>
+            </div>
+            <div style="float:left; padding-top:10px;padding-right:10px;">
+                <a id="hyprefresh" title="Refresh in 1 min." href="javascript:void(0)" style="display: inline-block;width:18px;height:18px;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -78px -10px transparent;">
+                    </a>
+                <span id="Hearder1_lbldelay" class="dealytext">Delayed</span>
+                <input type="hidden" name="ctl00$Hearder1$hidHandler" id="hidHandler" value="https://secure.icicidirect.com/IDirectTrading/Basemasterpage/HeaderDataHandler.ashx">
+            </div>
+            <div class="topHead1 topHead4">
+                <div style="width:200px; height:20px; float:left; padding-top:5px; ">
+                
+                </div>
+                <div style="width:240px;float:left;padding-top:10px; ">                            
+                        <div id="dvmatchac" style="float:left;font-size:11px;margin-top:3px; font-weight:bold"></div>
+                        
+                     
+                </div>     
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        
+       
+        
+<div class="navWrapper">
+    <div class="mainNav">
+        <ul>
+            <li><a href="javascript:void(0)" onclick="sendto('H','https://www.icicidirect.com/idirectcontent/Home/Home.aspx')">home</a>
+            </li>
+            <li><a href="javascript:void(0)" onclick="sendto('PS','https://www.icicidirect.com/idirectcontent/ProductService/PSOverview.aspx')">
+                product &amp; services</a> </li>
+            <li><a href="javascript:void(0)" onclick="sendto('M','https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx')">
+                markets</a> </li>
+            <li><a href="javascript:void(0)" onclick="sendto('DYR','https://www.icicidirect.com/idirectcontent/Research/ResearchOverview.aspx')">
+                research</a> </li>
+             
+                <li class="active" id="mnuTrade"><a href="https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=OpenAcc">Open an Account</a> </li>
+            
+            <li><a href="javascript:void(0)" onclick="sendto('FL','https://www.icicidirect.com/idirectcontent/FinancialEducation/ClassroomOfProfit.aspx')">
+                financial learning</a></li>
+            
+            <li id="mnuCustomer"><a href="javascript:void(0)" onclick=" sendto('CS','https://secure.icicidirect.com/IDirectTrading')">Customer Service</a>
+            </li>
+            
+            <li class="active" style="margin-left:50px !important;"><a class="active" href="https://secure.icicidirect.com/IDirectTrading/customer/login.aspx">Login</a></li>
+            
+        </ul>
+               
+        <a href="javascript:void(0)" id="tileview" class="view">Tile View</a>
+        
+    </div>   
+</div>
+
+<div class="navsubmenuWrapper" id="dvnonloginSubmenu" style="display: none;">   
+    <div class="submenumainNav">
+        <ul id="CustleftNav">
+            <li><a id="lnkOverview" href="javascript:void(0)" onclick="ActivateCustMenu($('#lnkOverview'));window.location.href='https://secure.icicidirect.com/IDirectTrading/customer/customeroverview.aspx';">
+                Overview</a></li>
+            <li><a id="lnkmyacc" href="javascript:void(0)" onclick="ActivateCustMenu($('#lnkmyacc'));sendto('CS','https://secure.icicidirect.com/IDirectTrading','N')">
+                My Account</a></li>
+            <li><a id="lnkcontact" href="javascript:void(0)" onclick="ActivateCustMenu($('#lnkcontact'));window.open('https://www.icicidirect.com/cuscarenos.htm','Call_Center_Number','scrollbars=yes,width=740,height=637')">
+                Contact Us</a></li>
+            <li><a id="lnklocbranch" href="javascript:void(0)" onclick="ActivateCustMenu($('#lnklocbranch')); AjaxPageLoad(customernonlogin,'BranchLocator','')">
+                Locate Branch</a></li>
+            <li><a id="lnkCommunity" href="javascript:void(0)" onclick="ActivateCustMenu($('#lnkCommunity'));window.location.href = 'https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=community';" style="text-transform: none;">iCommunity</a></li>
+            <li> <a style="text-transform: none;" href="javascript:void(0)" id="lnkelocker" onclick="ActivateCustMenu($('#lnkelocker')); Trade_AjaxPageLoad('Elocker');">
+        eLocker</a></li>
+           <li> <a style="text-transform: none;" href="javascript:void(0)" id="lnkSentimentIndex" onclick="ActivateCustMenu($('#lnkSentimentIndex')); $('#divCMenu').show();$('#dvRightSection').css('width', '784px'); AjaxPageLoad(customernonlogin,'SentimentIndex','');">
+        Investor Sentiment</a></li>
+
+        </ul>       
+
+ 
+    </div>
+</div>
+
+
+    </div>
+    <div class="contWrapper">
+        <div class="mainCont">
+            <div class="twoSection" id="dvtop">
+                
+
+    <script type="text/javascript">
+        if (top != self) {
+            top.location.replace(document.location);
+            Clkjack();
+        }
+        function Clkjack() {
+
+            window.parent.location.href = "https://secure.icicidirect.com";
+        }                       
+        $(function () {$('<link>')
+            .appendTo($('head'))
+            .attr({ type: 'text/css', rel: 'stylesheet' })
+            .attr('href', 'https://secure.icicidirect.com/IDirectTrading/customer/styles/virtualkey.css');
+        });
+        $(function () {
+            window.history.forward();
+            $("#mnuCustomer").removeClass('active');
+            $("#mnuTrade").addClass('active');
+            $("#dvFooter").addClass('logFoot');
+            var _top, _left;
+            _top = 120;
+            _left = $("#logField").offset().left + $("#logField").width() + 20;
+            $("#keyboardId").css({ "top": _top + "px", "left": _left + "px" });
+            
+        });
+        $(function () {
+            $('#hisreen').val(screen.width + 'x' + screen.height);
+            $(document).bind('keypress', function (e) { if (e.keyCode == 13) { if (ValidateEntry() == true) { __doPostBack('lbtLogin', ''); return false; } else { return false; } } });
+            $("#txtUserId").focus(); $("#txtUserId").focus(function () { selectObj = this; }), $("#txtPass").focus(function () { selectObj = this; }), $("#txtDOB").focus(function () { selectObj = this; })
+        });
+          function closeKey() {
+              document.getElementById('keyboardId').style.visibility = 'hidden';
+          }
+
+          function addKey(keyid) {
+              document.getElementById('keyboardId').style.visibility = 'visible';selectObj = keyid;AjaxDataCall($("#hidHandler"), 'vk', $('#dvkeys'), 'vk');
+          }                    
+</script>
+<script type="text/javascript">
+//<![CDATA[
+    var theForm = document.forms['form1'];
+    if (!theForm) {theForm = document.form1;}
+    function __doPostBack(eventTarget, eventArgument) {
+        if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+            theForm.__EVENTTARGET.value = eventTarget;
+            theForm.__EVENTARGUMENT.value = eventArgument;
+            theForm.submit();
+        }
+    }
+    function postNewSite() {     
+        var _frm = document.createElement('form');
+        $(_frm).insertAfter(theForm);
+        $(_frm).prop('id', 'frmnew');
+        $(_frm).prop('name', 'frmnew');
+        $('<input>').attr({ type: 'hidden', id: 'p1', name: 'p1' }).appendTo(_frm);
+        $('<input>').attr({ type: 'hidden', id: 'p2', name: 'p2' }).appendTo(_frm);
+        $('<input>').attr({ type: 'hidden', id: 'p3', name: 'p3' }).appendTo(_frm);
+
+        $('#p1').val($('#txtUserId').val());
+        $('#p2').val($('#txtPass').val());
+        $('#p3').val($('#txtDOB').val());
+        _frm.action = 'https://secure.icicidirect.com/customer/postnewsite';
+        _frm.method = 'POST';
+        _frm.submit();
+        
+    }
+//]]>
+</script>
+    <script src="https://secure.icicidirect.com/IDirectTrading/customer/scripts/logonvalidation.js?v=1" type="text/javascript"></script>
+    <input name="__EVENTTARGET" id="__EVENTTARGET" type="hidden" value="">
+    <input name="__EVENTARGUMENT" id="__EVENTARGUMENT" type="hidden" value="">
+    <input type="hidden" name="npage" id="npage" value="">
+    <div class="contWrapper">
+    	<div class="mainCont">
+			<div class="twoSection">
+				<div class="logWrapper">
+                	<div style="height:20px;">
+                        
+                    </div>
+                    <div id="ContentPlaceHolder1_dvLoginError"></div>
+                    <div id="ContentPlaceHolder1_dvLogin" class="log">
+                        <div style="width:58%; float:left; margin-top:10px;">
+                    	<div id="logField" class="logFields">
+                        	<h3>Customer Login</h3>                            
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #f7f7f4;">
+                                <tbody><tr>
+                            	    <td style="border:none; height:5px;" colspan="3"></td>
+                                    <input type="hidden" name="ctl00$ContentPlaceHolder1$hisreen" id="hisreen" value="1366x768">
+                                </tr>
+                                <tr>
+                                    <td width="35%" style="border:none; text-align:right;vertical-align:middle;font-weight:bold;">User/Login Id</td>
+                                    <td width="2%" style="border:none;">&nbsp;</td>
+                                    <td width="45%" style="border:none;">
+                                        <input type="hidden" name="ctl00$ContentPlaceHolder1$lms_lnk" id="ContentPlaceHolder1_lms_lnk">
+                                        <input name="ctl00$ContentPlaceHolder1$txtUserId" type="text" maxlength="50" id="txtUserId" tabindex="1" autocomplete="off" style="Width:170px;">                                        
+                                        <input type="hidden" name="ctl00$ContentPlaceHolder1$txtu" id="txtu">
+                                        <input type="hidden" name="ctl00$ContentPlaceHolder1$m_StartIn_Fld" id="m_StartIn_Fld">
+                                    </td>
+                                    <td style="border:none;"><a href="javascript: addKey($('#txtUserId'));" style="background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -170px -13px transparent;width:28px;height:16px;display:inline-block; " title="Virtual Keyboard">                                    	
+                                    </a></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:none;text-align:right;vertical-align:middle;font-weight:bold;">Password</td>
+                                    <td style="border:none;">&nbsp;</td>
+                                    <td style="border:none;">
+                                        <input name="ctl00$ContentPlaceHolder1$txtPass" type="password" maxlength="16" id="txtPass" tabindex="2" autocomplete="off" style="Width:170px;">
+                                   </td>
+                                    <td style="border:none;"> <a href="javascript: addKey($('#txtPass'));" style="background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -170px -13px transparent;width:28px;height:16px;display:inline-block; " title="Virtual Keyboard">                                    	
+                                    </a></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:none; text-align:right;vertical-align:middle;font-weight:bold;">
+                                       Date of Birth or PAN<div style="float:left;margin-left:13px;font-size:9px;">DDMMYYYY</div> </td>
+                                    <td style="border:none;">&nbsp;</td>
+                                    <td style="border:none;">
+                                	    <input name="ctl00$ContentPlaceHolder1$txtDOB" type="password" maxlength="10" id="txtDOB" tabindex="3" autocomplete="off" style="Width:170px;">                                        
+                                    </td>
+                                    <td style="border:none;">
+                                	    <a onclick="TINY.box.show({url:'https://secure.icicidirect.com/IDirectTrading/customer/staticdata/DOBPAN.htm',width:650,height:300,opacity:60,topsplit:3,animate:true})" href="javascript:void(0)">
+                                            <span class="question"></span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border:none;text-align:right;vertical-align:middle;font-weight:bold;">StartIn</td>
+                                    <td style="border:none;">&nbsp;</td>
+                                    <td style="border:none;" colspan="2">
+                                  	    
+                                        <select name="ctl00$ContentPlaceHolder1$drpTrade" id="ContentPlaceHolder1_drpTrade" tabindex="4" style="width:180px;">
+	<option value="12">Equity</option>
+	<option value="22">Currency</option>
+	<option value="19">F&amp;O</option>
+	<option value="14">Mutual Funds</option>
+	<option value="25">Portfolio</option>
+
+</select>
+								    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="border:none;"></td>
+                                </tr>
+                                <tr>
+                            	    <td style="border:none; height:5px;" colspan="3">
+                                        <input type="submit" name="ctl00$ContentPlaceHolder1$lbtLogin" value="Login Now" onclick="javascript:return ValidateEntry(); ;" id="lbtLogin" tabindex="5" class="loginbutton" style="width:135px; height:30px; margin-left:50px;">                                        
+                                        <input type="button" id="Button1" class="loginbutton" value="Login To New Site" style="width:135px; height:30px; margin-left:10px;" onclick="if (ValidateEntry() == true) { postNewSite()}">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="border:none;"></td>
+                                </tr>
+                            </tbody></table>
+                            <div style="background-color:#e7e7df; height:15px;"></div>
+                        </div>
+                    </div>                   
+                    <div style="width:38%; float:left; border:0px solid #000; margin-left:-40px; margin-top:24px;">
+                    	<h3 style="color:#e77817; font-weight:bold;" align="center">Trouble Logging in ?</h3>
+                        <div style="width:100%; float:left;" align="center">
+                        	<ul style="list-style:none;">
+                            	<li>
+                                	<div style="width:98%; border:0px solid #000; float:left; margin-top:20px;" align="center">
+                                        <div style="width:150px;">
+                                            <div style="width:25px;float:left">
+                                                <span class="social" style="float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -222px -7px transparent;"></span>
+                                            </div>
+                                            <div style="float:right; margin-top:3px;">
+                                                <a href="https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=accoutdtl-unacc" title="Unlock Account" style="margin-left:20px; font-size:13px; color:#053c6d; font-weight:bold;">
+                                                    Unlock Account
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                	<div style="width:98%; border:0px solid #000; float:left; margin-top:20px;" align="center">
+                                        <div style="width:150px;">
+                                            <div style="width:25px; float:left;">
+                                                <span class="social" style="float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -248px -7px transparent;"></span>
+                                            </div>
+                                            <div style="float:right; margin-top:3px;">
+                                                <a title="Forgot Login ID" href="https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=accoutdtl-flogin" style="font-size:13px; color:#053c6d; font-weight:bold;">
+                                                    Forgot Login ID
+                                                </a>
+                                            </div>
+                                            <div style="width:150px; float:left; margin-left:28px; border:0px solid #f00;">(Get in 30 seconds)</div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                	<div style="width:98%; border:0px solid #000; float:left; margin-top:20px;" align="center">
+                                        <div style="width:160px;;">
+                                            <div style="width:25px; float:left;">
+                                                <span class="social" style="float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -274px -7px transparent;"></span>
+                                            </div>
+                                            <div style="float:right; margin-top:3px;">
+                                                <a href="https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=accoutdtl-fpass" title="Forgot Password" style="margin-left:20px; font-size:13px; color:#053c6d; font-weight:bold;">
+                                                    Forgot Password
+                                                </a>
+                                            </div>
+                                            <div style="width:200px; float:left; margin-left:20px; border:0px solid #f00;">(Generate in 30 seconds)</div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div style="width:98%; border:0px solid #000; float:left; margin-top:20px;" align="center">
+                                        <div style="width:160px;;">
+                                            <div style="width:25px; float:left;">
+                                                <span class="social" style="float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -302px -7px transparent;"></span>
+                                            </div>
+                                            <div style="float:right; margin-top:3px;">
+                                                <a href="javascript:void(0)" title="Password Policy" onclick="TINY.box.show({url:'https://secure.icicidirect.com/IDirectTrading/customer/staticdata/passwordpolicy.htm',width:650,height:540,opacity:60,topsplit:3,animate:true})" style="margin-left:20px; font-size:13px; color:#053c6d; font-weight:bold;">
+                                                    Password Policy
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>                                
+                            </ul>
+                        </div>
+                        
+                    </div> 
+                    <div class="logFields" style="width:870px;float:left;margin-top:15px;border:1px solid #f7f7f4;text-align:center;">
+<h3 style="background-color:#e77817 !important;"><a href="https://secure.icicidirect.com/customer/login" target="_blank" style="color:#fff !important;">Experience the New ICICIdirect.com (Beta)</a></h3>
+</div>
+                    <div class="logFields" style="width:870px; float:left; margin-top:15px;border:1px solid #f7f7f4;">
+						<h3>Safe Trading Tips</h3>
+                        <table width="90%" cellpadding="0" cellspacing="0" border="0" style="line-height:16px; margin-left:10px; margin-bottom:5px; margin-top:10px;">
+                            <tbody><tr>
+                                <td width="2%" style="border:none !important;">
+                                    <span style="display:inline-block;width:12px;height:12px;float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -332px -15px transparent;"></span>
+                                </td>
+                                <td style="border:none !important;">
+                                    Never enter, confirm and update your account-related details (Login or other sensitive information) in a pop-up window
+                                </td>
+							</tr>
+                            <tr>
+                                <td style="border:none !important;">
+                                    <span style="display:inline-block;width:12px;height:12px;float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -332px -15px transparent;"></span>
+                                </td>
+                                <td style="border:none !important;">
+                                    Never update, store or save your ICICIdirect User ID &amp; Password on third party websites
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border:none !important;">
+                                    <span style="display:inline-block;width:12px;height:12px;float:left;background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -332px -15px transparent;"></span>
+                                </td>
+                                <td style="border:none !important;">
+                                    Verify the security certificate by clicking on the padlock icon of your internet browser
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </div>     
+                     </div>  
+                </div>
+			</div>	
+		</div>
+	</div>	   
+<div id="keyboardId" style="position: absolute; width: 500px; visibility: hidden; z-index: 999; top: 120px; left: 488.5px;">
+<table width="440px" id="Table17" bordercolor="#990000" bgcolor="#ded7bd" border="0" cellspacing="1" cellpadding="1">
+	<tbody><tr bgcolor="#ffffff">
+		<td class="text_size" style="border:none !important;">			
+			Use virtual keyboard <em style="color: rgb(153, 0, 0);">(Recommended)</em> - 
+            <a class="thickbox_MBP" href="javascript://" onclick="TINY.box.show({url:'https://secure.icicidirect.com/IDirectTrading/customer/staticdata/virtualKeyboard.htm',width:650,height:440,opacity:60,topsplit:3,animate:true})">know more</a>
+            <div style="width:10px; float:right; margin-right:10px;">
+                <a href="javascript: closeKey()" class="social" style="background: url('https://secure.icicidirect.com/IDirectTrading/BaseMasterPage/images/sprite_icons_login.png')  no-repeat scroll -561px -11px transparent;" title="Close">
+                </a>
+            </div>
+		</td>
+	</tr>
+	<tr>
+		<td bgcolor="#cccccc" style="border:none !important;">
+			<div class="text_size">
+			Virtual Keyboard(for entering Userid, password and DOB/PAN)</div>
+            <div id="dvkeys">
+					
+            </div>
+        </td>
+    </tr>
+</tbody></table>
+</div>
+
+            </div>
+        </div>
+    </div>
+    <div style="float:left"> 
+        
+<div id="dvFooter" class="footWrapper1 logFoot" style="margin-top: 10px;">
+    <input type="hidden" name="ctl00$Footer1$showplus" id="showplus" value="sandeeppandey1986,SANLN009,MANHGQDJ">
+    <input type="hidden" id="hidimgurl" value="https://www.icicidirect.com">
+    <div class="footCont1">
+        <ul>
+            <li><a href="http://www.icicibank.com/" title="ICICI Bank" class="ibank" target="_blank">ICICI Bank</a>
+            </li>
+            <li><a href="http://www.icicisecurities.com/" title="ICICI Securities" target="_blank">
+                ICICI Securities</a> </li>
+            <li><a href="https://www.icicilombard.com/" title="ICICI Lombard General Insurance" target="_blank">ICICI Lombard General Insurance</a> </li>
+            <li><a href="http://www.iciciprulife.com/public/default.htm" title="ICICI Prudential Life Insurance" target="_blank">ICICI Prudential Life Insurance</a> </li>
+            <li><a href="http://www.icicipruamc.com/" title="ICICI Prudential AMC" target="_blank">
+                ICICI Prudential AMC</a> </li>
+            <li><a href="http://www.icicihomesearch.com/" title="ICICI Bank" target="_blank">ICICI
+                Home Search</a> </li>
+            <li style="border-right: 0px !important;"><a href="http://content.icicidirect.com/newsiteContent/PrivacyPolicy.asp" title="Privacy Policy" target="_blank">Privacy Policy</a> </li>
+        </ul>
+    </div>
+</div>
+<div class="footWrapper" style="margin-top: 0px; ">
+    
+    <div class="footCont">
+        <ul>
+            <li style="width: 16%; font-weight: bold;">Home
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/Home.aspx" title="Overview">Overview</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/UniqueAdvantages.aspx" title="Why ICICIdirect.com">Why ICICIdirect.com</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/Pricing.aspx" title="Pricing">Pricing</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/NRIHome.aspx" title="NRI Service">NRI Service</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/CorporateService.aspx" title="Corporate Services">Corporate Services</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/Businesspartner.aspx" title="Business Partner">Business Partner</a> </li>
+                    <li style="width: 100%;"><a href="https://www.isecpwm.com/" title="Wealth Management" target="_blank">Wealth Management</a> </li>
+                    <li style="text-align: left !important; width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Home/InvAdvSvc.aspx" title="Investment Advisory Service">Investment Advisory<br>
+                        Service</a> </li>
+                </ul>
+            </li>
+            <li style="width: 16%; font-weight: bold;">Product &amp; Services
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/PSOverview.aspx?Overview" title="Overview">Overview</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Equity" title="Equity">Equity</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Derivatives" title="Derivatives">Derivatives</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Currency" title="Currency">Currency</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?MutualFunds" title="Mutual Funds">Mutual Funds</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?ETF" title="ETF">ETF</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Insurance" title="Insurance">Insurance</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?FDBonds" title="Fixed Deposits / Bonds">Fixed Deposits / Bonds</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Loans" title="Loans">Loans</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?Tax" title="Tax">Tax</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?eLocker" title="eLocker">eLocker</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/ProductService/ProductService.aspx?NPS" title="NPS">NPS</a> </li>
+                </ul>
+            </li>
+            <li style="width: 16%; font-weight: bold;">
+                <div style="width: 100%; float: left;">
+                    Markets</div>
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx" title="Overview">Overview</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx?p_name=Common&amp;PageParams=1|page=News" title="News">News</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx?p_name=Common&amp;PageParams=2|Page=Indices" title="Indices">Indices</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx?p_name=Common&amp;PageParams=3|Page=World" title="World Indices">World Indices</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx?p_name=Common&amp;PageParams=4|Page=MarketStats" title="Market Stats">Market Stats</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Markets/MarketOverview.aspx?p_name=Common&amp;PageParams=5|Page=EOD" title="End of Day Reports">End of Day Reports</a> </li>
+                </ul>
+            </li>
+            <li style="width: 16%; font-weight: bold;">Research
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Research/ResearchOverview.aspx" title="Equity">Equity</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Research/TechnicalAnalysis.aspx" title="Technical Analysis &amp; Charts">Technical Analysis
+                        <br>
+                        &amp; Charts</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Research/MutualFunds.aspx" title="Mutual Funds">Mutual Funds</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/Research/RIBI.aspx" title="Mutual Funds">Retail Investor Behaviour Index (RIBI)</a> </li>
+                </ul>
+            </li>
+            <li style="width: 16%; font-weight: bold;">Financial Learning
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="My Account" onclick="ActivateCustMenu($('#lnkmyacc'));sendto('CS','https://secure.icicidirect.com/IDirectTrading','N')">
+                        My Account</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/FinancialEducation/ClassroomOfProfit.aspx?AboutUs" title="About Us">About Us</a> </li>
+                    <li style="width: 100%;"><a href="https://secure.icicidirect.com/IDirectTrading/Trading/TradingPage.aspx?tradeh-LMSHome&amp;lmsval=C" title="Classroom Programmes">Classroom Programmes</a> </li>
+                    <li style="width: 100%;"><a href="https://secure.icicidirect.com/IDirectTrading/Trading/TradingPage.aspx?tradeh-LMSHome&amp;lmsval=E" title="eLearn">eLearn</a> </li>
+                    <li style="width: 100%;"><a href="http://virtualstocks.icicidirect.com/Gamesite/customer/login.aspx" target="_blank" title="Virtual Trading">Virtual Trading</a> </li>
+                    <li style="width: 100%;"><a href="https://www.icicidirect.com/idirectcontent/FinancialEducation/ClassroomOfProfit.aspx?CertiPartners" title="Certification Partners">Certification Partners</a> </li>
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="Contact Us" onclick="javascript: window.open('https://secure.icicidirect.com/IDirectTrading/Trading/EduLead.aspx', 'viewcalen', 'toolbar=no,resizable=yes,scrollbars=yes,width=700,height=500');">
+                        Contact Us</a> </li>
+                </ul>
+            </li>
+            <li style="width: 16%; font-weight: bold;">Customer Service
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="Overview" onclick="ActivateCustMenu($('#lnkOverview'));window.location.href='https://secure.icicidirect.com/IDirectTrading/customer/customeroverview.aspx';">
+                        Overview</a> </li>
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="My Account" onclick="ActivateCustMenu($('#lnkmyacc'));sendto('CS','https://secure.icicidirect.com/IDirectTrading','N')">
+                        My Account</a> </li>
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="Contact Us" onclick="ActivateCustMenu($('#lnkcontact'));window.open('https://www.icicidirect.com/cuscarenos.htm','Call_Center_Number','scrollbars=yes,width=740,height=637')">
+                        Contact Us</a> </li>
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="Locate Branch" onclick="ActivateCustMenu($('#lnklocbranch'));window.location.href='https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=BranchLocator';">
+                        Locate Branch</a> </li>
+                    <li style="width: 100%;"><a href="javascript:void(0)" title="iCommunity" onclick="ActivateCustMenu($('#lnkCommunity'));window.location.href = 'https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=community';">
+                        iCommunity</a> </li>
+                </ul>
+                <div style="width: 100%; float: left; margin-top: 20px;">
+                    Open an Account</div>
+                <hr style="width: 80%; opacity: 0.6; float: left;">
+                <ul class="footercontent">
+                    <li style="width: 100%;"><a href="https://secure.icicidirect.com/IDirectTrading/customer/CustomerOverview.aspx?filename=OpenAcc" title="Open an Account">Open an Account</a> </li>
+                </ul>
+            </li>
+        </ul>
+        <div style="width: 25%; float: right; border: 0px solid #fff; position: ; margin-top: -20px;
+            color: #fff;">
+            Powered By&nbsp;&nbsp;<img src="https://secure.icicidirect.com/IDirectTrading/basemasterpage/images/icicisecurities-logo.png">
+        </div>
+    </div>
+    
+    <div class="footCont1" style="color: #fff; line-height: 18px; font-size: 11px;">
+        <strong style="text-decoration: underline;">Attention Investors</strong> <strong>:</strong>
+        Prevent unauthorized transactions in your account 
