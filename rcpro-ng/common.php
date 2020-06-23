@@ -4,8 +4,11 @@
 function ConnectToDB()
 {
   $h = $_SERVER['SERVER_NAME'];
-	if ($h == 'rcpro.in')
-	{
+
+  $c = "rcpro.in";
+  
+  if (strpos($h, $c) !== false)  // this is very trickly !==
+  {
 		$servername="localhost";
 		$username="rcprhkdi_rax";
 		$password="HostingSQL00$";
