@@ -8,8 +8,7 @@ from newsapi import NewsApiClient
 import pickle
 import pystock_conf as pyConf
 
-
-def saveNewsToDB(top_headlines):
+def saveNewsToDB(newsKey,top_headlines):
     for news in top_headlines["articles"]:
         source = news["source"]["name"]
         author = news["author"]
@@ -37,7 +36,7 @@ def saveNewsToDB(top_headlines):
         #print("content=",content)
 
         #con.execute(sql,(source,author,title,desc,url,urlimage,pubdate,content))
-        newskey="BlockChain"
+        #newskey="BlockChain"
         print("title=",title)
         #con.execute(sql,(newskey, source,author,title,desc,url,urlimage,pubdate,content))
         try:
@@ -50,7 +49,7 @@ if __name__ == "__main__":
 
     newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
     # /v2/top-headlines
-    top_headlines = newsapi.get_everything(q='BlockChain+uae', language='en')
+    top_headlines = newsapi.get_everything(q='Reliance+Industries', language='en')
     
     #f = open("news.dict","wb+")
     #pickle.dump(top_headlines, file=f)
@@ -58,7 +57,7 @@ if __name__ == "__main__":
     f = open("news.dict","wb+")
     f.write(str(top_headlines).encode("utf-8"))
     f.close()
-    saveNewsToDB(top_headlines)
+    saveNewsToDB("STOCK:RELIANCE",top_headlines)
     #print(type(top_headlines))
     #print(type(top_headlines["articles"]))
     #print(top_headlines)
@@ -114,12 +113,6 @@ if __name__ == "__main1__":
     con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
     mydb.commit()
 
-
-
-
-
-        
-        
 
 
 
