@@ -13,35 +13,55 @@ def getiChartData():
 
 def createIChartTableinDB():
     tblname="iChartDaily"
-    #sql = "SELECT * FROM information_schema.tables WHERE table_schema = 'rcPro'  AND table_name = ''"
-    sql = f"SELECT * FROM information_schema.tables WHERE table_schema = 'rcPro'  AND table_name = '{tblname}' LIMIT 1"
+    with open('ichart.csv') as csv_file:
+        csv_reader = csv.reader(csv_file, delimiter=',')
+        line_count = 0    
+        f_d={'p_symbol':'varchar(15)' ,'candle':'varchar(100)' , 'p_date' : 'DateTime'}
+        for row in csv_reader:
+            if line_count == 0:
+                print(f'Column names are {", ".join(row)}')
+                line_count += 1
+                create_sql = "create table " + tblname + "(" + "\n"    
+                create_sql += " `id` int(11) NOT NULL," + "\n"    
+                for s in row:
+                    data_type="decimal(10,2)"
+                    if s in f_d:
+                        data_type=f_d[s]
+                    create_sql+= f"{s} {data_type} NULL," + "\n"    
+                create_sql += " ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+                print(create_sql)
+            else:
+                #print(f'\t{row[0]} works in the {row[1]} department, and was born in {row[2]}.')
+                if  (len(row)) > 0 :
+                    #print(type(row))
+                    line_count += 1
+        print(f'Processed {line_count} lines.')
+
+def updateIChartData():
+    sql = "SELECT * from iChartDaily"
     mydb = pConf.getMSCon()
     con = mydb.cursor()
     con.execute(sql)
     res = con.fetchall()
-    if (len(res)==0):
-        with open('ichart.csv') as csv_file:
-            csv_reader = csv.reader(csv_file, delimiter=',')
-            line_count = 0    
-            f_d={'p_symbol':'varchar(15)' ,'candle':'varchar(100)' , 'p_date' : 'DateTime'}
-            for row in csv_reader:
-                if line_count == 0:
-                    print(f'Column names are {", ".join(row)}')
+    print(res)
+    with open('ichart.csv') as csv_file:
+        csv_reader = csv.reader(csv_file, delimiter=',')
+        line_count = 0    
+        f_d={'p_symbol':'varchar(15)' ,'candle':'varchar(100)' , 'p_date' : 'DateTime'}
+        for row in csv_reader:
+            if line_count == 0:
+                print(type(row))
+                print(row)
+                break
+            else:
+                #print(f'\t{row[0]} works in the {row[1]} department, and was born in {row[2]}.')
+                if  (len(row)) > 0 :
+                    #print(type(row))
                     line_count += 1
-                    create_sql = "create table " + tblname + "(" + "\n"    
-                    create_sql += " `id` int(11) NOT NULL," + "\n"    
-                    for s in row:
-                        if f_d.has_key(s):
-                            print(f_d[s])
-                        create_sql+= f"{s} decimal(10,2) NULL," + "\n"    
-                    create_sql += " ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
-                    #print(create_sql)
-                else:
-                    #print(f'\t{row[0]} works in the {row[1]} department, and was born in {row[2]}.')
-                    if  (len(row)) > 0 :
-                        #print(type(row))
-                        line_count += 1
-            print(f'Processed {line_count} lines.')
+        print(f'Processed {line_count} lines.')
 
+    #sql = "SELECT * FROM information_schema.tables WHERE table_schema = 'rcPro'  AND table_name = ''"
+    
 #getiChartData()
-createIChartTableinDB()
+#createIChartTableinDB()
+updateIChartData()
