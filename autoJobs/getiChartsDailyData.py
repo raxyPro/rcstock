@@ -23,7 +23,7 @@ def createIChartTableinDB():
         with open('ichart.csv') as csv_file:
             csv_reader = csv.reader(csv_file, delimiter=',')
             line_count = 0    
-            
+            f_d={'p_symbol':'varchar(15)' ,'candle':'varchar(100)' , 'p_date' : 'DateTime'}
             for row in csv_reader:
                 if line_count == 0:
                     print(f'Column names are {", ".join(row)}')
@@ -31,9 +31,11 @@ def createIChartTableinDB():
                     create_sql = "create table " + tblname + "(" + "\n"    
                     create_sql += " `id` int(11) NOT NULL," + "\n"    
                     for s in row:
+                        if f_d.has_key(s):
+                            print(f_d[s])
                         create_sql+= f"{s} decimal(10,2) NULL," + "\n"    
                     create_sql += " ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
-                    print(create_sql)
+                    #print(create_sql)
                 else:
                     #print(f'\t{row[0]} works in the {row[1]} department, and was born in {row[2]}.')
                     if  (len(row)) > 0 :
