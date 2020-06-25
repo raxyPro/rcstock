@@ -77,7 +77,7 @@ function printTable($tt,$d)
   if ($tt=="h-raw")
   {
     $a = explode(",",$d); // split the string to array
-    echo "<thead class='thead-dark'><tr>";      
+    echo "<thead class='thead-dark'><tr bgcolor=#3383FF	 style='color: white'>";      
     for ($x=0; $x < count($a);$x++)
     {
       echo "<th>".$a[$x]."</th>";

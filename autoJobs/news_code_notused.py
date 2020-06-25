@@ -1,69 +1,14 @@
-#reference - https://www.programcreek.com/python/example/103280/brotli.decompress
-import brotli
-import requests
-from bs4 import BeautifulSoup
-import mysql.connector
-from datetime import datetime
-from newsapi import NewsApiClient
-import pickle
-import pystock_conf as pyConf
-
-def saveNewsToDB(newsKey,top_headlines):
-    for news in top_headlines["articles"]:
-        source = news["source"]["name"]
-        author = news["author"]
-        title = news["title"]
-        desc = news["description"]
-        url = news["url"]
-        urlimage = news["urlToImage"]
-        pubdate = news["publishedAt"]
-        content = news["content"]
-
-        #,desc,url,urlimage,pubdate,content)"
-        sql = "insert into tblnewsapi (newskey,title,author,source,content,url,urlimage,pubdate,ndesc)"
-        sql = sql +  " values (%s,%s,%s,%s,%s,%s,%s,%s,%s)" 
-        print(sql)
-        print("-------------------------------------------------")
-        mydb = pyConf.getMSCon()
-        con = mydb.cursor(prepared=True)
-        #print("Source=",source)
-        #print("author=",author)
-        
-        #print("desc=",desc)
-        #print("url=",url)
-        #print("urlimage=",urlimage)
-        #print("pubdate=",pubdate)
-        #print("content=",content)
-
-        #con.execute(sql,(source,author,title,desc,url,urlimage,pubdate,content))
-        #newskey="BlockChain"
-        print("title=",title)
-        #con.execute(sql,(newskey, source,author,title,desc,url,urlimage,pubdate,content))
-        try:
-            con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
-            mydb.commit()
-        except:
-            pass
-
-if __name__ == "__main__":
-
-    newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
-    # /v2/top-headlines
-    top_headlines = newsapi.get_everything(q='Reliance+Industries', language='en')
-    
+# /v2/top-headlines
     #f = open("news.dict","wb+")
     #pickle.dump(top_headlines, file=f)
     #---- below is to save the google data to file
-    f = open("news.dict","wb+")
-    f.write(str(top_headlines).encode("utf-8"))
-    f.close()
-    saveNewsToDB("STOCK:RELIANCE",top_headlines)
     #print(type(top_headlines))
     #print(type(top_headlines["articles"]))
     #print(top_headlines)
     #print(len(top_headlines["articles"]))
     #print(top_headlines["articles"][0])
     #saveNewsToDB(top_headlines)
+    #Technical News Update
 
 if __name__ == "__main1__":
 
@@ -125,7 +70,6 @@ if __name__ == "__main2__":
        'apiKey=0afae0885b534615b93942744eddcf89')
 
     response = requests.get(url)
-
     print (response.json())
 
 if __name__ == "__main1__":

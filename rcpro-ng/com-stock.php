@@ -13,9 +13,8 @@ function ShowPortfolio($pmode)
         $sql="SELECT * FROM tblportfolio where ac='Nilesh' and qsettle<>0";
     }    
     $result = $pg_conn->query($sql);
-    printTable("start","");
+    #printTable("start","");
     printTable("h-raw",$h1);
-
 
     if ($result->num_rows > 0) 
     {
@@ -28,6 +27,7 @@ function ShowPortfolio($pmode)
         $tax=0;
         $netpl =0;    
         $cmp_date = $row["uDate"];
+        #$cmp_date = date($cmp_date)->format('d-m-Y');
         $inv_tot = $inv_tot + $row["invAmt"];    
         $val_tot = $val_tot + $row["valAmt"];    
         if ($pmode=="O")
@@ -41,7 +41,6 @@ function ShowPortfolio($pmode)
 
         if ($pmode=="C")
         {
-            
             $pl = ($row["sPrice"]-$row["bPrice"]) * $row["Qty"]; 
             $netpl = $pl;
             if ($pl <0) {$pl_color="red";}
@@ -181,6 +180,6 @@ function showPortfolioNews()
 	{
 	//echo "0 results";
 	}
-	printTable("end","");
+	#printTable("end","");
 }
 ?>
