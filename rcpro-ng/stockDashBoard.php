@@ -9,13 +9,13 @@
     <title>Stock Watchlist Management</title>
 
     <!-- Bootstrap core CSS -->
-	  <!--<link rel="stylesheet" href="/p/bs-lib/css/bootstrap.min.css" >-->
+	  <link rel="stylesheet" href="/p/bs-lib/css/bootstrap.min.css" >
     </style>
     <!-- Custom styles for this template -->
     <style>
-	  table {
-		 font-family: verdana 10px;
-	}
+	  table {font-family: "verdana",sans-serif;font-size: 14px;}
+    h1 {background-color: #004e79;color: white;font-family: "AcuminPro-Regular",sans-serif;font-size: 24px;}
+    h2 {background-color: #A6A1A0;color: white;font-family: "AcuminPro-Regular",sans-serif;font-size: 18px;}
 	</style>
   </head>
   <body>
@@ -32,34 +32,30 @@
 
 <!--  -->
 
-  <center>
+  <div class="container-fluid">
+    <span>
     <h1>Stock Portfolio Management</h1>
-    
-    
+    </span>
+
+
     <?php 
 	  	echo "Today is " . date("l"). ", ". date("Y-m-d h:m") ;
      ?>
   
-  
-
-
   <!-- Main jumbotron for a primary marketing message or call to action -->
     
-
-  <h2>Stock Portfolio Management</h2>
-  <table border=1>
+  <table class= "table table-bordered table-sm">
+  <h2> Portfolio - Open Position</h2>
 	<?php ShowPortfolio("O"); ?>
   </table>
-  <br>
-	<h3> Portfolio - Closed Position</h3>
-  <table border=1>
+  
+	<h2> Portfolio - Closed Position</h2>
+  <table class= "table table-bordered table-sm">
 	<?php ShowPortfolio("C"); ?>
   </table>
 	<!--<div class="container-fluid bg-warning" style=""><h6>Google News</h6></div>-->
-	<?php //ShowPortfolioNews(); ?>
-  
-	
-	 <!-- show the closed Position -->
+  <?php //ShowPortfolioNews(); ?>
+  <!-- show the closed Position -->
   </div> <!-- /container -->
 
 
@@ -74,7 +70,7 @@
 <footer class="container-fluid">
   <p>&copy; rcPro.in 2017-2020</p>
 </footer>
-</center>
+</div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
       <script>window.jQuery || document.write('<script src="/docs/4.5/assets/js/vendor/jquery.slim.min.js"><\/script>')</script><script src="/docs/4.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-1CmrxMRARb6aLqgBO7yyAxTOQE2AKb9GfXnEo760AUcUmFx3ibVJJAzGytlQcNXd" crossorigin="anonymous"></script></body>
 </html>

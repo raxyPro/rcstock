@@ -1,0 +1,4 @@
+x={"status": "ok", "totalResults": 978, "articles": [{"source": {"id": "reuters", "name": "Reuters"}, "author": "Sachin Ravikumar", "title": "Indian shares snap winning streak on profit-booking in banks - Reuters", "description": "Indian shares snapped four straight sessions of gains on Wednesday, as investors booked profits in banking stocks amid fears of a rise in loan defaults due to the COVID-19 pandemic.", "url": "https://www.reuters.com/article/india-stocks-idUSL4N2E12EZ", "urlToImage": "https://s4.reutersmedia.net/resources_v2/images/rcom-default.png", "publishedAt": "2020-06-24T10:45:00Z", "content": "BENGALURU, June 24 (Reuters) - Indian shares snapped four straight sessions of gains on Wednesday, as investors booked profits in banking stocks amid fears of a rise in loan defaults due to the COVID\u2026 [+1554 chars]"}]}
+u="\u2018We are definitely very positive on names like HDFC Bank and ICICI Bank\u2019"
+print(len(x))
+print(x)

@@ -5,7 +5,7 @@ function ShowPortfolio($pmode)
     if ($pmode=="O") 
     { 
         $h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Day Holding ";
-        $sql="SELECT * FROM tblportfolio where ac='Nilesh' and qsettle=0";
+        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='Nilesh' and qsettle=0";
     }
     if ($pmode=="C") 
     { 
@@ -22,8 +22,11 @@ function ShowPortfolio($pmode)
         $inv_tot = 0;
         $val_tot = 0;
         $pl_tot = 0;
+        
+        $tr_class="";
         while($row = $result->fetch_assoc()) 
         {
+        $iccode=$row["icCode"];    
         $tax=0;
         $netpl =0;    
         $cmp_date = $row["uDate"];
@@ -34,8 +37,8 @@ function ShowPortfolio($pmode)
         {
             $pl = ($row["uPrice"]-$row["bPrice"]) * $row["Qty"]; 
             $plp =  ($pl / ($row["bPrice"]  * $row["Qty"])) * 100 ;
-            if ($pl <0) {$pl_color="red";}
-            if ($pl >0) {$pl_color="green";}            
+            if ($pl <0) {$pl_color="red";$tr_class="table-danger";}
+            if ($pl >=0) {$pl_color="green";$tr_class="table-success";}            
             $pl_tot = $pl_tot + $pl;
         }
 
@@ -54,8 +57,7 @@ function ShowPortfolio($pmode)
             $pl_tot = $pl_tot + $pl;
         }
 
-        
-
+        //echo "<tr class='". $tr_class . "'>";
         echo "<tr>";
         echo "  <td>". $row["stName"]. "</td>";
         echo "  <td>". $row["sDate"]. "</td>";
@@ -84,6 +86,11 @@ function ShowPortfolio($pmode)
             echo "  <td align='right'>". number_format($row["uPrice"],2). "</td>";
         }
         echo "</tr>";
+        //$tr = sprintf("<tr id='%s'><td colspan=11>%s</td></tr>",$iccode,$iccode);
+        if ($pmode=="O")
+        {
+            echo "<tr><td colspan=11>";
+            echo "</td></tr>";
         }
     } 
     else 
@@ -95,12 +102,15 @@ function ShowPortfolio($pmode)
     if ($pmode=="O")
     {
         $plp_tot=($pl_tot/$inv_tot) * 100;
+
+        if ($pl_tot <0) {$pl_color="red";}
+        if ($pl_tot >=0) {$pl_color="green";}
         echo "<tr>";
         echo "<td></td><td></td><td></td><td></td><td></td><td></td>";
         echo "<td align='right'>" . number_format($inv_tot,2)   . "</td>";
         echo "<td align='right'>" . number_format($val_tot,2)   . "</td>";
-        echo "<td align='right'>". number_format($pl_tot,2)   ."</td>";      
-        echo "<td align='right'>". number_format($plp_tot,2)   ."%</td>";
+        echo "<td align='right' style='color: " .$pl_color. "'>". number_format($pl_tot,2)   ."</td>";      
+        echo "<td align='right' style='color: " .$pl_color. "'>". number_format($plp_tot,2)   ."%</td>";
         echo "<td></td>";
         echo "<tr>";
     
@@ -146,6 +156,45 @@ function ShowClosedPosition()
     }
     printTable("end","");
 }
+
+
+function showPortfolioNewsAPI($newskey)
+{
+    $pg_conn=$GLOBALS['conn'];
+	$sql=sprintf("SELECT * FROM tblnewsapi where newskey='%s'",$newskey);
+	$result = $pg_conn->query($sql);
+	printTable("start","");
+	//$h1 = "nsecode,name,title,desc,link";
+	$h1 = "'',nsecode,title";
+	printTable("h-raw",$h1);
+
+	if ($result->num_rows > 0) 
+	{
+	// output data of each row
+	while($row = $result->fetch_assoc()) 
+	{
+
+		$l = "<a href='%s' target='_blank'>Click Here</a>";
+		$l1 = sprintf($l, $row["url"]);
+        $uimage=$row["urlimage"];
+        echo "<tr>";
+        echo sprintf("<td><img src='%s'></img></td>",$uimage);
+		echo "  <td>". $row["urlimage"]. "</td>";
+		//echo "  <td>". $row["newsMedia"]. "</td>";
+		echo "  <td>". $row["title"]. "<hr>".$row["newsDesc"].$l1. "</td>";
+
+		
+		
+		echo "</tr>      ";
+	}
+	} 
+	else 
+	{
+	//echo "0 results";
+	}
+	#printTable("end","");
+}
+
 function showPortfolioNews()
 {
     $pg_conn=$GLOBALS['conn'];
@@ -155,7 +204,6 @@ function showPortfolioNews()
 	//$h1 = "nsecode,name,title,desc,link";
 	$h1 = "nsecode,title";
 	printTable("h-raw",$h1);
-
 
 	if ($result->num_rows > 0) 
 	{

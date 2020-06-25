@@ -48,9 +48,9 @@ if __name__ == "__main__":
 
     hh=tm.strftime("%H")
     d3=tm.strftime("%a")
-    #checkRunGoogData(tm,int(hh),d3)
-    #checkRuniChartData(tm,int(hh),d3)
 
+    checkRunGoogData(tm,int(hh),d3)
+    checkRuniChartData(tm,int(hh),d3)
     checkRunAPINews(tm,int(hh),d3)
 
 

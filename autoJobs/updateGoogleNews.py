@@ -47,7 +47,6 @@ for r in res:
     print(st)
     resn = getNews(st)
     
-    
     for news1 in resn:
         con1 = mydb.cursor(prepared=True)    
         print(news1)
@@ -73,6 +72,7 @@ for r in res:
                 print("error in below sql",(ns,nm,nt,))
                 print(sql)  
                 break  
+
         dt = news1["date"]
         ds = news1["desc"]
         lk = news1["link"]

@@ -7,11 +7,25 @@ from datetime import datetime
 from newsapi import NewsApiClient
 import pickle
 import pystock_conf as pyConf
+import json
 
     
 def getSaveNews(newskey,newstopic):
     newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
     top_headlines = newsapi.get_everything(q=newstopic, language='en')
+
+    s=json.dumps(top_headlines)
+    top_headlines=json.loads(s)
+
+    #top_headlines = unicodeToHTMLEntities(str(top_headlines))        
+    
+    #print(u'top_headlines)
+    #if "DABUR" in newskey:
+    f = open("news.txt","w+")
+    #print(s)
+    f.write(s)
+    f.close()
+
     for news in top_headlines["articles"]:
         source = news["source"]["name"]
         author = news["author"]
@@ -32,7 +46,8 @@ def getSaveNews(newskey,newstopic):
         try:
             con.execute(sql,(newskey,title,author,source,content,url,urlimage,pubdate,desc))
             mydb.commit()
-            print("Record Inserted Successfull" , newskey,title)
+            #print("Record Inserted Successfull" , newskey,title)
+            print("Record Inserted Successfull" , newskey)
         except Exception as e:
             #print(type(e))
             if str(e).index("Duplicate"):
