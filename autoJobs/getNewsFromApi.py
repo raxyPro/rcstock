@@ -9,7 +9,8 @@ import pickle
 import pystock_conf as pyConf
 import json
 
-    
+
+
 def getSaveNews(newskey,newstopic):
     newsapi = NewsApiClient(api_key='0afae0885b534615b93942744eddcf89')
     top_headlines = newsapi.get_everything(q=newstopic, language='en')

@@ -16,7 +16,27 @@
 	  table {font-family: "verdana",sans-serif;font-size: 14px;}
     h1 {background-color: #004e79;color: white;font-family: "AcuminPro-Regular",sans-serif;font-size: 24px;}
     h2 {background-color: #A6A1A0;color: white;font-family: "AcuminPro-Regular",sans-serif;font-size: 18px;}
+    .tbl_news{
+      width: 80%;
+    }
 	</style>
+  <script>
+  function addrow(pos, stk)
+  {
+    //alert("i am going to addrow");
+    //alert(pos++)
+    tbl=document.getElementById("pfopen");
+    var row = tbl.insertRow(pos);
+    // Insert new cells (<td> elements) at the 1st and 2nd position of the "new" <tr> element:
+    var cell1 = row.insertCell(0);
+    cell1.setAttribute("colspan",11);
+    
+     // Add some text to the new cells:
+    cell1.innerHTML = "news for " + stk;
+    
+
+  }
+  </script>
   </head>
   <body>
 
@@ -44,7 +64,7 @@
   
   <!-- Main jumbotron for a primary marketing message or call to action -->
     
-  <table class= "table table-bordered table-sm">
+  <table id="pfopen" class= "table table-bordered table-sm">
   <h2> Portfolio - Open Position</h2>
 	<?php ShowPortfolio("O"); ?>
   </table>
