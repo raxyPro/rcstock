@@ -10,6 +10,7 @@
 
     <!-- Bootstrap core CSS -->
 	  <link rel="stylesheet" href="/p/bs-lib/css/bootstrap.min.css" >
+    
     </style>
     <!-- Custom styles for this template -->
     <style>
@@ -20,23 +21,21 @@
       width: 80%;
     }
 	</style>
-  <script>
-  function addrow(pos, stk)
+
+<script>
+  function shownews(stk)
   {
     //alert("i am going to addrow");
     //alert(pos++)
-    tbl=document.getElementById("pfopen");
-    var row = tbl.insertRow(pos);
-    // Insert new cells (<td> elements) at the 1st and 2nd position of the "new" <tr> element:
-    var cell1 = row.insertCell(0);
-    cell1.setAttribute("colspan",11);
-    
-     // Add some text to the new cells:
-    cell1.innerHTML = "news for " + stk;
-    
+    d=document.getElementById("div_news");
+    d.innerHTML="<h2> News for " + stk + " </h>";
+    h = "stockDashBoard.php?newscode="+stk;
+    window.location.href=h;
+    //alert(h);
 
   }
   </script>
+    
   </head>
   <body>
 
@@ -69,6 +68,20 @@
 	<?php ShowPortfolio("O"); ?>
   </table>
   
+  <div id=div_news>
+  <?php
+       $n = isset($_GET['newscode']) ? (string)$_GET['newscode'] : 'nostock';
+       if ($n<>'nostock')
+       {
+          $n=$_GET["newscode"];
+          echo sprintf("<h2> News - %s </h2>",$n);
+          echo "<table class= 'table tbl_news table-bordered table-sm'>";
+          showPortfolioNewsAPI("STOCK:".$n);
+          echo "</table>";
+       }
+  ?>
+  </div>
+
 	<h2> Portfolio - Closed Position</h2>
   <table class= "table table-bordered table-sm">
 	<?php ShowPortfolio("C"); ?>

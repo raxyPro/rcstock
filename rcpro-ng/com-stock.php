@@ -10,7 +10,7 @@ function ShowPortfolio($pmode)
     if ($pmode=="C") 
     { 
         $h1 = "Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,TAX,NET-PL,PLP,CMP Date,CMP ";
-        $sql="SELECT * FROM tblportfolio where ac='Nilesh' and qsettle<>0";
+        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='Nilesh' and qsettle<>0";
     }    
     $result = $pg_conn->query($sql);
     #printTable("start","");
@@ -72,7 +72,7 @@ function ShowPortfolio($pmode)
                 echo "  <td align='right'>". number_format($row["valAmt"],2). "</td>";
                 echo "  <td align='right' style='color: ".$pl_color."'>". number_format($pl,2). "</td>";
                 echo "  <td align='right' style='color: ".$pl_color."'>". number_format($plp,2). "%</td>";
-                echo sprintf("  <td><button onclick=addrow(%d,'%s')>News</button></td>",$tr_ctr,$nse);
+                echo sprintf("  <td><button onclick=shownews('%s')>News</button></td>",$nse);
                 $tr_ctr = $tr_ctr + 1;
             }
             if ($pmode=="C")
@@ -171,7 +171,7 @@ function showPortfolioNewsAPI($newskey)
     $sql=sprintf("SELECT * FROM tblnewsapi where newskey='%s' order by pubdate desc limit 5",$newskey);
     //print($sql);
 	$result = $pg_conn->query($sql);
-	echo "<table class='tbl_news'>";
+	//echo "<table class='tbl_news'>";
 	//$h1 = "nsecode,name,title,desc,link";
 	$h1 = "News,Date";
 	printTable("h-raw",$h1);
@@ -179,25 +179,25 @@ function showPortfolioNewsAPI($newskey)
 	if ($result->num_rows > 0) 
 	{
 	// output data of each row
-	while($row = $result->fetch_assoc()) 
-	{
+        while($row = $result->fetch_assoc()) 
+        {
 
-		$l = "<a href='%s' target='_blank'>Click Here</a>";
-		$l1 = sprintf($l, $row["url"]);
-        $uimage=$row["urlimage"];
-        echo "<tr>";
-        //echo sprintf("<td><img src='%s' height=50px width=50px></img></td>",$uimage);
-		//echo "  <td>". $row["newsMedia"]. "</td>";
-		echo "  <td>". $row["ndesc"].$l1. "</td>";
-        echo "  <td>". $row["pubdate"]. "</td>";
-		echo "</tr>      ";
-	}
+            $l = "<a href='%s' target='_blank'>Click Here</a>";
+            $l1 = sprintf($l, $row["url"]);
+            $uimage=$row["urlimage"];
+            echo "<tr>";
+            //echo sprintf("<td><img src='%s' height=50px width=50px></img></td>",$uimage);
+            //echo "  <td>". $row["newsMedia"]. "</td>";
+            echo "  <td>". $row["ndesc"].$l1. "</td>";
+            echo "  <td>". $row["pubdate"]. "</td>";
+            echo "</tr>      ";
+        }
 	} 
 	else 
 	{
 	//echo "0 results";
 	}
-	printTable("end","");
+	//printTable("end","");
 }
 
 function showPortfolioNews()
@@ -223,9 +223,6 @@ function showPortfolioNews()
 		echo "  <td>". $row["nseCode"]. "</td>";
 		//echo "  <td>". $row["newsMedia"]. "</td>";
 		echo "  <td>". $row["newsTitle"]. "<hr>".$row["newsDesc"].$l1. "</td>";
-
-		
-		
 		echo "</tr>      ";
 	}
 	} 
