@@ -65,6 +65,13 @@ if __name__ == "__main__":
                 print("Getting news " , news_ctr)
                 news_det_ctr += 1
             else:
+                if l.lstrip().startswith("<a href="):
+                    l = l.lstrip()
+                    i = l.find("https")
+                    j = l.find("&amp;sa=U")
+                    print(i,j)
+                    url  = l[i:j]
+                    print("URL:",url)
                 if isLineText(l) == True:
                     if news_det_ctr == 1: 
                         title = l
