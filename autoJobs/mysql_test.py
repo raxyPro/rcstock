@@ -18,20 +18,10 @@ from datetime import datetime
 from decimal import Decimal
 
 
-if __name__  == "__main__":
-    googlenews = GoogleNews()
-    googlenews = GoogleNews(lang='en')
-    googlenews.setlang('en')
-    googlenews = GoogleNews(period='d')
-    #googlenews = GoogleNews(start='02/01/2020',end='02/28/2020')
-    googlenews.search("Reliance Industries")
-    res=googlenews.result()
-    #print(res)
-    for news1 in res:
-        i = news1["title"].find("Reliance") 
-        #print(news1["title"])
-        if i >=0:  print(news1["title"])
-            
+
+
+
+
 
 if __name__  == "__main1__":
     ns="RELIANCE1"

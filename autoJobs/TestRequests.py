@@ -18,8 +18,6 @@ def getQuote(sym):
     'Accept-Encoding': 'gzip, deflate, br', \
     'Accept-Language': 'en-US,en;q=0.9,und;q=0.8'}
 
-
-
     #u="https://www.rediff.com"
     #u = "https://www.nseindia.com/get-quotes/equity?symbol=ACC"
     #u = "https://www1.nseindia.com/live_market/dynaContent/live_watch/get_quote/GetQuote.jsp?symbol=ACC&illiquid=0&smeFlag=0&itpFlag=0"
