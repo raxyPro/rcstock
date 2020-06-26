@@ -9,29 +9,10 @@ tree = html.fromstring(page.content)
 
 def isLineText(l):
     ret = True
-    if l.lstrip().startswith("<") == True:
-        ret = False
-    if l.lstrip().startswith("function") == True:
-        ret = False
-    if l.lstrip().startswith("var") == True:
-        ret = False
-    if l.lstrip().startswith("(function") == True:
-        ret = False
-    if l.lstrip().startswith(".") == True:
-        ret = False
-    if l.lstrip().startswith("All news") == True:
-        ret = False
-    if l.lstrip().startswith("Next") == True:
-        ret = False
-    if l.lstrip().startswith("Sign in") == True:
-        ret = False
-    if l.lstrip().startswith("Settings") == True:
-        ret = False
-    if l.lstrip().startswith("Privacy") == True:
-        ret = False
-    if l.lstrip().startswith("Terms") == True:
-        ret = False
-
+    except_list=["<","function","var","(function","All news","Next","Sign in","Settings","Privacy","Terms","d.getAttribute","g.response"]
+    for el in except_list:
+        if l.lstrip().startswith(el) == True:
+            ret = False
     return ret
 
 def most_frequent(List): 
@@ -94,10 +75,11 @@ if __name__ == "__main__":
                     if news_det_ctr == 3: 
                         time1 = l
                         print("Time:",l)
-                    if news_det_ctr == 4: 
+                    if news_det_ctr == 5: 
                         desc1 = l
                         print("Desc:",l)
-
+                    if news_det_ctr > 5:
+                        start_proc = False
                     news_det_ctr += 1
                     
 
