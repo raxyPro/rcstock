@@ -59,6 +59,9 @@
 
     <!--  -->
 
+
+    <?php $q = isset($_POST['qry']) ? (string)$_POST['qry'] : 'no'; ?>
+
     <div class="container-fluid pt-3">
         <span>
             <h1>Database query</h1>
@@ -69,10 +72,12 @@
     </div>
     <br>
     <div class="container-fluid">
-    <form name=frmdb method=POST actino=db.php">
+    <form name=frmdb method=POST action="db.php">
     <div class="form-group">
     <label for="query"><h2>Enter Query:</h2></label>
-    <textarea class="form-control" rows="2" id="qry"></textarea>
+    <textarea class="form-control" rows="2" name="qry">
+    <?php echo $q ?>
+    </textarea>
     <br>
     <button type="submit" name="btndb" class="btn btn-primary">Submit</button>
     </div>        
@@ -83,9 +88,61 @@
         <!-- Main jumbotron for a primary marketing message or call to action -->
         <?php
 
-        if ($_POST["btndb"])
+        if ($q<>'no')
         {
-            echo ($_POST["qry"]);
+            echo ($q);
+            $q_r=explode(" ",$q);
+            $GOOD_QUERY=TRUE;
+            foreach ($q_r as $q1)
+            { 
+                if (strtoupper($q1)=="UPDATE")
+                {
+                    echo "wrong query update found";
+                    $GOOD_QUERY=FALSE;
+                }
+                if (strtoupper($q1)=="DELETE")
+                {
+                    echo "wrong query DELETE found";
+                    $GOOD_QUERY=FALSE;
+                }                
+                if (strtoupper($q1)=="TRUNCATE")
+                {
+                    echo "wrong query TRUNCATE found";
+                    $GOOD_QUERY=FALSE;
+                }                
+            //code to be executed; 
+            } 
+            if ($GOOD_QUERY)
+            {
+                echo "<br>Proceesing Query";
+                //get results from database
+                $result = mysqli_query($pg_conn,$q);
+                $all_property = array();  //declare an array for saving property
+                    
+                //showing property
+                echo '<table class="data-table table">
+                        <tr class="data-heading">';  //initialize table tag
+                while ($property = mysqli_fetch_field($result)) {
+                    echo '<td>' . $property->name . '</td>';  //get field name for header
+                    array_push($all_property, $property->name);  //save those to array
+                }
+                echo '</tr>'; //end tr tag
+
+                //showing all data
+                while ($row = mysqli_fetch_array($result)) {
+                    echo "<tr>";
+                    foreach ($all_property as $item) {
+                        echo '<td>' . $row[$item] . '</td>'; //get items using property value
+                    }
+                    echo '</tr>';
+                }
+                echo "</table>";
+
+            }
+        }
+        else
+        {
+            echo "no query was given";
         }
         ?>
 
