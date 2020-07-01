@@ -4,9 +4,15 @@ import requests
 from bs4 import BeautifulSoup
 import pandas as pd
 
-page = requests.get('http://localhost/p/rcpro.in/autoJobs/news1.htm')
-tree = html.fromstring(page.content)
 
+
+def calcNewsDate(l):
+    l = l.strip()
+    if "ago" in l:
+        a = l.split(" ")
+    else:
+        print(l)
+        return l
 def isLineText(l):
     ret = True
     except_list=["<","function","var","(function","All news","Next","Sign in","Settings","Privacy","Terms","d.getAttribute","g.response"]
@@ -33,9 +39,14 @@ def most_frequent(List):
     print(d_c)
     print(root)            
     
-if __name__ == "__main__":    
-    root = html.parse("http://localhost/p/rcpro.in/autoJobs/news1.htm").getroot()
+def parseNewsLX():
+    #page = requests.get('http://localhost/p/rcpro.in/autoJobs/news1.htm')
+    #tree = html.fromstring(page.content)
+    root = html.parse("news1.htm").getroot()
     new_releases = root.xpath('//div')
+
+    most_frequent(new_releases)
+
     l = []
     d_c = ""
     for child in new_releases:
@@ -54,6 +65,8 @@ if __name__ == "__main__":
     start_proc = False
     news_ctr = 0
     news_det_ctr = 0 
+    resn =[]
+    news_d ={}
     for l in ln: 
         if d_c in l:
             start_proc = True
@@ -69,28 +82,41 @@ if __name__ == "__main__":
                     l = l.lstrip()
                     i = l.find("https")
                     j = l.find("&amp;sa=U")
-                    print(i,j)
+                    #print(i,j)
                     url  = l[i:j]
-                    print("URL:",url)
+                    #print("URL:",url)
                 if isLineText(l) == True:
                     if news_det_ctr == 1: 
                         title = l
                         print("Title:",l)
                     if news_det_ctr == 2: 
                         Source = l
-                        print("Source:",l)
+                        #print("Source:",l)
                     if news_det_ctr == 3: 
                         time1 = l
+                        time1 = calcNewsDate(l)
                         print("Time:",l)
                     if news_det_ctr == 5: 
                         desc1 = l
-                        print("Desc:",l)
-                    if news_det_ctr > 5:
+                        #print("Desc:",l)
+                    if news_det_ctr >= 5:
                         start_proc = False
+                        news_d ={}
+                        news_d["title"] = title
+                        news_d["media"] = Source
+                        news_d["date"] = time1
+                        news_d["link"] = url
+                        news_d["desc"] = url
+                        news_d["img"] = ""
+                        resn.append (news_d)
+                        #print(news_d)
+                        #{'title': 'HDFC Bank may raise up to Rs13,000 crore via QIP, ADRs', 'media': 'Livemint', 'date': 'منذ 9 ساعة', 'desc': 'MUMBAI: Private sector lender HDFC Bank is planning to raise Rs. 10,000 - 13,000 crore via share sales in India and issuance of American Depository Receipts\xa0...', 'link': 'https://www.livemint.com/news/india/hdfc-bank-may-raise-up-to-rs13-000-crore-via-qip-adrs-11593328796359.html', 'img': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5I7F7PvgVpvmAhjqn1P-lYOBbaLAgn2dndkPNP9bIhGe6YAxidVbpY2npZYynd7rCpnykQwU&s'}
                     news_det_ctr += 1
-                    
+    return resn;                
 
-
+if __name__ == "__main__":    
+    resn =parseNewsLX() 
+    #print(resn)
 
 if __name__ == "__main1__":    
     root = html.parse("http://localhost/p/rcpro.in/autoJobs/news1.htm").getroot()
@@ -158,8 +184,6 @@ if __name__ == "__main1__":
 if __name__ == "__main1__":
     #element = root.get_element_by_tagname("div")
     print (html.tostring(element))
-
-
     for t in tree:
         print(t)
     #print(tree.toString())

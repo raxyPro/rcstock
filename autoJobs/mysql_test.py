@@ -18,11 +18,6 @@ from datetime import datetime
 from decimal import Decimal
 
 
-
-
-
-
-
 if __name__  == "__main1__":
     ns="RELIANCE1"
     sql = f"select nsecode,o_p,data_dt from stockdata where nsecode='{ns}'"

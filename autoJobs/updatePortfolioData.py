@@ -1,3 +1,6 @@
+#update latest portfolio quote from stockdata table
+#the value from stock data gets from updateQuoteFromGoogle
+
 import mysql.connector
 import csv
 from datetime import datetime

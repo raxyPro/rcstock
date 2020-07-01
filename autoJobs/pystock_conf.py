@@ -2,7 +2,7 @@ import mysql.connector
 import os
 def getMSCon():
     if (os.name=="nt"):
-        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\pyStock\\pystock.config","r")
+        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\pystock.config","r")
     else:
         f = open("pystock.config","r")
     l = f.readline()
@@ -14,6 +14,13 @@ def getMSCon():
     #print(h,u,p,d)
     con=mysql.connector.connect(  host=h,  user=u,  password=p,  database = d)
     return con
+
+def getDataPath():
+    if (os.name=="nt"):
+        return "C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\\datafiles"
+    else:
+        return "/usr/home/data"
+
 
 if __name__  == "__main__":
     con = getMSCon()

@@ -1,3 +1,4 @@
+#get teh news from API - does not work as impressive as direct search
 #reference - https://www.programcreek.com/python/example/103280/brotli.decompress
 import brotli
 import requests
