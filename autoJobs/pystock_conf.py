@@ -17,9 +17,9 @@ def getMSCon():
 
 def getDataPath():
     if (os.name=="nt"):
-        return "C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\\datafiles"
+        return "C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\\datafiles//"
     else:
-        return "/usr/home/data"
+        return "//home//rcprhkdi//datafiles//"
 
 
 if __name__  == "__main__":

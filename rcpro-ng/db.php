@@ -60,7 +60,25 @@
     <!--  -->
 
 
-    <?php $q = isset($_POST['qry']) ? (string)$_POST['qry'] : 'no'; ?>
+    <?php 
+    $q="";
+    if (isset($_POST['btnseldb'])) 
+    {
+        $q = isset($_POST['selquery']) ? (string)$_POST['selquery'] : 'no'; 
+        $q = ltrim(rtrim($q));
+        echo "select button was pressed". $q;
+
+    }
+
+    if (isset($_POST['btndb'])) 
+    {
+        //echo "form submit button was pressed";
+        $q = isset($_POST['qry']) ? (string)$_POST['qry'] : 'no'; 
+        $q = ltrim(rtrim($q));
+    }
+
+
+    ?>
 
     <div class="container-fluid pt-3">
         <span>
@@ -73,11 +91,39 @@
     <br>
     <div class="container-fluid">
     <form name=frmdb method=POST action="db.php">
+
     <div class="form-group">
-    <label for="query"><h2>Enter Query:</h2></label>
-    <textarea class="form-control" rows="2" name="qry">
-    <?php echo $q ?>
-    </textarea>
+    <button name="btnint" class="btn btn-success" onclick="window.location.href=db.php" >Reload Page</button> 
+    <br>   
+    <select name="selquery" id="selquery">
+    <?php
+        $sql = "select * from logquery order by id desc";
+        $result = mysqli_query($pg_conn,$sql);
+        while ($row = mysqli_fetch_array($result)) {
+            echo "<option>";
+            echo $row["qry"];
+            echo "</option>";
+        }
+
+    ?>
+    </select>
+    
+    <script>
+        function copyQuery()
+        {
+            //document.getElementsByName('qry').innertext = "test";
+            document.getElementById("qry").value = document.getElementById("selquery").value;
+            //alert(document.getElementById("qry").value);
+            return false;
+        }
+    </script>
+
+
+    <button type="submit" name="btnseldb" class="btn btn-primary">Select</button>
+    <button name="btncopy"  class="btn btn-danger" onclick="return copyQuery()">Copy</button>
+    
+    <p><h2>Enter Query:</h2></p>
+    <textarea class="form-control" rows="2" name="qry" id="qry"><?php echo $q ?></textarea>
     <br>
     <button type="submit" name="btndb" class="btn btn-primary">Submit</button>
     </div>        
@@ -88,9 +134,9 @@
         <!-- Main jumbotron for a primary marketing message or call to action -->
         <?php
 
-        if ($q<>'no')
+        if ($q<>'')
         {
-            echo ($q);
+            //echo ($q);
             $q_r=explode(" ",$q);
             $GOOD_QUERY=TRUE;
             foreach ($q_r as $q1)
@@ -116,7 +162,29 @@
             {
                 echo "<br>Proceesing Query";
                 //get results from database
-                $result = mysqli_query($pg_conn,$q);
+
+                try 
+                {
+                    $result = mysqli_query($pg_conn,$q);
+                } 
+                catch (Exception $e) 
+                {
+                    echo 'Caught exception: ',  $e->getMessage(), "\n";
+                    exit();
+                }
+                if ($result)
+                {
+                    //echo "this query has result";
+                    $stmt = $pg_conn->prepare("INSERT INTO logquery (qry,dt) VALUES (?,?)");
+                    $d=date("Y-m-d h:m");
+                    $stmt->bind_param("ss", $q,$d);
+                    $stmt->execute();
+                }
+                else
+                {
+                    echo "this query does not have result";
+                    exit();
+                }
                 $all_property = array();  //declare an array for saving property
                     
                 //showing property

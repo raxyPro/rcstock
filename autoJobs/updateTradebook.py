@@ -4,28 +4,15 @@ from datetime import datetime
 import pystock_conf as PYC
 
 
-def OpenDB():
-  mydb = mysql.connector.connect(  host="localhost",  user="rax",  password="512",  database = "rcpro")
-  #print(mydb)
-  #mycursor = mydb.cursor()
-  #mycursor.execute("SHOW TABLES")
-  #for x in mycursor:  print(x)
-  return mydb
-
-def FetchTask(mydb):
-  c = mydb.cursor()
-  c.execute("select * from task")
-  res = c.fetchall()
-  for r in res:  print(r);print("hi")
 
 # ---------- Start Main Function
 def doMainProcess():
-  mydb = OpenDB()
-  #FetchTask(mydb)
+  mydb = PYC.getMSCon()
+  c = mydb.cursor()  #FetchTask(mydb)
   #--open the trade book CSV
 
-  trd_file = PYC.getDataPath() + "\\6500002976_tradeBook.csv"
-  
+  trd_file = PYC.getDataPath() + "6500002976_tradeBook.csv"
+
   f = open(trd_file,"r")
 
   #r = f.readlines()
@@ -54,7 +41,7 @@ def doMainProcess():
     ldt = datetime.today().strftime('%Y-%m-%d')
     str = f" Date is {dt} and Stock is {ic}"
     #print(str)
-    sql = f"select id,ic_code,brk,oref from tblTradeBook where oRef='{rf}'"
+    sql = f"select id,ic_code,brk,oref from tbltradebook where oRef='{rf}'"
     c.execute(sql)
     res=c.fetchall()
     if (len(res)>0):
