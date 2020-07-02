@@ -51,7 +51,7 @@ function ShowPortfolio($pmode)
                 if ($pl >0) 
                 {
                     $pl_color="green";
-                    $tax = $pl * .1770;
+                    $tax = $pl * .1794;
                     $netpl = $pl - $tax;
                 }
                 $plp =  ($netpl / ($row["bPrice"]  * $row["Qty"])) * 100 ;

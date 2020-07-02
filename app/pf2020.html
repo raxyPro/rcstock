@@ -1,0 +1,83 @@
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+    <title>Stock Watchlist Management</title>
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <link rel="stylesheet" href="app.css">
+    </style>
+    <!-- Custom styles for this template -->
+</head>
+
+<body>
+
+    <div id="error" class="container bg-error"></div>
+
+    <div class="container">
+        <!-- main body-->
+        <div class="row">
+            <!-- left side of information -->
+
+            <div class="col-sm-8">
+                <h1>Stock Portfolio Management</h1>
+                <h6 id="jsCurDate"></h6>
+                <h2> Portfolio - Open Position</h2>
+                <select>
+                    <option>Quick Summary</option>
+                    <option>Price</option>
+                    <option>Detailed</option>
+                </select>
+                <button id="btnselview">Go</button>
+                <h2> Portfolio - Closed Position</h2>
+            </div>
+
+            <div class="col-sm-4">
+
+                <h4>chat</h4>
+                <textarea>Your Chats</textarea><br>
+                Type News Message
+                <input type="text" id="txtchat"/>
+                <h4>Portfolio Information </h4>
+                <p>Start Date :  01-Jun-20</p>
+            </div>
+        </div>
+    </div>
+
+
+    <footer class="container">
+        <p>&copy; rcPro.in 2017-2020</p>
+    </footer>
+
+            <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+                integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+                crossorigin="anonymous"></script>
+            <script>window.jQuery || document.write('<script src="/docs/4.5/assets/js/vendor/jquery.slim.min.js"><\/script>')</script>
+            <script src="/docs/4.5/dist/js/bootstrap.bundle.min.js"
+                integrity="sha384-1CmrxMRARb6aLqgBO7yyAxTOQE2AKb9GfXnEo760AUcUmFx3ibVJJAzGytlQcNXd"
+                crossorigin="anonymous"></script>
+
+        <script>
+            try {
+                d = Date();
+                //alert(d);
+                //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+                document.getElementById("jsCurDate").innerHTML = d;
+                //document.write(d);
+
+            }
+            catch (err) {
+                document.getElementById("error").innerHTML =
+                    err.name + "<br>" + err.message;
+            }
+        </script>
+
+</body>
+
+</html>
