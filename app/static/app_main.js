@@ -1,18 +1,21 @@
+alert("hi");
+function fetchMission(mCode) 
+{
+    alert(mcode);
+    url = "/rc?code={mCode}";
+    //url="http://127.0.0.1:5000/pfng"
+    js = Get(url);
+    //alert(js);
+    document.getElementById("txtjson").innerHTML = js;
+    //alert(obj);
+}
+
 function Get(yourUrl)
  {
      var Httpreq = new XMLHttpRequest(); // a new request
      Httpreq.open("GET",yourUrl,false);
      Httpreq.send(null);
      return Httpreq.responseText;          
- }
- function fetchMission(mCode)
- {
-     url = "/rc?code={mCode}";
-     //url="http://127.0.0.1:5000/pfng"
-     js = Get(url);
-     //alert(js);
-     document.getElementById("txtjson").innerHTML = js;
-     //alert(obj);
  }
  function parseJson()
  {
