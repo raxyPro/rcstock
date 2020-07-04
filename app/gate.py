@@ -1,4 +1,4 @@
-import srvpf as STP
+import srv_pf as sp
 from flask import Flask
 from flask import render_template
 
@@ -7,14 +7,18 @@ app = Flask(__name__)
 @app.route('/')
 def index():
    #return "Hello World - Actually this file is being called "
+   return render_template("rc.html")
+
+
+@app.route('/ng')
+def ng():
+   #return "Hello World - Actually this file is being called "
    return render_template("pf2020.html")
-
-
 
 
 @app.route('/pfng')
 def show_pf():
-   j_pf = STP.getPortfolio() #this returns all the portfolio value
+   j_pf = sp.getPortfolio() #this returns all the portfolio value
    #return "This will return the portfolio data for nilesh"
    return f"{j_pf}"
 

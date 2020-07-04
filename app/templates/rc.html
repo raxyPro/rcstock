@@ -1,0 +1,118 @@
+<!-- RC Main File-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+    <title>Rampal Chauhan - Goals and Tasks</title>
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/js/bootstrap.min.js">
+    <!-- Project CSS and JS -->
+    <link rel="stylesheet" href="app.css">
+    <script src="app_main.js"></script>
+
+    <!-- Custom styles for this template -->
+</head>
+
+<body onload="fetchMission('fab2india')">
+
+    <div id="error" class="container bg-error"></div>
+
+    
+        <!-- main body-->
+        
+        <div class="container p-3 my-3 bg-dark text-white">
+
+            <h1>Goals Management</h1>
+            <h6 id="jsCurDate">
+                <!--details will be populated by javascript-->
+            </h6>
+        </div>
+
+
+        <nav class="container navbar navbar-expand-sm bg-info navbar-dark">
+            <a class="navbar-brand" href="#">Menu</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="collapsibleNavbar">
+              <ul class="navbar-nav">
+                <li class="nav-item">
+                  <a class="nav-link disabled" href="#">Home</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link disabled" href="#">Contacts</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link disabled" href="#">Important Links</a>
+                </li>    
+              </ul>
+            </div>  
+          </nav>
+
+          <div class="container">      
+
+        <div class="row">
+            <!-- left side of information -->
+
+            <div class="col-sm-8 " >
+                <div style="height:95%" class="my-3 p-3 bg-primary text-white border">
+                <button id="btngetpf" onclick="fetchMission('fab2india')">load Mission</button>
+                <h2> Portfolio - Open Position</h2>
+                <select>
+                    <option>Quick Summary</option>
+                    <option>Price</option>
+                    <option>Detailed</option>
+                </select>
+                <textarea id="txtjson" rows=10 cols=90></textarea>
+                <button id="btnparse" onclick="parseJson()">Parse</button>
+                <button id="btnselview">Go</button>
+                <div id=divPFData></div>
+                <h2> Portfolio - Closed Position</h2>
+            </div>
+            </div>
+
+            <div class="col-sm-4" >
+                <div style="margin-left:2; height:95%" class="bg-secondary   my-3 p-3 border">
+                <h4>chat</h4>
+                <textarea>Your Chats</textarea><br>
+                Type News Message
+                <input type="text" id="txtchat" />
+                <h4>Portfolio Information </h4>
+                <p>Start Date : 01-Jun-20</p>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="container bg-dark text-center text-white" style="margin-bottom:0">
+        <p>&copy; rcPro.in 2017-2020</p>
+      </div>
+
+
+    <script>
+        try {
+            d = Date();
+            //alert(d);
+            //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+            document.getElementById("jsCurDate").innerHTML = d;
+            //document.write(d);
+
+        }
+        catch (err) {
+            document.getElementById("error").innerHTML =
+                err.name + "<br>" + err.message;
+        }
+    </script>
+
+</body>
+
+</html>
