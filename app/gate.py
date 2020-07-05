@@ -33,13 +33,16 @@ def index():
 def ng():
    #return "Hello World - Actually this file is being called "
    if request.method == "GET":
+      pfview = request.args.get('pfview')
+      if pfview == "" or pfview is None:
+         pfview = "Quick"
       #return "hi - responding to get method"
       pass
    if request.method == "POST":
       task_t = request.form['content']
       return redirect("/")
 
-   (j_pf,h,d,t) = sp.getPortfolio('full')
+   (j_pf,h,d,t) = sp.getPortfolio(pfview)
    return render_template("ng.html",heads=h,cols = d, pfs = j_pf,p_t=t)
 
 

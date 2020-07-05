@@ -14,105 +14,11 @@
   <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
   <link rel="stylesheet" href="http://localhost/p/bs-lib/js/bootstrap.min.js">
 
-  <script>
-    //alert("hi");
-    function fetchMission(mCode) {
-      //alert(mCode);
-      url = "/rc?code={mCode}";
-      //url="http://127.0.0.1:5000/pfng"
-      js = Get(url);
-      ///parseJson(js)
-      parseJson2(js)
-      //alert(js);
-      //document.getElementById("error").innerHTML = js;
-      //alert(obj);
-    }
-    function Get(yourUrl) {
-      var Httpreq = new XMLHttpRequest(); // a new request
-      Httpreq.open("GET", yourUrl, false);
-      Httpreq.send(null);
-      return Httpreq.responseText;
-    }
-    function parseJson2(js) {
-      //js=document.getElementById("txtjson").innerHTML;
-      //js="{'id': 84, 'status': 'O', 'ac': 'Nilesh', 'icCode': 'ACC', 'stName': 'ACC', 'sDate': Date((2020, 6, 12), 'Qty': 20, 'bPrice': Decimal('1264.65'), 'uDate': Date((2020, 6, 23, 14, 26), 'visualDate': '2020-06-23 14:26:00', 'uPrice': Decimal('1296.85'), 'pl': 644.0, 'plp': 2.55, 'qSettle': 0, 'sPrice': Decimal('0.00'), 'BuyOrderRef': '20200612N900069910', 'SellOrderRef': '', 'remark': 0, 'invAmt': Decimal('25293.00'), 'valAmt': Decimal('25937.00')};"
-      //alert(js);
-      //js={stocks :[{'id': 84, 'status': 'O', 'ac': 'Nilesh', 'icCode': 'ACC', 'stName': 'ACC', 'sDate': Date(2020, 6, 12), 'Qty': 20, 'bPrice': Decimal('1264.65'), 'uDate': datetime(2020, 6, 23, 14, 26), 'visualDate': '2020-06-23 14:26:00', 'uPrice': Decimal('1296.85'), 'pl': 644.0, 'plp': 2.55, 'qSettle': 0, 'sPrice': Decimal('0.00'), 'BuyOrderRef': '20200612N900069910', 'SellOrderRef': '', 'remark': 0, 'invAmt': Decimal('25293.00'), 'valAmt': Decimal('25937.00')}]}
-      //js={'id': 84}
-      //alert(js.stocks[0].ac);
-      //js = {}
-      try {
-        var myObj = JSON.parse(js);
-        //alert(obj[0].ac);
-        txt = "";
-        for (x in myObj) 
-        {
-          txt += "<tr>"
-          txt += "<td>" + "fab2India" + "</td>";
-          txt += "<td>" + myObj[x]["tdesc"] + "</td>";
-          txt += "<td>" + myObj[x]["tdate"] + "</td>";
-          txt += "<td>" + myObj[x]["tremark"] + "</td>";
-          txt += "<td>" + myObj[x]["tstatus"] + "</td>";
-          txt += "</tr>";
-        }
-        document.getElementById("row_mission").innerHTML=txt;
-        //x=document.getElementById("row_mission").innerHTML;
-        //alert(x);
-
-
-        //document.getElementById("row_mission").innerHTML = "james bond";
-        //alert(obj);
-      }
-      catch (err) {
-        alert(err.message);
-      }
-    }
-
-    function parseJson(js) {
-      //js=document.getElementById("txtjson").innerHTML;
-      //js="{'id': 84, 'status': 'O', 'ac': 'Nilesh', 'icCode': 'ACC', 'stName': 'ACC', 'sDate': Date((2020, 6, 12), 'Qty': 20, 'bPrice': Decimal('1264.65'), 'uDate': Date((2020, 6, 23, 14, 26), 'visualDate': '2020-06-23 14:26:00', 'uPrice': Decimal('1296.85'), 'pl': 644.0, 'plp': 2.55, 'qSettle': 0, 'sPrice': Decimal('0.00'), 'BuyOrderRef': '20200612N900069910', 'SellOrderRef': '', 'remark': 0, 'invAmt': Decimal('25293.00'), 'valAmt': Decimal('25937.00')};"
-      //alert(js);
-      //js={stocks :[{'id': 84, 'status': 'O', 'ac': 'Nilesh', 'icCode': 'ACC', 'stName': 'ACC', 'sDate': Date(2020, 6, 12), 'Qty': 20, 'bPrice': Decimal('1264.65'), 'uDate': datetime(2020, 6, 23, 14, 26), 'visualDate': '2020-06-23 14:26:00', 'uPrice': Decimal('1296.85'), 'pl': 644.0, 'plp': 2.55, 'qSettle': 0, 'sPrice': Decimal('0.00'), 'BuyOrderRef': '20200612N900069910', 'SellOrderRef': '', 'remark': 0, 'invAmt': Decimal('25293.00'), 'valAmt': Decimal('25937.00')}]}
-      //js={'id': 84}
-      //alert(js.stocks[0].ac);
-      //js = {}
-      try {
-        var myObj = JSON.parse(js);
-        //alert(obj[0].ac);
-        txt = "";
-        txt += "<table border='1'>";
-        txt += "<tr>";
-        for (y in myObj[0]) {
-          //document.write(typeof(y))
-          txt += "<td>" + y + "</td>";
-          //alert(myObj[x][y]);
-        }
-        txt += "</tr>";
-        for (x in myObj) {
-          txt += "<tr>"
-          for (y in myObj[x]) {
-            txt += "<td>" + myObj[x][y] + "</td>";
-          }
-          txt += "</tr>";
-        }
-        txt += "</table>"
-        document.getElementById("error").innerHTML = txt;
-
-        //alert(obj);
-      }
-      catch (err) {
-        alert(err.message);
-      }
-    }
-
-  </script>
-
-  <!-- Project CSS and JS -->
+  
+  <!-- Project CSS and JS 
   <link rel="stylesheet" href="{{ url_for('static', filename = 'app1.css') }}">
-
+   -->
   <style>
-    
-
     .top_info {
       background-color: lightgrey;
       width: 100%;
@@ -125,6 +31,27 @@
 
 
   <!-- Custom styles for this template -->
+
+<script>
+    function callpfolio(t)
+    {
+        id=t.id;
+        id1 = id.replace("btn", "");
+        //alert(location.href);
+        
+        //alert(id1);
+
+        var base_url = window.location.origin;
+        var host = window.location.host;
+        var pathArray = window.location.pathname.split( '/' );
+        //u = base_url.concat(" ").concat(host).concat(" ").concat(pathArray);
+        location.href = base_url + "?pfview=" + id1;
+        //alert(u);
+
+    }   
+</script>
+
+
 </head>
 
 <body>
@@ -150,8 +77,8 @@
         {{ pfs}}
     </div>
   </div>
-
-  <nav class="container navbar navbar-expand-sm bg-info navbar-dark">
+  
+  <nav class="container navbar navbar-expand-sm bg-info navbar-dark" style="display:none">
     <a class="navbar-brand" href="#">Menu</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
       <span class="navbar-toggler-icon"></span>
@@ -170,22 +97,46 @@
       </ul>
     </div>
   </nav>
+   
 
   <!--Main Container Clas-->
   <div class="container">
     <div class="row">
-      <!-- left side of information -->
+      <!--Section Open Portofolio-->
+      
       <div class="col-sm-12">
         <div class="border mt-2 mb-2">
-         
+            <h4 class="bg-success text-white p-2">Portfolio - Open Positions</h4>
          <div style="margin-bottom:10px">
-             <button type="button" id="btnQuick"   class="btn btn-info"> Quick Info</button>
-             <button type="button" id="btnPrice"  class="btn btn-info"> Price Info</button>
-             <button type="button" id="btnFull"  class="btn btn-info">Details Info</button>
+             <button type="button" id="btnQuick"   class="btn btn-info" onclick="callpfolio(this)"> Quick Info</button>
+             <button type="button" id="btnPrice"  class="btn btn-info" onclick="callpfolio(this)">Price Info</button>
+             <button type="button" id="btnFull"  class="btn btn-info" onclick="callpfolio(this)">Details Info</button>
         </div>
+
         <script>
+            id1="btn";
+            const queryString = window.location.search;
+            const urlParams = new URLSearchParams(queryString);
+            pfview = urlParams.get('pfview');
+            if (pfview==null)
+            {
+                //alert("no value exists");
+                btnid="btnQuick";
+            }
+            else
+            {
+                btnid = id1.concat(pfview);
+            }
+            //alert(btnid);
+            ele = document.getElementById(btnid);
+            if (ele==null)
+            {alert("no such element found")}
+            else
+            {
+                //alert(ele);
+                document.getElementById(btnid).disabled = true;
+            }
             
-            document.getElementById("btnPrice").disabled = true;
         </script>
 
           <table id="tblpf" class="table table-sm table-bordered">
@@ -212,6 +163,37 @@
 
         </div>
       </div>
+      
+      <!--Section Closed Portofolio-->
+      <div class="col-sm-12">
+        <div class="border mt-2 mb-2">
+         <h4 class="bg-info text-white p-2">Portfolio - Closed Positions</h4>
+
+          <table id="tblpf" class="table table-sm table-bordered">
+            <thead>
+            <tr>
+                {% for h1 in heads %}
+                <th>{{ h1}}</th>
+                {% endfor %}
+            </tr>
+          </thead>
+
+            <tbody id="row_mission">
+            {% for stk in pfs %}
+              <tr>
+                {% for c1 in cols %}
+                <td>{{ stk[c1] }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor%}
+            </tbody>
+            
+          </table>
+
+
+        </div>
+      </div>
+
       <!--
       <div class="col-sm-2">
         <div class="mt-2 mb-2 border">
