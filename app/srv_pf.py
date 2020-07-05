@@ -15,16 +15,21 @@ import bson
 def getPortfolio(m):
     ac = "Nilesh"
     if m=="full":
+        t = "Details Portoflio"
         h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Info"
+        h1list = list(h1.split(",")) 
+
         d1 = "StockName,StartDate,Qty,BuyPrice,CMPDate,CMP,InvAmt,ValueNow,PL,PLP,Info"
+        d1list = list(d1.split(",")) 
         sql= f"SELECT p.*,s.* FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='{ac}' and qsettle=0"
     mydb = pConf.getMSCon()
     con = mydb.cursor(dictionary=True) 
     con.execute(sql)
     res = con.fetchall()
     ret_list = []
-    ret_dict = {}
+    
     for r in res:
+        ret_dict = {}
         info = ""
         q = r["Qty"]
         p = r["bPrice"]
@@ -33,6 +38,7 @@ def getPortfolio(m):
         vamt = q * up
         pl = vamt -iamt
         plp = ((vamt -iamt)/iamt) * 100
+        plp = f"{round(plp,2)} %"
         if pl>10:
             info = "Consider Booking Profit"
         ret_dict["StockName"] = r["stName"]
@@ -48,11 +54,11 @@ def getPortfolio(m):
         ret_dict["Info"] = ""
         ret_list.append(ret_dict)
         #print(r)    
-    return (ret_list,h1,d1)
+    return (ret_list,h1list,d1list,t)
     
 
 if __name__ == "__main__":
-    (res,h,d)=getPortfolio('full')
+    (res,h,d,t)=getPortfolio('full')
     print(h)
     print(d)
     #print(res)

@@ -39,9 +39,8 @@ def ng():
       task_t = request.form['content']
       return redirect("/")
 
-   j_pf = sp.getPortfolio('quick')
-   cols = "Stock Name,	Start Date,	Qty,	Buy Price,	CMP Date,	CMP,	Inv Amt,	Value Now,	PL,	PLP,	Info"
-   return render_template("ng.html",pfs = j_pf)
+   (j_pf,h,d,t) = sp.getPortfolio('full')
+   return render_template("ng.html",heads=h,cols = d, pfs = j_pf,p_t=t)
 
 
 @app.route('/pfng')

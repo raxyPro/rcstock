@@ -175,27 +175,34 @@
   <div class="container">
     <div class="row">
       <!-- left side of information -->
-      <div class="col-sm-10">
+      <div class="col-sm-12">
         <div class="border mt-2 mb-2">
-          <table id="tbltask" class="table table-sm">
+         
+         <div style="margin-bottom:10px">
+             <button type="button" id="btnQuick"   class="btn btn-info"> Quick Info</button>
+             <button type="button" id="btnPrice"  class="btn btn-info"> Price Info</button>
+             <button type="button" id="btnFull"  class="btn btn-info">Details Info</button>
+        </div>
+        <script>
+            
+            document.getElementById("btnPrice").disabled = true;
+        </script>
+
+          <table id="tblpf" class="table table-sm table-bordered">
             <thead>
             <tr>
-              <th>Mission</th>
-              <th>Task</th>
-              <th>Target</th>
-              <th>Progress</th>
-              <th>Status</th>
+                {% for h1 in heads %}
+                <th>{{ h1}}</th>
+                {% endfor %}
             </tr>
           </thead>
 
             <tbody id="row_mission">
             {% for stk in pfs %}
               <tr>
-                <td>{{ stk.stName}}</td>
-                <td>Sample </td>
-                <td>Sample</td>
-                <td>Sample</td>
-                <td>Sample</td>
+                {% for c1 in cols %}
+                <td>{{ stk[c1] }}</td>
+                {% endfor %}
               </tr>
               {% endfor%}
             </tbody>
@@ -205,13 +212,13 @@
 
         </div>
       </div>
-
+      <!--
       <div class="col-sm-2">
         <div class="mt-2 mb-2 border">
           <button>Add New Task</button>
-          
         </div>
       </div>
+      -->
     </div>
   </div>
 
