@@ -1,0 +1,19 @@
+<!-- base.HTML to be used later-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="">
+  <meta name="author" content="Raxy James">
+  <meta name="generator" content="Raxy James">
+
+  {% block head %} {% endblock %}
+  
+</head>
+<body>
+    <div> <h1>header to be displayed on each page (base.html)</h1></div>
+    {% block body %} {% endblock %}
+</body>
+</html>

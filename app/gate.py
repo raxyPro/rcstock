@@ -1,26 +1,47 @@
 import srv_pf as sp
 import srv_rc as rc
+from os import path 
 from flask import Flask
+from flask import request 
 from flask import render_template
+from flask import redirect
+
 
 app = Flask(__name__)
 
-@app.route('/')
+@app.route('/test1')
+def test1():
+   #return "Hello World - Actually this file is being called "
+   #root = path.dirname(path.relpath((__file__))) + "test" + __file__
+   l = []
+   l.append (__name__)
+   l.append (__file__)
+   print(path.__doc__)
+   #l.append ( __method)
+   return str(l)
+   #return render_template("testbase1.html")
+
+
+@app.route('/rc')
 def index():
    #return "Hello World - Actually this file is being called "
    jgoal = rc.getMission()
    return render_template("rc.html")
 
-@app.route('/rc')
-def rcmain():
-   jgoal = rc.getMission() #this returns all the portfolio value
-   return f"{jgoal}"
 
-
-@app.route('/ng')
+@app.route('/', methods=['POST','GET'])
 def ng():
    #return "Hello World - Actually this file is being called "
-   return render_template("pf2020.html")
+   if request.method == "GET":
+      #return "hi - responding to get method"
+      pass
+   if request.method == "POST":
+      task_t = request.form['content']
+      return redirect("/")
+
+   j_pf = sp.getPortfolio('quick')
+   cols = "Stock Name,	Start Date,	Qty,	Buy Price,	CMP Date,	CMP,	Inv Amt,	Value Now,	PL,	PLP,	Info"
+   return render_template("ng.html",pfs = j_pf)
 
 
 @app.route('/pfng')
