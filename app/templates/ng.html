@@ -172,16 +172,16 @@
           <table id="tblpf" class="table table-sm table-bordered">
             <thead>
             <tr>
-                {% for h1 in heads %}
+                {% for h1 in heads1 %}
                 <th>{{ h1}}</th>
                 {% endfor %}
             </tr>
           </thead>
 
             <tbody id="row_mission">
-            {% for stk in pfs %}
+            {% for stk in pfs1 %}
               <tr>
-                {% for c1 in cols %}
+                {% for c1 in cols1 %}
                 <td>{{ stk[c1] }}</td>
                 {% endfor %}
               </tr>

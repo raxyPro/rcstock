@@ -42,8 +42,9 @@ def ng():
       task_t = request.form['content']
       return redirect("/")
 
-   (j_pf,h,d,t) = sp.getPortfolio(pfview)
-   return render_template("ng.html",heads=h,cols = d, pfs = j_pf,p_t=t)
+   (OPF,OPF_h,OPF_d,OPF_t) = sp.getPortfolio(pfview)
+   (CPF,CPF_h,CPF_d,CPF_t) = sp.getPortfolioClosed()
+   return render_template("ng.html",heads=OPF_h,cols = OPF_d, pfs = OPF,p_t=OPF_t,heads1=CPF_h,cols1 = CPF_d, pfs1 = CPF,p_t1=CPF_t)
 
 
 @app.route('/pfng')
