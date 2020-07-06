@@ -7,7 +7,7 @@ import bson
 #from bson import json_util
 
 # insert at 1, 0 is the script path (or '' in REPL)
-p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\autoJobs"
+p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
 #print(p)
 sys.path.insert(0, p)
 import pystock_conf as pConf

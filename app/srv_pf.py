@@ -1,4 +1,4 @@
-p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\autoJobs"
+p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
 #print(p)
 #service to return the portfolio data
 import sys
