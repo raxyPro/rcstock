@@ -1,0 +1,143 @@
+<!-- TradeBook -->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+    <title>TradeBook</title>
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+
+
+
+    <!-- Project CSS and JS 
+  <link rel="stylesheet" href="{{ url_for('static', filename = 'app1.css') }}">
+   -->
+    <style>
+        .top_info {
+            background-color: lightgrey;
+            width: 100%;
+            border: 2px solid green;
+            padding: 10px;
+            margin-bottom: 5px;
+            margin-top: 5px;
+        }
+    </style>
+
+
+    <!-- Custom styles for this template -->
+
+
+
+</head>
+
+<body>
+
+
+    <!-- main body-->
+
+
+
+    <div class="container">
+        <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-5">
+            <h3>Trade Books</h3>
+            <h6 style="margin-top: 10px" id="jsCurDate">
+                <!--details will be populated by javascript-->
+            </h6>
+        </div>
+    </div>
+
+
+    <div class="container" style="display:none">
+        <div id="error" class="bg-error top_info">
+            {{ dets }}
+        </div>
+    </div>
+
+
+
+
+
+    <!--Main Container Clas-->
+    <div class="container">
+        <div class="row">
+            <!--Section Open Portofolio-->
+
+            <div class="col-sm-12">
+                <div class="border mt-2 mb-2">
+                    <h4 id="PF-OPEN" class="bg-light  p-2">Trade Books</h4>
+
+                    <!--Table open Portofolio-->
+                    <table id="tblpf" class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                {% for h1 in heads %}
+                                <th>{{ h1}}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+
+                        <tbody id="row_mission">
+                            {% for stk in dets %}
+                            <tr>
+                                {% for c1 in cols %}
+                                <td>{{ stk[c1] }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor%}
+                        </tbody>
+
+                    </table>
+
+
+                </div>
+            </div>
+
+
+        </div>
+
+        <!--
+      <div class="col-sm-2">
+        <div class="mt-2 mb-2 border">
+          <button>Add New Task</button>
+        </div>
+      </div>
+      -->
+    </div>
+
+    
+
+
+
+    <div class="container bg-dark text-center text-white" style="margin-bottom:0">
+        <p>&copy; rcPro.in 2017-2020</p>
+    </div>
+
+
+    <script>
+        try {
+            d = Date();
+            //alert(d);
+            //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+            document.getElementById("jsCurDate").innerHTML = d;
+            //document.write(d);
+
+        }
+        catch (err) {
+            document.getElementById("error").innerHTML =
+                err.name + "<br>" + err.message;
+        }
+    </script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+
+</body>
+
+</html>

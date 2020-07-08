@@ -1,3 +1,7 @@
+#updtb
+#update trade book
+#download tradebook and name the file as 6500002976_tradeBook.csv and run this program
+
 import mysql.connector
 import csv
 from datetime import datetime
@@ -68,3 +72,6 @@ def doMainProcess():
 
   f.close()
   mydb.close()
+
+if __name__ == "__main__":
+  doMainProcess()

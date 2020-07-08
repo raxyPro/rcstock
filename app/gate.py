@@ -53,6 +53,13 @@ def show_pf():
    #return "This will return the portfolio data for nilesh"
    return f"{j_pf}"
 
+@app.route('/tb')
+def show_tb():
+   (OPF,OPF_h,OPF_d) = sp.getTradeBook()
+   #return "This will return the portfolio data for nilesh"
+   return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
+   
+
 
 if __name__ == "__main__":
    app.run(debug = True)

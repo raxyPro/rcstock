@@ -1,4 +1,6 @@
 #reference - https://www.programcreek.com/python/example/103280/brotli.decompress
+#updqgoog.py
+#update Quote From Google
 import brotli
 import requests
 from bs4 import BeautifulSoup

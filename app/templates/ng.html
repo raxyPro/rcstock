@@ -8,11 +8,11 @@
   <meta name="description" content="">
   <meta name="author" content="Raxy James">
   <meta name="generator" content="Raxy James">
-  <title>Rampal Chauhan - Goals and Tasks</title>
+  <title>StockPortfolio Management for NG</title>
 
   <!-- Bootstrap core CSS -->
   <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
-  <link rel="stylesheet" href="http://localhost/p/bs-lib/js/bootstrap.min.js">
+  
 
   
   <!-- Project CSS and JS 
@@ -22,7 +22,7 @@
     .top_info {
       background-color: lightgrey;
       width: 100%;
-      border: 5px solid green;
+      border: 2px solid green;
       padding: 10px;
       margin-bottom: 5px;
       margin-top: 5px;
@@ -47,73 +47,10 @@
         //u = base_url.concat(" ").concat(host).concat(" ").concat(pathArray);
         location.href = base_url + "?pfview=" + id1;
         //alert(u);
-
     }   
-</script>
 
-
-</head>
-
-<body>
-
-
-  <!-- main body-->
-
-  <div class="container p-3 my-3 bg-dark text-white">
-    
-        
-    <h1>Portfolio Management</h1>
-    <h5> NG 10% Short Term</h5>
-    <h6 style="margin-top: 10px" id="jsCurDate">
-      <!--details will be populated by javascript-->
-    </h6>
-    
-
-</ul>
-
-  </div>
-  <div class="container" style="display:none">
-    <div id="error" class="bg-error top_info">
-        {{ pfs}}
-    </div>
-  </div>
-  
-  <nav class="container navbar navbar-expand-sm bg-info navbar-dark" style="display:none">
-    <a class="navbar-brand" href="#">Menu</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="collapsibleNavbar">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link " href="#">Load Mission</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#">Contacts</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#">Important Links</a>
-        </li>
-      </ul>
-    </div>
-  </nav>
-   
-
-  <!--Main Container Clas-->
-  <div class="container">
-    <div class="row">
-      <!--Section Open Portofolio-->
-      
-      <div class="col-sm-12">
-        <div class="border mt-2 mb-2">
-            <h4 class="bg-success text-white p-2">Portfolio - Open Positions</h4>
-         <div style="margin-bottom:10px">
-             <button type="button" id="btnQuick"   class="btn btn-info" onclick="callpfolio(this)"> Quick Info</button>
-             <button type="button" id="btnPrice"  class="btn btn-info" onclick="callpfolio(this)">Price Info</button>
-             <button type="button" id="btnFull"  class="btn btn-info" onclick="callpfolio(this)">Details Info</button>
-        </div>
-
-        <script>
+    function DisableSelectedOption()
+        {
             id1="btn";
             const queryString = window.location.search;
             const urlParams = new URLSearchParams(queryString);
@@ -136,9 +73,81 @@
                 //alert(ele);
                 document.getElementById(btnid).disabled = true;
             }
-            
-        </script>
+          }   
+        
+</script>
 
+
+</head>
+
+<body>
+
+
+  <!-- main body-->
+<!--Navbar-->
+  <!-- Collapsible content -->
+  <nav class=" container navbar navbar-expand-sm bg-light fixed-top ">
+
+    <!-- Links -->
+    <ul class="navbar-nav ">
+      <li class="nav-item border ">
+        <a class="nav-link" href="#">Home</a>
+      </li>      
+      <li class="nav-item border ml-2">
+        <a class="nav-link" href="#PF-OPEN">Portfolio (Open)</a>
+      </li>
+      <li class="nav-item border ml-2">
+        <a class="nav-link" href="#">Portfolio (Closed)</a>
+      </li>
+      <li class="nav-item border ml-2">
+        <a class="nav-link" href="#">Darshan Twitter</a>
+      </li>
+    </ul>
+  
+  </nav>
+<!--/.Navbar-->
+
+
+  <div class="container">
+    <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-5">
+    <h1>Stock Portfolio Management</h1>
+    <h5> NG 10% Short Term</h5>
+    <h6 style="margin-top: 10px" id="jsCurDate">
+      <!--details will be populated by javascript-->
+    </h6>
+  </div>
+  </div>
+
+
+  <div class="container" style="display:none">
+    <div id="error" class="bg-error top_info">
+        {{ pfs}}
+    </div>
+  </div>
+  
+
+
+
+
+  <!--Main Container Clas-->
+  <div class="container">
+    <div class="row">
+      <!--Section Open Portofolio-->
+      
+      <div class="col-sm-12">
+        <div class="border mt-2 mb-2">
+            <h4 id="PF-OPEN" class="bg-light  p-2">Portfolio - Open Positions</h4> 
+         <div style="margin-bottom:10px">
+             <button type="button" id="btnQuick"   class="btn btn-info" onclick="callpfolio(this)">A-Quick Info</button>
+             <button type="button" id="btnPrice"  class="btn btn-info" onclick="callpfolio(this)">B-Price Info</button>
+             <button type="button" id="btnFull"  class="btn btn-info" onclick="callpfolio(this)">C-Details Info</button>
+        </div>
+
+        <script>
+            //DisableSelectedOption();
+            </script>
+        
+      <!--Table open Portofolio-->
           <table id="tblpf" class="table table-sm table-bordered">
             <thead>
             <tr>
@@ -164,11 +173,11 @@
         </div>
       </div>
       
-      <!--Section Closed Portofolio-->
+      
       <div class="col-sm-12">
         <div class="border mt-2 mb-2">
-         <h4 class="bg-info text-white p-2">Portfolio - Closed Positions</h4>
-
+          <h4 class="bg-light  p-2">Portfolio - Closed Positions {{ 'Write HERE What is Selected' }}</h4>
+          <!--Table Closed Portofolio-->
           <table id="tblpf" class="table table-sm table-bordered">
             <thead>
             <tr>
@@ -202,6 +211,11 @@
       </div>
       -->
     </div>
+    <div class="top_info">
+      <h4 class="bg-light  p-2">Darshan Mehta Tweets</h4>      
+      <a class="twitter-timeline" href="https://twitter.com/darshanvmehta1?ref_src=twsrc%5Etfw">Tweets by darshanvmehta1</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    </div>
+  
   </div>
 
 
@@ -225,6 +239,10 @@
         err.name + "<br>" + err.message;
     }
   </script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
 
 </body>
 
