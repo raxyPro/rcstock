@@ -15,8 +15,8 @@ def doMainProcess():
   c = mydb.cursor()  #FetchTask(mydb)
 
   c = mydb.cursor()
-  c.execute ("delete from tblPortfolio where ac='Nilesh'")
-  c.execute("select id,pf,ac,tdt,ic_code,bs,tqty,bprice,oref  from tbltradeBook where ac='Nilesh' \
+  c.execute ("delete from tblportfolio where ac='Nilesh'")
+  c.execute("select id,pf,ac,tdt,ic_code,bs,tqty,bprice,oref  from tbltradebook where ac='Nilesh' \
     and tdt>='2020-06-12' order by tdt,oref")
   res = c.fetchall()
   for r in res:  
@@ -36,7 +36,7 @@ def doMainProcess():
       c1 = mydb.cursor()
       c1.execute(sql)
       mydb.commit()
-      c1.execute (f"update tblTradebook set PF='Y' where id={id1}")
+      c1.execute (f"update tbltradebook set PF='Y' where id={id1}")
       c1.close()
       
     if (bs=='S'):

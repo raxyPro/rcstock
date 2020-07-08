@@ -6,7 +6,7 @@ import requests
 from bs4 import BeautifulSoup
 import mysql.connector
 from datetime import datetime
-import updatePortfolioData as UPD
+import upd_pfdata as UPD
 import pystock_conf as pConf
 import os
 

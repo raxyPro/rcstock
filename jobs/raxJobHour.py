@@ -1,8 +1,8 @@
 #this scheduler runs every hour and runs the job
 from datetime import datetime
 from pytz import timezone
-import updateQuoteFromGoogle as Job_googQuote
-import getiChartsDailyData as Job_ichartData
+import upd_gprice as Job_googQuote
+import getichart as Job_ichartData
 import getNewsFromApi as Job_APINews
 
 def checkRunGoogData(tm,hh,d3):

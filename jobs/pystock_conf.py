@@ -20,7 +20,7 @@ def getDataPath():
         p = "C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\datafiles\\"
         return p
     else:
-        return "//home//rcprhkdi//datafiles//"
+        return "//home//rcprhkdi//rcpro.in//datafiles//"
 
 
 if __name__  == "__main__":
