@@ -14,15 +14,12 @@ if __name__ == "__main1__":
     q = q.replace('CLOSED:','|CLOSED:|')
     q = q.replace('GMT+','|GMT+')
 
-
     a1=q.split("|")
     print(a1[6])
     #print(a1)
     d=a1[6].strip().replace(",",f" {datetime.now().year},")
     print(d)
     d1 = datetime.strptime(d,"%d %b %Y, %I:%M %p")
-
-
 
     print(d1)
     for a in range(0 , len(a1)):
