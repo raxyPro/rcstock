@@ -1,15 +1,17 @@
 #service to return the rc data missions task and etc
+import os
+
+if (os.name=="nt"):
+    p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
+else:
+    p="//home//rcprhkdi//rcpro.in//jobs//"
+import sys
+sys.path.insert(0, p)
 
 import json
-import os
-import sys
-import bson
-#from bson import json_util
 
-# insert at 1, 0 is the script path (or '' in REPL)
-p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
-#print(p)
-sys.path.insert(0, p)
+
+#import bson
 import pystock_conf as pConf
 
 def getMission():

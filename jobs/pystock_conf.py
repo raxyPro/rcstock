@@ -4,7 +4,7 @@ def getMSCon():
     if (os.name=="nt"):
         f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\pystock.config","r")
     else:
-        f = open("pystock.config","r")
+        f = open("//home//rcprhkdi//rcpro.in//jobs//pystock.config","r")
     l = f.readline()
     f.close()
     h = l.split(",")[0]

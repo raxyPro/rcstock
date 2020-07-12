@@ -1,13 +1,19 @@
-p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
-#print(p)
-#service to return the portfolio data
+import os
+
+if (os.name=="nt"):
+    p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
+else:
+    p="//home//rcprhkdi//rcpro.in//jobs//"
 import sys
+sys.path.insert(0, p)
+
+
 import decimal
 sys.path.insert(0, p)
 import pystock_conf as pConf
 import json
-import os
-import bson
+
+#import bson
 #from bson import json_util
 
 #{'id': 13, 'status': 'O', 'ac': 'Nilesh', 'icCode': 'CORINT', 'stName': 'Coromandel International\r\n', 'sDate': datetime.date(2020, 6, 17), 'Qty': 37, 'bPrice': Decimal('686.85'), 'uDate': datetime.datetime(2020, 6, 23, 14, 26), 'visualDate': '2020-06-23 14:26:00', 'uPrice': Decimal('723.10'), 'pl': 1341.25, 'plp': 5.28, 'qSettle': 0, 'sPrice': Decimal('0.00'), 'BuyOrderRef': '20200617N900027177', 'SellOrderRef': '', 'remark': 0, 'invAmt': Decimal('25413.45'), 'valAmt': Decimal('26754.70'), 'nseCode': 'COROMANDEL'}
