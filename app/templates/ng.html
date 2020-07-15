@@ -33,18 +33,22 @@
   <!-- Custom styles for this template -->
 
 <script>
+    var base_url = window.location.origin;
+    var host = window.location.host;
+    var pathArray = window.location.pathname.split( '/' );  
+
+    function calltradebook()
+    {
+      alert("calling trade book");
+      location.href = base_url + "/tb"
+    }
     function callpfolio(t)
     {
         id=t.id;
         id1 = id.replace("btn", "");
         //alert(location.href);
-        
         //alert(id1);
-
-        var base_url = window.location.origin;
-        var host = window.location.host;
-        var pathArray = window.location.pathname.split( '/' );
-        //u = base_url.concat(" ").concat(host).concat(" ").concat(pathArray);
+       //u = base_url.concat(" ").concat(host).concat(" ").concat(pathArray);
         location.href = base_url + "?pfview=" + id1;
         //alert(u);
     }   
@@ -86,32 +90,35 @@
   <!-- main body-->
 <!--Navbar-->
   <!-- Collapsible content -->
-  <nav class=" container navbar navbar-expand-sm bg-light fixed-top ">
+  <span id ="HOME"></span>
+  <nav class="container navbar navbar-expand bg-light sticky-top">
 
     <!-- Links -->
-    <ul class="navbar-nav ">
+    <ul class="navbar-nav">
       <li class="nav-item border ">
-        <a class="nav-link" href="#">Home</a>
+        <a class="nav-link bg-dark text-white h-100" href="#HOME">Home</a>
       </li>      
-      <li class="nav-item border ml-2">
-        <a class="nav-link" href="#PF-OPEN">Portfolio (Open)</a>
+      <li class="nav-item  border ml-1">
+        <a class="nav-link bg-dark text-white" href="#PF-OPEN">PF (Open)</a>
       </li>
-      <li class="nav-item border ml-2">
-        <a class="nav-link" href="#">Portfolio (Closed)</a>
+      <li class="nav-item  border ml-1">
+        <a class="nav-link bg-dark text-white" href="#PF-CLOSE">PF (Closed)</a>
       </li>
-      <li class="nav-item border ml-2">
-        <a class="nav-link" href="#">Darshan Twitter</a>
+      <li class="nav-item  border ml-1">
+        <a class="nav-link bg-dark text-white" href="javascript:calltradebook()">Trade Book</a>
+      </li>
+      <li class="nav-item  border ml-1">
+        <a class="nav-link bg-dark text-white" href="#TWT">Darshan Twitter</a>
       </li>
     </ul>
-  
   </nav>
 <!--/.Navbar-->
 
 
   <div class="container">
-    <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-5">
-    <h1>Stock Portfolio Management</h1>
-    <h5> NG 10% Short Term</h5>
+    <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
+    <h3>Stock Portfolio</h3>
+    <h5 style="display: inline"> NG 10% Short Term</h5>
     <h6 style="margin-top: 10px" id="jsCurDate">
       <!--details will be populated by javascript-->
     </h6>
@@ -126,30 +133,25 @@
   </div>
   
 
-
-
-
   <!--Main Container Clas-->
+  <span id="PF-OPEN"></span>
   <div class="container">
     <div class="row">
       <!--Section Open Portofolio-->
-      
       <div class="col-sm-12">
         <div class="border mt-2 mb-2">
-            <h4 id="PF-OPEN" class="bg-light  p-2">Portfolio - Open Positions</h4> 
+            <h4  class="bg-light  p-2">Portfolio - Open Positions</h4> 
          <div style="margin-bottom:10px">
-             <button type="button" id="btnQuick"   class="btn btn-info" onclick="callpfolio(this)">A-Quick Info</button>
-             <button type="button" id="btnPrice"  class="btn btn-info" onclick="callpfolio(this)">B-Price Info</button>
-             <button type="button" id="btnFull"  class="btn btn-info" onclick="callpfolio(this)">C-Details Info</button>
+             <button type="button" id="btnQuick"   class="btn btn-info" onclick="callpfolio(this)">Quick Info</button>
+             <button type="button" id="btnPrice"  class="btn btn-info" onclick="callpfolio(this)">Price Info</button>
+             <button type="button" id="btnFull"  class="btn btn-info" onclick="callpfolio(this)">Details Info</button>
         </div>
-
         <script>
             //DisableSelectedOption();
-            </script>
-        
+        </script>
       <!--Table open Portofolio-->
           <table id="tblpf" class="table table-sm table-bordered">
-            <thead>
+            <thead class="bg-info text-white">
             <tr>
                 {% for h1 in heads %}
                 <th>{{ h1}}</th>
@@ -173,13 +175,13 @@
         </div>
       </div>
       
-      
+      <span id="PF-CLOSE"></span>
       <div class="col-sm-12">
         <div class="border mt-2 mb-2">
-          <h4 class="bg-light  p-2">Portfolio - Closed Positions {{ 'Write HERE What is Selected' }}</h4>
+          <h4 class="bg-light  p-2">Portfolio - Closed Positions </h4>
           <!--Table Closed Portofolio-->
           <table id="tblpf" class="table table-sm table-bordered">
-            <thead>
+            <thead class="bg-info text-white">
             <tr>
                 {% for h1 in heads1 %}
                 <th>{{ h1}}</th>
@@ -211,7 +213,7 @@
       </div>
       -->
     </div>
-    <div class="top_info">
+    <div id="TWT" class="top_info">
       <h4 class="bg-light  p-2">Darshan Mehta Tweets</h4>      
       <a class="twitter-timeline" href="https://twitter.com/darshanvmehta1?ref_src=twsrc%5Etfw">Tweets by darshanvmehta1</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     </div>

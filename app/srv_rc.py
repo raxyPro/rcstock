@@ -1,5 +1,6 @@
 #service to return the rc data missions task and etc
 import os
+import mainpage as mp
 
 if (os.name=="nt"):
     p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
@@ -9,10 +10,11 @@ import sys
 sys.path.insert(0, p)
 
 import json
-
-
-#import bson
 import pystock_conf as pConf
+
+
+def AddTask():
+    sql = ""
 
 def getMission():
     mydb = pConf.getMSCon()
@@ -21,8 +23,22 @@ def getMission():
     m = 'fab2india'    
     con.execute(f"select * from task where tgrp='{m}' ")
     res = con.fetchall()
-    res1=json.dumps(res, indent=4, sort_keys=True, default=str)
-    return res1
+    #res1=json.dumps(res, indent=4, sort_keys=True, default=str)
+
+    tdt = mp.dataTable() 
+    ret_list = []
+    #print(res)
+    for r in res:
+        ret_dict = {}
+        tdt.trbegin()
+        for cn in r:
+            #print(cn)
+            ret_dict[cn] = r[cn]
+            tdt.addtd(r[cn],"")
+        tdt.trend()
+        ret_list.append(ret_dict)
+    tdt.close()
+    return tdt.tstr
     '''
     row_headers = []
     for x in con.description:

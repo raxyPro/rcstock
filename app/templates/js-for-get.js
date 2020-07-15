@@ -1,20 +1,7 @@
-<!-- RC Main File-->
-<html>
+//<!-- Project CSS and JS -->
+//  <link rel="stylesheet" href="{{ url_for('static', filename = 'app1.css') }}">
 
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="Cache-Control" content="no-cache" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="Raxy James">
-  <meta name="generator" content="Raxy James">
-  <title>Rampal Chauhan - Goals and Tasks</title>
-
-  <!-- Bootstrap core CSS -->
-  <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
-  <link rel="stylesheet" href="http://localhost/p/bs-lib/js/bootstrap.min.js">
-
-  <script>
+<script>
     //alert("hi");
     function fetchMission(mCode) {
       //alert(mCode);
@@ -45,8 +32,7 @@
         var myObj = JSON.parse(js);
         //alert(obj[0].ac);
         txt = "";
-        for (x in myObj) 
-        {
+        for (x in myObj) {
           txt += "<tr>"
           txt += "<td>" + "fab2India" + "</td>";
           txt += "<td>" + myObj[x]["tdesc"] + "</td>";
@@ -55,7 +41,7 @@
           txt += "<td>" + myObj[x]["tstatus"] + "</td>";
           txt += "</tr>";
         }
-        document.getElementById("row_mission").innerHTML=txt;
+        document.getElementById("row_mission").innerHTML = txt;
         //x=document.getElementById("row_mission").innerHTML;
         //alert(x);
 
@@ -106,129 +92,3 @@
     }
 
   </script>
-
-  <!-- Project CSS and JS -->
-  <link rel="stylesheet" href="{{ url_for('static', filename = 'app1.css') }}">
-
-  <style>
-    
-
-    .top_info {
-      background-color: lightgrey;
-      width: 100%;
-      border: 5px solid green;
-      padding: 10px;
-      margin-bottom: 5px;
-      margin-top: 5px;
-    }
-  </style>
-
-
-  <!-- Custom styles for this template -->
-</head>
-
-<body>
-
-
-  <!-- main body-->
-
-  <div class="container p-3 my-3 bg-dark text-white">
-
-    <h1>Goals Management</h1>
-    <h6 id="jsCurDate">
-      <!--details will be populated by javascript-->
-    </h6>
-
-  </div>
-  <div class="container">
-    <div id="error" class="bg-error top_info"></div>
-  </div>
-
-  <nav class="container navbar navbar-expand-sm bg-info navbar-dark">
-    <a class="navbar-brand" href="#">Menu</a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="collapsibleNavbar">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link " href="#">Load Mission</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#">Contacts</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#">Important Links</a>
-        </li>
-      </ul>
-    </div>
-  </nav>
-
-  <!--Main Container Clas-->
-  <div class="container">
-    <div class="row">
-      <!-- left side of information -->
-      <div class="col-sm-10">
-        <div class="border mt-2 mb-2">
-          <table id="tbltask" class="table table-sm">
-            <thead>
-            <tr>
-              <th>Mission</th>
-              <th>Task</th>
-              <th>Target</th>
-              <th>Progress</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-
-            <tbody id="row_mission">
-
-              <tr>
-                <td>Sample</td>
-                <td>Sample </td>
-                <td>Sample</td>
-                <td>Sample</td>
-                <td>Sample</td>
-              </tr>
-            </tbody>
-            
-          </table>
-
-
-        </div>
-      </div>
-
-      <div class="col-sm-2">
-        <div class="mt-2 mb-2 border">
-          <button>Add New Task</button>
-          
-        </div>
-      </div>
-    </div>
-  </div>
-
-
-
-  <div class="container bg-dark text-center text-white" style="margin-bottom:0">
-    <p>&copy; rcPro.in 2017-2020</p>
-  </div>
-
-
-  <script>
-    try {
-      d = Date();
-      //alert(d);
-      //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
-      document.getElementById("jsCurDate").innerHTML = d;
-      //document.write(d);
-
-    }
-    catch (err) {
-      document.getElementById("error").innerHTML =
-        err.name + "<br>" + err.message;
-    }
-  </script>
-
-</body>
-
-</html>

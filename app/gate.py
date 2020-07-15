@@ -1,14 +1,16 @@
-import srv_pf as sp
 import srv_rc as rc
 from os import path 
 from flask import Flask
 from flask import request 
 from flask import render_template
 from flask import redirect
-
+import mainpage as mp
 
 app = Flask(__name__)
 
+
+#---- Goals and Missions
+   
 @app.route('/test1')
 def test1():
    #return "Hello World - Actually this file is being called "
@@ -22,11 +24,19 @@ def test1():
    #return render_template("testbase1.html")
 
 
-@app.route('/rc')
+@app.route('/go')
 def index():
    #return "Hello World - Actually this file is being called "
+   if request.method == "POST":
+      act = request.form['act']
+      desc = request.form['txtdesc']
+      mis = request.form['txtmis']
+      cat = request.form['txtcat']
+      dt = request.form['txtdt']
+      pr = request.form['txtpr']
+      rc.AddTask(val)
    jgoal = rc.getMission()
-   return render_template("rc.html")
+   return render_template("go.html")
 
 
 @app.route('/', methods=['POST','GET'])
@@ -55,9 +65,16 @@ def show_pf():
 
 @app.route('/tb')
 def show_tb():
-   (OPF,OPF_h,OPF_d) = sp.getTradeBook()
+   tdata = sp.getTradeBook()
+   page1 = mp.htmlpage()
+   page1.title = "Trade Book"
+   #print(tdata)
+   #return page1.getTop()
+   #return f"{page1.getTop()} {page1.getPageHead()} {tdata}  {page1.getBot()}"
+   return render_template("tb1.html",tdata=tdata)   
    #return "This will return the portfolio data for nilesh"
-   return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
+   #(OPF,OPF_h,OPF_d) = sp.getTradeBook()
+   #return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
    
 
 
