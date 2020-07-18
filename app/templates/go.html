@@ -36,6 +36,7 @@
       }
       //f  = document.getElementById("txtnt").value;
       frmtask.txtdesc = t;
+      frmtask.frmact  = "Add"
       frmtask.submit();
       //#location.href = "/go?act=add&t=" + t;
     }
@@ -89,8 +90,10 @@
     <button onclick="javascript:addNewTask()">Add New Task</button>
     <div id="divfrmtask" style = "display:none;">
       <form id=frmtask method=post action="go" >
+        <input type = "hidden" id="frmact" values=""/>
         <input id="txtmes" type="textbox" values="Move2India"/>
         <input id="txtdesc" type="textbox" values=""/>
+        
         <input id="txtpr" type="textbox" values = "99"/>
         <input id="txtcat" type="textbox" values = "General"/>
         <input id="txtdt" type="textbox" values = "31-Jul-20"/>

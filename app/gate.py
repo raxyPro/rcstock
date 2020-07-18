@@ -28,13 +28,9 @@ def test1():
 def index():
    #return "Hello World - Actually this file is being called "
    if request.method == "POST":
-      act = request.form['act']
-      desc = request.form['txtdesc']
-      mis = request.form['txtmis']
-      cat = request.form['txtcat']
-      dt = request.form['txtdt']
-      pr = request.form['txtpr']
-      rc.AddTask(val)
+      act = request.form['frmact']
+      if act=="Add":
+         rc.AddTask(request.form)
    jgoal = rc.getMission()
    return render_template("go.html")
 

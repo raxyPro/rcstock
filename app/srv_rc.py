@@ -13,8 +13,19 @@ import json
 import pystock_conf as pConf
 
 
-def AddTask():
-    sql = ""
+def AddTask(frm):
+    mydb = pConf.getMSCon()
+    con = mydb.cursor(pepared=True) 
+    desc = frm['txtdesc']
+    mis = frm['txtmis']
+    cat = frm['txtcat']
+    dt = frm['txtdt']
+    pr = frm['frmact']
+    st  ="Added"
+    sql = "INSERT INTO tbltasks (tms,tgrp,tpr,tdesc,tname,tdate,tstatus,tremark) values (%s, %s, %s)" 
+    con.execute(sql,(mis,cat,pr,desc,'',st,''))
+    mydb.commit()
+    
 
 def getMission():
     mydb = pConf.getMSCon()
