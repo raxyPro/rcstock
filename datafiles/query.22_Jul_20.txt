@@ -1,0 +1,28 @@
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('BAJAJCON','Bajaj Consumer Care Ltd','BAJCOR')
+
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('COALINDIA','Coal India','COALIN')
+
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('MOIL','MOIL LIMITED','MOILIM')
+
+
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('SBIN','State Bank of India','STABAN')
+
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('SELAN','Selan Exploration','SELEXP')
+
+
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('POWERGRID','Power Grid','POWGRI')
+
+
+    

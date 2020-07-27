@@ -1,14 +1,17 @@
 #reference - https://www.programcreek.com/python/example/103280/brotli.decompress
 #updqgoog.py
 #update Quote From Google
-import brotli
+import os
+if (os.name == "nt"):
+  print ("importing brotil")
+  import brotli
 import requests
 from bs4 import BeautifulSoup
 import mysql.connector
 from datetime import datetime
 import upd_pfdata as UPD
 import pystock_conf as pConf
-import os
+
 
 def getQuote(sym):
     sym = sym.upper()

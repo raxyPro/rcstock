@@ -1,5 +1,5 @@
 import os
-
+import mainpage as mp
 if (os.name=="nt"):
     p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
 else:
@@ -196,7 +196,7 @@ def getTradeBook():
     #for cn in d1list:
     #    print(cn)
 
-    tdt = dataTable() 
+    tdt = mp.dataTable() 
     mydb = pConf.getMSCon()
     con = mydb.cursor(dictionary=True) 
     con.execute(sql)
