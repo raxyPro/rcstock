@@ -15,15 +15,17 @@ import pystock_conf as pConf
 
 def AddTask(frm):
     mydb = pConf.getMSCon()
-    con = mydb.cursor(pepared=True) 
-    desc = frm['txtdesc']
+    con = mydb.cursor(prepared=True) 
     mis = frm['txtmis']
+    desc = frm['txtdesc']
     cat = frm['txtcat']
     dt = frm['txtdt']
     pr = frm['frmact']
     st  ="Added"
-    sql = "INSERT INTO tbltasks (tms,tgrp,tpr,tdesc,tname,tdate,tstatus,tremark) values (%s, %s, %s)" 
-    con.execute(sql,(mis,cat,pr,desc,'',st,''))
+    print(mis,desc,cat,dt,pr,st)
+    sql = "INSERT INTO tbltasks (tms,tgrp,tpr,tdesc,tname,tdate,tstatus,tremark) values (%s, %s, %s,%s, %s, %s,%s, %s)" 
+    print(sql)
+    con.execute(sql,(mis,cat,pr,desc,'Self',dt,st,''))
     mydb.commit()
     
 
@@ -31,8 +33,8 @@ def getMission():
     mydb = pConf.getMSCon()
     con = mydb.cursor(dictionary=True) 
     #con = mydb.cursor()
-    m = 'fab2india'    
-    con.execute(f"select * from task where tgrp='{m}' ")
+    m = 'Move2India'    
+    con.execute(f"select * from tbltasks  where tms='{m}' ")
     res = con.fetchall()
     #res1=json.dumps(res, indent=4, sort_keys=True, default=str)
 

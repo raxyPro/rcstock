@@ -3,7 +3,7 @@
 #update Quote From Google
 import os
 if (os.name == "nt"):
-  print ("importing brotil")
+  #print ("importing brotil")
   import brotli
 import requests
 from bs4 import BeautifulSoup
@@ -63,7 +63,10 @@ def getQuote(sym):
     #f.write(frm1.text)
     #f.write(help(frm1))
     q=frm1.text.capitalize()
+
+    
     #q = "State Bank of IndiaNSE: SBIN184.25 INR +4.60 (2.56%)Closed: 19 Jun, 3:30 PM GMT+5:30 \xc2\xb7 DisclaimerPre-marketAfter hours   ()1 day5 days1 month6 monthsYTD1 year5 yearsMax61.60USD ()  \xe2\x80\x8e10:30PM178180182184186Previousclose179.6510:00 AM11:00 AM12:00 PM1:00 PM2:00 PM3:00 PMNo chart availableOpen180.30High184.95Low179.50Mkt cap1.65TP/E ratio7.10Div yield-Prev close179.6552-wk high373.8052-wk low149.45"
+    #q = "Hdfc bank limitednse: hdfcbank1,079.95 inr \xe2\x88\x9239.15 (3.50%)closed: 27 jul, 3:30 pm ist \xc2\xb7 disclaimerpre-marketafter hours   ()1 day5 days1 month6 monthsytd1 year5 yearsmax61.60usd ()  \xe2\x80\x8e10:30pm1,0701,0801,0901,1001,1101,120previousclose1,119.1010:00 am11:00 am12:00 pm1:00 pm2:00 pm3:00 pmno chart availableopen1,099.85high1,103.00low1,075.35mkt cap5.93tp/e ratio20.86div yield0.69%prev close1,119.1052-wk high1,305.5052-wk low738.75    
     q = q.upper()
     q = q.replace(sym,'|' + sym + '|')
     q = q.replace('INR','|INR|')
@@ -71,9 +74,15 @@ def getQuote(sym):
     q = q.replace('GMT+','|GMT+')
 
     a=q.split("|")
+
+    print("------------")
+    print(q)
+    print("------------")    
     
+
     d=a[6].strip().replace(",",f" {datetime.now().year},")
     if (os.name=="nt"):
+      print(d)
       d1 = datetime.strptime(d,"%d %b %Y, %I:%M %p")
     else:
       d1 = datetime.strptime(d,"%b %d %Y, %I:%M %p")

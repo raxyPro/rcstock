@@ -6,14 +6,19 @@ from flask import request
 from flask import render_template
 from flask import redirect
 import mainpage as mp
-
+import StockMaster as sm
 app = Flask(__name__)
 
 
 #---- Goals and Missions
    
-@app.route('/test1')
-def test1():
+@app.route('/test', methods=['POST','GET'])
+def test():
+   m=request.method
+   print(f"enter the module {m}")
+   if request.method == "POST":
+      nm = request.form['nm']   
+      print(f"the value is {nm}")
    #return "Hello World - Actually this file is being called "
    #root = path.dirname(path.relpath((__file__))) + "test" + __file__
    l = []
@@ -21,19 +26,23 @@ def test1():
    l.append (__file__)
    print(path.__doc__)
    #l.append ( __method)
-   return str(l)
-   #return render_template("testbase1.html")
+   #return str(l)
+   return render_template("test.html",title="This is Test Page")
 
 
-@app.route('/go')
+@app.route('/go' , methods=['POST','GET'])
 def index():
    #return "Hello World - Actually this file is being called "
+   m=request.method
+   print(f"enter the module {m}")
    if request.method == "POST":
       act = request.form['frmact']
+      dd = request.form['txtdesc']
+      print(f"enter the form {act} {dd}")
       if act=="Add":
          rc.AddTask(request.form)
    jgoal = rc.getMission()
-   return render_template("go.html")
+   return render_template("go.html",tasks=jgoal)
 
 
 @app.route('/', methods=['POST','GET'])
@@ -73,6 +82,11 @@ def show_tb():
    #(OPF,OPF_h,OPF_d) = sp.getTradeBook()
    #return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
    
+@app.route('/sm', methods=['POST','GET'])
+def show_sm():
+   smPage = sm.StockMaster() #data class for Stock Master
+   dtMast,dtTrn = smPage.getData(request)
+   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn)   
 
 
 if __name__ == "__main__":

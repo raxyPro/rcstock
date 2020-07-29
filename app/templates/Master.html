@@ -1,4 +1,4 @@
-<!-- TradeBook -->
+<!--MasterData-->
 <html>
 
 <head>
@@ -8,18 +8,46 @@
     <meta name="description" content="">
     <meta name="author" content="Raxy James">
     <meta name="generator" content="Raxy James">
-    <title>TradeBook</title>
+    <title>{{dtMast.title}}</title>
 
     <!-- Bootstrap core CSS -->
     <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
     <!-- Custom styles for this template -->
+
+    <script>
+        //add row
+        function save()
+        {
+            var frm = document.getElementById("frmMaster");
+            frm.act="add"
+            frm.submit()
+        }
+        function cancel()
+        {
+            var table = document.getElementById("tbldt");
+            table.deleteRow(0);
+        }
+        function appendRow() 
+        {
+            var table = document.getElementById("tbldt");
+            var row = table.insertRow(0);
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);            
+            var cell3 = row.insertCell(2);
+            var cell4 = row.insertCell(3);            
+            cell1.innerHTML = "<input type='button' onclick='save()' value='Save'/><br><input type='button' onclick='cancel()' value='Cancel'/> "
+            cell2.innerHTML = "<input type='text' name='txtic' autofocus />";
+            cell3.innerHTML = "<input type='text' name='txtns' />";
+            cell4.innerHTML = "<input type='text' name='txtsn' />";
+        }
+    </script>
 </head>
 
 <body>
     <!-- main body-->
     <div class="container">
         <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-5">
-            <h3>Trade Books</h3>
+            <h3>{{dtMast.header}}</h3>
             <h6 style="margin-top: 10px" id="jsCurDate">
                 <!--details will be populated by javascript-->
             </h6>
@@ -36,8 +64,12 @@
             <!--Section Open Portofolio-->
             <div class="col-sm-12">
                 <div class="border mt-2 mb-2">
-                    <h4 id="PF-OPEN" class="bg-light  p-2">Trade Books</h4>
-                        {{ tdata|safe }}
+                    <h6 style="display:inline" id="PF-OPEN" class="bg-light  p-2">{{dtMast.title}}
+                    </h6><h6 style="display:inline"><input type=button onclick="appendRow()" value="Add"/></h6>
+                    <form id=frmMaster method="post" action="/sm">
+                        <input type="hidden" name="act"/>
+                        {{ dtTrn|safe }}
+                    </form>
                 </div>
             </div>
         </div>
@@ -59,13 +91,15 @@
             //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
             document.getElementById("jsCurDate").innerHTML = d;
             //document.write(d);
-
         }
         catch (err) {
             document.getElementById("error").innerHTML =
                 err.name + "<br>" + err.message;
         }
     </script>
+
+
+
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>

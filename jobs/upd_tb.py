@@ -15,7 +15,7 @@ def doMainProcess():
   c = mydb.cursor()  #FetchTask(mydb)
   #--open the trade book CSV
 
-  trd_file = PYC.getDataPath() + "6500002976_tradeBook.csv"
+  trd_file = PYC.getDataPath() + "tradebook.csv"
 
   f = open(trd_file,"r")
 

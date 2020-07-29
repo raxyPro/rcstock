@@ -8,7 +8,7 @@
   <meta name="description" content="">
   <meta name="author" content="Raxy James">
   <meta name="generator" content="Raxy James">
-  <title>Rampal Chauhan - Goals and Tasks</title>
+  <title>Goals and Tasks</title>
 
   <!-- Bootstrap core CSS -->
   <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
@@ -35,9 +35,12 @@
         alert("blank task - please input a value");
       }
       //f  = document.getElementById("txtnt").value;
-      frmtask.txtdesc = t;
-      frmtask.frmact  = "Add"
-      frmtask.submit();
+      //f  = document.getElementById("frmtask");
+      f = frmtask;
+      f.txtdesc.value = t;
+      //alert (f.txtdesc.value);
+      f.frmact.value  = "Add"
+      f.submit();
       //#location.href = "/go?act=add&t=" + t;
     }
   </script>
@@ -89,18 +92,17 @@
     <input class="w-50" type=text id="txtnt"/>
     <button onclick="javascript:addNewTask()">Add New Task</button>
     <div id="divfrmtask" style = "display:none;">
-      <form id=frmtask method=post action="go" >
-        <input type = "hidden" id="frmact" values=""/>
-        <input id="txtmes" type="textbox" values="Move2India"/>
-        <input id="txtdesc" type="textbox" values=""/>
-        
-        <input id="txtpr" type="textbox" values = "99"/>
-        <input id="txtcat" type="textbox" values = "General"/>
-        <input id="txtdt" type="textbox" values = "31-Jul-20"/>
+      <form  name=frmtask method="post" action="/go" >
+        <input name="frmact" type="text" values=""/>
+        <input name="txtmis" type="text" value="Move2India"/>
+        <input name="txtdesc" type="text" />
+        <input name="txtpr" type="text" value = "99"/>
+        <input name="txtcat" type="text" value = "General"/>
+        <input name="txtdt" type="text" value = "31-Jul-20"/>
       </form>
   </div>
   </div>
-  {{ tdata|safe }}
+  {{ tasks|safe }}
 
   
   <!--

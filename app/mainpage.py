@@ -1,7 +1,7 @@
 class dataTable:
     tstr = ""
     def __init__(self):
-        self.tstr = "<table class='table' border=1>"
+        self.tstr = "<table id='tbldt' class='table' border=1>"
         pass
 
     def trbegin(self):
@@ -48,10 +48,8 @@ class htmlpage:
         return bot_html
     def getNav(self):
         nav_html = """
-         
             <span id ="HOME"></span>
             <nav class="container navbar navbar-expand bg-light sticky-top">
-
             <!-- Links -->
             <ul class="navbar-nav">
             <li class="nav-item border ">

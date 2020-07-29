@@ -1,16 +1,14 @@
 import os
-import mainpage as mp
 if (os.name=="nt"):
     p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
 else:
     p="//home//rcprhkdi//rcpro.in//jobs//"
 import sys
 sys.path.insert(0, p)
-
-
-import decimal
-sys.path.insert(0, p)
 import pystock_conf as pConf
+
+import mainpage as mp
+import decimal
 import json
 
 
@@ -216,6 +214,7 @@ def getTradeBook():
     #print(tdt.tstr)
     #return (ret_list,h1list,d1list)
     return (tdt.tstr)
+
 
 if __name__ == "__main__":
     #(res,h,d) = getTradeBook()
