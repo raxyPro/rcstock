@@ -4,6 +4,12 @@ class dataTable:
         self.tstr = "<table id='tbldt' class='table' border=1>"
         pass
 
+    def th_begin(self):
+        self.tstr += "<thead>"
+
+    def th_end(self):
+        self.tstr += "</thead class='thead-dark'>"
+
     def trbegin(self):
         self.tstr += "<tr>"
 

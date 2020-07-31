@@ -17,12 +17,46 @@ class StockMaster:
     def getData(self,req):
         if req.method == "POST":        
             act = req.form['act']
-            print("enter post")        
+            print(f"enter post {act}")
+            ic = req.form['txtic']
+            resp = self.AddRec(req)   
+            if (resp['code'] !="00"):     
+                return resp,{},{}
+        resp = {}
+        resp["code"] = 00
+        resp["desc"] = "Success"
         line = {}
         line["title"] = "Stock Master"
         line["header"] = "rax Stock Management System"
-        rec = self.getStockMaster()
-        return line,rec
+        try:
+            rec = self.getStockMaster()
+        except:
+            resp["code"] = 99
+            resp["desc"] = "Error While Getting Stock Master"
+        return resp,line,rec
+
+    def AddRec(self,req):
+
+        resp = {}
+        resp["code"] = 00
+        resp["desc"] = "Success"
+
+        ic = req.form['txtic']
+        nc = req.form['txtnc']
+        sn = req.form['txtsn']
+        mydb = pConf.getMSCon()
+        con = mydb.cursor(prepared=True)         
+        print(ic,nc,sn)
+        sql = "INSERT INTO tblStockMaster (icCode,nseCode,stName) values (%s, %s, %s)" 
+        print(sql)
+        try:
+            con.execute(sql,(ic,nc,sn))
+            mydb.commit()
+        except Exception as e:
+            resp["code"] = 99
+            resp["desc"] = str(e)
+        return resp
+
     def getStockMaster(self):
         sql= '''
         SELECT * from tblstockmaster
@@ -42,10 +76,11 @@ class StockMaster:
         res = con.fetchall()
         ret_list = []
         #print(res)
-        tdt.trbegin()
+        tdt.th_begin()
         for h in h1list:
             tdt.addtd(h,"")
-        tdt.trend()
+        tdt.addtd("","")            # add additional column
+        tdt.th_end()
         for r in res:
             ret_dict = {}
             tdt.trbegin()
@@ -53,6 +88,7 @@ class StockMaster:
                 #print(cn)
                 ret_dict[cn] = r[cn]
                 tdt.addtd(r[cn],"")
+            tdt.addtd("Add, Delete","")
             tdt.trend()
             ret_list.append(ret_dict)
         tdt.close()

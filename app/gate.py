@@ -71,13 +71,15 @@ def show_pf():
 
 @app.route('/tb')
 def show_tb():
-   tdata = sp.getTradeBook()
-   page1 = mp.htmlpage()
-   page1.title = "Trade Book"
+   dtTrn = sp.getTradeBook()
+   dtMast = {}
+   dtMast["title"] = "Cash Trade Book"
+   dtMast["header"] = "rax Stock Management System"
+
    #print(tdata)
    #return page1.getTop()
    #return f"{page1.getTop()} {page1.getPageHead()} {tdata}  {page1.getBot()}"
-   return render_template("tb1.html",tdata=tdata)   
+   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn)   
    #return "This will return the portfolio data for nilesh"
    #(OPF,OPF_h,OPF_d) = sp.getTradeBook()
    #return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
@@ -85,8 +87,8 @@ def show_tb():
 @app.route('/sm', methods=['POST','GET'])
 def show_sm():
    smPage = sm.StockMaster() #data class for Stock Master
-   dtMast,dtTrn = smPage.getData(request)
-   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn)   
+   resp,dtMast,dtTrn = smPage.getData(request)
+   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn,error=resp)   
 
 
 if __name__ == "__main__":
