@@ -28,6 +28,22 @@
             var table = document.getElementById("tbldt");
             table.deleteRow(0);
         }
+        function delRec(i)
+        {
+            var r = confirm("Are You Sure You Want Delete The Record!" + i);
+            if (r == true) 
+            {
+                var frm = document.getElementById("frmMaster");
+                frm.act.value="del";
+                frm.id.value=i;
+                frm.submit();
+            } 
+            else 
+            {
+                //txt = "You pressed Cancel!";
+            }        
+        }
+
         function appendRow() 
         {
             var table = document.getElementById("tbldt");
@@ -50,18 +66,13 @@
   <!-- Collapsible content -->
   <div class="container sticky-top">
     <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
-        
         <h5>{{dtMast.header}}</h5>
-    
-    
         <h6 style="margin-top: 10px" id="jsCurDate">
             <!--details will be populated by javascript-->
         </h6>
-    
     </div>
 
-  
-  <span id ="HOME"></span>
+    <span id ="HOME"></span>
   <nav class="container navbar navbar-expand bg-light sticky-top">
     <!-- Links -->
     <ul class="navbar-nav" >
@@ -90,6 +101,8 @@
                     </h6><h6 style="display:inline"><input type=button onclick="appendRow()" value="Add"/></h6>
                     <form id=frmMaster method="post" action="/sm">
                         <input type="hidden" name="act"/>
+                        <input type="hidden" name="id"/>
+
                         {{ dtTrn|safe }}
                     </form>
                 </div>

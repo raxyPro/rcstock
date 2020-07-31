@@ -32,7 +32,7 @@ def doMainProcess():
     if (bs=='B'):
       sql = "insert into tblportfolio (status,ac,iccode,sDate,qty,bPrice,BuyOrderRef) "
       sql = sql + f"values ('O','{ac}','{st}','{tdt}',{qt},{rt},'{brf}')"
-      #print(sql)
+      print(f"--adding position {st} {tdt}")
       c1 = mydb.cursor()
       c1.execute(sql)
       mydb.commit()
@@ -65,9 +65,10 @@ def doMainProcess():
           qt_ba = 0 
           status="P"
         sql=f"update tblportfolio set status='{status}',sPrice={rt},qSettle = {qt_settle},SellOrderRef=SellOrderRef+'{brf}' where id={id2}"  
-        print(f"{qt_bal} {status} {sql}")
+        print(sql)
+        print(f"Closing Position {st} {qt_bal} {status}")
         c2.execute(sql)
-        
+        mydb.commit()
   c.close()
   mydb.close()
 

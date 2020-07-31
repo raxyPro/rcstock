@@ -15,16 +15,19 @@ class StockMaster:
         html = f"<html><head><title>Stock Master</title></head><body>{tbl}</body></html>"
         return html
     def getData(self,req):
+        resp = {}
+        resp["code"] = 00
+        resp["desc"] = "Success"        
         if req.method == "POST":        
             act = req.form['act']
             print(f"enter post {act}")
-            ic = req.form['txtic']
-            resp = self.AddRec(req)   
-            if (resp['code'] !="00"):     
-                return resp,{},{}
-        resp = {}
-        resp["code"] = 00
-        resp["desc"] = "Success"
+            if act=="add":
+                ic = req.form['txtic']
+                resp = self.AddRec(req)   
+            if act=="del":
+                id = req.form['id']
+                resp = self.DelRec(id)   
+
         line = {}
         line["title"] = "Stock Master"
         line["header"] = "rax Stock Management System"
@@ -32,7 +35,7 @@ class StockMaster:
             rec = self.getStockMaster()
         except:
             resp["code"] = 99
-            resp["desc"] = "Error While Getting Stock Master"
+            resp["desc"] = resp["desc"] + "Error While Getting Stock Master"
         return resp,line,rec
 
     def AddRec(self,req):
@@ -51,6 +54,22 @@ class StockMaster:
         print(sql)
         try:
             con.execute(sql,(ic,nc,sn))
+            mydb.commit()
+        except Exception as e:
+            resp["code"] = 99
+            resp["desc"] = str(e)
+        return resp
+
+    def DelRec(self,id):
+        resp = {}
+        resp["code"] = 00
+        resp["desc"] = "Success"
+        mydb = pConf.getMSCon()
+        con = mydb.cursor()         
+        sql = f"delete from tblStockMaster where id={id}" 
+        print(sql)
+        try:
+            con.execute(sql)
             mydb.commit()
         except Exception as e:
             resp["code"] = 99
@@ -79,16 +98,18 @@ class StockMaster:
         tdt.th_begin()
         for h in h1list:
             tdt.addtd(h,"")
-        tdt.addtd("","")            # add additional column
+        tdt.addtd("Action","")            # add additional column
         tdt.th_end()
         for r in res:
             ret_dict = {}
             tdt.trbegin()
+            id=r['id']
+            delA=f"<a href='javascript:delRec({id})'>Delete</a>"
             for cn in d1list:
                 #print(cn)
                 ret_dict[cn] = r[cn]
                 tdt.addtd(r[cn],"")
-            tdt.addtd("Add, Delete","")
+            tdt.addtd(delA,"")
             tdt.trend()
             ret_list.append(ret_dict)
         tdt.close()

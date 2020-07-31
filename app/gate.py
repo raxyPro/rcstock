@@ -76,10 +76,15 @@ def show_tb():
    dtMast["title"] = "Cash Trade Book"
    dtMast["header"] = "rax Stock Management System"
 
+
+   resp = {}
+   resp["code"] = 00
+   resp["desc"] = "Success"
+
    #print(tdata)
    #return page1.getTop()
    #return f"{page1.getTop()} {page1.getPageHead()} {tdata}  {page1.getBot()}"
-   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn)   
+   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn,error=resp)   
    #return "This will return the portfolio data for nilesh"
    #(OPF,OPF_h,OPF_d) = sp.getTradeBook()
    #return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
