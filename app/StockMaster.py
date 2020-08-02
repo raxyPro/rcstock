@@ -10,39 +10,48 @@ import mainpage as mp
 
 class StockMaster:
     html=""
+    resp={}
+    rec={}
     def getHtml(self,req):
         tbl = self.getStockMaster()
         html = f"<html><head><title>Stock Master</title></head><body>{tbl}</body></html>"
         return html
-    def getData(self,req):
+
+    def PageLoad(self,req):
+
         resp = {}
-        resp["code"] = 00
-        resp["desc"] = "Success"        
-        if req.method == "POST":        
-            act = req.form['act']
-            print(f"enter post {act}")
-            if act=="add":
-                ic = req.form['txtic']
-                resp = self.AddRec(req)   
-            if act=="del":
-                id = req.form['id']
-                resp = self.DelRec(id)   
+        resp["res_code"] = 00
+        resp["res_desc"] = "Success"        
 
         line = {}
         line["title"] = "Stock Master"
         line["header"] = "rax Stock Management System"
+
+        resp["pageParam"] = line
+
+        if req.method == "POST":        
+            act = req.form['act']
+            print(f"enter post {act}")
+            if act=="AddRec":
+                ic = req.form['txtic']
+                self.AddRec(req)   
+            if act=="EditRec":
+                ic = req.form['txtic']
+                self.EditRec(req)   
+            if act=="DelRec":
+                id = req.form['id']
+                self.DelRec(id)   
+
         try:
             rec = self.getStockMaster()
+            resp["data"] = rec
         except:
-            resp["code"] = 99
-            resp["desc"] = resp["desc"] + "Error While Getting Stock Master"
-        return resp,line,rec
+            resp["res_code"] = 99
+            resp["res_desc"] = resp["desc"] + "Error While Getting Stock Master"
+
+        return resp
 
     def AddRec(self,req):
-
-        resp = {}
-        resp["code"] = 00
-        resp["desc"] = "Success"
 
         ic = req.form['txtic']
         nc = req.form['txtnc']
@@ -56,14 +65,32 @@ class StockMaster:
             con.execute(sql,(ic,nc,sn))
             mydb.commit()
         except Exception as e:
-            resp["code"] = 99
-            resp["desc"] = str(e)
-        return resp
+            self.resp["code"] = 99
+            self.resp["desc"] = str(e)
+        return self.resp
+
+    def EditRec(self,req):
+
+
+        id = req.form['txtid']
+        ic = req.form['txtic']
+        nc = req.form['txtnc']
+        sn = req.form['txtsn']
+        mydb = pConf.getMSCon()
+        con = mydb.cursor()
+        print(ic,nc,sn)
+        sql = f"update tblStockMaster  set icCode = '{ic}',nseCode='{nc}',stName='{sn}' where id={id}"
+        print(sql)
+        try:
+            con.execute(sql)
+            mydb.commit()
+        except Exception as e:
+            self.resp["code"] = 99
+            self.resp["desc"] = str(e)
+        return self.resp
 
     def DelRec(self,id):
-        resp = {}
-        resp["code"] = 00
-        resp["desc"] = "Success"
+
         mydb = pConf.getMSCon()
         con = mydb.cursor()         
         sql = f"delete from tblStockMaster where id={id}" 
@@ -72,9 +99,18 @@ class StockMaster:
             con.execute(sql)
             mydb.commit()
         except Exception as e:
-            resp["code"] = 99
-            resp["desc"] = str(e)
-        return resp
+            self.resp["code"] = 99
+            self.resp["desc"] = str(e)
+        return self.resp
+
+    def getRecForEdit(self,id):
+        
+        sql= f"SELECT * from tblstockmaster where id={id}"
+        mydb = pConf.getMSCon()
+        con = mydb.cursor(dictionary=True) 
+        con.execute(sql)
+        res = con.fetchall()
+        return res
 
     def getStockMaster(self):
         sql= '''
@@ -102,14 +138,16 @@ class StockMaster:
         tdt.th_end()
         for r in res:
             ret_dict = {}
-            tdt.trbegin()
             id=r['id']
-            delA=f"<a href='javascript:delRec({id})'>Delete</a>"
+            tdt.trbegin(id)
+            
+            delA=f"<a href='javascript:DelClick({id})'>Delete</a>"
+            editA=f"<a href='javascript:EditClick({id})'>Edit</a>"
             for cn in d1list:
                 #print(cn)
                 ret_dict[cn] = r[cn]
                 tdt.addtd(r[cn],"")
-            tdt.addtd(delA,"")
+            tdt.addtd(f"{delA} /  {editA}","")
             tdt.trend()
             ret_list.append(ret_dict)
         tdt.close()

@@ -1,0 +1,11 @@
+CREATE TABLE `tblAudit` (
+  `id` int(11) NOT NULL,
+  `tblName` varchar(15) NOT NULL,
+  `tblAction` varchar(1) NOT NULL,
+  `logData` varchar(500) NOT NULL
+) 
+
+ALTER TABLE `tblaudit` CHANGE `id` `id` INT(11) NOT NULL AUTO_INCREMENT, add PRIMARY KEY (`id`);
+ALTER TABLE `tblaudit` ADD `actDate` DATE NOT NULL AFTER `tblAction`;
+
+

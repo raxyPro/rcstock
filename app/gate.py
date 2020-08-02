@@ -7,11 +7,43 @@ from flask import render_template
 from flask import redirect
 import mainpage as mp
 import StockMaster as sm
+import json
+
 app = Flask(__name__)
 
-
 #---- Goals and Missions
-   
+
+@app.route('/jt', methods=['GET','POST'])
+def jt():
+
+   dtMast = {}
+   dtMast["title"] = "Cash Trade Book"
+   dtMast["header"] = "rax Stock Management System"
+
+   m=request.method
+   if m=="GET" :
+      return render_template("json_test.html",dtMast=dtMast,error={})
+   if m=="POST" :
+      ret = {
+         "res_code":"00",
+         "res_desc":"Success",
+         "ret_mast":{"PageName":"JamesBond"}
+      }
+      return ret
+   #return ret
+
+@app.route('/srv', methods=['POST'])
+def srv():
+    srv = request.form['module']
+    if srv=="StockMaster": 
+      id = request.form['id']
+      smPage = sm.StockMaster() #data class for Stock Master
+      resp=smPage.getRecForEdit(id)
+      print(type(resp))
+      print(type(resp[0]))
+      #print(json.dump(resp))
+      return resp[0]
+
 @app.route('/test', methods=['POST','GET'])
 def test():
    m=request.method
@@ -92,8 +124,9 @@ def show_tb():
 @app.route('/sm', methods=['POST','GET'])
 def show_sm():
    smPage = sm.StockMaster() #data class for Stock Master
-   resp,dtMast,dtTrn = smPage.getData(request)
-   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn,error=resp)   
+   resp = smPage.PageLoad(request)
+   #print(resp)
+   return render_template("Master.html",resp=resp)   
 
 
 if __name__ == "__main__":

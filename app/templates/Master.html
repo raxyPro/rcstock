@@ -8,10 +8,13 @@
     <meta name="description" content="">
     <meta name="author" content="Raxy James">
     <meta name="generator" content="Raxy James">
-    <title>{{dtMast.title}}</title>
+    <title>{{resp.title}}</title>
 
     <!-- Bootstrap core CSS -->
     <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
     <!-- Custom styles for this template -->
 
     <script>
@@ -19,22 +22,24 @@
         function save()
         {
             var frm = document.getElementById("frmMaster");
-            frm.act.value="add";
             //alert(frm.act.value);
             frm.submit();
+            return true;
         }
         function cancel()
         {
-            var table = document.getElementById("tbldt");
-            table.deleteRow(0);
+          var ele = document.getElementById("btnModalClose");
+          ele.click();
+            //var table = document.getElementById("tbldt");
+            //table.deleteRow(0);
         }
-        function delRec(i)
+        function DelClick(i)
         {
             var r = confirm("Are You Sure You Want Delete The Record!" + i);
             if (r == true) 
             {
                 var frm = document.getElementById("frmMaster");
-                frm.act.value="del";
+                frm.act.value="DelRec";
                 frm.id.value=i;
                 frm.submit();
             } 
@@ -43,8 +48,43 @@
                 //txt = "You pressed Cancel!";
             }        
         }
+        function EditClick(i)
+        {
+          var xhttp = new XMLHttpRequest();
+          xhttp.open("POST", "/srv", false);
 
-        function appendRow() 
+          xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+          xhttp.send("module=StockMaster&id="+i);
+
+          t=xhttp.responseText;
+          //alert(t);
+          var obj = JSON.parse(t);
+          frm = document.getElementById("frmMaster")
+          frm.act.value="EditRec";          
+          frm.txtid.value = obj.id;
+          frm.txtic.value = obj.icCode;
+          frm.txtnc.value = obj.nseCode;
+          frm.txtsn.value = obj.stName;
+          var ele = document.getElementById("btnAdd");
+          ele.click();          
+          //document.getElementById("demo").innerHTML = xhttp.responseText;
+        }
+
+        function AddClick() 
+        {
+          frm = document.getElementById("frmMaster")
+          frm.act.value="AddRec";
+          frm.txtid.value = "New Record";
+          frm.txtic.value = "";
+          frm.txtnc.value = "";
+          frm.txtsn.value = "";
+          var ele = document.getElementById("btnAdd");
+          ele.click();
+          var ele = document.getElementById("h4modal");
+          ele.innerHTML="Add Record";
+        }
+
+        function appendRow1() 
         {
             var table = document.getElementById("tbldt");
             var row = table.insertRow(0);
@@ -52,21 +92,66 @@
             var cell2 = row.insertCell(1);            
             var cell3 = row.insertCell(2);
             var cell4 = row.insertCell(3);            
-            cell1.innerHTML = "<input type='button' onclick='save()' value='Save'/><br><input type='button' onclick='cancel()' value='Cancel'/> "
-            cell2.innerHTML = "<input type='text' name='txtic' autofocus />";
-            cell3.innerHTML = "<input type='text' name='txtnc' />";
-            cell4.innerHTML = "<input type='text' name='txtsn' />";
+            cell1.innerHTML = ""
+            cell2.innerHTML = "";
+            cell3.innerHTML = "";
+            cell4.innerHTML = "";
         }
+      function getMasterData()
+      {
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("POST", "srv", true);
+        xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+        xhttp.send("Module=StockMaster&Act=GetList");
+      }
     </script>
 </head>
 
 <body>
 
-    <!--Navbar-->
+<div class="container">
+  
+  <!-- Trigger the modal with a button -->
+
+  <!-- the below button invokes the modal dialoge but this is kept hidden and will be invokved from javascript-->
+  <button style="Display:None" type="button" id="btnAdd" class="btn btn-info btn-lg" data-toggle="modal" data-target="#myModal">Open Modal</button>
+
+  <!-- Modal -->
+  <div class="modal" id="myModal" role="dialog">
+    <div class="modal-dialog">
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-header">
+          <!--<button type="button" class="close" data-dismiss="modal">&times;</button>-->
+          <h4 id="h4modal" class="modal-title">Modal Header</h4>
+        </div>
+        <div class="modal-body">
+          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
+            <input type="hidden" name="act"/>
+            <input type="hidden" name="id"/>
+            <table class="table">
+              <tr><td>ID</td><td><input type='text' name='txtid' /></td></tr>
+              <tr><td>ICICI Code</td><td><input type='text' name='txtic' autofocus required /></td></tr>
+              <tr><td>NSE Code</td><td><input type='text' name='txtnc'  required /></td></tr>
+              <tr><td>Stock Name</td><td><input type='text' name='txtsn' required /></td><tr>
+              <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
+            </table>
+            
+        </form>
+        </div>
+        <div class="modal-footer" >
+          <button id="btnModalClose" type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+</div>    <!--Navbar-->
   <!-- Collapsible content -->
   <div class="container sticky-top">
     <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
-        <h5>{{dtMast.header}}</h5>
+        <h5>{{resp.header}}</h5>
         <h6 style="margin-top: 10px" id="jsCurDate">
             <!--details will be populated by javascript-->
         </h6>
@@ -88,7 +173,7 @@
 
     <div class="container" style="display:none1">
         <div id="error" class="bg-error top_info">
-            Page Response: {{ error.desc }}
+            Page Response: {{ resp.res_desc }}
         </div>
     </div>
     <!--Main Container Clas-->
@@ -97,14 +182,9 @@
             <!--Section Open Portofolio-->
             <div class="col-sm-12">
                 <div class="border  mb-1">
-                    <h6 style="display:inline" id="PF-OPEN" class="bg-light  p-1">{{dtMast.title}}
-                    </h6><h6 style="display:inline"><input type=button onclick="appendRow()" value="Add"/></h6>
-                    <form id=frmMaster method="post" action="/sm">
-                        <input type="hidden" name="act"/>
-                        <input type="hidden" name="id"/>
-
-                        {{ dtTrn|safe }}
-                    </form>
+                    <h6 style="display:inline" id="PF-OPEN" class="bg-light  p-1">{{resp.title}}
+                    </h6><h6 style="display:inline"><input type=button onclick="AddClick()" value="Add"/></h6>
+                        {{ resp.data|safe }}
                 </div>
             </div>
         </div>
@@ -132,12 +212,6 @@
                 err.name + "<br>" + err.message;
         }
     </script>
-
-
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
 </body>
 
 </html>

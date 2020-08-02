@@ -10,14 +10,14 @@ class dataTable:
     def th_end(self):
         self.tstr += "</thead class='thead-dark'>"
 
-    def trbegin(self):
-        self.tstr += "<tr>"
+    def trbegin(self,id):
+        self.tstr += f"<tr id='tr{id}'>"
 
     def trend(self):
         self.tstr += "</tr>"
 
     def addtd(self,tdval,tdst):
-        self.tstr += f"<td> {tdval} </td>"
+        self.tstr += f"<td contenteditable='false'> {tdval} </td>"
         #self.tstr += f"<td class='{tdst}'> {tdval} </td>"
 
     def close(self):
