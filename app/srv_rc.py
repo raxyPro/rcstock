@@ -37,13 +37,13 @@ def getMission():
     con.execute(f"select * from tbltasks  where tms='{m}' ")
     res = con.fetchall()
     #res1=json.dumps(res, indent=4, sort_keys=True, default=str)
-
     tdt = mp.dataTable() 
     ret_list = []
     #print(res)
     for r in res:
         ret_dict = {}
-        tdt.trbegin()
+        id=r['id']
+        tdt.trbegin(id)        
         for cn in r:
             #print(cn)
             ret_dict[cn] = r[cn]

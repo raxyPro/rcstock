@@ -7,11 +7,27 @@ from flask import render_template
 from flask import redirect
 import mainpage as mp
 import StockMaster as sm
+import HomePage as hp
+import TaskMaster as tm
 import json
 
 app = Flask(__name__)
 
 #---- Goals and Missions
+
+@app.route('/home', methods=['POST','GET'])
+def show_home():
+   
+   hPage = hp.HomePage() #data class for home page  
+   resp = hPage.PageLoad(request)
+
+
+   #goPage = tm.TaskMaster() #data class for Stock Master
+   #resp = goPage.PageLoad(request)
+
+
+   #print(resp)
+   return render_template("homepage.html",resp=resp)   
 
 @app.route('/jt', methods=['GET','POST'])
 def jt():
@@ -62,19 +78,6 @@ def test():
    return render_template("test.html",title="This is Test Page")
 
 
-@app.route('/go' , methods=['POST','GET'])
-def index():
-   #return "Hello World - Actually this file is being called "
-   m=request.method
-   print(f"enter the module {m}")
-   if request.method == "POST":
-      act = request.form['frmact']
-      dd = request.form['txtdesc']
-      print(f"enter the form {act} {dd}")
-      if act=="Add":
-         rc.AddTask(request.form)
-   jgoal = rc.getMission()
-   return render_template("go.html",tasks=jgoal)
 
 
 @app.route('/', methods=['POST','GET'])
@@ -94,6 +97,9 @@ def ng():
    (CPF,CPF_h,CPF_d,CPF_t) = sp.getPortfolioClosed()
    return render_template("ng.html",heads=OPF_h,cols = OPF_d, pfs = OPF,p_t=OPF_t,heads1=CPF_h,cols1 = CPF_d, pfs1 = CPF,p_t1=CPF_t)
 
+@app.route('/blog/<int:postID>')
+def show_blog(postID):
+   return 'Blog Number %d' % postID
 
 @app.route('/pfng')
 def show_pf():
@@ -127,6 +133,13 @@ def show_sm():
    resp = smPage.PageLoad(request)
    #print(resp)
    return render_template("Master.html",resp=resp)   
+
+@app.route('/go' , methods=['POST','GET'])
+def show_go():
+   goPage = tm.TaskMaster() #data class for Stock Master
+   resp = goPage.PageLoad(request)
+   #print(resp)
+   return render_template("go.html",resp=resp)   
 
 
 if __name__ == "__main__":

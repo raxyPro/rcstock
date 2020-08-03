@@ -53,17 +53,20 @@
   <!-- main body-->
 
   <div class="container p-3 my-3 bg-dark text-white">
-
     <h1>Goals Management</h1>
     <h6 id="jsCurDate">
       <!--details will be populated by javascript-->
     </h6>
-
   </div>
+
   <div class="container">
     <div id="error" class="bg-error top_info"></div>
   </div>
-
+  <select id=selMaster>
+    <option value=gm>Goal Master</option>
+    <option value=sm selected>Stock Master</option>
+  </select>
+  <button>Select</button>
   <nav class="container navbar navbar-expand-sm bg-info navbar-dark">
     <a class="navbar-brand" href="#">Menu</a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
@@ -72,7 +75,7 @@
     <div class="collapse navbar-collapse" id="collapsibleNavbar">
       <ul class="navbar-nav">
         <li class="nav-item">
-          <a class="nav-link " href="#">Load Mission</a>
+          <a class="nav-link " href="/go">Load Mission</a>
         </li>
         <li class="nav-item">
           <a class="nav-link disabled" href="#">Contacts</a>
@@ -89,6 +92,7 @@
 
     <!-- left side of information -->
     <div class="p-2">
+      {{resp.goals | safe }}
     <input class="w-50" type=text id="txtnt"/>
     <button onclick="javascript:addNewTask()">Add New Task</button>
     <div id="divfrmtask" style = "display:none;">
