@@ -7,8 +7,10 @@ from flask import render_template
 from flask import redirect
 import mainpage as mp
 import StockMaster as sm
+import GoalsMaster as gm
+import TradeBook as tb
 import HomePage as hp
-import TaskMaster as tm
+#import TaskMaster as tm
 import json
 
 app = Flask(__name__)
@@ -55,6 +57,19 @@ def srv():
       smPage = sm.StockMaster() #data class for Stock Master
       resp = smPage.Service(request)
       return resp
+
+    if srv=="GoalMaster": 
+      gmPage = gm.GoalMaster() #data class for Stock Master
+      resp = gmPage.Service(request)
+      return resp
+
+    if srv=="TradeMaster": 
+      tbPage = tb.TradeBook() #data class for Stock Master
+      resp = tbPage.Service(request)
+      return resp
+
+
+
 
 @app.route('/test', methods=['POST','GET'])
 def test():
@@ -103,36 +118,23 @@ def show_pf():
    #return "This will return the portfolio data for nilesh"
    return f"{j_pf}"
 
-@app.route('/tb')
-def show_tb():
-   dtTrn = sp.getTradeBook()
-   dtMast = {}
-   dtMast["title"] = "Cash Trade Book"
-   dtMast["header"] = "rax Stock Management System"
-
-
-   resp = {}
-   resp["code"] = 00
-   resp["desc"] = "Success"
-
-   #print(tdata)
-   #return page1.getTop()
-   #return f"{page1.getTop()} {page1.getPageHead()} {tdata}  {page1.getBot()}"
-   return render_template("Master.html",dtMast=dtMast,dtTrn=dtTrn,error=resp)   
-   #return "This will return the portfolio data for nilesh"
-   #(OPF,OPF_h,OPF_d) = sp.getTradeBook()
-   #return render_template("tb.html",heads=OPF_h,cols = OPF_d, dets = OPF)   
-   
 @app.route('/sm', methods=['POST','GET'])
 def show_sm():
-   smPage = sm.StockMaster() #data class for Stock Master
+   smPage = sm.StockMaster() 
    resp = smPage.PageLoad(request)
+   #print(resp)
+   return render_template("Master.html",resp=resp)   
+
+@app.route('/tb', methods=['POST','GET'])
+def show_tm():
+   tmPage = tb.TradeBook() 
+   resp = tmPage.PageLoad(request)
    #print(resp)
    return render_template("Master.html",resp=resp)   
 
 @app.route('/go' , methods=['POST','GET'])
 def show_go():
-   goPage = tm.TaskMaster() #data class for Stock Master
+   goPage = tm.TaskMaster() 
    resp = goPage.PageLoad(request)
    #print(resp)
    return render_template("go.html",resp=resp)   
