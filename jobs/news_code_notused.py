@@ -97,7 +97,6 @@ if __name__ == "__main1__":
     'Accept-Language': 'en-US,en;q=0.9,und;q=0.8'}
 
 
-
     #u="https://www.rediff.com"
     #u = "https://www.nseindia.com/get-quotes/equity?symbol=ACC"
     #u = "https://www1.nseindia.com/live_market/dynaContent/live_watch/get_quote/GetQuote.jsp?symbol=ACC&illiquid=0&smeFlag=0&itpFlag=0"
@@ -115,3 +114,19 @@ if __name__ == "__main1__":
     #print(str1)
     f.write(r.content)
     f.close 
+
+
+
+        function appendRow1() 
+        {
+            var table = document.getElementById("tbldt");
+            var row = table.insertRow(0);
+            var cell1 = row.insertCell(0);
+            var cell2 = row.insertCell(1);            
+            var cell3 = row.insertCell(2);
+            var cell4 = row.insertCell(3);            
+            cell1.innerHTML = ""
+            cell2.innerHTML = "";
+            cell3.innerHTML = "";
+            cell4.innerHTML = "";
+        }

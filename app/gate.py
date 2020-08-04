@@ -52,13 +52,9 @@ def jt():
 def srv():
     srv = request.form['module']
     if srv=="StockMaster": 
-      id = request.form['id']
       smPage = sm.StockMaster() #data class for Stock Master
-      resp=smPage.getRecForEdit(id)
-      print(type(resp))
-      print(type(resp[0]))
-      #print(json.dump(resp))
-      return resp[0]
+      resp = smPage.Service(request)
+      return resp
 
 @app.route('/test', methods=['POST','GET'])
 def test():

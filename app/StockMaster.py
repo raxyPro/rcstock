@@ -12,26 +12,29 @@ class StockMaster:
     html=""
     resp={}
     rec={}
-    def getHtml(self,req):
-        tbl = self.getStockMaster()
-        html = f"<html><head><title>Stock Master</title></head><body>{tbl}</body></html>"
-        return html
+    def Service(self,req):
+        act = req.form['act']
+        if act=="getAddForm":
+            return self.getAddForm()
+        if act=="getEditForm":
+            id = req.form['id']
+            print(id)
+            return self.getEditForm(id)
 
     def PageLoad(self,req):
 
         resp = {}
         resp["res_code"] = 00
-        resp["res_desc"] = "Success"        
+        resp["res_desc"] = "Success"  
+        resp["modulename"] = "StockMaster"
+        resp["url"] = "/sm"
 
         line = {}
         line["title"] = "Stock Master"
-        line["header"] = "rax Stock Management System"
-
+        line["header"] = "Stock Master - Master Data Management System"
         resp["pageParam"] = line
-
-        if req.method == "POST":        
+        if req.method=="POST":
             act = req.form['act']
-            print(f"enter post {act}")
             if act=="AddRec":
                 ic = req.form['txtic']
                 self.AddRec(req)   
@@ -41,6 +44,7 @@ class StockMaster:
             if act=="DelRec":
                 id = req.form['id']
                 self.DelRec(id)   
+
 
         try:
             rec = self.getStockMaster()
@@ -152,5 +156,46 @@ class StockMaster:
             ret_list.append(ret_dict)
         tdt.close()
         return (tdt.tstr)
+
+    def getAddForm(self):
+        html="""
+          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
+            <input type="hidden" name="module" value="StockMaster"/>
+            <input type="hidden" name="act" value="AddRec"/>
+            <input type="hidden" name="id"/>
+            <table class="table">
+              <tr><td>ID</td><td>New Record</td></tr>
+              <tr><td>ICICI Code</td><td><input type='text' name='txtic' autofocus required /></td></tr>
+              <tr><td>NSE Code</td><td><input type='text' name='txtnc'  required /></td></tr>
+              <tr><td>Stock Name</td><td><input type='text' name='txtsn' required /></td><tr>
+              <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
+            </table>
+        </form>
+        """
+        return html
+
+    def getEditForm(self,id):
+        rec =self.getRecForEdit(id)
+        print(rec)
+        ic = rec[0]['icCode']
+        ns = rec[0]['nseCode']
+        sn = rec[0]['stName']
+        html=f"""
+          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
+            <input type="hidden" name="module" value="StockMaster"/>
+            <input type="hidden" name="act" value="EditRec"/>
+            <input type="hidden" name="id"/>
+            <table class="table">
+              <tr><td>ID</td><td><input type='text' name='txtid' value='{id}'</td></tr>
+              <tr><td>ICICI Code</td><td><input type='text' name='txtic' value='{ic}' autofocus required /></td></tr>
+              <tr><td>NSE Code</td><td><input type='text' name='txtnc'value='{ns}'   required /></td></tr>
+              <tr><td>Stock Name</td><td><input type='text' name='txtsn' value='{sn}' required /></td><tr>
+              <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
+            </table>
+        </form>
+        """
+        return html
+
+
 
 

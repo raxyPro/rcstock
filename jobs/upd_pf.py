@@ -7,7 +7,7 @@ import mysql.connector
 import csv
 from datetime import datetime
 import pystock_conf as PYC
-
+import upd_pfdata as UPD
 
 # ---------- Start Main Function
 def doMainProcess():
@@ -71,6 +71,7 @@ def doMainProcess():
         mydb.commit()
   c.close()
   mydb.close()
-
+  UPD.updateportfolio()
+  
 if __name__ == "__main__":
   doMainProcess()
