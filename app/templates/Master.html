@@ -22,7 +22,6 @@
         function save()
         {
             var frm = document.getElementById("frmMaster");
-            //alert(frm.act.value);
             frm.submit();
             return true;
         }
@@ -61,7 +60,7 @@
           // initialize and show the FORM
 
           var xhttp = new XMLHttpRequest();
-          xhttp.open("POST", "/srv", false);
+          xhttp.open("POST", "srv", false);
           xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
           
           xhttp.send("module={{resp.modulename}}&act=" + ft + "&id="+id);
@@ -73,7 +72,9 @@
           var ele = document.getElementById("btnAdd");
           ele.click();
           var ele = document.getElementById("h4modal");
-          ele.innerHTML="Add Record";
+
+          if (ft=="getAddForm") {ele.innerHTML="Add Record";}
+          if (ft=="getEditForm") {ele.innerHTML="Edit Record";}
         }
 
       function getMasterData()

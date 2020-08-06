@@ -2,8 +2,19 @@
 from datetime import datetime
 from pytz import timezone
 import upd_gprice as Job_googQuote
+import upd_kite_price as Job_kiteQuote
 import getichart as Job_ichartData
 import getNewsFromApi as Job_APINews
+
+
+def checkRunKiteData(tm,hh,d3):
+    print (tm,hh,d3)
+    print("Just Enter checkRunGoogData", d3, datetime.now())
+    if ((d3!="Sat" and d3!="Sun") and (hh <= 16 and hh>=8)):
+        print("Started : Get Stock Google Quote " , datetime.now())
+        Job_kiteQuote.getQuoteForPF()
+        print("Started : End Stock Google Quote " , datetime.now())
+
 
 def checkRunGoogData(tm,hh,d3):
     print (tm,hh,d3)
@@ -49,7 +60,8 @@ if __name__ == "__main__":
     hh=tm.strftime("%H")
     d3=tm.strftime("%a")
 
-    checkRunGoogData(tm,int(hh),d3)
+    #checkRunGoogData(tm,int(hh),d3)
+    checkRunKiteData(tm,int(hh),d3)
     checkRuniChartData(tm,int(hh),d3)
     checkRunAPINews(tm,int(hh),d3)
 

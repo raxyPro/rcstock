@@ -18,135 +18,6 @@
     <!-- Custom styles for this template -->
 
     <script>
-        //add row
-        function save()
-        {
-            var frm = document.getElementById("frmMaster");
-            //alert(frm.act.value);
-            frm.submit();
-            return true;
-        }
-        function cancel()
-        {
-          var ele = document.getElementById("btnModalClose");
-          ele.click();
-            //var table = document.getElementById("tbldt");
-            //table.deleteRow(0);
-        }
-        function DelClick(i)
-        {
-            var r = confirm("Are You Sure You Want Delete The Record!" + i);
-            if (r == true) 
-            {
-                var frm = document.getElementById("frmMaster");
-                frm.act.value="DelRec";
-                frm.id.value=i;
-                frm.submit();
-            } 
-            else 
-            {
-                //txt = "You pressed Cancel!";
-            }        
-        }
-        function EditClick(i)
-        {
-          var xhttp = new XMLHttpRequest();
-          xhttp.open("POST", "/srv", false);
-
-          xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-          xhttp.send("module=StockMaster&id="+i);
-
-          t=xhttp.responseText;
-          //alert(t);
-          var obj = JSON.parse(t);
-          frm = document.getElementById("frmMaster")
-          frm.act.value="EditRec";          
-          frm.txtid.value = obj.id;
-          frm.txtic.value = obj.icCode;
-          frm.txtnc.value = obj.nseCode;
-          frm.txtsn.value = obj.stName;
-          var ele = document.getElementById("btnAdd");
-          ele.click();          
-          //document.getElementById("demo").innerHTML = xhttp.responseText;
-        }
-
-        function AddClick() 
-        {
-          frm = document.getElementById("frmMaster")
-          frm.act.value="AddRec";
-          frm.txtid.value = "New Record";
-          frm.txtic.value = "";
-          frm.txtnc.value = "";
-          frm.txtsn.value = "";
-          var ele = document.getElementById("btnAdd");
-          ele.click();
-          var ele = document.getElementById("h4modal");
-          ele.innerHTML="Add Record";
-        }
-
-
-      function getMasterData()
-      {
-        var xhttp = new XMLHttpRequest();
-        xhttp.open("POST", "srv", true);
-        xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-        xhttp.send("Module=StockMaster&Act=GetList");
-      }
-    </script>
-</head>
-
-<body>
-
-<div class="container">
-  
-  <!-- Trigger the modal with a button -->
-
-  <!-- the below button invokes the modal dialoge but this is kept hidden and will be invokved from javascript-->
-  <button style="Display:None" type="button" id="btnAdd" class="btn btn-info btn-lg" data-toggle="modal" data-target="#myModal">Open Modal</button>
-
-  <!-- Modal -->
-  <div class="modal" id="myModal" role="dialog">
-    <div class="modal-dialog">
-      <!-- Modal content-->
-      <div class="modal-content">
-        <div class="modal-header">
-          <!--<button type="button" class="close" data-dismiss="modal">&times;</button>-->
-          <h4 id="h4modal" class="modal-title">Modal Header</h4>
-        </div>
-        <div class="modal-body">
-          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
-            <input type="hidden" name="act"/>
-            <input type="hidden" name="id"/>
-            <table class="table">
-              <tr><td>ID</td><td><input type='text' name='txtid' /></td></tr>
-              <tr><td>ICICI Code</td><td><input type='text' name='txtic' autofocus required /></td></tr>
-              <tr><td>NSE Code</td><td><input type='text' name='txtnc'  required /></td></tr>
-              <tr><td>Stock Name</td><td><input type='text' name='txtsn' required /></td><tr>
-              <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
-            </table>
-            
-        </form>
-        </div>
-        <div class="modal-footer" >
-          <button id="btnModalClose" type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-        </div>
-      </div>
-      
-    </div>
-  </div>
-  
-</div>    <!--Navbar-->
-  <!-- Collapsible content -->
-  <div class="container sticky-top">
-    <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
-        <h5>{{resp.header}}</h5>
-        <h6 style="margin-top: 10px" id="jsCurDate">
-            <!--details will be populated by javascript-->
-        </h6>
-    </div>
-
-    <span id ="HOME"></span>
-    <script>
       function selectMaster()
       {
         sel = document.getElementById("selMaster");
@@ -155,9 +26,25 @@
           alert("Please Seleect a Master Data");
           return ;
         }
-        window.location.href="/" + sel.value;
+        window.location.href=sel.value;
       }
     </script>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+  <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
+    <h5>Rax Portal Home Page</h5>
+    <h6 style="margin-top: 10px" id="jsCurDate">
+        <!--details will be populated by javascript-->
+    </h6>
+</div>
+
+    <button onclick="javascript:location.reload();">Home</button>
     <select id="selMaster" class="p-1 m-1">
       <option value="so">select Master Data</option>
       <option value="gm">Goal Master</option>
@@ -165,46 +52,12 @@
       <option value="tb">Trade Book</option>
     </select>
     <button onclick="selectMaster()">go</button>
-  <nav class="container navbar navbar-expand bg-light sticky-top">
-    <!-- Links -->
-    <ul class="navbar-nav" >
-      <li class="nav-item border ">
-        <a class="nav-link bg-dark text-white h-100" href="/home">Home</a>
-      </li>      
-
-      
-    </ul>
-  </nav>
-</div>
-<!--/.Navbar-->
-
-    <!-- main body-->
-
-    <div class="container" style="display:none1">
-        <div id="error" class="bg-error top_info">
-            Page Response: {{ resp.res_desc }}
-        </div>
-    </div>
-    <!--Main Container Clas-->
-    <div class="container">
-        <div class="row">
-            <!--Section Open Portofolio-->
-            <div class="col-sm-12">
-                <div class="border  mb-1">
-                    <h6 style="display:inline" id="PF-OPEN" class="bg-light  p-1">{{resp.title}}
-                    </h6><h6 style="display:inline"><input type=button onclick="AddClick()" value="Add"/></h6>
-                        {{ resp.data|safe }}
-                </div>
-            </div>
-        </div>
-        <!--
-        <div class="col-sm-2">
-        <div class="mt-2 mb-2 border">
-            <button>Add New Task</button>
-        </div>
-        </div>
-        -->
-    </div>
+    <button onclick="javascript:location.href='ng'">Nilesh Portfolio</button>
+  </div>
+  <div class="container h-50 p-2 mt-5">
+    <span class="bg-warning p-1 mb-2">1. Life is all about positivity. Avoid Negative Feeling and People.</span>
+    <span class="bg-success p-1 mb-2">2. Always Think Big</span>
+  </div>
     <div class="container bg-dark text-center text-white" style="margin-bottom:0">
         <p>&copy; rcPro.in 2017-2020</p>
     </div>

@@ -6,18 +6,16 @@ from flask import request
 from flask import render_template
 from flask import redirect
 import mainpage as mp
-import StockMaster as sm
-import GoalsMaster as gm
-import TradeBook as tb
-import HomePage as hp
+import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
+import HomePage as hp
 import json
 
 app = Flask(__name__)
 
 #---- Goals and Missions
 
-@app.route('/home', methods=['POST','GET'])
+@app.route('/', methods=['POST','GET'])
 def show_home():
    
    hPage = hp.HomePage() #data class for home page  
@@ -59,17 +57,14 @@ def srv():
       return resp
 
     if srv=="GoalMaster": 
-      gmPage = gm.GoalMaster() #data class for Stock Master
-      resp = gmPage.Service(request)
+      oPage = rLib.getGoalMaster() #data class for Stock Master
+      resp = oPage.Service(request)
       return resp
 
-    if srv=="TradeMaster": 
+    if srv=="TradeBook": 
       tbPage = tb.TradeBook() #data class for Stock Master
       resp = tbPage.Service(request)
       return resp
-
-
-
 
 @app.route('/test', methods=['POST','GET'])
 def test():
@@ -80,18 +75,19 @@ def test():
       print(f"the value is {nm}")
    #return "Hello World - Actually this file is being called "
    #root = path.dirname(path.relpath((__file__))) + "test" + __file__
-   l = []
-   l.append (__name__)
-   l.append (__file__)
-   print(path.__doc__)
+   l = {}
+   l['name']=__name__
+   l['file']=__file__
+   l['doc']=__doc__
+   
+
    #l.append ( __method)
    #return str(l)
-   return render_template("test.html",title="This is Test Page")
+   return l
+   #return render_template("test.html",title="This is Test Page")
 
 
-
-
-@app.route('/', methods=['POST','GET'])
+@app.route('/ng', methods=['POST','GET'])
 def ng():
    #return "Hello World - Actually this file is being called "
    if request.method == "GET":
@@ -114,23 +110,34 @@ def show_blog(postID):
 
 @app.route('/pfng')
 def show_pf():
-   j_pf = sp.getPortfolio() #this returns all the portfolio value
+   ac="Nilesh"
+   j_pf = sp.getPortfolio(ac) #this returns all the portfolio value
    #return "This will return the portfolio data for nilesh"
    return f"{j_pf}"
 
 @app.route('/sm', methods=['POST','GET'])
 def show_sm():
-   smPage = sm.StockMaster() 
-   resp = smPage.PageLoad(request)
+
+   oPage = rLib.getStockMaster() 
+   resp = oPage.PageLoad(request)
+
    #print(resp)
    return render_template("Master.html",resp=resp)   
 
 @app.route('/tb', methods=['POST','GET'])
 def show_tm():
-   tmPage = tb.TradeBook() 
-   resp = tmPage.PageLoad(request)
+   oPage = rLib.getTradeBook() 
+   resp = oPage.PageLoad(request)
    #print(resp)
    return render_template("Master.html",resp=resp)   
+
+@app.route('/gm' , methods=['POST','GET'])
+def show_gm():
+   oPage = rLib.getGoalMaster() 
+   resp = oPage.PageLoad(request)
+   #print(resp)
+   return render_template("Master.html",resp=resp)   
+
 
 @app.route('/go' , methods=['POST','GET'])
 def show_go():

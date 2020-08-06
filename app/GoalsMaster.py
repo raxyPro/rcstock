@@ -1,14 +1,23 @@
+#this is copy of stockmaster 
+#many enhancement will be done to make master maintenance
+#more modular
+#This is master version 2.0 
 import os
 if (os.name=="nt"):
     p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
 else:
     p="//home//rcprhkdi//rcpro.in//jobs//"
+
 import sys
 sys.path.insert(0, p)
 import pystock_conf as pConf
 import mainpage as mp
 
-class StockMaster:
+class GoalMaster:
+    module="GoalMaster"
+    displayname="Goal Master"
+    tablename="tblgoals"
+    url="gm"
     html=""
     resp={}
     rec={}
@@ -22,48 +31,42 @@ class StockMaster:
             return self.getEditForm(id)
 
     def PageLoad(self,req):
-
         resp = {}
         resp["res_code"] = 00
         resp["res_desc"] = "Success"  
-        resp["modulename"] = "GoalMaster"
-        resp["url"] = "/sm"
-
+        resp["modulename"] = self.module
+        resp["url"] = self.url
         line = {}
-        line["title"] = "Stock Master"
-        line["header"] = "Stock Master - Master Data Management System"
+        line["title"] = self.displayname
+        line["header"] = self.displayname + " - Master Data Management System"
         resp["pageParam"] = line
         if req.method=="POST":
             act = req.form['act']
             if act=="AddRec":
-                ic = req.form['txtic']
                 self.AddRec(req)   
             if act=="EditRec":
-                ic = req.form['txtic']
                 self.EditRec(req)   
             if act=="DelRec":
                 id = req.form['id']
                 self.DelRec(id)   
-
-
         try:
-            rec = self.getStockMaster()
+            rec = self.getDataList()
             resp["data"] = rec
-        except:
+        except Exception as e:
             resp["res_code"] = 99
-            resp["res_desc"] = resp["desc"] + "Error While Getting Stock Master"
+            resp["res_desc"] = resp["res_desc"] + f"Error While Getting {displayname} " + str(e)
 
         return resp
 
     def AddRec(self,req):
-
-        ic = req.form['txtic']
-        nc = req.form['txtnc']
-        sn = req.form['txtsn']
+        #add feature not required
+        g = req.form['txtgoal']
+        det = req.form['txtdet']
+        st = req.form['selStatus']
         mydb = pConf.getMSCon()
         con = mydb.cursor(prepared=True)         
         print(ic,nc,sn)
-        sql = "INSERT INTO tblStockMaster (icCode,nseCode,stName) values (%s, %s, %s)" 
+        sql = f"INSERT INTO {tableName} (goal,det,status) values (%s, %s, %s)" 
         print(sql)
         try:
             con.execute(sql,(ic,nc,sn))
@@ -74,16 +77,12 @@ class StockMaster:
         return self.resp
 
     def EditRec(self,req):
-
-
-        id = req.form['txtid']
-        ic = req.form['txtic']
-        nc = req.form['txtnc']
-        sn = req.form['txtsn']
+        ac = req.form['txtac']
+        id = req.form['id']
         mydb = pConf.getMSCon()
         con = mydb.cursor()
-        print(ic,nc,sn)
-        sql = f"update tblStockMaster  set icCode = '{ic}',nseCode='{nc}',stName='{sn}' where id={id}"
+        
+        sql = f"update {self.tablename}  set ac = '{ac}' where id={id}"
         print(sql)
         try:
             con.execute(sql)
@@ -107,24 +106,17 @@ class StockMaster:
             self.resp["desc"] = str(e)
         return self.resp
 
-    def getRecForEdit(self,id):
-        
-        sql= f"SELECT * from tblstockmaster where id={id}"
-        mydb = pConf.getMSCon()
-        con = mydb.cursor(dictionary=True) 
-        con.execute(sql)
-        res = con.fetchall()
-        return res
 
-    def getStockMaster(self):
-        sql= '''
-        SELECT * from tblstockmaster
+
+    def getDataList(self):
+        sql= f'''
+        SELECT * from {self.tablename} order by id desc
             '''
         #print(sql)
-        h1="id,IC Code,nse Code,stock Name"
-        h1list = list(h1.split(",")) 
-        d1="id,icCode,nseCode,stName"
+        d1="id,goal,det,status"
         d1list = list(d1.split(",")) 
+        h1="id,Goal Name,Description,Status"
+        h1list = list(h1.split(",")) 
         #for cn in d1list:
         #    print(cn)
 
@@ -151,45 +143,58 @@ class StockMaster:
                 #print(cn)
                 ret_dict[cn] = r[cn]
                 tdt.addtd(r[cn],"")
-            tdt.addtd(f"{delA} /  {editA}","")
+            tdt.addtd(f"{editA}","")
             tdt.trend()
             ret_list.append(ret_dict)
         tdt.close()
         return (tdt.tstr)
 
     def getAddForm(self):
-        html="""
-          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
-            <input type="hidden" name="module" value="StockMaster"/>
+        html=f"""
+          <form id=frmMaster method="post" action="{self.url}" onsubmit="return save()">
+            <input type="hidden" name="module" value="{self.module}"/>
             <input type="hidden" name="act" value="AddRec"/>
             <input type="hidden" name="id"/>
             <table class="table">
               <tr><td>ID</td><td>New Record</td></tr>
-              <tr><td>ICICI Code</td><td><input type='text' name='txtic' autofocus required /></td></tr>
-              <tr><td>NSE Code</td><td><input type='text' name='txtnc'  required /></td></tr>
-              <tr><td>Stock Name</td><td><input type='text' name='txtsn' required /></td><tr>
+              <tr><td>Goal</td><td><input type='text' name='txtgoal' autofocus required /></td></tr>
+              <tr><td>Detail</td><td><input type='text' name='txtdet'  required /></td></tr>
+              <tr><td>Status</td><td>
+              <select id=selStatus><option value='O'>Open</option><option value='C'>Closed</option></select>
+              </td><tr>
               <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
             </table>
         </form>
         """
         return html
 
+    def getRecForEdit(self,id):
+        
+        sql= f"SELECT * from {self.tablename} where id={id}"
+        print(sql)
+        mydb = pConf.getMSCon()
+        con = mydb.cursor(dictionary=True) 
+        con.execute(sql)
+        res = con.fetchall()
+        return res
+
     def getEditForm(self,id):
         rec =self.getRecForEdit(id)
         print(rec)
-        ic = rec[0]['icCode']
-        ns = rec[0]['nseCode']
-        sn = rec[0]['stName']
+        ac = rec[0]['ac']
         html=f"""
-          <form id=frmMaster method="post" action="/sm" onsubmit="return save()">
-            <input type="hidden" name="module" value="StockMaster"/>
+          <form id=frmMaster method="post" action="{self.url}" onsubmit="return save()">
+            <input type="hidden" name="module" value="{self.module}"/>
             <input type="hidden" name="act" value="EditRec"/>
-            <input type="hidden" name="id"/>
+            <input type="hidden" name="id" value="{id}"/>
+            
             <table class="table">
-              <tr><td>ID</td><td><input type='text' name='txtid' value='{id}'</td></tr>
-              <tr><td>ICICI Code</td><td><input type='text' name='txtic' value='{ic}' autofocus required /></td></tr>
-              <tr><td>NSE Code</td><td><input type='text' name='txtnc'value='{ns}'   required /></td></tr>
-              <tr><td>Stock Name</td><td><input type='text' name='txtsn' value='{sn}' required /></td><tr>
+              <tr><td>ID</td><td>{id}</td></tr>
+              <tr><td>ICICI Code</td><td><input type='text' name='txtac' value='{ac}' autofocus required /></td></tr>
+              <tr><td></td><td>
+              {rec}
+              </td></tr>
+              
               <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
             </table>
         </form>
