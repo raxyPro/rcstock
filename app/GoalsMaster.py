@@ -65,11 +65,11 @@ class GoalMaster:
         st = req.form['selStatus']
         mydb = pConf.getMSCon()
         con = mydb.cursor(prepared=True)         
-        print(ic,nc,sn)
-        sql = f"INSERT INTO {tableName} (goal,det,status) values (%s, %s, %s)" 
+        print(g,det,st)
+        sql = f"INSERT INTO {self.tablename} (goal,det,status) values (%s, %s, %s)" 
         print(sql)
         try:
-            con.execute(sql,(ic,nc,sn))
+            con.execute(sql,(g,det,st))
             mydb.commit()
         except Exception as e:
             self.resp["code"] = 99
@@ -77,12 +77,15 @@ class GoalMaster:
         return self.resp
 
     def EditRec(self,req):
-        ac = req.form['txtac']
         id = req.form['id']
+        g = req.form['txtgoal']
+        det = req.form['txtdet']
+        st = req.form['selStatus']
+
         mydb = pConf.getMSCon()
         con = mydb.cursor()
         
-        sql = f"update {self.tablename}  set ac = '{ac}' where id={id}"
+        sql = f"update {self.tablename}  set goal = '{g}', det='{det}',status='{st}' where id={id}"
         print(sql)
         try:
             con.execute(sql)
@@ -96,7 +99,7 @@ class GoalMaster:
 
         mydb = pConf.getMSCon()
         con = mydb.cursor()         
-        sql = f"delete from tblStockMaster where id={id}" 
+        sql = f"delete from {self.tablename} where id={id}" 
         print(sql)
         try:
             con.execute(sql)
@@ -143,7 +146,7 @@ class GoalMaster:
                 #print(cn)
                 ret_dict[cn] = r[cn]
                 tdt.addtd(r[cn],"")
-            tdt.addtd(f"{editA}","")
+            tdt.addtd(f"{delA}/{editA}","")
             tdt.trend()
             ret_list.append(ret_dict)
         tdt.close()
@@ -160,7 +163,7 @@ class GoalMaster:
               <tr><td>Goal</td><td><input type='text' name='txtgoal' autofocus required /></td></tr>
               <tr><td>Detail</td><td><input type='text' name='txtdet'  required /></td></tr>
               <tr><td>Status</td><td>
-              <select id=selStatus><option value='O'>Open</option><option value='C'>Closed</option></select>
+              <select name=selStatus><option value='Open'>Open</option><option value='Closed'>Closed</option></select>
               </td><tr>
               <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
             </table>
@@ -181,7 +184,9 @@ class GoalMaster:
     def getEditForm(self,id):
         rec =self.getRecForEdit(id)
         print(rec)
-        ac = rec[0]['ac']
+        g = rec[0]['goal']
+        d = rec[0]['det']
+        s = rec[0]['status']
         html=f"""
           <form id=frmMaster method="post" action="{self.url}" onsubmit="return save()">
             <input type="hidden" name="module" value="{self.module}"/>
@@ -190,7 +195,11 @@ class GoalMaster:
             
             <table class="table">
               <tr><td>ID</td><td>{id}</td></tr>
-              <tr><td>ICICI Code</td><td><input type='text' name='txtac' value='{ac}' autofocus required /></td></tr>
+              <tr><td>Goals</td><td><input type='text' name='txtgoal' value='{g}' autofocus required /></td></tr>
+              <tr><td>Details</td><td><input type='text' name='txtdet' value='{d}' autofocus required /></td></tr>
+              <tr><td>Status</td><td>
+              <select name=selStatus><option value='Open'>Open</option><option value='Closed'>Closed</option></select>
+              </td></tr>
               <tr><td></td><td>
               {rec}
               </td></tr>
@@ -198,6 +207,10 @@ class GoalMaster:
               <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
             </table>
         </form>
+        <script>
+            var ele = document.getElementByName("selStatus");
+            sel.value = f"'{s}'";
+        </script>
         """
         return html
 

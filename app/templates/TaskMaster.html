@@ -1,0 +1,209 @@
+<!--MasterData-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+    <title>{{resp.pageParam.title}}</title>
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
+    <!-- Custom styles for this template -->
+
+    <script>
+        //add row
+        function save()
+        {
+            var frm = document.getElementById("frmMaster");
+            frm.submit();
+            return true;
+        }
+        function cancel()
+        {
+          var ele = document.getElementById("btnModalClose");
+          ele.click();
+            //var table = document.getElementById("tbldt");
+            //table.deleteRow(0);
+        }
+        function DelClick(i)
+        {
+            var r = confirm("Are You Sure You Want Delete The Record!" + i);
+            if (r == true) 
+            {
+                var frm = document.getElementById("frmMaster");
+                frm.act.value="DelRec";
+                frm.id.value=i;
+                frm.submit();
+            } 
+            else 
+            {
+                //txt = "You pressed Cancel!";
+            }        
+        }
+        function EditClick(i)
+        {
+          getForm('getEditForm',i);
+        }
+        function AddClick()
+        {
+          getForm('getAddForm',0);
+        }
+        function getForm(ft,id) 
+        {
+          // initialize and show the FORM
+
+          var xhttp = new XMLHttpRequest();
+          xhttp.open("POST", "srv", false);
+          xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+          
+          xhttp.send("module={{resp.modulename}}&act=" + ft + "&id="+id);
+          res=xhttp.responseText;
+
+          fp = document.getElementById("frmPlace")
+          fp.innerHTML=res;
+
+          var ele = document.getElementById("btnAdd");
+          ele.click();
+          var ele = document.getElementById("h4modal");
+
+          if (ft=="getAddForm") {ele.innerHTML="Add Record";}
+          if (ft=="getEditForm") {ele.innerHTML="Edit Record";}
+        }
+
+      function getMasterData()
+      {
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("POST", "srv", true);
+        xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+        xhttp.send("Module=StockMaster&Act=GetList");
+      }
+    </script>
+</head>
+
+<body>
+
+<div class="container">
+  
+  <!-- Trigger the modal with a button -->
+
+  <!-- the below button invokes the modal dialoge but this is kept hidden and will be invokved from javascript-->
+  <button style="Display:None" type="button" id="btnAdd" class="btn btn-info btn-lg" data-toggle="modal" data-target="#myModal">Open Modal</button>
+
+  <!-- Modal -->
+  <div class="modal" id="myModal" role="dialog">
+    <div class="modal-dialog">
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-footer" >
+          <button id="btnModalClose" type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        </div>
+        <div class="modal-header">
+          <!--<button type="button" class="close" data-dismiss="modal">&times;</button>-->
+          <h4 id="h4modal" class="modal-title">Modal Header</h4>
+        </div>
+        <div class="modal-body" id="frmPlace">
+          <!-- Form PlaceHolder this form gets resplaced entirely for add edit-->
+          <form id=frmMaster method="post" action="{{resp.url}}" onsubmit="return save()">
+            <input type="hidden" name="act"/>
+            <input type="hidden" name="id"/>
+          </form>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+</div>    <!--Navbar-->
+  <!-- Collapsible content -->
+  <div class="container sticky-top">
+    <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
+        <h5>{{resp.pageParam.header}}</h5>
+        <h6 style="margin-top: 10px" id="jsCurDate">
+            <!--details will be populated by javascript-->
+        </h6>
+    </div>
+
+    <span id ="HOME"></span>
+  <nav class="container navbar navbar-expand bg-light sticky-top">
+    <!-- Links -->
+    <ul class="navbar-nav" >
+      <li class="nav-item border">
+        <a class="nav-link bg-dark text-white h-100 " href="/home">Home</a>
+      </li>      
+      <li class="nav-item border ">
+        <a class="nav-link bg-dark text-white h-100 Disabled" href="{{resp.url}}">GAP</a>
+      </li>      
+      <li class="nav-item border ">
+        <a class="nav-link bg-dark text-white h-100 Disabled" href="{{resp.url}}">GAP-------></a>
+      </li>            
+      <li class="nav-item border ">
+        <a class="nav-link bg-dark text-white h-100 " href="{{resp.url}}">Refresh</a>
+      </li>      
+    </ul>
+  </nav>
+</div>
+<!--/.Navbar-->
+
+    <!-- main body-->
+
+    <div class="container" style="display:none1">
+        <div id="error" class="bg-error top_info">
+            Page Response: {{ resp.res_desc }}
+        </div>
+    </div>
+    <!--Main Container Clas-->
+    <div class="container">
+        <div class="row">
+            <!--Section Open Portofolio-->
+            <div class="col-sm-12">
+                <div class="border  mb-1">
+                {{resp.title}}
+                
+                <select id='selview'>
+                    {%for d in resp.GoalsLinks%}
+                    <option value="Today">Today</option>
+                    <option value="{{d['goal']}}">{{d['goal']}}</option>
+                    {%endfor%}
+                </select>
+                <input type=button onclick="goClick()" value="Go"/>
+                <input  class="ml-5" type=button onclick="AddClick()" value="Add New Task"/>
+                </div>
+                <div class="mt-3">
+                  {{ resp.data|safe }}
+                </div>
+            </div>
+        </div>
+        <!--
+        <div class="col-sm-2">
+        <div class="mt-2 mb-2 border">
+            <button>Add New Task</button>
+        </div>
+        </div>
+        -->
+    </div>
+    <div class="container bg-dark text-center text-white" style="margin-bottom:0">
+        <p>&copy; rcPro.in 2017-2020</p>
+    </div>
+    <script>
+        try {
+            d = Date();
+            //alert(d);
+            //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+            document.getElementById("jsCurDate").innerHTML = d;
+            //document.write(d);
+        }
+        catch (err) {
+            document.getElementById("error").innerHTML =
+                err.name + "<br>" + err.message;
+        }
+    </script>
+</body>
+
+</html>

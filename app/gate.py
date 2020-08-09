@@ -5,6 +5,8 @@ from flask import Flask
 from flask import request 
 from flask import render_template
 from flask import redirect
+from flask import url_for
+
 import mainpage as mp
 import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
@@ -14,8 +16,12 @@ import json
 app = Flask(__name__)
 
 #---- Goals and Missions
+@app.route('/')
+def show_root():
+   return  redirect(url_for('show_home'))
 
-@app.route('/', methods=['POST','GET'])
+
+@app.route('/home', methods=['POST','GET'])
 def show_home():
    
    hPage = hp.HomePage() #data class for home page  
@@ -125,7 +131,7 @@ def show_sm():
    return render_template("Master.html",resp=resp)   
 
 @app.route('/tb', methods=['POST','GET'])
-def show_tm():
+def show_tb():
    oPage = rLib.getTradeBook() 
    resp = oPage.PageLoad(request)
    #print(resp)
@@ -139,12 +145,12 @@ def show_gm():
    return render_template("Master.html",resp=resp)   
 
 
-@app.route('/go' , methods=['POST','GET'])
-def show_go():
-   goPage = tm.TaskMaster() 
-   resp = goPage.PageLoad(request)
+@app.route('/tm' , methods=['POST','GET'])
+def show_tm():
+   oPage = rLib.getTaskMaster() 
+   resp = oPage.PageLoad(request)
    #print(resp)
-   return render_template("go.html",resp=resp)   
+   return render_template("TaskMaster.html",resp=resp)   
 
 
 if __name__ == "__main__":

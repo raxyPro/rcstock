@@ -5,11 +5,12 @@ from kiteconnect import KiteConnect
 api_key = "ntjirikhzleu7v2u"
 api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
 
+
 kite=KiteConnect(api_key=api_key)
 
 #--------- steps to get access token
 
-## print(kite.login_url())
+print(kite.login_url())
 
 # Redirect the user to the login url obtained
 # from kite.login_url(), and receive the request_token
@@ -17,9 +18,11 @@ kite=KiteConnect(api_key=api_key)
 # Once you have the request_token, obtain the access_token
 # as follows.
 
-## d = kite.generate_session("P1zi3EDKMF2UwXCLqisPIk0mgE3MR1aE", api_secret=api_secret)
-## print(d)
-kite.set_access_token("sdGPOMYF6t9enJSVUdEbWmFQ2zXTCc4D")
+#d = kite.generate_session("QiMAh3CnXmmcIFCh1aqY6fBjS1doC2NT", api_secret=api_secret)
+#print(d)
+#act=d['access_token']
+
+kite.set_access_token("z0gxN7qsY6Os3iiRttKCGOYlXEOzrl7T")
 #print(kite.holdings())
 #print(kite.positions())
 

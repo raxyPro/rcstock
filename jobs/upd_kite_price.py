@@ -13,7 +13,7 @@ def setKite():
     api_key = "ntjirikhzleu7v2u"
     api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
     kite=KiteConnect(api_key=api_key)
-    kite.set_access_token("sdGPOMYF6t9enJSVUdEbWmFQ2zXTCc4D")
+    kite.set_access_token("z0gxN7qsY6Os3iiRttKCGOYlXEOzrl7T")
     return kite
 
 def getQuote(sym,kite):
@@ -79,10 +79,11 @@ def getQuoteForPF():
     for r in res:  
       ns=r[2]
       symlist.append("NSE:"+ns)
-
+    #print(symlist)
     kite = setKite()
     quotes=kite.quote(symlist)
-  
+    
+    #print(quotes)
     #for x in quotes:
     #    print(x)
 
@@ -99,13 +100,15 @@ def getQuoteForPF():
             q_dict["Open"]=d['ohlc']['open']
             q_dict["High"]=d['ohlc']['high']
             q_dict["Low"]=d['ohlc']['low']
-            q_dict["Close"]=d['ohlc']['close']
-            q_dict["Pclose"]=d['ohlc']['close']
+            q_dict["Close"]=d['last_price']
+            q_dict["Pclose"]=d['last_price']
             q_dict["52-wk high"]=0
             ns=s.split(":")[1]
-            #print(ns)
+            print(ns,q_dict["Pclose"])
+            #if ns=="RBLBANK":
+            #    print(d)
             updateData(ns,q_dict)  
-            print(q_dict)
+            #print(q_dict)
     
     #print(quotes)
     #q_dict=getQuote("NSE: "+ns)
