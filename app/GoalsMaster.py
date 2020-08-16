@@ -17,10 +17,14 @@ class GoalMaster:
     module="GoalMaster"
     displayname="Goal Master"
     tablename="tblgoals"
+    
     url="gm"
     html=""
     resp={}
     rec={}
+    resp["res_code"] = 00
+    resp["res_desc"] = "Success"      
+
     def Service(self,req):
         act = req.form['act']
         if act=="getAddForm":
@@ -42,6 +46,7 @@ class GoalMaster:
         resp["pageParam"] = line
         if req.method=="POST":
             act = req.form['act']
+            print("hi ",act)
             if act=="AddRec":
                 self.AddRec(req)   
             if act=="EditRec":
@@ -49,12 +54,13 @@ class GoalMaster:
             if act=="DelRec":
                 id = req.form['id']
                 self.DelRec(id)   
+        resp["res_desc"] = self.resp["res_desc"] 
         try:
             rec = self.getDataList()
             resp["data"] = rec
         except Exception as e:
             resp["res_code"] = 99
-            resp["res_desc"] = resp["res_desc"] + f"Error While Getting {displayname} " + str(e)
+            resp["res_desc"] = resp["res_desc"] + f"Error While Getting {self.displayname} " + str(e)
 
         return resp
 
@@ -63,6 +69,9 @@ class GoalMaster:
         g = req.form['txtgoal']
         det = req.form['txtdet']
         st = req.form['selStatus']
+        #sdt = req.form['txtst']
+        #edt = req.form['txten']
+
         mydb = pConf.getMSCon()
         con = mydb.cursor(prepared=True)         
         print(g,det,st)
@@ -72,8 +81,8 @@ class GoalMaster:
             con.execute(sql,(g,det,st))
             mydb.commit()
         except Exception as e:
-            self.resp["code"] = 99
-            self.resp["desc"] = str(e)
+            self.resp["res_desc"] = 99
+            self.resp["res_desc"] = str(e)
         return self.resp
 
     def EditRec(self,req):
@@ -81,18 +90,21 @@ class GoalMaster:
         g = req.form['txtgoal']
         det = req.form['txtdet']
         st = req.form['selStatus']
-
+        sdt = req.form['txtst']
+        edt = req.form['txten']
+        remk = req.form['txtremark']
         mydb = pConf.getMSCon()
         con = mydb.cursor()
         
-        sql = f"update {self.tablename}  set goal = '{g}', det='{det}',status='{st}' where id={id}"
+        sql = f"update {self.tablename}  set goal = '{g}', det='{det}',status='{st}',startdt='{sdt}',endt='{edt}',remark='{remk}' where id={id}"
         print(sql)
         try:
             con.execute(sql)
             mydb.commit()
         except Exception as e:
-            self.resp["code"] = 99
-            self.resp["desc"] = str(e)
+            self.resp["res_desc"] = 99
+            self.resp["res_desc"] = str(e)
+            
         return self.resp
 
     def DelRec(self,id):
@@ -105,8 +117,8 @@ class GoalMaster:
             con.execute(sql)
             mydb.commit()
         except Exception as e:
-            self.resp["code"] = 99
-            self.resp["desc"] = str(e)
+            self.resp["res_desc"] = 99
+            self.resp["res_desc"] = str(e)
         return self.resp
 
 
@@ -116,9 +128,9 @@ class GoalMaster:
         SELECT * from {self.tablename} order by id desc
             '''
         #print(sql)
-        d1="id,goal,det,status"
+        d1="id,goal,det,status,startdt,endt,remark"
         d1list = list(d1.split(",")) 
-        h1="id,Goal Name,Description,Status"
+        h1="id,Goal Name,Description,Status,Start,End,Remark"
         h1list = list(h1.split(",")) 
         #for cn in d1list:
         #    print(cn)
@@ -187,6 +199,9 @@ class GoalMaster:
         g = rec[0]['goal']
         d = rec[0]['det']
         s = rec[0]['status']
+        sdt = rec[0]['startdt']
+        edt = rec[0]['endt']
+        remk = rec[0]['remark']
         html=f"""
           <form id=frmMaster method="post" action="{self.url}" onsubmit="return save()">
             <input type="hidden" name="module" value="{self.module}"/>
@@ -196,12 +211,15 @@ class GoalMaster:
             <table class="table">
               <tr><td>ID</td><td>{id}</td></tr>
               <tr><td>Goals</td><td><input type='text' name='txtgoal' value='{g}' autofocus required /></td></tr>
-              <tr><td>Details</td><td><input type='text' name='txtdet' value='{d}' autofocus required /></td></tr>
+              <tr><td>Details</td><td><textarea cols=40 rows=4 name=txtdet>{d}</textarea></td></tr>
+              <tr><td>Start/End</td><td><input type='date' name='txtst' value={sdt} required />
+              <input type='date' name='txten' value={edt}  required /></td></tr>
+              <tr><td>Remark</td><td><textarea cols=40 rows=3 name=txtremark>{remk}</textarea> </td></tr>
               <tr><td>Status</td><td>
               <select name=selStatus><option value='Open'>Open</option><option value='Closed'>Closed</option></select>
               </td></tr>
               <tr><td></td><td>
-              {rec}
+              
               </td></tr>
               
               <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>

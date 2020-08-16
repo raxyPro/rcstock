@@ -21,14 +21,36 @@ class TaskMaster:
     html=""
     resp={}
     rec={}
+
     def Service(self,req):
         act = req.form['act']
+        if act=="SaveColData":
+            d = req.form['data']
+            k = req.form['key']
+            return self.SaveColData(d,k)
         if act=="getAddForm":
             return self.getAddForm()
         if act=="getEditForm":
             id = req.form['id']
             print(id)
             return self.getEditForm(id)
+
+    def SaveColData(self,data,key):
+        keya = key.split("_")
+        print(data,key)
+        id = keya[1]
+        col = keya[2]
+        mydb = pConf.getMSCon()
+        con = mydb.cursor()         
+        sql = f"update {self.tablename} set {col}={data} where id={id}"
+        print(sql)
+        try:
+            con.execute(sql)
+            mydb.commit()
+        except Exception as e:
+            return str(e)
+        return "Success"
+
 
     def PageLoad(self,req):
         resp = {}
@@ -50,7 +72,7 @@ class TaskMaster:
                 id = req.form['id']
                 self.DelRec(id)   
         try:
-            opt= self.getGoalList()
+            opt= self.getGoalList(1,"")
             resp["GoalsLinks"] = opt
             #print(opt)
             rec = self.getDataList()
@@ -58,22 +80,26 @@ class TaskMaster:
 
         except Exception as e:
             resp["res_code"] = 99
-            resp["res_desc"] = resp["res_desc"] + f"Error While Getting {displayname} " + str(e)
+            resp["res_desc"] = resp["res_desc"] + f"Error While Getting {self.displayname} " + str(e)
 
         return resp
 
     def AddRec(self,req):
         #add feature not required
-        g = req.form['txtgoal']
-        det = req.form['txtdet']
-        st = req.form['selStatus']
+        #'id	tms	tgrp	tpr	tdesc	tname	tdate	tstatus	tremark	
+        print("enter here")
+        print(req.form)
+        tms = req.form['selview']
+        grp='Default'
+        tpr=99
+        tname = req.form['txtquicktask']
         mydb = pConf.getMSCon()
         con = mydb.cursor(prepared=True)         
-        print(g,det,st)
-        sql = f"INSERT INTO {self.tablename} (goal,det,status) values (%s, %s, %s)" 
+        print(grp,tpr,tname)
+        sql = f"INSERT INTO {self.tablename} (tms,tgrp,tpr,tname) values (%s, %s, %s,%s)" 
         print(sql)
         try:
-            con.execute(sql,(g,det,st))
+            con.execute(sql,(tms,grp,tpr,tname))
             mydb.commit()
         except Exception as e:
             self.resp["code"] = 99
@@ -114,7 +140,7 @@ class TaskMaster:
         return self.resp
 
 
-    def getGoalList(self):
+    def getGoalList(self,m,v):  #m is to get the record or select and v is for the selected value
         sql= f"""
         SELECT goal from tblGoals where status='Open'
             """
@@ -122,17 +148,23 @@ class TaskMaster:
         con = mydb.cursor(dictionary=True) 
         con.execute(sql)
         res = con.fetchall()
+
         #print(res)
-        """
+        
         rethtml = "<select id='selview'>"
         for r in res:
             g = r['goal']
-            rethtml = rethtml + f"<option>{g}</option>"
+            s=""
+            if (v==g):
+                s = "selected"
+            rethtml = rethtml + f"<option {s}>{g}</option>"
 
         rethtml = rethtml+"</select>"
-        return rethtml
-        """
-        return res
+        if m==1:
+            return res
+        if m==2:
+            return rethtml
+        
     def getDataList(self):
         sql= f'''
         SELECT * from {self.tablename} order by id desc
@@ -160,14 +192,14 @@ class TaskMaster:
         for r in res:
             ret_dict = {}
             id=r['id']
-            tdt.trbegin(id)
-            
+            tdt.trbegin(id)          
             delA=f"<a href='javascript:DelClick({id})'>Delete</a>"
             editA=f"<a href='javascript:EditClick({id})'>Edit</a>"
             for cn in d1list:
                 #print(cn)
                 ret_dict[cn] = r[cn]
-                tdt.addtd(r[cn],"")
+                k = "td_" + str(id).strip() + "_" + cn
+                tdt.addtd_tm(r[cn],k,"")
             tdt.addtd(f"{delA}/{editA}","")
             tdt.trend()
             ret_list.append(ret_dict)
@@ -180,14 +212,15 @@ class TaskMaster:
             <input type="hidden" name="module" value="{self.module}"/>
             <input type="hidden" name="act" value="AddRec"/>
             <input type="hidden" name="id"/>
-            <table class="table">
-              <tr><td>ID</td><td>New Record</td></tr>
-              <tr><td>Goal</td><td><input type='text' name='txtgoal' autofocus required /></td></tr>
-              <tr><td>Detail</td><td><input type='text' name='txtdet'  required /></td></tr>
-              <tr><td>Status</td><td>
-              <select name=selStatus><option value='Open'>Open</option><option value='Closed'>Closed</option></select>
-              </td><tr>
-              <tr><td></td><td><input type='Submit'  value='Save'/></td></tr>
+            
+              
+              {self.getGoalList(2,"")}
+              <br>
+              <input type='text' name='txttask' autofocus required />
+              <textarea cols=40 rows=3 name=txtdesc></textarea>
+              <input type='Date' name='txtdue' required />
+              <br>
+              <input type='Submit'  value='Save'/>
             </table>
         </form>
         """
@@ -206,9 +239,19 @@ class TaskMaster:
     def getEditForm(self,id):
         rec =self.getRecForEdit(id)
         print(rec)
-        g = rec[0]['goal']
-        d = rec[0]['det']
-        s = rec[0]['status']
+
+        tms = rec[0]['tms']
+        tgrp = rec[0]['tgrp']
+        tpr = rec[0]['tpr']
+        tdesc = rec[0]['tdesc']
+        tname = rec[0]['tname']
+        tdate = rec[0]['tdate']
+        tstatus = rec[0]['tstatus']
+        tremark = rec[0]['tremark']
+
+        getGoalList
+
+        
         html=f"""
           <form id=frmMaster method="post" action="{self.url}" onsubmit="return save()">
             <input type="hidden" name="module" value="{self.module}"/>
@@ -235,7 +278,3 @@ class TaskMaster:
         </script>
         """
         return html
-
-
-
-

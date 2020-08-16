@@ -1,5 +1,7 @@
 import srv_rc as rc
 import srv_pf as sp
+import kiteApi as ka
+
 from os import path 
 from flask import Flask
 from flask import request 
@@ -58,8 +60,8 @@ def jt():
 def srv():
     srv = request.form['module']
     if srv=="StockMaster": 
-      smPage = sm.StockMaster() #data class for Stock Master
-      resp = smPage.Service(request)
+      oPage = rLib.getStockMaster() #data class for Stock Master
+      resp = oPage.Service(request)
       return resp
 
     if srv=="GoalMaster": 
@@ -68,8 +70,13 @@ def srv():
       return resp
 
     if srv=="TradeBook": 
-      tbPage = tb.TradeBook() #data class for Stock Master
-      resp = tbPage.Service(request)
+      oPage = rLib.getTradeBook() #data class for Stock Master
+      resp = oPage.Service(request)
+      return resp
+
+    if srv=="TaskMaster": 
+      oPage = rLib.getTaskMaster() #data class for Stock Master
+      resp = oPage.Service(request)
       return resp
 
 @app.route('/test', methods=['POST','GET'])
@@ -152,6 +159,21 @@ def show_tm():
    #print(resp)
    return render_template("TaskMaster.html",resp=resp)   
 
+
+@app.route('/zero_redirect' , methods=['GET'])
+def kite_set():
+   oKite = ka.KiteApi()
+   at = request.args.get('request_token')
+   if oKite.genSession(at):
+      q=oKite.getTestQuote()
+      return q 
+   return "Count not Set Key Successfully"
+
+@app.route('/zero_test' , methods=['GET'])
+def kite_test():
+   oKite = ka.KiteApi()
+   q=oKite.getTestQuote()
+   return q
 
 if __name__ == "__main__":
    app.run(debug = True)

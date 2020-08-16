@@ -19,6 +19,9 @@ class dataTable:
     def addtd(self,tdval,tdst):
         self.tstr += f"<td contenteditable='false'> {tdval} </td>"
         #self.tstr += f"<td class='{tdst}'> {tdval} </td>"
+    def addtd_tm(self,tdval,tkey,tdst):
+        self.tstr += f"<td contenteditable='True' id='{tkey}' onfocusout=saveColData('{tkey}')> {tdval} </td>"
+        #self.tstr += f"<td class='{tdst}'> {tdval} </td>"
 
     def close(self):
         self.tstr += "</table>"

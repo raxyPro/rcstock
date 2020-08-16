@@ -19,6 +19,33 @@
 
     <script>
         //add row
+        function saveColData(k)
+        {
+          ele = document.getElementById(k);
+          //alert(ele.innerHTML);
+          v=ele.innerHTML;
+          var xhttp = new XMLHttpRequest();
+          xhttp.open("POST", "srv", false);
+          xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+          
+          xhttp.send("module={{resp.modulename}}&act=SaveColData&data='"+v+"'&key="+k);
+          res=xhttp.responseText;
+          alert(res);
+
+        }
+        function CancelQuick()
+        {
+          ele = document.getElementById("spanAddQuick");
+          ele.style.display = "none";
+          alet("io");
+        }
+        function SaveQuick()
+        {
+            var frm = document.getElementById("frmAddQuick");
+            frm.submit();
+            return true;
+        }
+
         function save()
         {
             var frm = document.getElementById("frmMaster");
@@ -53,7 +80,9 @@
         }
         function AddClick()
         {
-          getForm('getAddForm',0);
+          f = document.getElementById("spanAddQuick");
+          f.style.display = "";
+          //getForm('getAddForm',0);
         }
         function getForm(ft,id) 
         {
@@ -113,6 +142,7 @@
           <form id=frmMaster method="post" action="{{resp.url}}" onsubmit="return save()">
             <input type="hidden" name="act"/>
             <input type="hidden" name="id"/>
+            
           </form>
         </div>
       </div>
@@ -165,15 +195,22 @@
             <div class="col-sm-12">
                 <div class="border  mb-1">
                 {{resp.title}}
-                
-                <select id='selview'>
-                    {%for d in resp.GoalsLinks%}
+                <form id=frmAddQuick method="post" action="{{resp.url}}" onsubmit="return SaveQuick()">
+                <select id='selview' name='selview'>
                     <option value="Today">Today</option>
+                    {%for d in resp.GoalsLinks%}
                     <option value="{{d['goal']}}">{{d['goal']}}</option>
                     {%endfor%}
                 </select>
                 <input type=button onclick="goClick()" value="Go"/>
-                <input  class="ml-5" type=button onclick="AddClick()" value="Add New Task"/>
+                <input  class="ml-5" type=button onclick="AddClick()" value="New Task"/>
+                <span id=spanAddQuick style="display:none">
+                <input type="text" name="txtquicktask" style="width:300px">
+                <input type="hidden" name="act" value="AddRec"/>
+                <input type="Submit" value="Save">
+                <input type="button" value="Cancel" onClick="CancelQuick()">
+                </form>
+                </span>
                 </div>
                 <div class="mt-3">
                   {{ resp.data|safe }}

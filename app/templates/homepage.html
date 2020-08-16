@@ -55,13 +55,34 @@
     <button onclick="selectMaster()">go</button>
     <button onclick="javascript:location.href='ng'">Nilesh Portfolio</button>
   </div>
-  <div class="container h-50 p-2 mt-5">
+  <div class="container h-40 p-2 mt-5">
     <span class="bg-warning p-1 mb-2">1. Life is all about positivity. Avoid Negative Feeling and People.</span>
     <span class="bg-success p-1 mb-2">2. Always Think Big</span>
   </div>
-    <div class="container bg-dark text-center text-white" style="margin-bottom:0">
+
+  <div class="container">
+    <div class="row">
+      <div class="col-sm-4 border">
+        <p class="bg-warning"> Kite API</p>
+        <a href="https://kite.trade/connect/login?api_key=ntjirikhzleu7v2u&v=3">Get Request Token</a>
+        <p class="mt-2">
+          ({{resp.kite_quote_test.key}})
+          ({{resp.kite_quote_test.inst}})
+          ({{resp.kite_quote_test.date}})
+          ({{resp.kite_quote_test.price}})
+        </p>
+      </div> 
+      <div class="col-sm-4"></div> 
+      <div class="col-sm-4"></div> 
+  </div>
+
+    <!--
+    <div class="container bg-dark text-center text-white">
+      <div style="margin-bottom:0;position: absolute;bottom: 0px;">
         <p>&copy; rcPro.in 2017-2020</p>
+      </div>
     </div>
+    -->
     <script>
         try {
             d = Date();

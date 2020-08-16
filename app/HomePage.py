@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, p)
 import pystock_conf as pConf
 import mainpage as mp
+import kiteApi as ka
 
 class HomePage:
     html=""
@@ -26,6 +27,9 @@ class HomePage:
         resp["pageParam"] = line
         rec = {}
 
+        kc = ka.KiteApi()
+        q = kc.getTestQuote()
+        resp["kite_quote_test"]=q
         return resp
 
     def Test(self):

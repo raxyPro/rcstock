@@ -1,0 +1,4 @@
+kite_config=dict(
+a="rampal"
+b="singh"
+)

@@ -109,7 +109,7 @@ class TradeBook:
 
     def getDataList(self):
         sql= f'''
-        SELECT * from {self.tablename} order by id desc
+        SELECT * from {self.tablename} order by oref desc
             '''
         #print(sql)
         d1="id,ac,tdt,ic_code,bs,tqty,bprice,tval,oref,brk"
@@ -135,6 +135,7 @@ class TradeBook:
         for r in res:
             ret_dict = {}
             id=r['id']
+            r['tval'] = r['tqty'] * r['bprice']
             tdt.trbegin(id)
             
             delA=f"<a href='javascript:DelClick({id})'>Delete</a>"

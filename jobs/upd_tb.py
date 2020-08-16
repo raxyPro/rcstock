@@ -45,7 +45,7 @@ def doMainProcess():
     dt1 = datetime.strptime(dt, '%d-%b-%Y').strftime('%Y-%m-%d')
     ldt = datetime.today().strftime('%Y-%m-%d')
     str = f" Date is {dt} and Stock is {ic}"
-    #print(str)
+    print(str)
     sql = f"select id,ic_code,brk,oref from tbltradebook where oRef='{rf}'"
     c.execute(sql)
     res=c.fetchall()
@@ -60,7 +60,7 @@ def doMainProcess():
         print(f" brokerage updated from {br1} to {br} {ic}")
       else:
         pass
-        #print(f" Order is found {rf} but no update is done")
+        print(f" Order is found {rf} but no update is done")
 
     else:
       print(f" Order is Not found {rf} {ic}")

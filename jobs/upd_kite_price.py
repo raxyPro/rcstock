@@ -1,3 +1,5 @@
+import config_rc as conf
+
 import os
 import requests
 from bs4 import BeautifulSoup
@@ -8,12 +10,21 @@ import pystock_conf as pConf
 
 from kiteconnect import KiteConnect
 
+def readKey():
+    token_file=conf.daily_token_file
+    f=open(conf.daily_token_file,"r")
+    k=f.read()
+    f.close
+    return k
+
+
 def setKite():
 
     api_key = "ntjirikhzleu7v2u"
     api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
     kite=KiteConnect(api_key=api_key)
-    kite.set_access_token("z0gxN7qsY6Os3iiRttKCGOYlXEOzrl7T")
+    access_token = readKey()
+    kite.set_access_token(access_token)
     return kite
 
 def getQuote(sym,kite):
