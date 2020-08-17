@@ -14,7 +14,8 @@ import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
 import HomePage as hp
 import json
-
+import os
+os.environ['FLASK_RUN_PORT']='6000'
 app = Flask(__name__)
 
 #---- Goals and Missions

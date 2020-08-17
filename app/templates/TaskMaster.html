@@ -30,8 +30,13 @@
           
           xhttp.send("module={{resp.modulename}}&act=SaveColData&data='"+v+"'&key="+k);
           res=xhttp.responseText;
-          alert(res);
-
+          if (res=="Success")
+             ele.style.backgroundColor = "White";
+          else
+          {
+            alert(res);
+            ele.style.backgroundColor = "Orange";
+          }  
         }
         function CancelQuick()
         {

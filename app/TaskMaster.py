@@ -170,9 +170,9 @@ class TaskMaster:
         SELECT * from {self.tablename} order by id desc
             '''
         #print(sql)
-        d1="id,tms,tgrp,tpr,tdesc,tname,tdate,tstatus,tremark"
+        d1="id,tms,tname,tdesc,tdate,tstatus,tgrp,tpr,tremark"
         d1list = list(d1.split(",")) 
-        h1="id,tms,tgrp,tpr,tdesc,tname,tdate,tstatus,tremark"
+        h1="id,Goal,Task,Description,Due,Status,Group,PR,Remark"
         h1list = list(h1.split(",")) 
         #for cn in d1list:
         #    print(cn)
