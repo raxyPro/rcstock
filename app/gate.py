@@ -14,14 +14,16 @@ import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
 import HomePage as hp
 import json
-import os
-os.environ['FLASK_RUN_PORT']='6000'
 app = Flask(__name__)
 
 #---- Goals and Missions
 @app.route('/')
 def show_root():
    return  redirect(url_for('show_home'))
+
+@app.route('/nse')
+def show_nse():
+   return render_template("nse.html")   
 
 
 @app.route('/home', methods=['POST','GET'])
@@ -77,6 +79,11 @@ def srv():
 
     if srv=="TaskMaster": 
       oPage = rLib.getTaskMaster() #data class for Stock Master
+      resp = oPage.Service(request)
+      return resp
+
+    if srv=="nse": 
+      oPage = rLib.getNse() #data class for Stock Master
       resp = oPage.Service(request)
       return resp
 

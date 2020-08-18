@@ -148,9 +148,7 @@ class TaskMaster:
         con = mydb.cursor(dictionary=True) 
         con.execute(sql)
         res = con.fetchall()
-
-        #print(res)
-        
+        #print(res)    
         rethtml = "<select id='selview'>"
         for r in res:
             g = r['goal']

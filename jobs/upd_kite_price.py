@@ -28,8 +28,6 @@ def setKite():
     return kite
 
 def getQuote(sym,kite):
-
-
     return dic_quote
 
 def updateData(ns,q_dict):
@@ -127,8 +125,57 @@ def getQuoteForPF():
 
     UPD.updateportfolio()
 
+
+def getQuoteForFO():
+    mydb = pConf.getMSCon()
+    con = mydb.cursor()
+    sql = "SELECT nseCode,lot from tblstockmaster where fostock='Y'"    
+    
+    con.execute(sql)
+    res = con.fetchall()
+    print(res)
+    symlist=[]
+    for r in res:  
+      ns=r[0]
+      symlist.append("NSE:"+ns)
+    #print(symlist)
+    kite = setKite()
+    quotes=kite.quote(symlist)
+    
+    #print(quotes)
+    #for x in quotes:
+    #    print(x)
+
+    for s in symlist:
+        if s in quotes:
+            d=quotes[s]
+
+            dt=d['timestamp']
+            dtstr=f"{dt.year}-{dt.month}-{dt.day} {dt.hour}:{dt.minute}"
+            #print(dtstr)
+            q_dict={}
+            q_dict["pDate"]= dtstr
+            q_dict["Name"]=s.split(":")[1]
+            q_dict["Open"]=d['ohlc']['open']
+            q_dict["High"]=d['ohlc']['high']
+            q_dict["Low"]=d['ohlc']['low']
+            q_dict["Close"]=d['last_price']
+            q_dict["Pclose"]=d['last_price']
+            q_dict["52-wk high"]=0
+            ns=s.split(":")[1]
+            print(ns,q_dict["Pclose"])
+            #if ns=="RBLBANK":
+            #    print(d)
+            updateData(ns,q_dict)  
+            #print(q_dict)
+    
+    #print(quotes)
+    #q_dict=getQuote("NSE: "+ns)
+    #updateData(ns,q_dict)  
+
+    
 if __name__ == "__main__":
-    getQuoteForPF()
+    getQuoteForFO()
         
 
       
