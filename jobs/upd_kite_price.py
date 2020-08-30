@@ -11,11 +11,13 @@ import pystock_conf as pConf
 from kiteconnect import KiteConnect
 
 def readKey():
-    token_file=conf.daily_token_file
     f=open(conf.daily_token_file,"r")
     k=f.read()
+    ka=k.split("_")
+    k=ka[1]
     f.close
     return k
+
 
 
 def setKite():
@@ -75,13 +77,15 @@ def updateData(ns,q_dict):
       print("error....................")
       print(sql)        
 
-def getQuoteForPF():
+def getQuote(stlist):
     mydb = pConf.getMSCon()
     con = mydb.cursor()
-    sql = f"""SELECT p.id as PID,p.iccode,s.nsecode,s.stName , p.bprice, p.qty from tblportfolio p
-    LEFT Join tblstockmaster s ON p.iccode = s.iccode
-    
-    """
+    if stlist == "PF":
+        sql = f"""SELECT p.id as PID,p.iccode,s.nsecode,s.stName , p.bprice, p.qty from tblportfolio p
+        LEFT Join tblstockmaster s ON p.iccode = s.iccode
+        """
+    if stlist == "FO":
+        sql = "SELECT id,iccode,nseCode,lot from tblstockmaster where fostock='Y'"    
     con.execute(sql)
     res = con.fetchall()
     symlist=[]
@@ -126,57 +130,13 @@ def getQuoteForPF():
     UPD.updateportfolio()
 
 
-def getQuoteForFO():
-    mydb = pConf.getMSCon()
-    con = mydb.cursor()
-    sql = "SELECT nseCode,lot from tblstockmaster where fostock='Y'"    
-    
-    con.execute(sql)
-    res = con.fetchall()
-    print(res)
-    symlist=[]
-    for r in res:  
-      ns=r[0]
-      symlist.append("NSE:"+ns)
-    #print(symlist)
-    kite = setKite()
-    quotes=kite.quote(symlist)
-    
-    #print(quotes)
-    #for x in quotes:
-    #    print(x)
 
-    for s in symlist:
-        if s in quotes:
-            d=quotes[s]
-
-            dt=d['timestamp']
-            dtstr=f"{dt.year}-{dt.month}-{dt.day} {dt.hour}:{dt.minute}"
-            #print(dtstr)
-            q_dict={}
-            q_dict["pDate"]= dtstr
-            q_dict["Name"]=s.split(":")[1]
-            q_dict["Open"]=d['ohlc']['open']
-            q_dict["High"]=d['ohlc']['high']
-            q_dict["Low"]=d['ohlc']['low']
-            q_dict["Close"]=d['last_price']
-            q_dict["Pclose"]=d['last_price']
-            q_dict["52-wk high"]=0
-            ns=s.split(":")[1]
-            print(ns,q_dict["Pclose"])
-            #if ns=="RBLBANK":
-            #    print(d)
-            updateData(ns,q_dict)  
-            #print(q_dict)
-    
-    #print(quotes)
-    #q_dict=getQuote("NSE: "+ns)
-    #updateData(ns,q_dict)  
 
     
 if __name__ == "__main__":
-    getQuoteForFO()
-        
+    getQuote("PF")
+    getQuote("FO")
+       
 
       
     

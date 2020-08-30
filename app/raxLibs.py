@@ -3,6 +3,7 @@ import GoalsMaster as gm
 import TradeBook as tb
 import TaskMaster as tm
 import nsedata as nse
+import HomePage as hp
 
 def getGoalMaster():
     return gm.GoalMaster()
@@ -18,3 +19,6 @@ def getTaskMaster():
 
 def getNse():
     return nse.raxNSE()
+
+def getHomePage():
+    return hp.HomePage()

@@ -62,6 +62,11 @@ def jt():
 @app.route('/srv', methods=['POST'])
 def srv():
     srv = request.form['module']
+    if srv=="HomePage": 
+      oPage = rLib.getHomePage() #data class for Stock Master
+      resp = oPage.Service(request)
+      return resp
+
     if srv=="StockMaster": 
       oPage = rLib.getStockMaster() #data class for Stock Master
       resp = oPage.Service(request)
@@ -185,3 +190,4 @@ def kite_test():
 
 if __name__ == "__main__":
    app.run(debug = True)
+   #app.run(host='127.0.0.1', port=801)

@@ -6,6 +6,7 @@ else:
 import sys
 sys.path.insert(0, p)
 import pystock_conf as pConf
+import upd_kite_price as Job_kiteQuote
 import mainpage as mp
 import kiteApi as ka
 
@@ -14,12 +15,24 @@ class HomePage:
     resp={}
     rec={}
 
+    module="HomePage"
+
+    def Service(self,req):
+        act = req.form['act']
+        if act=="runKitePriceUpdate":
+            try:
+                Job_kiteQuote.getQuote("PF")
+                Job_kiteQuote.getQuote("FO")
+                return "Success - Quote Updated"
+            except Exception as e:
+                return f"Fail - {str(e)}"
+
     def PageLoad(self,req):
 
         resp = {}
         resp["res_code"] = 00
         resp["res_desc"] = "Success"        
-
+        resp["modulename"] = self.module
         line = {}
         line["title"] = "Home Page"
         line["header"] = "Leaders are Readers"

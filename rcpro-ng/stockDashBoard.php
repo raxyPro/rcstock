@@ -65,7 +65,7 @@
     
   <table id="pfopen" class= "table table-bordered table-sm">
   <h2> Portfolio - Open Position</h2>
-	<?php ShowPortfolio("O"); ?>
+	<?php ShowPortfolio("Nilesh","O"); ?>
   </table>
   
   <div id=div_news>
@@ -84,7 +84,7 @@
 
 	<h2> Portfolio - Closed Position</h2>
   <table class= "table table-bordered table-sm">
-	<?php ShowPortfolio("C"); ?>
+	<?php ShowPortfolio("Nilesh","C"); ?>
   </table>
 	<!--<div class="container-fluid bg-warning" style=""><h6>Google News</h6></div>-->
   <?php //ShowPortfolioNews(); ?>

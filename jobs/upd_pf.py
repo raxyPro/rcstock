@@ -10,7 +10,7 @@ import pystock_conf as PYC
 import upd_pfdata as UPD
 
 # ---------- Start Main Function
-def doMainProcess():
+def doMainProcess(loc):
   mydb = PYC.getMSCon()
   c = mydb.cursor()  #FetchTask(mydb)
 
@@ -74,4 +74,5 @@ def doMainProcess():
   UPD.updateportfolio()
   
 if __name__ == "__main__":
-  doMainProcess()
+  #doMainProcess("local")
+  doMainProcess("Remote")

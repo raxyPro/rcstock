@@ -12,6 +12,8 @@ class KiteApi():
     def readKey(self):
         f=open(conf.daily_token_file,"r")
         k=f.read()
+        ka=k.split("_")
+        k=ka[1]
         f.close
         return k
 
@@ -34,7 +36,7 @@ class KiteApi():
         print(act)
         kite.set_access_token(act)
         f = open(conf.daily_token_file,"w")
-        f.write(act)
+        f.write(f"Token_{act}_")
         f.close
         return True
         #print(kite.holdings())

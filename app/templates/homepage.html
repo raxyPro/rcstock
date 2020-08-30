@@ -28,6 +28,22 @@
         }
         window.location.href=sel.value;
       }
+      function updateKitePrice()
+      {
+        sel = document.getElementById("spankiteupdate");
+        //alert(sel);
+        sel.innerHTML="Fetching Quote...."
+        //alert(sel.innerHTML);
+        // initialize and show the FORM
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("POST", "srv", false);
+        xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+        act="runKitePriceUpdate";
+        xhttp.send("module={{resp.modulename}}&act=" + act );
+        sel.innerHTML=xhttp.responseText;        
+        //alert(sel.innerHTML);
+        
+      }
     </script>
 
 </head>
@@ -71,6 +87,9 @@
           ({{resp.kite_quote_test.date}})
           ({{resp.kite_quote_test.price}})
         </p>
+        <a href="javascript:updateKitePrice()"> Update Kite Price</a>
+        <br>
+        <span class ="bg-success text-white" id="spankiteupdate"></span>
       </div> 
       <div class="col-sm-4"></div> 
       <div class="col-sm-4"></div> 

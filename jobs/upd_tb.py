@@ -14,6 +14,7 @@ def doMainProcess():
   mydb = PYC.getMSCon()
   c = mydb.cursor()  #FetchTask(mydb)
   #--open the trade book CSV
+  
 
   trd_file = PYC.getDataPath() + "tradebook.csv"
 

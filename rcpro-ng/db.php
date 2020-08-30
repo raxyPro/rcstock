@@ -48,6 +48,7 @@
 <body>
 
     <?php
+    $reqm = $_SERVER["REQUEST_METHOD"];
     require 'common.php';
     ConnectToDB();
     $pg_conn = $GLOBALS['conn'];
@@ -60,20 +61,25 @@
     <!--  -->
 
 
-    <?php 
-    $q="";
-    if (isset($_POST['btnseldb'])) 
-    {
-        $q = isset($_POST['selquery']) ? (string)$_POST['selquery'] : 'no'; 
+    <?php
+    $q = "";
+    $tblsel = "";
+    if (isset($_POST['btngotable'])) {
+        $q = isset($_POST['seltable']) ? (string)$_POST['seltable'] : 'no';
         $q = ltrim(rtrim($q));
-        echo "select button was pressed". $q;
-
+        echo "table was selected" . $q;
+        $tblsel = $q;
+        $q = "select * from ". $q;
     }
 
-    if (isset($_POST['btndb'])) 
-    {
-        //echo "form submit button was pressed";
-        $q = isset($_POST['qry']) ? (string)$_POST['qry'] : 'no'; 
+    if (isset($_POST['btnseldb'])) {
+        $q = isset($_POST['selquery']) ? (string)$_POST['selquery'] : 'no';
+        $q = ltrim(rtrim($q));
+        echo "select button was pressed" . $q;
+    }
+
+    if (isset($_POST['btndb'])) {
+        $q = isset($_POST['qry']) ? (string)$_POST['qry'] : 'no';
         $q = ltrim(rtrim($q));
     }
 
@@ -90,103 +96,112 @@
     </div>
     <br>
     <div class="container-fluid">
-    <form name=frmdb method=POST action="db.php">
+        <form name=frmdb method=POST action="db.php">
 
-    <div class="form-group">
-    <button name="btnint" class="btn btn-success" onclick="window.location.href=db.php" >Reload Page</button> 
-    <br>   
-    <select name="selquery" id="selquery">
-    <?php
-        $sql = "select * from logquery order by id desc";
-        $result = mysqli_query($pg_conn,$sql);
-        while ($row = mysqli_fetch_array($result)) {
-            echo "<option>";
-            echo $row["qry"];
-            echo "</option>";
-        }
+            <div class="form-group">
+                <button name="btnint" class="btn btn-success" onclick="window.location.href=db.php">Reload Page</button>
+                <br>
+                <select name="seltable" id="seltable">
+                    <?php
 
-    ?>
-    </select>
-    
-    <script>
-        function copyQuery()
-        {
-            //document.getElementsByName('qry').innertext = "test";
-            document.getElementById("qry").value = document.getElementById("selquery").value;
-            //alert(document.getElementById("qry").value);
-            return false;
-        }
-    </script>
+                    $sql = "SELECT Table_name as TablesName from information_schema.tables where table_schema = 'rcpro';";
+                    $result = mysqli_query($pg_conn, $sql);
+                    while ($row = mysqli_fetch_array($result)) {
+                        $t = $row["TablesName"];
+                        if ($t == $tblsel) {
+                            echo "<option selected>";
+                        } else {
+                            echo "<option>";
+                        }
+                        echo $t;
+                        echo "</option>";
+                    }
+
+                    ?>
+                </select>
+                <button type="submit" name="btngotable" class="btn btn-primary">Go</button>
+
+                <select name="selquery" id="selquery">
+                    <?php
+                    $sql = "select * from logquery order by id desc";
+                    $result = mysqli_query($pg_conn, $sql);
+                    while ($row = mysqli_fetch_array($result)) {
+                        echo "<option>";
+                        echo $row["qry"];
+                        echo "</option>";
+                    }
+
+                    ?>
+                </select>
+
+                <script>
+                    function copyQuery() {
+                        //document.getElementsByName('qry').innertext = "test";
+                        document.getElementById("qry").value = document.getElementById("selquery").value;
+                        //alert(document.getElementById("qry").value);
+                        return false;
+                    }
+                </script>
 
 
-    <button type="submit" name="btnseldb" class="btn btn-primary">Select</button>
-    <button name="btncopy"  class="btn btn-danger" onclick="return copyQuery()">Copy</button>
-    
-    <p><h2>Enter Query:</h2></p>
-    <textarea class="form-control" rows="2" name="qry" id="qry"><?php echo $q ?></textarea>
-    <br>
-    <button type="submit" name="btndb" class="btn btn-primary">Submit</button>
-    </div>        
-    </form>
+                <button type="submit" name="btnseldb" class="btn btn-primary">Select</button>
+                <button name="btncopy" class="btn btn-danger" onclick="return copyQuery()">Copy</button>
+
+                <p>
+                    <h2>Enter Query:</h2>
+                </p>
+                <textarea class="form-control" rows="2" name="qry" id="qry"><?php echo $q ?></textarea>
+                <br>
+                <button type="submit" name="btndb" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
     </div>
 
-    <div class="container-fluid">    
+    <div class="container-fluid">
         <!-- Main jumbotron for a primary marketing message or call to action -->
         <?php
 
-        if ($q<>'')
-        {
+        if ($q <> '') {
             //echo ($q);
-            $q_r=explode(" ",$q);
-            $GOOD_QUERY=TRUE;
-            foreach ($q_r as $q1)
-            { 
-                if (strtoupper($q1)=="UPDATE")
-                {
+            $q_r = explode(" ", $q);
+            $GOOD_QUERY = TRUE;
+            foreach ($q_r as $q1) {
+                if (strtoupper($q1) == "UPDATE") {
                     echo "wrong query update found";
-                    $GOOD_QUERY=FALSE;
+                    $GOOD_QUERY = FALSE;
                 }
-                if (strtoupper($q1)=="DELETE")
-                {
+                if (strtoupper($q1) == "DELETE") {
                     echo "wrong query DELETE found";
-                    $GOOD_QUERY=FALSE;
-                }                
-                if (strtoupper($q1)=="TRUNCATE")
-                {
+                    $GOOD_QUERY = FALSE;
+                }
+                if (strtoupper($q1) == "TRUNCATE") {
                     echo "wrong query TRUNCATE found";
-                    $GOOD_QUERY=FALSE;
-                }                
-            //code to be executed; 
-            } 
-            if ($GOOD_QUERY)
-            {
+                    $GOOD_QUERY = FALSE;
+                }
+                //code to be executed; 
+            }
+            if ($GOOD_QUERY) {
                 echo "<br>Proceesing Query";
                 //get results from database
 
-                try 
-                {
-                    $result = mysqli_query($pg_conn,$q);
-                } 
-                catch (Exception $e) 
-                {
+                try {
+                    $result = mysqli_query($pg_conn, $q);
+                } catch (Exception $e) {
                     echo 'Caught exception: ',  $e->getMessage(), "\n";
                     exit();
                 }
-                if ($result)
-                {
+                if ($result) {
                     //echo "this query has result";
                     $stmt = $pg_conn->prepare("INSERT INTO logquery (qry,dt) VALUES (?,?)");
-                    $d=date("Y-m-d h:m");
-                    $stmt->bind_param("ss", $q,$d);
+                    $d = date("Y-m-d h:m");
+                    $stmt->bind_param("ss", $q, $d);
                     $stmt->execute();
-                }
-                else
-                {
+                } else {
                     echo "this query does not have result";
                     exit();
                 }
                 $all_property = array();  //declare an array for saving property
-                    
+
                 //showing property
                 echo '<table class="data-table table">
                         <tr class="data-heading">';  //initialize table tag
@@ -205,11 +220,8 @@
                     echo '</tr>';
                 }
                 echo "</table>";
-
             }
-        }
-        else
-        {
+        } else {
             echo "no query was given";
         }
         ?>

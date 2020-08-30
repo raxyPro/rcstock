@@ -1,21 +1,21 @@
 <?php
-function ShowPortfolio($pmode)
+function ShowPortfolio($ac,$pmode)
 {
     $pg_conn=$GLOBALS['conn'];
     if ($pmode=="O") 
     { 
         $h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Info ";
-        $sql="SELECT p.*,s.* FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='Nilesh' and qsettle=0";
+        $sql="SELECT p.*,s.* FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and qsettle=0 order by sDate desc";
     }
     if ($pmode=="C") 
     { 
         $h1 = "Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,TAX,NET-PL,PLP,CMP Date,CMP ";
-        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='Nilesh' and qsettle<>0";
+        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and qsettle<>0";
     }    
     $result = $pg_conn->query($sql);
     #printTable("start","");
     printTable("h-raw",$h1);
-
+    
     if ($result->num_rows > 0) 
     {
         // output data of each row
@@ -99,6 +99,23 @@ function ShowPortfolio($pmode)
                 echo "</td></tr>";
             }
         }
+        if ($pmode=="O")
+        {
+            $plp_tot=($pl_tot/$inv_tot) * 100;
+    
+            if ($pl_tot <0) {$pl_color="red";}
+            if ($pl_tot >=0) {$pl_color="green";}
+            echo "<tr>";
+            echo "<td></td><td></td><td></td><td></td><td></td><td></td>";
+            echo "<td align='right'>" . number_format($inv_tot,2)   . "</td>";
+            echo "<td align='right'>" . number_format($val_tot,2)   . "</td>";
+            echo "<td align='right' style='color: " .$pl_color. "'>". number_format($pl_tot,2)   ."</td>";      
+            echo "<td align='right' style='color: " .$pl_color. "'>". number_format($plp_tot,2)   ."%</td>";
+            echo "<td></td>";
+            echo "<tr>";
+        
+        }
+        printTable("end","");        
     } 
     else 
     {
@@ -106,62 +123,7 @@ function ShowPortfolio($pmode)
     }
     //- write the summary
 
-    if ($pmode=="O")
-    {
-        $plp_tot=($pl_tot/$inv_tot) * 100;
 
-        if ($pl_tot <0) {$pl_color="red";}
-        if ($pl_tot >=0) {$pl_color="green";}
-        echo "<tr>";
-        echo "<td></td><td></td><td></td><td></td><td></td><td></td>";
-        echo "<td align='right'>" . number_format($inv_tot,2)   . "</td>";
-        echo "<td align='right'>" . number_format($val_tot,2)   . "</td>";
-        echo "<td align='right' style='color: " .$pl_color. "'>". number_format($pl_tot,2)   ."</td>";      
-        echo "<td align='right' style='color: " .$pl_color. "'>". number_format($plp_tot,2)   ."%</td>";
-        echo "<td></td>";
-        echo "<tr>";
-    
-    }
-    printTable("end","");
-}
-
-function ShowClosedPosition()
-{
-    $pg_conn=$GLOBALS['conn'];
-    $sql="SELECT * FROM tblportfolio where ac='Nilesh'";
-    $result = $pg_conn->query($sql);
-    printTable("start","");
-    $h1 = "ic Code,Stock Name,Start Date,Qty,Buy Price,Date Today,CMP,Inv Amt,Value Now,PL,PLP,Day Holding";
-    printTable("h-raw",$h1);
-
-
-    if ($result->num_rows > 0) 
-    {
-        // output data of each row
-        while($row = $result->fetch_assoc()) 
-        {
-            
-        echo "<tr>";
-        echo "  <td>". $row["icCode"]. "</td>";
-        echo "  <td>". $row["stName"]. "</td>";
-        echo "  <td>". $row["sDate"]. "</td>";
-        echo "  <td>". $row["Qty"]. "</td>";
-        echo "  <td align='right'>". number_format($row["bPrice"],2). "</td>";
-        echo "  <td>". $row["uDate"]. "</td>";
-        echo "  <td align='right'>". number_format($row["uPrice"],2). "</td>";
-        echo "  <td align='right'>". number_format($row["invAmt"],2). "</td>";
-        echo "  <td align='right'>". number_format($row["valAmt"],2). "</td>";
-        echo "  <td align='right'>". number_format($row["pl"],2). "</td>";
-        echo "  <td align='right'>". number_format($row["plp"],2). "</td>";
-        echo "  <td>".  "</td>";
-        echo "</tr>      ";
-        }
-    } 
-    else 
-    {
-        //echo "0 results";
-    }
-    printTable("end","");
 }
 
 
@@ -232,4 +194,3 @@ function showPortfolioNews()
 	}
 	#printTable("end","");
 }
-?>

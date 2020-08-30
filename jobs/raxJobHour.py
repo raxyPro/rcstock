@@ -12,7 +12,8 @@ def checkRunKiteData(tm,hh,d3):
     print("Just Enter checkRunGoogData", d3, datetime.now())
     if ((d3!="Sat" and d3!="Sun") and (hh <= 16 and hh>=8)):
         print("Started : Get Stock Google Quote " , datetime.now())
-        Job_kiteQuote.getQuoteForPF()
+        Job_kiteQuote.getQuote("PF")
+        Job_kiteQuote.getQuote("FO")
         print("Started : End Stock Google Quote " , datetime.now())
 
 
