@@ -10,7 +10,7 @@ function ConnectToDB()
   {
 		$servername="localhost";
 		$username="rcprhkdi_rax";
-		$password="HostingSQL00$";
+		$password="HostingSQL00$"; 
 		$database = "rcprhkdi_rcpro";
 	}
 	else
