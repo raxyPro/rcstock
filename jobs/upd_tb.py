@@ -10,13 +10,13 @@ import pystock_conf as PYC
 
 
 # ---------- Start Main Function
-def doMainProcess():
+def doMainProcess(f):
   mydb = PYC.getMSCon()
   c = mydb.cursor()  #FetchTask(mydb)
   #--open the trade book CSV
   
-
-  trd_file = PYC.getDataPath() + "tradebook.csv"
+  trd_file = f
+  #trd_file = PYC.getDataPath() + "tradebook.csv"
 
   f = open(trd_file,"r")
 
@@ -28,6 +28,7 @@ def doMainProcess():
   print("updating tradebook")
   print("")
   for x in f:
+    print(x)
     a = x.split(",")
     #print(len(a))
     dt = a[0]
@@ -37,7 +38,7 @@ def doMainProcess():
     bs = a[2][0]  # buy or sell
     qt = a[3]  #
     rt = a[4]  # transaction rate
-    tv = a[4]  # transaction value 
+    tv = a[5]  # transaction value 
     rf = a[6]  # order reference
     br =  round(float(a[15]),2) # brokerate
     #print(dt)
@@ -76,4 +77,5 @@ def doMainProcess():
   mydb.close()
 
 if __name__ == "__main__":
-  doMainProcess()
+  f=r'C:\Users\Rampal\Downloads\6500002976_tradeBook (1).csv'
+  doMainProcess(f)

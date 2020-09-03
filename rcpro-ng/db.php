@@ -49,10 +49,11 @@
 
     <?php
     $reqm = $_SERVER["REQUEST_METHOD"];
-    require 'common.php';
+    require '../php-lib/common.php';
+    require '../php-lib/db-lib.php';
     ConnectToDB();
     $pg_conn = $GLOBALS['conn'];
-    require 'com-stock.php';
+    
     ?>
 
 
