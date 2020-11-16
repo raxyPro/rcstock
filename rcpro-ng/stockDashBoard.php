@@ -63,9 +63,11 @@
      ?>
   
   <!-- Main jumbotron for a primary marketing message or call to action -->
-    
+
+  
+
+  <h2> Open Position</h2>
   <table id="pfopen" class= "table table-bordered table-sm">
-  <h2> Portfolio - Open Position</h2>
 	<?php ShowPortfolio("Nilesh","O"); ?>
   </table>
   
@@ -83,7 +85,7 @@
   ?>
   </div>
 
-	<h2> Portfolio - Closed Position</h2>
+	<h2> Closed Position</h2>
   <table class= "table table-bordered table-sm">
 	<?php ShowPortfolio("Nilesh","C"); ?>
   </table>

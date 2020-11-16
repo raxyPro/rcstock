@@ -54,5 +54,7 @@ def updateportfolio():
   c.close()
   mydb.close()
 
+
 if __name__ == "__main__":
+
   updateportfolio()

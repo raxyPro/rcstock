@@ -38,7 +38,7 @@ class raxNSE:
                 mydb.commit()            
                 print(f"{k} Updated with {n}")
             else:
-                sql = f"insert into tblstockmaster(nseCode,stName) values ('{k}','{k}')"             
+                sql = f"insert into tblstockmaster(nseCode,stName) values ('{k}','{n}')"             
                 con.execute(sql)
                 mydb.commit()                             
                 print(f"{k} Inserted with {n}")      

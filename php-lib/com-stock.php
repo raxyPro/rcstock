@@ -1,4 +1,5 @@
 <?php
+
 function ShowPortfolio($ac,$pmode)
 {
     $pg_conn=$GLOBALS['conn'];

@@ -86,6 +86,8 @@ def getQuote(stlist):
         """
     if stlist == "FO":
         sql = "SELECT id,iccode,nseCode,lot from tblstockmaster where fostock='Y'"    
+    if stlist == "TB":
+        sql = "SELECT distinct tb.id,ic_code,s.nsecode from tbltradebook tb Join tblstockmaster s ON tb.ic_code = s.iccode"
     con.execute(sql)
     res = con.fetchall()
     symlist=[]
@@ -136,6 +138,7 @@ def getQuote(stlist):
 if __name__ == "__main__":
     getQuote("PF")
     getQuote("FO")
+    getQuote("TB")
        
 
       

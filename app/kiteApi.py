@@ -2,6 +2,7 @@ import config_rc as conf
 
 import logging
 logging.basicConfig(level=logging.DEBUG)
+
 from kiteconnect import KiteTicker
 from kiteconnect import KiteConnect
 api_key = "ntjirikhzleu7v2u"

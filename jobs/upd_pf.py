@@ -2,27 +2,36 @@
 # -- the trade book from icici bank should be downloaded and kept in location where this program can access
 # -- for the sake of simplicity, the portfolio is constructed from the scratch
 # -- does not support the partial closure
+#https://thispointer.com/pandas-4-ways-to-check-if-a-dataframe-is-empty-in-python/
+#https://www.shanelynn.ie/using-pandas-dataframe-creating-editing-viewing-data-in-python/
+#https://towardsdatascience.com/a-really-simple-way-to-edit-row-by-row-in-a-pandas-dataframe-75d339cbd313
 
 import mysql.connector
 import csv
 from datetime import datetime
 import pystock_conf as PYC
 import upd_pfdata as UPD
+import pandas as pd
 
 # ---------- Start Main Function
 def doMainProcess(loc):
+  updatePosition()
+  #updateportfolio()
+def updatePosition():
   mydb = PYC.getMSCon()
   c = mydb.cursor()  #FetchTask(mydb)
 
   c = mydb.cursor()
-  c.execute ("delete from tblportfolio where ac='Nilesh'")
-  c.execute("select id,pf,ac,tdt,ic_code,bs,tqty,bprice,oref  from tbltradebook where ac='Nilesh' \
+  ac="Nilesh"
+  pt='InvPos'
+  c.execute (f"delete from tblportfolio where ac='{ac}' and pftype='{pt}'")
+  c.execute(f"select id,pf,ac,tdt,ic_code,bs,tqty,bprice,oref  from tbltradebook where ac='{ac}' \
     and tdt>='2020-06-12' order by tdt,oref")
   res = c.fetchall()
   for r in res:  
+    print(r)
     id1=r[0]
     pf=r[1]
-    ac=r[2]
     tdt=r[3]
     st=r[4]
     bs=r[5]
@@ -30,8 +39,9 @@ def doMainProcess(loc):
     rt=r[7]
     brf=r[8]
     if (bs=='B'):
-      sql = "insert into tblportfolio (status,ac,iccode,sDate,qty,bPrice,BuyOrderRef) "
-      sql = sql + f"values ('O','{ac}','{st}','{tdt}',{qt},{rt},'{brf}')"
+      
+      sql = "insert into tblportfolio (status,ac,pftype,iccode,sDate,qty,bPrice,BuyOrderRef) "
+      sql = sql + f"values ('O','{ac}','{pt}','{st}','{tdt}',{qt},{rt},'{brf}')"
       print(f"--adding position {st} {tdt}")
       c1 = mydb.cursor()
       c1.execute(sql)
@@ -39,9 +49,10 @@ def doMainProcess(loc):
       c1.execute (f"update tbltradebook set PF='Y' where id={id1}")
       c1.close()
       
+      
     if (bs=='S'):
       sql = f"select id,status,ac,iccode,sdate,qty,bprice,SellOrderRef,ISNULL(qSettle) \
-        from tblportfolio where ac='{ac}' and status='O' and iccode='{st}' order by sdate "
+        from tblportfolio where ac='{ac}' and pftype='{pt}' and status='O' and iccode='{st}' order by sdate "
       c2 = mydb.cursor()
       c2.execute(sql)
       res1 = c.fetchall()
@@ -72,7 +83,20 @@ def doMainProcess(loc):
   c.close()
   mydb.close()
   UPD.updateportfolio()
+
+def updateportfolio():
+  #Consolidate the Portfolio
+  ac='Nilesh'
+  PYC.exeSQL(f"delete from tblportfolio where ac='{ac}'")
+  sql = f"select id,iccode,qty,bprice,sdate from tblportfolio where ac='{ac}' and pftype='InvPos' status='O' order by iccode"
+  res,dss = PYC.getData(sql)
+  for r in dss:  
+      id1,ic,q,b,sd, = r
+      print (ic)
+
+
   
 if __name__ == "__main__":
   #doMainProcess("local")
   doMainProcess("Remote")
+  
