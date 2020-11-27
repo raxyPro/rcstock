@@ -14,7 +14,7 @@ function ConnectToDB()
 	}
 	else
 	{
-		$servername="localhost";
+		$servername="localhost:3406";
 		$username="rax";
 		$password="512";
 		$database = "rcpro";

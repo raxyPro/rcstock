@@ -1,17 +1,17 @@
 <?php
 
-function ShowPortfolio($ac,$pmode)
+function ShowPortfolio($ac,$ptype,$pmode)
 {
     $pg_conn=$GLOBALS['conn'];
     if ($pmode=="O") 
     { 
-        $h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Info ";
-        $sql="SELECT p.*,s.* FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and qsettle=0 order by sDate desc";
+        $h1 = "Stock Name,Start Date,Qty,Buy Price,CMP Date,CMP,Inv Amt,Value Now,PL,PLP,Remark ";
+        $sql="SELECT p.*,s.* FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and pftype='$ptype' and status='O' order by sDate desc";
     }
     if ($pmode=="C") 
     { 
-        $h1 = "Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,TAX,NET-PL,PLP,CMP Date,CMP ";
-        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and qsettle<>0";
+        $h1 = "Stock Name,Start Date,Qty,Buy Price,Sell Qty,Sell Price,PL,TAX,NET-PL,PLP,CMP Date,CMP,Remark ";
+        $sql="SELECT * FROM tblportfolio p LEFT Join tblstockmaster s ON p.iccode = s.iccode where ac='$ac' and pftype='$ptype' and status='C' order by p.iccode";
     }    
     $result = $pg_conn->query($sql);
     #printTable("start","");
@@ -73,7 +73,8 @@ function ShowPortfolio($ac,$pmode)
                 echo "  <td align='right'>". number_format($row["valAmt"],2). "</td>";
                 echo "  <td align='right' style='color: ".$pl_color."'>". number_format($pl,2). "</td>";
                 echo "  <td align='right' style='color: ".$pl_color."'>". number_format($plp,2). "%</td>";
-                echo sprintf("  <td><button onclick=shownews('%s')>News</button></td>",$nse);
+                #echo sprintf("  <td><button onclick=shownews('%s')>News</button></td>",$nse);
+                echo "<td></td>";
                 $tr_ctr = $tr_ctr + 1;
             }
             if ($pmode=="C")
@@ -87,6 +88,7 @@ function ShowPortfolio($ac,$pmode)
 
                 echo "  <td>". $cmp_date . "</td>";
                 echo "  <td align='right'>". number_format($row["uPrice"],2). "</td>";
+                echo "<td></td>";
             }
             echo "</tr>";
             //$tr = sprintf("<tr id='%s'><td colspan=11>%s</td></tr>",$iccode,$iccode);

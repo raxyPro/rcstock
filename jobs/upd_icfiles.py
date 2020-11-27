@@ -18,7 +18,7 @@ def upd_ci_1(f,dt):
         #print(x)
         #ACC,ACC LIMITED,INE012A01025,20,1264.70,1272.00,+ 1.49,25294.00,25440.00,-373.00,-6820.38,8499.84,146.00,0.58,        
         dt,nc,o,h,l,c= a[:6]
-        dt = '2020-11-13 15:30'
+        dt = '2020-11-20 15:30'
         dt1 = datetime.strptime(dt,"%Y-%m-%d %H:%M")
         #print(dt1)
         #print(dt,nc,o,h,l,c)
@@ -172,7 +172,8 @@ for fl in files:
         dest=shutil.move(f,t)
         print("File  Moved",  f,t,dest)
         #break
-    if ("portfoliostocksdata" in f.lower() or "_portfolioeqt" in f.lower()):
+
+    if ("dailyportfoliodata" in f.lower() or "_portfolioeqt" in f.lower()):
         c=c+1
         print(f,"Update Portfolio Date From ChartInk ",f,d)
         upd_ci_1(f,d)

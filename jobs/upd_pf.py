@@ -16,7 +16,8 @@ import pandas as pd
 # ---------- Start Main Function
 def doMainProcess(loc):
   updatePosition()
-  #updateportfolio()
+  updateportfolio()
+  UPD.updateportfolio()
 def updatePosition():
   mydb = PYC.getMSCon()
   c = mydb.cursor()  #FetchTask(mydb)
@@ -82,20 +83,74 @@ def updatePosition():
         mydb.commit()
   c.close()
   mydb.close()
-  UPD.updateportfolio()
+  
 
 def updateportfolio():
   #Consolidate the Portfolio
   ac='Nilesh'
-  PYC.exeSQL(f"delete from tblportfolio where ac='{ac}'")
-  sql = f"select id,iccode,qty,bprice,sdate from tblportfolio where ac='{ac}' and pftype='InvPos' status='O' order by iccode"
-  res,dss = PYC.getData(sql)
-  for r in dss:  
-      id1,ic,q,b,sd, = r
-      print (ic)
-
-
+  pt='InvPF'
+  print("Started Consolidating Portfolio for ", ac)
+  sql=f"delete FROM `tblportfolio` WHERE pftype='{pt}' and ac='{ac}'"
+  print(sql)
+  res=PYC.exeSQL(sql)
+  if (res==False):
+    print("Error Consolidating Portfolio ", sql)
+  print("Reset Consolidated Portfolio Successfully")
+  #exit(1)
+  # get all the Open investment position
+  sql = f"""
+  select id,iccode,qty,bprice,sdate,status,qSettle,sprice from tblportfolio where ac='{ac}' 
+  and pftype='InvPos' order by iccode
+  """
   
+  res,dss = PYC.getData(sql)
+  print(res,dss)
+  for r in dss:  
+      ic=r['iccode']
+      q=r['qty']
+      bp=r['bprice']
+      dt1=r['sdate']
+      st=r['status']
+      q1=r['qSettle']
+      sp1=r['sprice']
+      
+      #print (ic,q,bp,dt1)
+      sql = f"select * from tblportfolio where ac='{ac}' and pftype='{pt}' and iccode='{ic}' and status='{st}' order by sDate"
+      res1,dss1 = PYC.getData(sql)
+      if dss1:
+        res1=dss1[0]
+        #print(res1)
+        #print(q , res1['Qty'])
+        bq_tot = q + res1['Qty']
+        amt1 = (q * bp) + (res1['Qty'] * res1['bPrice'])
+        bp_avg = amt1/bq_tot
+        #''
+        if st=='C':
+          sq_tot = q1 + res1['qSettle']
+          amt1 = (q1 * sp1) + (res1['qSettle'] * res1['sPrice'])
+          sp_avg = amt1/sq_tot
+        else:
+            sq_tot=0
+            sp_avg=0
+        sql  = f"""
+        update tblportfolio 
+        set qty={bq_tot}, bprice={bp_avg} , qSettle={sq_tot}, sprice={sp_avg} 
+        where ac='{ac}' and pftype='{pt}' and iccode='{ic}'
+        """
+        if PYC.exeSQL(sql)==False:
+          print("Error Consolidating Portfolio ", sql)
+          exit(1)
+      else:
+        sql = f"""
+        insert into tblportfolio (ac,pftype,iccode,qty,bprice,sdate,status,qSettle,sprice) 
+        values ('{ac}','{pt}','{ic}',{q},{bp},'{dt1}','{st}',{q1},{sp1})
+        """          
+        if PYC.exeSQL(sql)==False:
+          print("Error Consolidating Portfolio ", sql)
+          exit(1)
+        print("insert successfull",sql)
+  print("Finished Consolidating Portfolio for ", ac)
+
 if __name__ == "__main__":
   #doMainProcess("local")
   doMainProcess("Remote")

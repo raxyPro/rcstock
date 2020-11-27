@@ -65,10 +65,19 @@
   <!-- Main jumbotron for a primary marketing message or call to action -->
 
   
+  <h2> Consolidated Portfolio - Open </h2>
+  <table id="pfopen" class= "table table-bordered table-sm">
+	<?php ShowPortfolio("Nilesh","InvPF","O"); ?>
+  </table>
+  
+  <h2> Consolidated Portfolio - Closed </h2>
+  <table id="pfopen" class= "table table-bordered table-sm">
+	<?php ShowPortfolio("Nilesh","InvPF","C"); ?>
+  </table>
 
   <h2> Open Position</h2>
   <table id="pfopen" class= "table table-bordered table-sm">
-	<?php ShowPortfolio("Nilesh","O"); ?>
+	<?php ShowPortfolio("Nilesh","InvPos","O"); ?>
   </table>
   
   <div id=div_news>
@@ -87,7 +96,7 @@
 
 	<h2> Closed Position</h2>
   <table class= "table table-bordered table-sm">
-	<?php ShowPortfolio("Nilesh","C"); ?>
+	<?php ShowPortfolio("Nilesh","InvPos","C"); ?>
   </table>
 	<!--<div class="container-fluid bg-warning" style=""><h6>Google News</h6></div>-->
   <?php //ShowPortfolioNews(); ?>

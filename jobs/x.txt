@@ -1,12 +1,673 @@
 
-C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\autoJobs>python news_methods.py  
-0 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.thenewsminute.com/article/reliance-industries-expected-spin-jio-retail-next-3-4-years-127298&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAB6BAgBEAE&amp;usg=AOvVaw0kxQjv4y2OXBli9boe9wzd"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Reliance Industries expected to spin-off Jio, Retail in next 3-4 years</div></h3><div class="BNeawe UPmit AP7Wnd">The News Minute</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.thenewsminute.com/article/reliance-industries-expected-spin-jio-retail-next-3-4-years-127298&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAB6BAgBEAI&amp;usg=AOvVaw1ww1YAWFx5GWWilsrGRCLH"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:79px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_1" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:79px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">12 hours ago</span><span class="r0bn4c rQMQod"> � </span>Analysts expect a break-up of Reliance Industries Limited (RIL) in the next 3-4 years through the IPO of the Jio and Retail business segments...</div></div></div></div><div class="rl7ilb"></div></div></div>
-1 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.businesstoday.in/current/corporate/ril-deal-mukesh-ambani-closes-in-on-15-billion-agreement-with-saudi-aramco/story/407854.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAF6BAgJEAE&amp;usg=AOvVaw2knsNpxsZZvHWJNQ5ssPXp"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">RIL deal: Mukesh Ambani closes in on $15 billion-agreement with Saudi Aramco</div></h3><div class="BNeawe UPmit AP7Wnd">Business Today</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.businesstoday.in/current/corporate/ril-deal-mukesh-ambani-closes-in-on-15-billion-agreement-with-saudi-aramco/story/407854.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAF6BAgJEAI&amp;usg=AOvVaw19dOWC2xQe07-TGhwxd40w"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:67px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_19" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:67px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">1 day ago</span><span class="r0bn4c rQMQod"> � </span>After raising over 1.68 lakh crore via mega investment and rights issue, billionaire Reliance Industries Chairman Mukesh Ambani is now...</div></div></div></div><div class="rl7ilb"></div></div></div>
-2 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/mf/analysis/mfs-cant-pile-up-a-rising-ril-as-stock-holding-limits-play-spoiler/articleshow/76541988.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAJ6BAgHEAE&amp;usg=AOvVaw2B5V06qlzwqHL5tWOtR3tk"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Mutual Funds can뭪 pile up a rising RIL as stock holding limits play spoiler</div></h3><div class="BNeawe UPmit AP7Wnd">Economic Times</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/mf/analysis/mfs-cant-pile-up-a-rising-ril-as-stock-holding-limits-play-spoiler/articleshow/76541988.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAJ6BAgHEAI&amp;usg=AOvVaw2P2Bj520jHECfIzBNF7kWc"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:89px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_15" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:89px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">1 day ago</span><span class="r0bn4c rQMQod"> � </span>They are unable to buy more shares of RIL due to mandatory limits on holding a particular stock.</div></div></div></div><div class="rl7ilb"></div></div></div>
-3 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.livemint.com/market/stock-market-news/stocks-to-watch-icici-bank-bharti-infratel-ril-tata-power-gail-cg-power-11593049927244.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAN6BAgIEAE&amp;usg=AOvVaw34srCTpOSzhk2DTZOEQhm2"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Stocks to Watch: ICICI Bank, Bharti Infratel, RIL, Tata Power, GAIL, CG Power</div></h3><div class="BNeawe UPmit AP7Wnd">Livemint</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.livemint.com/market/stock-market-news/stocks-to-watch-icici-bank-bharti-infratel-ril-tata-power-gail-cg-power-11593049927244.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAN6BAgIEAI&amp;usg=AOvVaw3XWE-qiPO6R2_qOuTO9haU"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:67px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_17" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:67px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">16 hours ago</span><span class="r0bn4c rQMQod"> � </span>ICICI Bank is considering raising as much as $3 billion in a share sale as it seeks to bolster its capital ratios.Tata Power has got shareholders'...</div></div></div></div><div class="rl7ilb"></div></div></div>
-4 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.business-standard.com/article/companies/pompeo-declares-reliance-jio-clean-for-spurning-huawei-telecom-gear-120062500129_1.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAR6BAgCEAE&amp;usg=AOvVaw1x4WweQFbJQ-xSWeaGzQUX"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Pompeo declares Reliance Jio clean for spurning Huawei telecom gear</div></h3><div class="BNeawe UPmit AP7Wnd">Business Standard</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.business-standard.com/article/companies/pompeo-declares-reliance-jio-clean-for-spurning-huawei-telecom-gear-120062500129_1.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAR6BAgCEAI&amp;usg=AOvVaw0SkZ0vrqeDfpoqEPimStqV"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:89px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_6" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:89px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">16 hours ago</span><span class="r0bn4c rQMQod"> � </span>Read more about Pompeo declares Reliance Jio 'clean' for spurning Huawei telecom gear on Business-standard. Reliance Industries...</div></div></div></div><div class="rl7ilb"></div></div></div>
-5 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.livemint.com/news/india/reliance-jio-praised-as-clean-telco-by-us-while-thrashing-china-s-huawei-11593044680424.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAV6BAgDEAE&amp;usg=AOvVaw21XOdjTp-ITPRrHxfo2wZQ"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">US praises Reliance Jio as 'clean telco' while thrashing China's Huawei</div></h3><div class="BNeawe UPmit AP7Wnd">Livemint</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.livemint.com/news/india/reliance-jio-praised-as-clean-telco-by-us-while-thrashing-china-s-huawei-11593044680424.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAV6BAgDEAI&amp;usg=AOvVaw3n_lZ4P4ISdFgGhSbA9Ep_"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:67px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_5" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:67px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">14 hours ago</span><span class="r0bn4c rQMQod"> � </span>US secretary of state Mike Pompeo has called Reliance Industries Limited's telecom arm, Reliance Jio, as clean telecom company while...</div></div></div></div><div class="rl7ilb"></div></div></div>
-6 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/markets/ipos/fpos/reliance-may-break-up-with-ipos-of-jio-retail-business/articleshow/76550879.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAZ6BAgGEAE&amp;usg=AOvVaw1Orp5hq7C_Mj8JgsZBg_Pe"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Reliance may break-up with IPOs of Jio, retail business</div></h3><div class="BNeawe UPmit AP7Wnd">Economic Times</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/markets/ipos/fpos/reliance-may-break-up-with-ipos-of-jio-retail-business/articleshow/76550879.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAZ6BAgGEAI&amp;usg=AOvVaw2bAYmmBP0A1bMO11jZnFOk"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:89px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_13" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:89px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">1 day ago</span><span class="r0bn4c rQMQod"> � </span>New Delhi: After effectively turning debt free, Reliance Industries (RIL) may see IPOs of its flourishing telecom arm Jio and retail business...</div></div></div></div><div class="rl7ilb"></div></div></div>
-7 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.moneycontrol.com/news/business/markets/ril-market-value-higher-than-combined-market-cap-of-top-3-private-banks-5438311.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAd6BAgAEAE&amp;usg=AOvVaw0W1AiyT_PWXBBP4bjTjT45"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">RIL market value higher than combined market-cap of top 3 private banks</div></h3><div class="BNeawe UPmit AP7Wnd">Moneycontrol.com</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.moneycontrol.com/news/business/markets/ril-market-value-higher-than-combined-market-cap-of-top-3-private-banks-5438311.html&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAd6BAgAEAI&amp;usg=AOvVaw2E5SVNoSN-ZlfR4a06tgkB"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:67px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_3" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:67px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">3 days ago</span><span class="r0bn4c rQMQod"> � </span>Reliance Industries has become net debt free last week after it closed the last Jio Platforms' deal which was with Saudi Arabia's Public...</div></div></div></div><div class="rl7ilb"></div></div></div>
-8 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/news/company/corporate-trends/mukesh-ambani-says-after-unprecedented-fund-raising-co-working-to-close-aramco-deal/articleshow/76538494.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAh6BAgFEAE&amp;usg=AOvVaw3CaHsFAyG37ZNF9Ep52zdw"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Mukesh Ambani says after 'unprecedented' fund raising, RIL working to close Aramco deal</div></h3><div class="BNeawe UPmit AP7Wnd">Economic Times</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://economictimes.indiatimes.com/news/company/corporate-trends/mukesh-ambani-says-after-unprecedented-fund-raising-co-working-to-close-aramco-deal/articleshow/76538494.cms&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAh6BAgFEAI&amp;usg=AOvVaw0zC9TX26CVL7Cu0-p3wM9f"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:89px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_2" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:89px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">1 day ago</span><span class="r0bn4c rQMQod"> � </span>RIL said it is working to complete the contours of a strategic partnership with Saudi Aramco.</div></div></div></div><div class="rl7ilb"></div></div></div>
-9 <div class="ZINbbc xpd O9g5cc uUPGi"><div class="kCrYT"><a href="/url?q=https://www.bloombergquint.com/markets/stocks-to-watch-ashok-leyland-bank-of-india-bharti-infratel-canara-bank-icra-idfc-ril-united-breweries&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQxfQBMAl6BAgEEAE&amp;usg=AOvVaw37qCDOK-PpFOpn-tZ3RF_z"><h3 class="zBAuLc"><div class="BNeawe vvjwJb AP7Wnd">Stocks To Watch: Ashok Leyland, Bank Of India, Bharti Infratel, Canara Bank, ICRA, IDFC, RIL, United Breweries</div></h3><div class="BNeawe UPmit AP7Wnd">BloombergQuint</div></a></div><div class="x54gtf"></div><div class="kCrYT"><a href="/url?q=https://www.bloombergquint.com/markets/stocks-to-watch-ashok-leyland-bank-of-india-bharti-infratel-canara-bank-icra-idfc-ril-united-breweries&amp;sa=U&amp;ved=2ahUKEwjF3cfazJ3qAhX07XMBHfnaBiAQ0Y8FMAl6BAgEEAI&amp;usg=AOvVaw0R63HbGu2b3KhD18ReFESa"><div class="lcJF1d SXn0g GXKcHe"><div style="width:120px;height:79px"><img alt="" class="EYOsld" data-deferred="1" id="dimg_4" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///////yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="width:120px;height:79px"/></div></div></a><div><div class="BNeawe s3v9rd AP7Wnd"><div><div class="BNeawe s3v9rd AP7Wnd"><span class="r0bn4c rQMQod">17 hours ago</span><span class="r0bn4c rQMQod"> � </span>Asian stocks dropped after a tumble on Wall Street, where worries about a surge in virus cases in multiple U.S. states spurred a flight from...</div></div></div></div><div class="rl7ilb"></div></div></div>
+C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\jobs>python upd_price_nt.py  
+{'PID': 1249, 'iccode': 'MARLIM', 'nsecode': 'MARICO', 'stName': 'Marico Limited', 'bprice': Decimal('335.20'), 'qty': 75}
+MARICO
+2020-11-19 15:30
+MARICO Updated
+{'PID': 1302, 'iccode': 'MARLIM', 'nsecode': 'MARICO', 'stName': 'Marico Limited', 'bprice': Decimal('335.20'), 'qty': 75}
+MARICO
+2020-11-19 15:30
+MARICO Updated
+{'PID': 1250, 'iccode': 'RELIND', 'nsecode': 'RELIANCE', 'stName': 'Reliance Industries Limited', 'bprice': Decimal('1571.40'), 'qty': 15}
+RELIANCE
+2020-11-19 15:30
+RELIANCE Updated
+{'PID': 1308, 'iccode': 'RELIND', 'nsecode': 'RELIANCE', 'stName': 'Reliance Industries Limited', 'bprice': Decimal('1571.40'), 'qty': 15}
+RELIANCE
+2020-11-19 15:30
+RELIANCE Updated
+{'PID': 1253, 'iccode': 'PIIND', 'nsecode': 'PIIND', 'stName': 'PI Industries Limited', 'bprice': Decimal('1598.65'), 'qty': 15}
+PIIND
+2020-11-19 15:30
+PIIND Updated
+{'PID': 1305, 'iccode': 'PIIND', 'nsecode': 'PIIND', 'stName': 'PI Industries Limited', 'bprice': Decimal('1598.65'), 'qty': 15}
+PIIND
+2020-11-19 15:30
+PIIND Updated
+{'PID': 1251, 'iccode': 'PIDIND', 'nsecode': 'PIDILITIND', 'stName': 'Pidilite Industries Limited', 'bprice': Decimal('1424.40'), 'qty': 18}
+PIDILITIND
+2020-11-19 15:30
+PIDILITIND Updated
+{'PID': 1283, 'iccode': 'PIDIND', 'nsecode': 'PIDILITIND', 'stName': 'Pidilite Industries Limited', 'bprice': Decimal('1439.00'), 'qty': 18}
+PIDILITIND
+2020-11-19 15:30
+PIDILITIND Updated
+{'PID': 1304, 'iccode': 'PIDIND', 'nsecode': 'PIDILITIND', 'stName': 'Pidilite Industries Limited', 'bprice': Decimal('1431.70'), 'qty': 36}
+PIDILITIND
+2020-11-19 15:30
+PIDILITIND Updated
+{'PID': 1252, 'iccode': 'DABIND', 'nsecode': 'DABUR', 'stName': 'Dabur India Limited', 'bprice': Decimal('454.80'), 'qty': 55}
+DABUR
+2020-11-19 15:30
+DABUR Updated
+{'PID': 1290, 'iccode': 'DABIND', 'nsecode': 'DABUR', 'stName': 'Dabur India Limited', 'bprice': Decimal('454.80'), 'qty': 55}
+DABUR
+2020-11-19 15:30
+DABUR Updated
+{'PID': 1254, 'iccode': 'DEENIT', 'nsecode': 'DEEPAKNTR', 'stName': 'Deepak Nitrite Limited', 'bprice': Decimal('481.58'), 'qty': 50}
+DEEPAKNTR
+2020-11-19 15:30
+DEEPAKNTR Updated
+{'PID': 1291, 'iccode': 'DEENIT', 'nsecode': 'DEEPAKNTR', 'stName': 'Deepak Nitrite Limited', 'bprice': Decimal('481.58'), 'qty': 50}
+DEEPAKNTR
+2020-11-19 15:30
+DEEPAKNTR Updated
+{'PID': 1255, 'iccode': 'ACC', 'nsecode': 'ACC', 'stName': 'ACC Limited', 'bprice': Decimal('1264.65'), 'qty': 20}
+ACC
+2020-11-19 15:30
+ACC Updated
+{'PID': 1286, 'iccode': 'ACC', 'nsecode': 'ACC', 'stName': 'ACC Limited', 'bprice': Decimal('1264.65'), 'qty': 20}
+ACC
+2020-11-19 15:30
+ACC Updated
+{'PID': 1256, 'iccode': 'ORAFIN', 'nsecode': 'OFSS', 'stName': 'Oracle Financial Services Software Limited', 'bprice': Decimal('2570.80'), 'qty': 10}
+OFSS
+2020-11-19 15:30
+OFSS Updated
+{'PID': 1303, 'iccode': 'ORAFIN', 'nsecode': 'OFSS', 'stName': 'Oracle Financial Services Software Limited', 'bprice': Decimal('2570.80'), 'qty': 10}
+OFSS
+2020-11-19 15:30
+OFSS Updated
+{'PID': 1257, 'iccode': 'JUBLIF', 'nsecode': 'JUBILANT', 'stName': 'Jubilant Life Sciences Limited', 'bprice': Decimal('596.70'), 'qty': 40}
+JUBILANT
+2020-11-19 15:30
+JUBILANT Updated
+{'PID': 1298, 'iccode': 'JUBLIF', 'nsecode': 'JUBILANT', 'stName': 'Jubilant Life Sciences Limited', 'bprice': Decimal('596.70'), 'qty': 40}
+JUBILANT
+2020-11-19 15:30
+JUBILANT Updated
+{'PID': 1258, 'iccode': 'ITC', 'nsecode': 'ITC', 'stName': 'ITC Limited', 'bprice': Decimal('194.30'), 'qty': 125}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'PID': 1276, 'iccode': 'ITC', 'nsecode': 'ITC', 'stName': 'ITC Limited', 'bprice': Decimal('194.45'), 'qty': 105}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'PID': 1279, 'iccode': 'ITC', 'nsecode': 'ITC', 'stName': 'ITC Limited', 'bprice': Decimal('190.65'), 'qty': 110}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'PID': 1281, 'iccode': 'ITC', 'nsecode': 'ITC', 'stName': 'ITC Limited', 'bprice': Decimal('180.00'), 'qty': 140}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'PID': 1297, 'iccode': 'ITC', 'nsecode': 'ITC', 'stName': 'ITC Limited', 'bprice': Decimal('189.33'), 'qty': 480}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'PID': 1259, 'iccode': 'ICIBAN', 'nsecode': 'ICICIBANK', 'stName': 'ICICI Bank Limited', 'bprice': Decimal('343.15'), 'qty': 70}
+ICICIBANK
+2020-11-19 15:30
+ICICIBANK Updated
+{'PID': 1293, 'iccode': 'ICIBAN', 'nsecode': 'ICICIBANK', 'stName': 'ICICI Bank Limited', 'bprice': Decimal('343.15'), 'qty': 70}
+ICICIBANK
+2020-11-19 15:30
+ICICIBANK Updated
+{'PID': 1260, 'iccode': 'CORINT', 'nsecode': 'COROMANDEL', 'stName': 'Coromandel International Limited', 'bprice': Decimal('686.85'), 'qty': 37}
+COROMANDEL
+2020-11-19 15:30
+COROMANDEL Updated
+{'PID': 1289, 'iccode': 'CORINT', 'nsecode': 'COROMANDEL', 'stName': 'Coromandel International Limited', 'bprice': Decimal('686.85'), 'qty': 37}
+COROMANDEL
+2020-11-19 15:30
+COROMANDEL Updated
+{'PID': 1263, 'iccode': 'UNISPI', 'nsecode': 'MCDOWELL-N', 'stName': 'United Spirits Limited', 'bprice': Decimal('595.30'), 'qty': 42}
+MCDOWELL-N
+2020-11-19 15:30
+MCDOWELL-N Updated
+{'PID': 1313, 'iccode': 'UNISPI', 'nsecode': 'MCDOWELL-N', 'stName': 'United Spirits Limited', 'bprice': Decimal('595.30'), 'qty': 42}
+MCDOWELL-N
+2020-11-19 15:30
+MCDOWELL-N Updated
+{'PID': 1262, 'iccode': 'RBLBAN', 'nsecode': 'RBLBANK', 'stName': 'RBL Bank Limited', 'bprice': Decimal('188.85'), 'qty': 135}
+RBLBANK
+2020-11-19 15:30
+RBLBANK Updated
+{'PID': 1307, 'iccode': 'RBLBAN', 'nsecode': 'RBLBANK', 'stName': 'RBL Bank Limited', 'bprice': Decimal('188.85'), 'qty': 135}
+RBLBANK
+2020-11-19 15:30
+RBLBANK Updated
+{'PID': 1261, 'iccode': 'CITUNI', 'nsecode': 'CUB', 'stName': 'City Union Bank Limited', 'bprice': Decimal('132.24'), 'qty': 190}
+CUB
+2020-11-19 15:30
+CUB Updated
+{'PID': 1287, 'iccode': 'CITUNI', 'nsecode': 'CUB', 'stName': 'City Union Bank Limited', 'bprice': Decimal('132.24'), 'qty': 190}
+CUB
+2020-11-19 15:30
+CUB Updated
+{'PID': 1267, 'iccode': 'COALIN', 'nsecode': 'COALINDIA', 'stName': 'Coal India Limited', 'bprice': Decimal('125.00'), 'qty': 200}
+COALINDIA
+2020-11-19 15:30
+COALINDIA Updated
+{'PID': 1288, 'iccode': 'COALIN', 'nsecode': 'COALINDIA', 'stName': 'Coal India Limited', 'bprice': Decimal('125.00'), 'qty': 200}
+COALINDIA
+2020-11-19 15:30
+COALINDIA Updated
+{'PID': 1264, 'iccode': 'STABAN', 'nsecode': 'SBIN', 'stName': 'State Bank of India', 'bprice': Decimal('197.10'), 'qty': 127}
+SBIN
+2020-11-19 15:30
+SBIN Updated
+{'PID': 1271, 'iccode': 'STABAN', 'nsecode': 'SBIN', 'stName': 'State Bank of India', 'bprice': Decimal('194.55'), 'qty': 128}
+SBIN
+2020-11-19 15:30
+SBIN Updated
+{'PID': 1310, 'iccode': 'STABAN', 'nsecode': 'SBIN', 'stName': 'State Bank of India', 'bprice': Decimal('195.82'), 'qty': 255}
+SBIN
+2020-11-19 15:30
+SBIN Updated
+{'PID': 1265, 'iccode': 'SELEXP', 'nsecode': 'SELAN', 'stName': 'Selan Exploration Technology Limited', 'bprice': Decimal('121.55'), 'qty': 206}
+SELAN
+2020-11-19 15:30
+SELAN Updated
+{'PID': 1309, 'iccode': 'SELEXP', 'nsecode': 'SELAN', 'stName': 'Selan Exploration Technology Limited', 'bprice': Decimal('121.55'), 'qty': 206}
+SELAN
+2020-11-19 15:30
+SELAN Updated
+{'PID': 1266, 'iccode': 'POWGRI', 'nsecode': 'POWERGRID', 'stName': 'Power Grid Corporation of India Limited', 'bprice': Decimal('165.00'), 'qty': 150}
+POWERGRID
+2020-11-19 15:30
+POWERGRID Updated
+{'PID': 1306, 'iccode': 'POWGRI', 'nsecode': 'POWERGRID', 'stName': 'Power Grid Corporation of India Limited', 'bprice': Decimal('165.00'), 'qty': 150}
+POWERGRID
+2020-11-19 15:30
+POWERGRID Updated
+{'PID': 1268, 'iccode': 'IDECEL', 'nsecode': 'IDEA', 'stName': 'Vodafone Idea Limited', 'bprice': Decimal('8.20'), 'qty': 3010}
+IDEA
+2020-11-19 15:30
+IDEA Updated
+{'PID': 1272, 'iccode': 'IDECEL', 'nsecode': 'IDEA', 'stName': 'Vodafone Idea Limited', 'bprice': Decimal('8.90'), 'qty': 2350}
+IDEA
+2020-11-19 15:30
+IDEA Updated
+{'PID': 1294, 'iccode': 'IDECEL', 'nsecode': 'IDEA', 'stName': 'Vodafone Idea Limited', 'bprice': Decimal('8.51'), 'qty': 5360}
+IDEA
+2020-11-19 15:30
+IDEA Updated
+{'PID': 1273, 'iccode': 'KPITEC', 'nsecode': 'BSOFT', 'stName': 'Birla Soft', 'bprice': Decimal('169.70'), 'qty': 88}
+BSOFT
+2020-11-19 15:30
+BSOFT Updated
+{'PID': 1300, 'iccode': 'KPITEC', 'nsecode': 'BSOFT', 'stName': 'Birla Soft', 'bprice': Decimal('169.70'), 'qty': 88}
+BSOFT
+2020-11-19 15:30
+BSOFT Updated
+{'PID': 1248, 'iccode': 'HDFBAN', 'nsecode': 'HDFCBANK', 'stName': 'Hdfc Bank', 'bprice': Decimal('973.45'), 'qty': 25}
+HDFCBANK
+2020-11-19 15:30
+HDFCBANK Updated
+{'PID': 1269, 'iccode': 'HDFBAN', 'nsecode': 'HDFCBANK', 'stName': 'Hdfc Bank', 'bprice': Decimal('1074.00'), 'qty': 25}
+HDFCBANK
+2020-11-19 15:30
+HDFCBANK Updated
+{'PID': 1270, 'iccode': 'HDFBAN', 'nsecode': 'HDFCBANK', 'stName': 'Hdfc Bank', 'bprice': Decimal('1054.05'), 'qty': 25}
+HDFCBANK
+2020-11-19 15:30
+HDFCBANK Updated
+{'PID': 1292, 'iccode': 'HDFBAN', 'nsecode': 'HDFCBANK', 'stName': 'Hdfc Bank', 'bprice': Decimal('1033.84'), 'qty': 75}
+HDFCBANK
+2020-11-19 15:30
+HDFCBANK Updated
+{'PID': 1277, 'iccode': 'INDHOT', 'nsecode': 'INDHOTEL', 'stName': 'India Hotels', 'bprice': Decimal('109.97'), 'qty': 230}
+INDHOTEL
+2020-11-19 15:30
+INDHOTEL Updated
+{'PID': 1282, 'iccode': 'INDHOT', 'nsecode': 'INDHOTEL', 'stName': 'India Hotels', 'bprice': Decimal('95.00'), 'qty': 270}
+INDHOTEL
+2020-11-19 15:30
+INDHOTEL Updated
+{'PID': 1285, 'iccode': 'INDHOT', 'nsecode': 'INDHOTEL', 'stName': 'India Hotels', 'bprice': Decimal('97.48'), 'qty': 210}
+INDHOTEL
+2020-11-19 15:30
+INDHOTEL Updated
+{'PID': 1295, 'iccode': 'INDHOT', 'nsecode': 'INDHOTEL', 'stName': 'India Hotels', 'bprice': Decimal('100.59'), 'qty': 710}
+INDHOTEL
+2020-11-19 15:30
+INDHOTEL Updated
+{'PID': 1274, 'iccode': 'INDRAI', 'nsecode': 'IRCTC', 'stName': 'IRCTC', 'bprice': Decimal('1345.70'), 'qty': 11}
+IRCTC
+2020-11-19 15:30
+IRCTC Updated
+{'PID': 1296, 'iccode': 'INDRAI', 'nsecode': 'IRCTC', 'stName': 'IRCTC', 'bprice': Decimal('1345.70'), 'qty': 11}
+IRCTC
+2020-11-19 15:30
+IRCTC Updated
+{'PID': 1275, 'iccode': 'KABEXT', 'nsecode': 'KABRAEXTRU', 'stName': 'Kabra Extrusion Technik Limited', 'bprice': Decimal('80.97'), 'qty': 315}
+KABRAEXTRU
+2020-11-19 15:30
+KABRAEXTRU Updated
+{'PID': 1299, 'iccode': 'KABEXT', 'nsecode': 'KABRAEXTRU', 'stName': 'Kabra Extrusion Technik Limited', 'bprice': Decimal('80.97'), 'qty': 315}
+KABRAEXTRU
+2020-11-19 15:30
+KABRAEXTRU Updated
+{'PID': 1284, 'iccode': 'LARTOU', 'nsecode': 'LT', 'stName': 'LARSEN & TOUBRO LTD.', 'bprice': Decimal('941.60'), 'qty': 27}
+LT
+2020-11-19 15:30
+LT Updated
+{'PID': 1301, 'iccode': 'LARTOU', 'nsecode': 'LT', 'stName': 'LARSEN & TOUBRO LTD.', 'bprice': Decimal('941.60'), 'qty': 27}
+LT
+2020-11-19 15:30
+LT Updated
+{'PID': 1278, 'iccode': 'SUNPHA', 'nsecode': 'SUNPHARMA', 'stName': 'Sun Pharmaceutical Industries Limited', 'bprice': Decimal('538.90'), 'qty': 47}
+SUNPHARMA
+2020-11-19 15:30
+SUNPHARMA Updated
+{'PID': 1311, 'iccode': 'SUNPHA', 'nsecode': 'SUNPHARMA', 'stName': 'Sun Pharmaceutical Industries Limited', 'bprice': Decimal('538.90'), 'qty': 47}
+SUNPHARMA
+2020-11-19 15:30
+SUNPHARMA Updated
+{'PID': 1280, 'iccode': 'TATMOT', 'nsecode': 'TATAMOTORS', 'stName': 'TATA MOTORS LTD.', 'bprice': Decimal('145.65'), 'qty': 175}
+TATAMOTORS
+2020-11-19 15:30
+TATAMOTORS Updated
+{'PID': 1312, 'iccode': 'TATMOT', 'nsecode': 'TATAMOTORS', 'stName': 'TATA MOTORS LTD.', 'bprice': Decimal('145.65'), 'qty': 175}
+TATAMOTORS
+2020-11-19 15:30
+TATAMOTORS Updated
+{'id': 2, 'iccode': 'MARLIM', 'nsecode': 'MARICO', 'lot': 2000}
+MARICO
+2020-11-19 15:30
+MARICO Updated
+{'id': 3, 'iccode': 'RELIND', 'nsecode': 'RELIANCE', 'lot': 505}
+RELIANCE
+2020-11-19 15:30
+RELIANCE Updated
+{'id': 5, 'iccode': 'PIDIND', 'nsecode': 'PIDILITIND', 'lot': 500}
+PIDILITIND
+2020-11-19 15:30
+PIDILITIND Updated
+{'id': 6, 'iccode': 'DABIND', 'nsecode': 'DABUR', 'lot': 1250}
+DABUR
+2020-11-19 15:30
+DABUR Updated
+{'id': 8, 'iccode': 'ACC', 'nsecode': 'ACC', 'lot': 500}
+ACC
+2020-11-19 15:30
+ACC Updated
+{'id': 11, 'iccode': 'ITC', 'nsecode': 'ITC', 'lot': 3200}
+ITC
+2020-11-19 15:30
+ITC Updated
+{'id': 12, 'iccode': 'ICIBAN', 'nsecode': 'ICICIBANK', 'lot': 1375}
+ICICIBANK
+2020-11-19 15:30
+ICICIBANK Updated
+{'id': 15, 'iccode': 'UNISPI', 'nsecode': 'MCDOWELL-N', 'lot': 1250}
+MCDOWELL-N
+2020-11-19 15:30
+MCDOWELL-N Updated
+{'id': 16, 'iccode': 'RBLBAN', 'nsecode': 'RBLBANK', 'lot': 2600}
+RBLBANK
+2020-11-19 15:30
+RBLBANK Updated
+{'id': 17, 'iccode': 'MARUTI', 'nsecode': 'MARUTI', 'lot': 100}
+MARUTI
+2020-11-19 15:30
+MARUTI Updated
+{'id': 24, 'iccode': 'COALIN', 'nsecode': 'COALINDIA', 'lot': 3700}
+COALINDIA
+2020-11-19 15:30
+COALINDIA Updated
+{'id': 26, 'iccode': 'STABAN', 'nsecode': 'SBIN', 'lot': 3000}
+SBIN
+2020-11-19 15:30
+SBIN Updated
+{'id': 28, 'iccode': 'POWGRI', 'nsecode': 'POWERGRID', 'lot': 4000}
+POWERGRID
+2020-11-19 15:30
+POWERGRID Updated
+{'id': 29, 'iccode': 'IDECEL', 'nsecode': 'IDEA', 'lot': 140000}
+IDEA
+2020-11-19 15:30
+IDEA Updated
+{'id': 30, 'iccode': 'APOHOS', 'nsecode': 'APOLLOHOSP', 'lot': 500}
+APOLLOHOSP
+2020-11-19 15:30
+APOLLOHOSP Updated
+{'id': 31, 'iccode': 'BHEL', 'nsecode': 'BHEL', 'lot': 21000}
+BHEL
+2020-11-19 15:30
+BHEL Updated
+{'id': 32, 'iccode': 'HDFC', 'nsecode': 'HDFC', 'lot': 300}
+HDFC
+2020-11-19 15:30
+HDFC Updated
+{'id': 40, 'iccode': 'TCS', 'nsecode': 'TCS', 'lot': 300}
+TCS
+2020-11-19 15:30
+TCS Updated
+{'id': 48, 'iccode': 'INFTEC', 'nsecode': 'INFY', 'lot': 1200}
+INFY
+2020-11-19 15:30
+INFY Updated
+{'id': 52, 'iccode': 'BHAAIR', 'nsecode': 'BHARTIARTL', 'lot': 1851}
+BHARTIARTL
+2020-11-19 15:30
+BHARTIARTL Updated
+{'id': 76, 'iccode': None, 'nsecode': 'ADANIENT', 'lot': 4000}
+ADANIENT
+2020-11-19 15:30
+ADANIENT Updated
+{'id': 79, 'iccode': None, 'nsecode': 'ADANIPORTS', 'lot': 2500}
+ADANIPORTS
+2020-11-19 15:30
+ADANIPORTS Updated
+{'id': 122, 'iccode': None, 'nsecode': 'AMARAJABAT', 'lot': 1000}
+AMARAJABAT
+2020-11-19 15:30
+AMARAJABAT Updated
+{'id': 125, 'iccode': None, 'nsecode': 'AMBUJACEM', 'lot': 3000}
+AMBUJACEM
+2020-11-19 15:30
+AMBUJACEM Updated
+{'id': 146, 'iccode': None, 'nsecode': 'APOLLOTYRE', 'lot': 5000}
+APOLLOTYRE
+2020-11-19 15:30
+APOLLOTYRE Updated
+{'id': 173, 'iccode': None, 'nsecode': 'ASHOKLEY', 'lot': 9000}
+ASHOKLEY
+2020-11-19 15:30
+ASHOKLEY Updated
+{'id': 175, 'iccode': None, 'nsecode': 'ASIANPAINT', 'lot': 300}
+ASIANPAINT
+2020-11-19 15:30
+ASIANPAINT Updated
+{'id': 191, 'iccode': None, 'nsecode': 'AUROPHARMA', 'lot': 1300}
+AUROPHARMA
+2020-11-19 15:30
+AUROPHARMA Updated
+{'id': 199, 'iccode': 'AXIBAN', 'nsecode': 'AXISBANK', 'lot': 1200}
+AXISBANK
+2020-11-19 15:30
+AXISBANK Updated
+{'id': 203, 'iccode': 'BAAUTO', 'nsecode': 'BAJAJ-AUTO', 'lot': 250}
+BAJAJ-AUTO
+2020-11-19 15:30
+BAJAJ-AUTO Updated
+{'id': 205, 'iccode': None, 'nsecode': 'BAJAJFINSV', 'lot': 125}
+BAJAJFINSV
+2020-11-19 15:30
+BAJAJFINSV Updated
+{'id': 208, 'iccode': None, 'nsecode': 'BAJFINANCE', 'lot': 250}
+BAJFINANCE
+2020-11-19 15:30
+BAJFINANCE Updated
+{'id': 213, 'iccode': None, 'nsecode': 'BALKRISIND', 'lot': 800}
+BALKRISIND
+2020-11-19 15:30
+BALKRISIND Updated
+{'id': 221, 'iccode': None, 'nsecode': 'BANDHANBNK', 'lot': 1800}
+BANDHANBNK
+2020-11-19 15:30
+BANDHANBNK Updated
+{'id': 223, 'iccode': None, 'nsecode': 'BANKBARODA', 'lot': 8200}
+BANKBARODA
+2020-11-19 15:30
+BANKBARODA Updated
+{'id': 229, 'iccode': None, 'nsecode': 'BATAINDIA', 'lot': 550}
+BATAINDIA
+2020-11-19 15:30
+BATAINDIA Updated
+{'id': 238, 'iccode': None, 'nsecode': 'BEL', 'lot': 7600}
+BEL
+2020-11-19 15:30
+BEL Updated
+{'id': 241, 'iccode': None, 'nsecode': 'BERGEPAINT', 'lot': 1100}
+BERGEPAINT
+2020-11-19 15:30
+BERGEPAINT Updated
+{'id': 249, 'iccode': None, 'nsecode': 'BHARATFORG', 'lot': 1500}
+BHARATFORG
+2020-11-19 15:30
+BHARATFORG Updated
+{'id': 257, 'iccode': None, 'nsecode': 'BIOCON', 'lot': 2300}
+BIOCON
+2020-11-19 15:30
+BIOCON Updated
+{'id': 275, 'iccode': None, 'nsecode': 'BOSCHLTD', 'lot': 50}
+BOSCHLTD
+2020-11-19 15:30
+BOSCHLTD Updated
+{'id': 276, 'iccode': None, 'nsecode': 'BPCL', 'lot': 1800}
+BPCL
+2020-11-19 15:30
+BPCL Updated
+{'id': 280, 'iccode': None, 'nsecode': 'BRITANNIA', 'lot': 200}
+BRITANNIA
+2020-11-19 15:30
+BRITANNIA Updated
+{'id': 291, 'iccode': None, 'nsecode': 'CADILAHC', 'lot': 2200}
+CADILAHC
+2020-11-19 15:30
+CADILAHC Updated
+{'id': 294, 'iccode': None, 'nsecode': 'CANBK', 'lot': 5000}
+CANBK
+2020-11-19 15:30
+CANBK Updated
+{'id': 318, 'iccode': None, 'nsecode': 'CENTURYTEX', 'lot': 1400}
+CENTURYTEX
+2020-11-19 15:30
+CENTURYTEX Updated
+{'id': 330, 'iccode': None, 'nsecode': 'CHOLAFIN', 'lot': 2500}
+CHOLAFIN
+2020-11-19 15:30
+CHOLAFIN Updated
+{'id': 337, 'iccode': None, 'nsecode': 'CIPLA', 'lot': 1300}
+CIPLA
+2020-11-19 15:30
+CIPLA Updated
+{'id': 344, 'iccode': None, 'nsecode': 'COLPAL', 'lot': 700}
+COLPAL
+2020-11-19 15:30
+COLPAL Updated
+{'id': 347, 'iccode': None, 'nsecode': 'CONCOR', 'lot': 1563}
+CONCOR
+2020-11-19 15:30
+CONCOR Updated
+{'id': 365, 'iccode': None, 'nsecode': 'CUMMINSIND', 'lot': 1200}
+CUMMINSIND
+2020-11-19 15:30
+CUMMINSIND Updated
+{'id': 406, 'iccode': None, 'nsecode': 'DIVISLAB', 'lot': 400}
+DIVISLAB
+2020-11-19 15:30
+DIVISLAB Updated
+{'id': 408, 'iccode': None, 'nsecode': 'DLF', 'lot': 3300}
+DLF
+2020-11-19 15:30
+DLF Updated
+{'id': 419, 'iccode': None, 'nsecode': 'DRREDDY', 'lot': 250}
+DRREDDY
+2020-11-19 15:30
+DRREDDY Updated
+{'id': 433, 'iccode': None, 'nsecode': 'EICHERMOT', 'lot': 350}
+EICHERMOT
+2020-11-19 15:30
+EICHERMOT Updated
+{'id': 454, 'iccode': None, 'nsecode': 'EQUITAS', 'lot': 7600}
+EQUITAS
+2020-11-19 15:30
+EQUITAS Updated
+{'id': 458, 'iccode': None, 'nsecode': 'ESCORTS', 'lot': 1100}
+ESCORTS
+2020-11-19 15:30
+ESCORTS Updated
+{'id': 469, 'iccode': None, 'nsecode': 'EXIDEIND', 'lot': 3600}
+EXIDEIND
+2020-11-19 15:30
+EXIDEIND Updated
+{'id': 477, 'iccode': None, 'nsecode': 'FEDERALBNK', 'lot': 8500}
+FEDERALBNK
+2020-11-19 15:30
+FEDERALBNK Updated
+{'id': 498, 'iccode': None, 'nsecode': 'GAIL', 'lot': 6100}
+GAIL
+2020-11-19 15:30
+GAIL Updated
+{'id': 536, 'iccode': None, 'nsecode': 'GLENMARK', 'lot': 2300}
+GLENMARK
+2020-11-19 15:30
+GLENMARK Updated
+{'id': 544, 'iccode': None, 'nsecode': 'GMRINFRA', 'lot': 45000}
+GMRINFRA
+2020-11-19 15:30
+GMRINFRA Updated
+{'id': 551, 'iccode': None, 'nsecode': 'GODREJCP', 'lot': 1000}
+GODREJCP
+2020-11-19 15:30
+GODREJCP Updated
+{'id': 553, 'iccode': None, 'nsecode': 'GODREJPROP', 'lot': 650}
+GODREJPROP
+2020-11-19 15:30
+GODREJPROP Updated
+{'id': 567, 'iccode': None, 'nsecode': 'GRASIM', 'lot': 950}
+GRASIM
+2020-11-19 15:30
+GRASIM Updated
+{'id': 600, 'iccode': None, 'nsecode': 'HAVELLS', 'lot': 1000}
+HAVELLS
+2020-11-19 15:30
+HAVELLS Updated
+{'id': 607, 'iccode': None, 'nsecode': 'HCLTECH', 'lot': 1400}
+HCLTECH
+2020-11-19 15:30
+HCLTECH Updated
+{'id': 609, 'iccode': 'HDFBAN', 'nsecode': 'HDFCBANK', 'lot': 550}
+HDFCBANK
+2020-11-19 15:30
+HDFCBANK Updated
+{'id': 610, 'iccode': None, 'nsecode': 'HDFCLIFE', 'lot': 1100}
+HDFCLIFE
+2020-11-19 15:30
+HDFCLIFE Updated
+{'id': 616, 'iccode': 'HERHON', 'nsecode': 'HEROMOTOCO', 'lot': 300}
+HEROMOTOCO
+2020-11-19 15:30
+HEROMOTOCO Updated
+{'id': 627, 'iccode': None, 'nsecode': 'HINDALCO', 'lot': 4300}
+HINDALCO
+2020-11-19 15:30
+HINDALCO Updated
+{'id': 633, 'iccode': None, 'nsecode': 'HINDPETRO', 'lot': 2700}
+HINDPETRO
+2020-11-19 15:30
+HINDPETRO Updated
+{'id': 634, 'iccode': None, 'nsecode': 'HINDUNILVR', 'lot': 300}
+HINDUNILVR
+2020-11-19 15:30
+HINDUNILVR Updated
+{'id': 656, 'iccode': None, 'nsecode': 'IBULHSGFIN', 'lot': 3100}
+IBULHSGFIN
+2020-11-19 15:30
+IBULHSGFIN Updated
+{'id': 660, 'iccode': None, 'nsecode': 'ICICIPRULI', 'lot': 1500}
+ICICIPRULI
+2020-11-19 15:30
+ICICIPRULI Updated
+{'id': 665, 'iccode': 'IDFBAN', 'nsecode': 'IDFCFIRSTB', 'lot': 19000}
+IDFCFIRSTB
+2020-11-19 15:30
+IDFCFIRSTB Updated
+{'id': 672, 'iccode': None, 'nsecode': 'IGL', 'lot': 1375}
+IGL
+2020-11-19 15:30
+IGL Updated
+{'id': 692, 'iccode': None, 'nsecode': 'INDIGO', 'lot': 500}
+INDIGO
+2020-11-19 15:30
+INDIGO Updated
+{'id': 706, 'iccode': None, 'nsecode': 'INDUSINDBK', 'lot': 800}
+INDUSINDBK
+2020-11-19 15:30
+INDUSINDBK Updated
+{'id': 710, 'iccode': None, 'nsecode': 'INFRATEL', 'lot': 2800}
+INFRATEL
+2020-11-19 15:30
+INFRATEL Updated
+{'id': 721, 'iccode': 'INDOIL', 'nsecode': 'IOC', 'lot': 5700}
+IOC
+2020-11-19 15:30
+IOC Updated
+{'id': 758, 'iccode': None, 'nsecode': 'JINDALSTEL', 'lot': 5000}
+JINDALSTEL
+2020-11-19 15:30
+JINDALSTEL Updated
+{'id': 783, 'iccode': None, 'nsecode': 'JSWSTEEL', 'lot': 2700}
+JSWSTEEL
+2020-11-19 15:30
+JSWSTEEL Updated
+{'id': 785, 'iccode': None, 'nsecode': 'JUBLFOOD', 'lot': 500}
+JUBLFOOD
+2020-11-19 15:30
+JUBLFOOD Updated
+{'id': 839, 'iccode': None, 'nsecode': 'KOTAKBANK', 'lot': 400}
+KOTAKBANK
+2020-11-19 15:30
+KOTAKBANK Updated
+{'id': 857, 'iccode': None, 'nsecode': 'L&TFH', 'lot': 6800}
+L&TFH
+2020-11-19 15:30
+L&TFH Updated
+{'id': 872, 'iccode': None, 'nsecode': 'LICHSGFIN', 'lot': 2000}
+LICHSGFIN
+2020-11-19 15:30
+LICHSGFIN Updated
+{'id': 881, 'iccode': 'LARTOU', 'nsecode': 'LT', 'lot': 550}
+LT
+2020-11-19 15:30
+LT Updated
+{'id': 885, 'iccode': None, 'nsecode': 'LUPIN', 'lot': 850}
+LUPIN
+2020-11-19 15:30
+LUPIN Updated
+{'id': 889, 'iccode': 'MAHMAH', 'nsecode': 'M&M', 'lot': 1400}
+M&M
+2020-11-19 15:30
+M&M Updated
+{'id': 890, 'iccode': None, 'nsecode': 'M&MFIN', 'lot': 3444}
+M&MFIN
+2020-11-19 15:30
+M&MFIN Updated
+{'id': 917, 'iccode': None, 'nsecode': 'MANAPPURAM', 'lot': 6000}
+MANAPPURAM
+2020-11-19 15:30
+MANAPPURAM Updated
+{'id': 951, 'iccode': None, 'nsecode': 'MFSL', 'lot': 1300}
+MFSL
+2020-11-19 15:30
+MFSL Updated
+{'id': 952, 'iccode': None, 'nsecode': 'MGL', 'lot': 600}
+MGL
+2020-11-19 15:30
+MGL Updated
+{'id': 959, 'iccode': None, 'nsecode': 'MINDTREE', 'lot': 800}
+MINDTREE
+2020-11-19 15:30
+MINDTREE Updated
+{'id': 974, 'iccode': None, 'nsecode': 'MOTHERSUMI', 'lot': 7000}
+MOTHERSUMI
+2020-11-19 15:30
+MOTHERSUMI Updated
+{'id': 979, 'iccode': None, 'nsecode': 'MRF', 'lot': 10}
+MRF
+2020-11-19 15:30
+MRF Updated
+{'id': 993, 'iccode': None, 'nsecode': 'MUTHOOTFIN', 'lot': 750}
+MUTHOOTFIN
+2020-11-19 15:30
+MUTHOOTFIN Updated
+{'id': 1005, 'iccode': None, 'nsecode': 'NATIONALUM', 'lot': 17000}
+NATIONALUM
+2020-11-19 15:30
+NATIONALUM Updated
+{'id': 1007, 'iccode': None, 'nsecode': 'NAUKRI', 'lot': 250}
+NAUKRI
+2020-11-19 15:30
+NAUKRI Updated
+{'id': 1026, 'iccode': None, 'nsecode': 'NESTLEIND', 'lot': 50}
+NESTLEIND
+2020-11-19 15:30
+NESTLEIND Updated
+{'id': 1037, 'iccode': None, 'nsecode': 'NIITTECH', 'lot': 375}
+NIITTECH
+Failed for  NIITTECH

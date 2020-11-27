@@ -1,11 +1,10 @@
 #pip install nsetools
 import os
-if (os.name=="nt"):
-    p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
-else:
-    p="//home//rcprhkdi//rcpro.in//jobs//"
 import sys
+p="C:\\Users\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\Jobs"
+p1="//home//rcprhkdi//rcpro.in//jobs//"
 sys.path.insert(0, p)
+sys.path.insert(0, p1)
 import pystock_conf as pConf
 from nsetools import Nse
 class raxNSE:

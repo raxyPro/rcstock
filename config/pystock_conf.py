@@ -27,7 +27,7 @@ def exeSQL(sql):
 
 def getMSCon():
     if (os.name=="nt"):
-        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\pystock.config","r")
+        f = open("C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\config\\pystock.config","r")
     else:
         f = open("//home//rcprhkdi//rcpro.in//jobs//pystock.config","r")
     l = f.readline()
@@ -36,8 +36,9 @@ def getMSCon():
     u = l.split(",")[1]
     p = l.split(",")[2]
     d = l.split(",")[3]
+    pt = l.split(",")[4]
     #print(h,u,p,d)
-    con=mysql.connector.connect(  host=h,  user=u,  password=p,  database = d)
+    con=mysql.connector.connect(  host=h,  user=u,  password=p,  database = d,port=pt)
     return con
 
 def getDataPath():

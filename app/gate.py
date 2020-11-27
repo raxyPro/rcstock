@@ -13,7 +13,10 @@ import mainpage as mp
 import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
 import HomePage as hp
+import remote_date_update as rdu
+
 import json
+
 app = Flask(__name__)
 
 #---- Goals and Missions
@@ -58,6 +61,10 @@ def jt():
       }
       return ret
    #return ret
+
+@app.route('/remote_update', methods=['POST'])
+def remote_update():
+   rdp.
 
 @app.route('/srv', methods=['POST'])
 def srv():

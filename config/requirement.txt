@@ -1,0 +1,24 @@
+pip install mysql-connector-python
+pip install jupyterlab
+pip install sqlalchemy
+pip install pymysql
+rem from bs4 import BeautifulSoup
+pip install nsetools
+
+rem datascience ***********
+pip install seaborn
+pip install pandas
+pip install numpy
+pip install matplotlib
+
+REM ** Image Processing **
+pip install opencv-python
+
+#internet speed test
+pip install speedtest-cli
+#yahoo data
+pip install yfinance
+pip install pandas_datareader
+
+
+pip install bs4

@@ -1,7 +1,14 @@
 import mysql.connector
 import os
 import json
+import ram
 
+#the module ram.py exists in 
+#C:\Users\Rampal\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.7_qbz5n2kfra8p0\LocalCache\local-packages\Python37\site-packages
+print(ram.name)
+
+
+"""
 print(os.name)
 path = os.getcwd()
 print(path)
@@ -18,3 +25,4 @@ from datetime import datetime
 dt="01-Jan-2020"
 dt1 = datetime.strptime(dt, '%d-%b-%Y')
 print(dt1)
+"""
