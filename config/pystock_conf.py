@@ -1,7 +1,9 @@
 import mysql.connector
 from datetime import datetime
+from sqlalchemy import create_engine
 import os
 
+version="1.0"
 def getData(sql):
     try:
         con = getMSCon()
@@ -24,6 +26,14 @@ def exeSQL(sql):
     except Exception as e:
         print("Error exeSQL" , str(e))
         return False
+
+def GetSQCon(srv):
+    if srv=='local':
+        sqlEngine=create_engine('mysql+pymysql://root:@127.0.0.1:3406/rcpro', pool_recycle=3600)
+        dbConnection    = sqlEngine.connect()
+        return dbConnection
+    if srv=='Production':
+        pass
 
 def getMSCon():
     if (os.name=="nt"):

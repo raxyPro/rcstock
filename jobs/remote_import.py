@@ -1,5 +1,4 @@
 import pandas as pd
-from sqlalchemy import create_engine
 import pymysql
 import sys
 def import_table_remote(csvflname,tblname):

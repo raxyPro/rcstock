@@ -35,7 +35,8 @@ def getPriceNSETools(ns):
 import os
 if (os.name == "nt"):
   #print ("importing brotil")
-  import brotli
+  #import brotli
+  pass
 import requests
 from bs4 import BeautifulSoup
 import mysql.connector

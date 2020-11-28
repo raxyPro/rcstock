@@ -59,8 +59,9 @@ def updateStockData(ns,q_dict):
       print(sql)        
 
 
-def getQuote(symlist):
-    for r in symlist:  
+def getQuote(symgroup):
+    stock_list = getStockList(symgroup)    
+    for r in stock_list:  
         print(r)
         ns=r['nsecode']
         print(ns)
@@ -79,10 +80,11 @@ if __name__ == "__main__test":
     stock_list=[{'nsecode': 'TATAMOTORS'},{'nsecode': 'RELIANCE'}]
     getQuote(stock_list)
 if __name__ == "__main__":
-    stock_list = getStockList("PF")
-    getQuote(stock_list)
-    stock_list = getStockList("FO")
-    getQuote(stock_list)
-    stock_list = getStockList("TB")
-    getQuote(stock_list)
+    print(PYC.getDataPath())
+    '''
+    getQuote("PF") #Portfolio Stocks ' important alert during teh day
+    getQuote("FO") #Future and Option Stock
+    getQuote("TB") #Trade Books
+    getQuote("TB") #Watch List
     UPD.updateportfolio()
+    '''

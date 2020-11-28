@@ -1,6 +1,6 @@
 #get icharts daily data and update into database
 import requests
-import pystock_conf as pConf
+import pystock_conf as PYC
 import csv
 import copy
 from datetime import datetime
@@ -12,7 +12,7 @@ def iChartDataExists():
     sql = "SELECT count(*) FROM `ichartdaily`"
     sql += f"where TRIM(DATE_FORMAT(p_date, '%d-%m-%Y'))='{dt}'"
 
-    mydb = pConf.getMSCon()
+    mydb = PYC.getMSCon()
     con = mydb.cursor()
     con.execute(sql)
     res = con.fetchall()
@@ -27,8 +27,11 @@ def getiChartData():
     response = requests.get(url)
     #print (response.headers)
     #print(response.content)
+
     dt=datetime.now().strftime("%d-%b-%Y")
-    fl=f"ichart-{dt}.csv"
+    dpath=PYC.getDataPath()
+    fl=f"{dpath}ichart-{dt}.csv"
+
     f=open(fl,"w+")
     f.write(response.text)
     f.close()
@@ -65,7 +68,7 @@ def updateIChartData():
     sql += " where table_schema = 'ichartdaily' "
     sql += " order by table_name,ordinal_position"
 
-    mydb = pConf.getMSCon()
+    mydb = PYC.getMSCon()
     con = mydb.cursor()
     con.execute(sql)
     res = con.fetchall()
@@ -73,7 +76,9 @@ def updateIChartData():
     
     i=0
     dt=datetime.now().strftime("%d-%b-%Y")
-    fl=f"ichart-{dt}.csv"    
+    dpath=PYC.getDataPath()
+    fl=f"{dpath}ichart-{dt}.csv"
+    
     with open(fl) as csv_file:
         csv_reader = csv.reader(csv_file, delimiter=',')
         line_count = 0    
