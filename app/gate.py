@@ -13,7 +13,7 @@ import mainpage as mp
 import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
 import HomePage as hp
-import remote_date_update as rdu
+#import remote_date_update as rdu
 
 import json
 
@@ -64,7 +64,7 @@ def jt():
 
 @app.route('/remote_update', methods=['POST'])
 def remote_update():
-   rdp.
+   pass
 
 @app.route('/srv', methods=['POST'])
 def srv():
