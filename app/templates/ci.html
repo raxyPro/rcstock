@@ -1,0 +1,136 @@
+<!--MasterData-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache"/>
+    <title>ChartInk Alert</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
+    <title>rcpro.in - Chartink Alert</title>
+
+
+    <script language="JavaScript">
+      function getci()
+      {
+        st = document.getElementById("spn1");
+        st.innerHTML="Fetching the Chart Ink Alert ...."
+
+        var xhttp = new XMLHttpRequest();
+        xhttp.onreadystatechange=function()
+        {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                sel = document.getElementById("div_ci");
+              sel.innerHTML = this.responseText;
+              st.innerHTML="Fetched at " + Date()
+              //alert(sel.innerHTML);
+            }
+          };
+        xhttp.open("GET", "/get_ci_alert", true);
+        xhttp.send()
+
+      }
+
+      function save_level(tid)
+      {
+        //alert(tid)
+        v=document.getElementById("txt"+tid).value;
+        //alert(v);
+
+        st = document.getElementById("spn"+tid);
+        st.innerHTML="Saving Level ............"
+        var xhttp = new XMLHttpRequest();
+        xhttp.onreadystatechange=function()
+        {
+            if (this.readyState == 4 && this.status == 200)
+            {
+              st.innerHTML=this.responseText;
+            }
+        };
+        xhttp.open("GET", "/get_ci_alert?req=save_level&id="+tid+"&val="+v, true);
+        xhttp.send()
+
+
+      }
+
+
+    </script>
+
+
+
+    <script language="JavaScript">
+setInterval(myTimer, 1000);
+
+function myTimer() {
+  const d = new Date();
+  document.getElementById("spn_time").innerHTML = d.toLocaleTimeString();
+}
+
+var half_hour;
+half_hour=1800000
+setInterval(getci, half_hour);
+
+
+    </script>
+
+
+</head>
+
+<body onload="javascript:getci()">
+
+
+<div class="container">
+    <div class="row bg-secondary  text-white" >
+
+        <div>
+            <h5>Rax Portal Open Position</h5>
+            <h6 style="margin-top: 10px" id="jsCurDate">
+                <!--details will be populated by javascript-->
+            </h6>
+
+        </div>
+    </div>
+    <div class="row">
+        <button onclick="javascript:location.href='/'">Home</button>
+        <button onclick="javascript:location.reload()">Refresh</button>
+        <button onclick="javascript:getci()">Get Chartink Alert</button>
+        <span id="spn1"></span>
+        <span id="spn_time"></span>
+        <span id="spn_time1"></span>
+
+    </div>
+    <div class="row">
+        <div id="div_ci"></div>
+    </div>
+
+</div>
+
+<script>
+    try {
+        d = Date();
+        //alert(d);
+        //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+        document.getElementById("jsCurDate").innerHTML = d;
+        //document.write(d);
+    }
+    catch (err) {
+        document.getElementById("error").innerHTML =
+            err.name + "<br>" + err.message;
+    }
+
+
+
+</script>
+
+</body>
+
+</html>

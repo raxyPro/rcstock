@@ -1,0 +1,116 @@
+<!--MasterData-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache"/>
+    <title>FO Quotes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
+    <title>rax Trade DashBoard</title>
+
+    <script src="{{url_for('static', filename='com.js')}}"></script>
+
+    <script language="JavaScript">
+      function call_data_service(param,spn_id)
+      {
+        st = document.getElementById(spn_id);
+        st.innerHTML="Fetching Yahoo Data ...."
+        url="/dataservice?req=" + param;
+        //alert(url);
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("GET", url, true);
+        xhttp.send()
+        xhttp.onreadystatechange=function()
+        {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                st.innerHTML=this.responseText;
+            }
+        };
+      }
+
+    </script>
+
+
+    <script language="JavaScript">
+    // for showing date after every second
+    setInterval(myTimer, 1000);
+    function myTimer() {
+      const d = new Date();
+      document.getElementById("spn_time").innerHTML = d.toLocaleTimeString();
+    }
+
+
+    </script>
+</head>
+
+<body>
+
+<div class="container">
+    <!--<textarea id="txt1" rows=10 cols="50"></textarea>-->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="bg-secondary  text-white pt-2 pb-2  mt-2">
+                <h5>Rax Trade DashBoard</h5>
+                <h6 id="jsCurDate"></h6>
+                <script>
+                document.getElementById("jsCurDate").innerHTML = Date();
+
+                </script>
+            </div>
+
+            <button onclick="javascript:location.href='/'">Home</button>
+            <button onclick="javascript:location.reload()">Refresh</button>
+            <span id="spn_time"></span>
+            <span id="spn_proc"></span>
+        </div>
+    </div>
+    <br>
+    <div class="row">
+
+        <table border=1>
+            <thead>
+            <tr>
+                <th>Function</th>
+                <th>Go</th>
+                <th>Remark</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <tr>
+                <td>Get Yahoo EOD Data</td>
+                <td>
+                    <button onclick="javascript:call_data_service('getYahooData','spn_y')">Go</button>
+                </td>
+                <td><span id='spn_y'></span></td>
+            </tr>
+
+            <tr>
+                <td>Calculate EOD Indicator</td>
+                <td>
+                    <button onclick="javascript:call_data_service('calcYahooData','spn_c')">Go</button>
+                </td>
+                <td><span id='spn_c'></span></td>
+            </tr>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+
+</body>
+
+</html>

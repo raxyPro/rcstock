@@ -1,0 +1,154 @@
+<!--MasterData-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache"/>
+    <title>FO Quotes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
+    <title>rcpro.in - Portfolio</title>
+
+
+    <script language="JavaScript">
+      function getfo()
+      {
+        //alert("hi");
+        st = document.getElementById("spn1");
+        st.innerHTML="Fetching Open Position ...."
+        // initialize and show the FORM
+
+        var xhttp = new XMLHttpRequest();
+        xhttp.open("GET", "/getfoquotes", true);
+        xhttp.send()
+        xhttp.onreadystatechange=function()
+        {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                st.innerHTML="Fetched at " + Date()
+                reth=this.responseText;
+                div_g = document.getElementById("div_g");
+                div_l = document.getElementById("div_l");
+
+                div_g1 = document.getElementById("div_g1");
+                div_l1 = document.getElementById("div_l1");
+
+                //sel1 = document.getElementById("txt1");
+                //sel1.value = reth;
+                //alert(reth.length);
+                ret_j=JSON.parse(reth);
+                no=ret_j['nse_open'];
+                if (no=="Open")
+                {
+                    //find out to find out if the interval is already set
+                    //setInterval(getfo, 300000);
+                    //document.getElementById("spn_timer").innerText="Timer Started";
+
+                }
+                fo_g =ret_j['fo_gainer']
+                fo_l =ret_j['fo_looser']
+
+                fo_g1 =ret_j['n50_gainer']
+                fo_l1 =ret_j['n50_looser']
+
+                div_g.innerHTML = fo_g;
+                div_l.innerHTML = fo_l;
+
+                div_g1.innerHTML = fo_g1;
+                div_l1.innerHTML = fo_l1;
+
+              //alert(ret_j['fo_table']);
+            }
+          };
+
+      }
+
+
+    </script>
+    <script src="sort-table.js"></script>
+
+
+    <script language="JavaScript">
+setInterval(myTimer, 1000);
+
+function myTimer() {
+  const d = new Date();
+  document.getElementById("spn_time").innerHTML = d.toLocaleTimeString();
+}
+
+
+
+
+
+
+    </script>
+
+
+</head>
+
+<body onload="javascript:getfo()">
+
+
+<div class="container">
+    <!--<textarea id="txt1" rows=10 cols="50"></textarea>-->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="bg-secondary  text-white pt-2 pb-2  mt-2">
+                <h5>Rax Portal Open Position</h5>
+                <h6 style="margin-top: 10px" id="jsCurDate">
+                    <!--details will be populated by javascript-->
+                </h6>
+            </div>
+
+            <button onclick="javascript:location.href='/'">Home</button>
+            <button onclick="javascript:location.reload()">Refresh</button>
+            <button onclick="javascript:getfo()">Get FO Quotes</button>
+            <span id="spn1"></span>
+            <span id="spn_time"></span>&nbsp;
+            <span id="spn_timer"></span>
+        </div>
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-sm-6"><h5>FO Gainer</h5><span id="div_g"></span></div>
+        <div class="col-sm-6"><h5>FO Loosers</h5><span id="div_l"></span></div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-sm-6"><h5>Nifty Gainer</h5><span id="div_g1"></span></div>
+        <div class="col-sm-6"><h5>Nifty Loosers</h5><span id="div_l1"></span></div>
+    </div>
+
+</div>
+
+
+<script>
+    try {
+        d = Date();
+        //alert(d);
+        //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+        document.getElementById("jsCurDate").innerHTML = d;
+        //document.write(d);
+    }
+    catch (err) {
+        document.getElementById("error").innerHTML =
+            err.name + "<br>" + err.message;
+    }
+
+
+</script>
+
+</body>
+
+</html>

@@ -9,9 +9,9 @@ api_key = "ntjirikhzleu7v2u"
 api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
 
 class KiteApi():
-    token_file=conf.daily_token_file
-    def readKey(self):
-        f=open(conf.daily_token_file,"r")
+    token_file=conf.access_code
+    def readAccessCode(self):
+        f=open(conf.access_code,"r")
         k=f.read()
         ka=k.split("_")
         k=ka[1]
@@ -25,21 +25,26 @@ class KiteApi():
         print(kite.login_url())
 
     def genSession(self,rt):
-        # Redirect the user to the login url obtained
-        # from kite.login_url(), and receive the request_token
-        # from the registered redirect url after the login flow.
-        # Once you have the request_token, obtain the access_token
-        # as follows.
-        kite=KiteConnect(api_key=api_key)
-        d = kite.generate_session(rt, api_secret=api_secret)
-        print(d)
-        act=d['access_token']
-        print(act)
-        kite.set_access_token(act)
-        f = open(conf.daily_token_file,"w")
-        f.write(f"Token_{act}_")
-        f.close
-        return True
+        try:
+            # Redirect the user to the login url obtained
+            # from kite.login_url(), and receive the request_token
+            # from the registered redirect url after the login flow.
+            # Once you have the request_token, obtain the access_token
+            # as follows.
+            kite=KiteConnect(api_key=api_key)
+            d = kite.generate_session(rt, api_secret=api_secret)
+            print(d)
+            act=d['access_token']
+            print(act)
+            kite.set_access_token(act)
+            print(conf.access_code)
+            f = open(conf.access_code,"w")
+
+            f.write(f"Token_{act}_")
+            f.close
+            return True,act
+        except Exception as e:
+            return False, str(e)
         #print(kite.holdings())
         #print(kite.positions())
 
@@ -60,12 +65,12 @@ class KiteApi():
         k ="NSE:RELIANCE" 
         r["inst"]=k
         
-        r["key"]=conf.daily_token_file
+        r["key"]=conf.access_code
         s = []
         s.append("NSE:RELIANCE")
         try:
             kite=KiteConnect(api_key=api_key)
-            act=self.readKey()
+            act=self.readAccessCode()
             r["key"]=act
             print("act",act)
             kite.set_access_token(act)

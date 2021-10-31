@@ -1,6 +1,7 @@
 import srv_rc as rc
 import srv_pf as sp
 import kiteApi as ka
+import kiteservice as ks
 
 from os import path 
 from flask import Flask
@@ -14,6 +15,7 @@ import raxLibs as rLib #return object for all master classess
 #import TaskMaster as tm
 import HomePage as hp
 #import remote_date_update as rdu
+import dataservice as datasrv
 
 import json
 
@@ -24,24 +26,81 @@ app = Flask(__name__)
 def show_root():
    return  redirect(url_for('show_home'))
 
+@app.route('/parse_ci_alert', methods=['POST','GET'])
+def parse_ci_alert():
+    astr = request.form['alert_str']
+    ka.parse_chart_ink_alert(astr)
+    return  "My Name is Bond " +  astr
+
+@app.route('/trade')
+def show_trade():
+   return render_template("trade.html")
+
 @app.route('/nse')
 def show_nse():
    return render_template("nse.html")   
 
+@app.route('/op')
+def show_op():
+   return render_template("op.html")
+
+@app.route('/fo')
+def show_fo():
+   return render_template("fo.html")
+
+@app.route('/ci')
+def show_ci():
+   return render_template("ci.html")
 
 @app.route('/home', methods=['POST','GET'])
 def show_home():
-   
-   hPage = hp.HomePage() #data class for home page  
+   hPage = hp.HomePage() #data class for home page
    resp = hPage.PageLoad(request)
-
-
    #goPage = tm.TaskMaster() #data class for Stock Master
    #resp = goPage.PageLoad(request)
-
-
    #print(resp)
    return render_template("homepage.html",resp=resp)   
+
+@app.route('/get_ci_alert', methods=['GET'])
+def getcialert():
+    req = request.args.get('req')
+    val = request.args.get('val')
+    id = request.args.get('id')
+    if req=="save_level":
+        ks.save_ci_level(id,val)
+        return "Level Saved......." + str(val)
+    q = ks.getcialert()
+    return q
+
+@app.route('/getopenpos', methods=['GET'])
+def getopenpos():
+    q = ks.getopenpos()
+    return q
+
+@app.route('/getTradeAlert', methods=['GET'])
+def getTradeAlert():
+    q = datasrv.getTradeAlert()
+    return q
+
+
+@app.route('/getkitequote', methods=['POST'])
+def getkitequote():
+    sym = request.form['sym']
+    q = ks.getonequote(sym)
+    return q
+
+@app.route('/getfoquotes', methods=['GET'])
+def getfoquotes():
+    q = ks.getfoquotes()
+    return q
+
+@app.route('/dataservice', methods=['GET'])
+def dataservice():
+    req = request.args.get('req')
+    if req=="getYahooData":
+       ret = datasrv.getYahooDataWeb()
+    return ret
+
 
 @app.route('/jt', methods=['GET','POST'])
 def jt():
@@ -65,6 +124,8 @@ def jt():
 @app.route('/remote_update', methods=['POST'])
 def remote_update():
    pass
+
+
 
 @app.route('/srv', methods=['POST'])
 def srv():
@@ -178,6 +239,19 @@ def show_tm():
    resp = oPage.PageLoad(request)
    #print(resp)
    return render_template("TaskMaster.html",resp=resp)   
+
+#kite API
+
+
+@app.route('/getAccessToken' , methods=['GET'])
+def kite_getacesstoken():
+   oKite = ka.KiteApi()
+   at = request.args.get('request_token')
+   res,act=oKite.genSession(at)
+   if (res==False):
+       return "Failed " + act
+   else:
+       return act
 
 
 @app.route('/zero_redirect' , methods=['GET'])

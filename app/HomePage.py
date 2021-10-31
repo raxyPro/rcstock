@@ -40,9 +40,9 @@ class HomePage:
         resp["pageParam"] = line
         rec = {}
 
-        kc = ka.KiteApi()
-        q = kc.getTestQuote()
-        resp["kite_quote_test"]=q
+        #kc = ka.KiteApi()
+        #q = kc.getTestQuote()
+        #resp["kite_quote_test"]=q
         return resp
 
     def Test(self):

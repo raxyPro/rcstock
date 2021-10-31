@@ -1,0 +1,143 @@
+<!--MasterData-->
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Cache-Control" content="no-cache"/>
+    <title>Open Position</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="Raxy James">
+    <meta name="generator" content="Raxy James">
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="http://localhost/p/bs-lib/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="http://localhost/p/bs-lib/js/bootstrap.min.js"></script>
+
+    <title>rcpro.in - Portfolio</title>
+
+
+    <script language="JavaScript">
+        function body_onload()
+        {
+            getOpenPos();
+            getTradeAlert();
+        }
+
+      function getOpenPos()
+      {
+        //alert("hi");
+        st = document.getElementById("spn1");
+        st.innerHTML="Fetching Open Position ...."
+
+        //alert(sel.innerHTML);
+        // initialize and show the FORM
+        var xhttp = new XMLHttpRequest();
+          xhttp.onreadystatechange=function() {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                sel = document.getElementById("div_op");
+              sel.innerHTML = this.responseText;
+              st.innerHTML="Fetched at " + Date()
+              //alert(sel.innerHTML);
+            }
+          };
+        xhttp.open("GET", "/getopenpos", true);
+        xhttp.send()
+      }
+
+      function getTradeAlert()
+      {
+        st = document.getElementById("spn1");
+        st.innerHTML="Fetching Trade Alert ...."
+
+        //alert(sel.innerHTML);
+        // initialize and show the FORM
+        var xhttp = new XMLHttpRequest();
+          xhttp.onreadystatechange=function() {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                sel = document.getElementById("div_al");
+              sel.innerHTML = this.responseText;
+              st.innerHTML="Fetched at " + Date()
+              //alert(sel.innerHTML);
+            }
+          };
+        xhttp.open("GET", "/getTradeAlert", true);
+        xhttp.send()
+      }
+
+
+
+
+    </script>
+
+    <script language="JavaScript">
+    //setInterval(getOpenPos, 60000);
+    setInterval(getTradeAlert, 60000);
+
+
+
+
+    </script>
+</head>
+
+<body onload="javascript:body_onload()">
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="bg-secondary  text-white pt-2 pb-2  mt-2">
+                <h5>Rax Portal Open Position</h5>
+                <h6 style="margin-top: 10px" id="jsCurDate">
+                    <!--details will be populated by javascript-->
+                </h6>
+            </div>
+
+            <button onclick="javascript:location.href='/'">Home</button>
+            <button onclick="javascript:location.reload()">Refresh</button>
+            <button onclick="javascript:getOpenPos()">Get Open Pos</button>
+            <button onclick="javascript:getTradeAlert()">Get Trade Alert</button>
+            <span id="spn1"></span>
+
+
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 mt-2">
+                <div id="div_op"></div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 mt-2">
+                <div id="div_al"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+
+<script>
+    try {
+        d = Date();
+        //alert(d);
+        //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+        document.getElementById("jsCurDate").innerHTML = d;
+        //document.write(d);
+    }
+    catch (err) {
+        document.getElementById("error").innerHTML =
+            err.name + "<br>" + err.message;
+    }
+
+
+
+
+
+</script>
+
+</html>

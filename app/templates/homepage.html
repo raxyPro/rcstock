@@ -36,14 +36,35 @@
         //alert(sel.innerHTML);
         // initialize and show the FORM
         var xhttp = new XMLHttpRequest();
-        xhttp.open("POST", "srv", false);
+        xhttp.open("POST", "getkitequote", false);
         xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-        act="runKitePriceUpdate";
-        xhttp.send("module={{resp.modulename}}&act=" + act );
-        sel.innerHTML=xhttp.responseText;        
+        sym=document.all("txtq").value;
+        //alert(sym);
+        xhttp.send("module={{resp.modulename}}&sym=" + sym );
+        sel.innerHTML=xhttp.responseText;
         //alert(sel.innerHTML);
-        
       }
+
+
+
+      function getfoquotes()
+      {
+        //alert("hi");
+        sel = document.getElementById("span_fo");
+        sel.innerHTML="Saving FO Quotes in DB ...."
+        //alert(sel.innerHTML);
+        // initialize and show the FORM
+        var xhttp = new XMLHttpRequest();
+          xhttp.onreadystatechange=function() {
+            if (this.readyState == 4 && this.status == 200) {
+              sel.innerHTML = this.responseText;
+              //alert(sel.innerHTML);
+            }
+          };
+        xhttp.open("GET", "/getquotes", true);
+        xhttp.send()
+      }
+
     </script>
 
 </head>
@@ -53,47 +74,63 @@
 
 <div class="container">
 
-  <div class="bg-secondary  text-white pt-2 pb-2 pl-2 pr-2 mt-2">
+  <div class="bg-secondary  text-white pt-2 pb-2  mt-2">
     <h5>Rax Portal Home Page</h5>
     <h6 style="margin-top: 10px" id="jsCurDate">
         <!--details will be populated by javascript-->
     </h6>
-</div>
+  </div>
 
-    <button onclick="javascript:location.reload();">Home</button>
-    <select id="selMaster" class="p-1 m-1">
+  <button onclick="javascript:location.reload();">Home</button>
+  <select id="selMaster" class="p-1 m-1">
       <option value="so">select Master Data</option>
       <option selected value="tm">Task Master</option>
       <option value="gm">Goal Master</option>
       <option value="sm">Stock Master</option>
       <option value="tb">Trade Book</option>
-    </select>
-    <button onclick="selectMaster()">go</button>
-    <button onclick="javascript:location.href='ng'">Nilesh Portfolio</button>
-  </div>
-  <div class="container h-40 p-2 mt-5">
+  </select>
+  <button onclick="selectMaster()">go</button>
+  <button onclick="javascript:location.href='ng'">Nilesh Portfolio</button>
+  <button onclick="javascript:location.reload()">Refresh</button>
+
+
+<div class="row">
+    <div class="col-sm-12">
     <span class="bg-warning p-1 mb-2">1. Life is all about positivity. Avoid Negative Feeling and People.</span>
     <span class="bg-success p-1 mb-2">2. Always Think Big</span>
-  </div>
+    <div>
+</div>
 
-  <div class="container">
+
+<div class="row">
+  <div class="col-sm-4 border">
+    <p class="bg-warning">Kite API</p>
+    <a href="https://kite.trade/connect/login?api_key=ntjirikhzleu7v2u&v=3">Get Request Token</a>
+      <br>
+      <input type="text" id="txtq" value="NSE:RELIANCE">
+    <a href="javascript:updateKitePrice()"> Get Quote</a>
+    <div class ="bg-success text-white" id="spankiteupdate"></div>
+  </div>
+  <div class="col-sm-8"></div>
+</div>
+
+
+    <div class="row">
+      <div class="col-sm-12 border">
+        <p class="bg-warning">Open Pos</p>
+        <a href="/op">Get Open Pos</a>
+      </div>
+    </div>
+
+
     <div class="row">
       <div class="col-sm-4 border">
-        <p class="bg-warning"> Kite API</p>
-        <a href="https://kite.trade/connect/login?api_key=ntjirikhzleu7v2u&v=3">Get Request Token</a>
-        <p class="mt-2">
-          ({{resp.kite_quote_test.key}})
-          ({{resp.kite_quote_test.inst}})
-          ({{resp.kite_quote_test.date}})
-          ({{resp.kite_quote_test.price}})
-        </p>
-        <a href="javascript:updateKitePrice()"> Update Kite Price</a>
-        <br>
-        <span class ="bg-success text-white" id="spankiteupdate"></span>
-      </div> 
-      <div class="col-sm-4"></div> 
-      <div class="col-sm-4"></div> 
-  </div>
+        <p class="bg-warning">FO Quotes</p>
+        <a href="/fo"> Get FO Quotes</a>
+      </div>
+      <div class="col-sm-8"></div>
+    </div>
+</div>
 
     <!--
     <div class="container bg-dark text-center text-white">
@@ -102,19 +139,19 @@
       </div>
     </div>
     -->
-    <script>
-        try {
-            d = Date();
-            //alert(d);
-            //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
-            document.getElementById("jsCurDate").innerHTML = d;
-            //document.write(d);
-        }
-        catch (err) {
-            document.getElementById("error").innerHTML =
-                err.name + "<br>" + err.message;
-        }
-    </script>
-</body>
+<script>
+    try {
+        d = Date();
+        //alert(d);
+        //dstr = "Today is " + d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear();
+        document.getElementById("jsCurDate").innerHTML = d;
+        //document.write(d);
+    }
+    catch (err) {
+        document.getElementById("error").innerHTML =
+            err.name + "<br>" + err.message;
+    }
+</script>
 
+</body>
 </html>
