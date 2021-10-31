@@ -1,0 +1,495 @@
+--------------
+----------------
+{"stocks":"INDUSINDBK","trigger_prices":"1214.5","triggered_at":"3:15 pm","scan_name":"Bollinger band + RSI Hour For BTST Buy","scan_url":"bollinger-band-rsi-hour-for-btst-buy","alert_name":"Alert for Bollinger band + RSI Hour For BTST Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:00:14am 
+----------------
+{"stocks":"RBLBANK,NATIONALUM","trigger_prices":"194.35,118.35","triggered_at":"9:30 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:15am 
+----------------
+{"stocks":"IDFCFIRSTB,WIPRO,TATAPOWER","trigger_prices":"50.65,712.5,244.85","triggered_at":"9:45 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:18am 
+----------------
+{"stocks":"BEL","trigger_prices":"215.15","triggered_at":"9:45 am","scan_name":"Daily Bollinger Band Squeeze Breakout  - Buy","scan_url":"daily-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Daily Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:19am 
+----------------
+{"stocks":"MARUTI","trigger_prices":"7626.7","triggered_at":"9:45 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:21am 
+----------------
+{"stocks":"AXISBANK,IOC,TATASTEEL,HINDALCO,KOTAKBANK,JSWSTEEL,INFY,TITAN","trigger_prices":"805.25,137.35,1410.5,544.75,2035.5,716.2,1754.7,2628.3","triggered_at":"9:45 am","scan_name":"Bollinger band + RSI Hour For BTST Buy","scan_url":"bollinger-band-rsi-hour-for-btst-buy","alert_name":"Alert for Bollinger band + RSI Hour For BTST Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:22am 
+----------------
+{"stocks":"CADILAHC,CIPLA","trigger_prices":"536.25,906.55","triggered_at":"9:45 am","scan_name":"Bollinger band + RSI Hour For BTST Sell","scan_url":"bollinger-band-rsi-hour-for-btst-sell","alert_name":"Alert for Bollinger band + RSI Hour For BTST Sell","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:15:52am 
+----------------
+{"stocks":"BANKNIFTY,NIFTY,NATIONALUM,ICICIBANK,HINDALCO,TATAPOWER,VEDL","trigger_prices":"39696.85,18473.1,120.8,742.3,544.75,244.85,358.45","triggered_at":"9:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:30:16am 
+----------------
+{"stocks":"IDEA","trigger_prices":"10.65","triggered_at":"10:00 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:45:14am 
+----------------
+{"stocks":"IBULHSGFIN,SUNTV,MPHASIS","trigger_prices":"245.65,556,3380","triggered_at":"10:15 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:45:14am 
+----------------
+{"stocks":"GAIL","trigger_prices":"162.25","triggered_at":"10:15 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:45:18am 
+----------------
+{"stocks":"RBLBANK,MANAPPURAM,ESCORTS,BEL","trigger_prices":"198.6,199.65,1545.2,218.45","triggered_at":"10:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:45:19am 
+----------------
+{"stocks":"BIOCON","trigger_prices":"343.15","triggered_at":"10:15 am","scan_name":"Bollinger band + RSI Hour For BTST Sell","scan_url":"bollinger-band-rsi-hour-for-btst-sell","alert_name":"Alert for Bollinger band + RSI Hour For BTST Sell","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 12:45:19am 
+----------------
+{"stocks":"NIFTY,BAJAJFINSV","trigger_prices":"18498.3,18819.9","triggered_at":"10:15 am","scan_name":"Bollinger band + RSI Hour For BTST Buy","scan_url":"bollinger-band-rsi-hour-for-btst-buy","alert_name":"Alert for Bollinger band + RSI Hour For BTST Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:00:14am 
+----------------
+{"stocks":"SRTRANSFIN","trigger_prices":"1397.25","triggered_at":"10:30 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:00:15am 
+----------------
+{"stocks":"HINDUNILVR","trigger_prices":"2658.35","triggered_at":"10:30 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:15:14am 
+----------------
+{"stocks":"PNB,INDUSINDBK,AARTIIND,VEDL","trigger_prices":"44.8,1223.65,1115,365.05","triggered_at":"10:45 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:15:15am 
+----------------
+{"stocks":"MANAPPURAM","trigger_prices":"199.85","triggered_at":"10:45 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:15:18am 
+----------------
+{"stocks":"INDUSINDBK,SBIN","trigger_prices":"1223.65,498","triggered_at":"10:45 am","scan_name":"Bollinger band + RSI Hour For BTST Buy","scan_url":"bollinger-band-rsi-hour-for-btst-buy","alert_name":"Alert for Bollinger band + RSI Hour For BTST Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:15:49am 
+----------------
+{"stocks":"HAL,PNB,ITC","trigger_prices":"1561.2,44.8,261.5","triggered_at":"10:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:30:14am 
+----------------
+{"stocks":"SIEMENS","trigger_prices":"2304.05","triggered_at":"11:00 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:30:15am 
+----------------
+{"stocks":"SYNGENE,L&TFH","trigger_prices":"613.5,94.95","triggered_at":"11:00 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:45:17am 
+----------------
+{"stocks":"APOLLOTYRE","trigger_prices":"242.8","triggered_at":"11:15 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 01:45:19am 
+----------------
+{"stocks":"AARTIIND","trigger_prices":"1145","triggered_at":"11:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 02:15:16am 
+----------------
+{"stocks":"DLF","trigger_prices":"443.65","triggered_at":"11:45 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 02:30:19am 
+----------------
+{"stocks":"RECLTD,PFC,MPHASIS,GRASIM,JSWSTEEL","trigger_prices":"166.25,151.2,3324,1779.25,716.6","triggered_at":"12:00 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 02:45:16am 
+----------------
+{"stocks":"ADANIENT","trigger_prices":"1634.95","triggered_at":"12:15 pm","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 02:45:16am 
+----------------
+{"stocks":"SIEMENS","trigger_prices":"2275.05","triggered_at":"12:15 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 02:45:19am 
+----------------
+{"stocks":"ABBOTINDIA","trigger_prices":"21907.95","triggered_at":"12:15 pm","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 03:00:15am 
+----------------
+{"stocks":"HINDALCO","trigger_prices":"549","triggered_at":"12:30 pm","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 03:00:15am 
+----------------
+{"stocks":"SUNTV","trigger_prices":"550.3","triggered_at":"12:30 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 03:15:14am 
+----------------
+{"stocks":"METROPOLIS","trigger_prices":"2695.35","triggered_at":"12:45 pm","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 03:30:15am 
+----------------
+{"stocks":"LTI,IDFCFIRSTB,BANKBARODA,IOC,TATAMOTORS,TATAPOWER","trigger_prices":"5910,51.45,91.85,136.3,512.4,255.5","triggered_at":"1:00 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 03:45:15am 
+----------------
+{"stocks":"PNB,FEDERALBNK","trigger_prices":"46.1,95.5","triggered_at":"1:15 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 04:00:14am 
+----------------
+{"stocks":"NMDC","trigger_prices":"156.8","triggered_at":"1:30 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 04:30:18am 
+----------------
+{"stocks":"APOLLOTYRE","trigger_prices":"246","triggered_at":"2:00 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 04:45:15am 
+----------------
+{"stocks":"SAIL","trigger_prices":"128.45","triggered_at":"2:15 pm","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:00:17am 
+----------------
+{"stocks":"TVSMOTOR","trigger_prices":"587.5","triggered_at":"2:30 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:15:17am 
+----------------
+{"stocks":"BALKRISIND","trigger_prices":"2611.85","triggered_at":"2:45 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:30:17am 
+----------------
+{"stocks":"SBIN","trigger_prices":"498.4","triggered_at":"3:00 pm","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:30:19am 
+----------------
+{"stocks":"HAL,POWERGRID","trigger_prices":"1490.6,203.95","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:45:19am 
+----------------
+{"stocks":"NESTLEIND","trigger_prices":"19469.95","triggered_at":"3:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:45:19am 
+----------------
+{"stocks":"ITC,SAIL","trigger_prices":"261.85,128.8","triggered_at":"3:15 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 05:45:23am 
+----------------
+{"stocks":"NESTLEIND","trigger_prices":"19469.95","triggered_at":"3:15 pm","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 06:00:16am 
+----------------
+{"stocks":"CROMPTON","trigger_prices":"470.15","triggered_at":"3:30 pm","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/18, 06:15:15am 
+----------------
+{"stocks":"GUJGASLTD","trigger_prices":"660.15","triggered_at":"3:45 pm","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:00:26am 
+----------------
+{"stocks":"IEX,LTI","trigger_prices":"916.4,6496.4","triggered_at":"9:30 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:15:15am 
+----------------
+{"stocks":"GMRINFRA,IOC,HINDPETRO","trigger_prices":"44.25,136.95,336.35","triggered_at":"9:45 am","scan_name":"15 Minutes Marubozu - Buy","scan_url":"15-minutes-marubozu-buy","alert_name":"Alert for 15 Minutes Marubozu - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:15:15am 
+----------------
+{"stocks":"IDFCFIRSTB,VOLTAS,TORNTPHARM","trigger_prices":"50.45,1347.6,3120","triggered_at":"9:45 am","scan_name":"15 Minutes Marubozu - Sell","scan_url":"15-minutes-marubozu","alert_name":"Alert for 15 Minutes Marubozu","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:15:17am 
+----------------
+{"stocks":"NAVINFLUOR","trigger_prices":"3978.5","triggered_at":"9:45 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:15:44am 
+----------------
+{"stocks":"IEX,INFY","trigger_prices":"950.85,1809.75","triggered_at":"9:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:45:28am 
+----------------
+{"stocks":"NESTLEIND,SIEMENS","trigger_prices":"19702.85,2333","triggered_at":"10:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 12:45:57am 
+----------------
+{"stocks":"GODREJCP,EICHERMOT,TORNTPHARM","trigger_prices":"1023.95,2754.85,3091.6","triggered_at":"10:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 01:15:17am 
+----------------
+{"stocks":"TORNTPOWER","trigger_prices":"520.6","triggered_at":"10:45 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 01:15:43am 
+----------------
+{"stocks":"TECHM","trigger_prices":"1516.1","triggered_at":"10:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 01:45:19am 
+----------------
+{"stocks":"KOTAKBANK","trigger_prices":"2013.25","triggered_at":"11:15 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 01:45:52am 
+----------------
+{"stocks":"IBULHSGFIN","trigger_prices":"263.1","triggered_at":"11:15 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 01:45:53am 
+----------------
+{"stocks":"ULTRACEMCO,NAVINFLUOR,MCDOWELL-N,GLENMARK,SRF","trigger_prices":"7240.2,3890,878.55,515.55,2321.6","triggered_at":"11:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 02:15:46am 
+----------------
+{"stocks":"VEDL","trigger_prices":"382.05","triggered_at":"11:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 02:35:18am 
+----------------
+{"stocks":"NAM-INDIA","trigger_prices":"468.85","triggered_at":"12:05 pm","scan_name":"Daily Bollinger Band Squeeze Breakout  - Buy","scan_url":"daily-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Daily Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 03:15:43am 
+----------------
+{"stocks":"OFSS","trigger_prices":"5103.85","triggered_at":"12:45 pm","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 03:45:49am 
+----------------
+{"stocks":"LT","trigger_prices":"1869.5","triggered_at":"1:15 pm","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 03:45:51am 
+----------------
+{"stocks":"POLYCAB,ICICIPRULI,GAIL,AMBUJACEM","trigger_prices":"2405.8,663.35,158.4,397","triggered_at":"1:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 04:45:14am 
+----------------
+{"stocks":"ZEEL","trigger_prices":"311.25","triggered_at":"2:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 04:45:18am 
+----------------
+{"stocks":"ZEEL","trigger_prices":"311.25","triggered_at":"2:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 04:45:46am 
+----------------
+{"stocks":"LTI","trigger_prices":"6930","triggered_at":"2:15 pm","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 04:45:50am 
+----------------
+{"stocks":"HDFCAMC,ICICIGI,RBLBANK,MGL,SYNGENE,MUTHOOTFIN,TORNTPOWER,BHARTIARTL,CANFINHOME,BALKRISIND,HINDUNILVR,PEL","trigger_prices":"2918.6,1530.1,193,1072.9,617.55,1551,516.2,686,692.3,2581.95,2645.55,2796.25","triggered_at":"2:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 05:15:18am 
+----------------
+{"stocks":"BALKRISIND","trigger_prices":"2602","triggered_at":"2:45 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 05:30:20am 
+----------------
+{"stocks":"MANAPPURAM","trigger_prices":"201","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 05:45:49am 
+----------------
+{"stocks":"STAR,MCDOWELL-N,EICHERMOT","trigger_prices":"562,854.85,2706","triggered_at":"3:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 05:45:53am 
+----------------
+{"stocks":"METROPOLIS,LALPATHLAB,L&TFH,BAJAJ-AUTO,PVR,UBL,MARICO,HAVELLS,BERGEPAINT,VOLTAS,CUMMINSIND,PIDILITIND,LICHSGFIN,HEROMOTOCO","trigger_prices":"2735.9,3684,91.95,3911.9,1687.7,1671.45,574.65,1423.85,822.5,1302.45,905.5,2464.85,443.2,2874.4","triggered_at":"3:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/19, 07:30:20am 
+----------------
+{"stocks":"DIXON,HINDALCO","trigger_prices":"5721.3,533.75","triggered_at":"5:00 pm","scan_name":"Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","scan_url":"price-above-all-sma-super-uptrend-daily-super-hourly","alert_name":"Alert for Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 12:00:18am 
+----------------
+{"stocks":"NESTLEIND","trigger_prices":"20041.85","triggered_at":"9:30 am","scan_name":"Daily Bollinger Band Squeeze Breakout  - Buy","scan_url":"daily-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Daily Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 12:15:20am 
+----------------
+{"stocks":"NESTLEIND","trigger_prices":"19899.8","triggered_at":"9:45 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 12:45:15am 
+----------------
+{"stocks":"INDUSTOWER,BHARTIARTL,NESTLEIND","trigger_prices":"309.9,711.7,19579.95","triggered_at":"10:15 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 12:45:19am 
+----------------
+{"stocks":"METROPOLIS,BHARTIARTL","trigger_prices":"2804,711.7","triggered_at":"10:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 12:45:46am 
+----------------
+{"stocks":"DIXON,DEEPAKNTR,TATACHEM","trigger_prices":"5437.25,2729.4,1044.1","triggered_at":"10:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 01:45:19am 
+----------------
+{"stocks":"ZEEL","trigger_prices":"323.1","triggered_at":"11:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 01:45:45am 
+----------------
+{"stocks":"MCDOWELL-N,SRF,COLPAL","trigger_prices":"848.4,2229.5,1627.05","triggered_at":"11:15 am","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 01:45:47am 
+----------------
+{"stocks":"LALPATHLAB,MUTHOOTFIN,PVR,UBL,HCLTECH,CUB,SUNPHARMA,NESTLEIND,SIEMENS","trigger_prices":"3622.1,1536.7,1695.75,1671.55,1254.55,167.5,826.9,19241.45,2267.1","triggered_at":"11:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 02:45:43am 
+----------------
+{"stocks":"BPCL","trigger_prices":"441.9","triggered_at":"12:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 02:45:45am 
+----------------
+{"stocks":"INDIGO,INDUSTOWER,L&TFH,M&MFIN,MARUTI,MANAPPURAM,KOTAKBANK,HDFC","trigger_prices":"2013.15,301.35,91.5,187.35,7561,194.8,2005.45,2781","triggered_at":"12:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 03:45:15am 
+----------------
+{"stocks":"ADANIENT","trigger_prices":"1600.9","triggered_at":"1:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 03:45:18am 
+----------------
+{"stocks":"ADANIENT","trigger_prices":"1600.9","triggered_at":"1:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 03:45:43am 
+----------------
+{"stocks":"PIIND","trigger_prices":"3078.65","triggered_at":"1:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 03:45:45am 
+----------------
+{"stocks":"ACC","trigger_prices":"2279.9","triggered_at":"1:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 04:45:43am 
+----------------
+{"stocks":"POLYCAB,NAVINFLUOR,DEEPAKNTR","trigger_prices":"2278,3408.9,2539","triggered_at":"2:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 04:45:47am 
+----------------
+{"stocks":"IBULHSGFIN,SUNTV,OFSS,TVSMOTOR","trigger_prices":"245.55,538.95,4773.55,576.05","triggered_at":"2:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 05:45:16am 
+----------------
+{"stocks":"KOTAKBANK,BHEL","trigger_prices":"2016.85,73.15","triggered_at":"3:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 05:45:20am 
+----------------
+{"stocks":"KOTAKBANK,BHEL","trigger_prices":"2016.85,73.15","triggered_at":"3:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 06:45:21am 
+----------------
+{"stocks":"VOLTAS","trigger_prices":"1247.6","triggered_at":"4:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 07:30:19am 
+----------------
+{"stocks":"CANBK,KOTAKBANK","trigger_prices":"195.3,2015.45","triggered_at":"5:00 pm","scan_name":"Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","scan_url":"price-above-all-sma-super-uptrend-daily-super-hourly","alert_name":"Alert for Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/20, 07:30:19am 
+----------------
+{"stocks":"VOLTAS","trigger_prices":"1247.6","triggered_at":"5:00 pm","scan_name":"IntraDay - RSI Cross <  20 on hourly Chart","scan_url":"intraday-rsi-cross-20-on-hourly-chart","alert_name":"Alert for IntraDay - RSI Cross <  20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:15:24am 
+----------------
+{"stocks":"IOC,HINDPETRO","trigger_prices":"134.9,328.25","triggered_at":"9:45 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:15:47am 
+----------------
+{"stocks":"METROPOLIS","trigger_prices":"3024.8","triggered_at":"9:45 am","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:45:18am 
+----------------
+{"stocks":"IOC,ONGC,HINDPETRO","trigger_prices":"135.25,158.45,328.95","triggered_at":"10:15 am","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:45:22am 
+----------------
+{"stocks":"BANKBARODA,FEDERALBNK","trigger_prices":"94.65,96.65","triggered_at":"10:15 am","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:45:45am 
+----------------
+{"stocks":"POLYCAB,JUBLFOOD,HAVELLS,BERGEPAINT","trigger_prices":"2173.7,3803,1275.25,785.45","triggered_at":"10:15 am","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 12:45:49am 
+----------------
+{"stocks":"IEX,NIFTY,LTTS,INDUSTOWER,MINDTREE,NAUKRI,CUB,INDHOTEL,RELIANCE","trigger_prices":"764,18245.65,4785,300.95,4535.65,6811.7,166.45,217.55,2668.25","triggered_at":"10:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 01:45:44am 
+----------------
+{"stocks":"ASTRAL,COLPAL,DRREDDY,AMARAJABAT","trigger_prices":"2103.8,1596.25,4666.05,702","triggered_at":"11:15 am","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 01:45:47am 
+----------------
+{"stocks":"HDFCLIFE,IDFCFIRSTB,PAGEIND,SUNTV,MARUTI,GRANULES,TVSMOTOR","trigger_prices":"701.75,48.7,37115.5,543.1,7565,323.95,575.55","triggered_at":"11:15 am","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 02:45:16am 
+----------------
+{"stocks":"IBULHSGFIN,TECHM,TATAMOTORS,GRASIM","trigger_prices":"252.7,1514.5,493.1,1727","triggered_at":"12:15 pm","scan_name":"HourRSI50WL","scan_url":"hourrsi50wl","alert_name":"Alert for HourRSI50WL","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 02:45:19am 
+----------------
+{"stocks":"IDFCFIRSTB,INDUSTOWER,GMRINFRA,SUNTV","trigger_prices":"49.2,301.65,42.55,550.05","triggered_at":"12:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 02:45:21am 
+----------------
+{"stocks":"IDFCFIRSTB,SUNTV","trigger_prices":"49.2,550.05","triggered_at":"12:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 02:45:49am 
+----------------
+{"stocks":"HINDPETRO","trigger_prices":"323.85","triggered_at":"12:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 03:45:16am 
+----------------
+{"stocks":"ADANIPORTS","trigger_prices":"794","triggered_at":"1:15 pm","scan_name":"HourRSI50WL","scan_url":"hourrsi50wl","alert_name":"Alert for HourRSI50WL","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 03:45:18am 
+----------------
+{"stocks":"INDIGO,M&MFIN","trigger_prices":"2046.45,189.8","triggered_at":"1:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 03:45:22am 
+----------------
+{"stocks":"M&MFIN","trigger_prices":"189.8","triggered_at":"1:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 03:45:51am 
+----------------
+{"stocks":"GMRINFRA,STAR,IOC","trigger_prices":"41.7,559.5,131.6","triggered_at":"1:15 pm","scan_name":"20-50-ema Cross on Hourly - Bearish","scan_url":"20-50-ema-cross-on-hourly-bearish","alert_name":"Alert for 20-50-ema Cross on Hourly - Bearish","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 04:45:47am 
+----------------
+{"stocks":"MGL,IGL,DEEPAKNTR,ASIANPAINT,PFIZER,VOLTAS,HEROMOTOCO","trigger_prices":"1018.25,485.75,2425.3,2948.1,5143.45,1195.75,2732.1","triggered_at":"2:15 pm","scan_name":"IntraDay - RSI Cross < 20 - Hourly","scan_url":"rsi-cross-40-hour","alert_name":"Alert for IntraDay - RSI Cross < 20 - Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:15:22am 
+----------------
+{"stocks":"AXISBANK","trigger_prices":"805.7","triggered_at":"2:45 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:15:46am 
+----------------
+{"stocks":"KOTAKBANK","trigger_prices":"2135.65","triggered_at":"2:45 pm","scan_name":"IntraDay - RSI Cross > 80 on hourly Chart","scan_url":"intraday-rsi-cross-80-on-hourly-chart-3","alert_name":"Alert for IntraDay - RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:20:20am 
+----------------
+{"stocks":"M&MFIN","trigger_prices":"190.9","triggered_at":"2:50 pm","scan_name":"Daily Bollinger Band Squeeze Breakout  - Buy","scan_url":"daily-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Daily Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:30:24am 
+----------------
+{"stocks":"BANKNIFTY,ICICIBANK,BANKBARODA,TATAMOTORS,FEDERALBNK","trigger_prices":"39935.8,752.7,95.65,506.05,96.85","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:45:19am 
+----------------
+{"stocks":"BPCL","trigger_prices":"451.85","triggered_at":"3:15 pm","scan_name":"HourRSI40WL","scan_url":"hourrsi40wl","alert_name":"Alert for HourRSI40WL","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:45:19am 
+----------------
+{"stocks":"PNB,ASHOKLEY,HDFCBANK","trigger_prices":"44.6,140.85,1674.8","triggered_at":"3:15 pm","scan_name":"HourRSI50WL","scan_url":"hourrsi50wl","alert_name":"Alert for HourRSI50WL","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:45:21am 
+----------------
+{"stocks":"RBLBANK,COALINDIA,NTPC,PETRONET,DIVISLAB,AXISBANK,CANFINHOME,BHARATFORG,ASHOKLEY","trigger_prices":"196.6,182.75,148.5,233.45,5185,806.7,699.9,783.55,140.85","triggered_at":"3:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:45:25am 
+----------------
+{"stocks":"NTPC","trigger_prices":"148.5","triggered_at":"3:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 05:45:25am 
+----------------
+{"stocks":"BANKNIFTY,RBLBANK","trigger_prices":"39981.5,196.6","triggered_at":"3:15 pm","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 06:15:17am 
+----------------
+{"stocks":"TVSMOTOR","trigger_prices":"577.05","triggered_at":"3:45 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"btst-for-tomarrow-sell","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 06:45:05am 
+----------------
+{"stocks":"LT","trigger_prices":"1805.75","triggered_at":"4:15 pm","scan_name":"HourRSI50WL","scan_url":"hourrsi50wl","alert_name":"Alert for HourRSI50WL","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 06:45:06am 
+----------------
+{"stocks":"TVSMOTOR,LICHSGFIN","trigger_prices":"577.05,440","triggered_at":"4:15 pm","scan_name":"Intrday Buy Strategy 20\/50 ema - hourly chart","scan_url":"intrday-buy-strategy-20-50-ema-hourly-chart-1","alert_name":"Alert for Intrday Buy Strategy 20\/50 ema - hourly chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 06:45:07am 
+----------------
+{"stocks":"BIOCON","trigger_prices":"344.95","triggered_at":"4:15 pm","scan_name":"Hourly Bollinger Band Squeeze Breakout  - Buy","scan_url":"hourly-bollinger-band-squeeze-breakout-buy","alert_name":"Alert for Hourly Bollinger Band Squeeze Breakout  - Buy","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/21, 07:30:20am 
+----------------
+{"stocks":"SUNTV,TVSMOTOR,HDFCBANK","trigger_prices":"549.9,577.05,1676.3","triggered_at":"5:00 pm","scan_name":"Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","scan_url":"price-above-all-sma-super-uptrend-daily-super-hourly","alert_name":"Alert for Price Above All SMA - Super Uptrend (Hourly) - SUPER Hourly","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}

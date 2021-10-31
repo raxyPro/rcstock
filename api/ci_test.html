@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test the Chart Ink Page</title>
+</head>
+<body>
+<p>
+This page is made to test the data coming from chartink website as webhook_url
+    ci_test.html
+    chartink.php
+</p>
+
+<form id="frm1" method="post" action1="https://rcpro.in/api/chartink.php" action="chartink.php?get_var_name=james_peter_bond">
+
+
+    <input type="text" name="txtname" value="This is Testing Page">
+    <textarea id="txt1" name="txt1" rows="20" cols="50">
+    {
+        "stocks": "SEPOWER,ASTEC,EDUCOMP,KSERASERA,IOLCP,GUJAPOLLO,EMCO",
+        "trigger_prices": "3.75,541.8,2.1,0.2,329.6,166.8,1.25",
+        "triggered_at": "2:34 pm",
+        "scan_name": "Short term breakouts",
+        "scan_url": "short-term-breakouts",
+        "alert_name": "Alert for Short term breakouts",
+        "webhook_url": "http://your-web-hook-url.com"
+    }
+    </textarea>
+    <br>
+    <input type="submit">
+</form>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+# way to get data from pandas
+from pandas_datareader import data
+start_date = '2020-01-01'
+end_date = '2021-03-31'
+t=['^nsei','^nsebank']
+panel_data = data.DataReader(t, 'yahoo', start_date, end_date)
+print(panel_data)
+
+
+https://medium.com/swlh/free-historical-market-data-download-in-python-74e8edd462cf
+
+        st = document.getElementById("spn1");
+        st.innerHTML="Saving Level ............"
+        var xhttp = new XMLHttpRequest();
+          xhttp.onreadystatechange=function() {
+            if (this.readyState == 4 && this.status == 200)
+            {
+                sel = document.getElementById("div_ci");
+              sel.innerHTML = this.responseText;
+              st.innerHTML="Fetched at " + Date()
+              //alert(sel.innerHTML);
+            }
+          };
+
+        xhttp.open("GET", "/get_ci_alert?req=save_level&value="+, true);
+        xhttp.send()

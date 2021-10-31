@@ -1,0 +1,21 @@
+curl -X POST -H 'Content-type: application/json' --data '{"text":"Hello, World!"}' https://hooks.slack.com/services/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
+
+
+KALJEW
+
+
+SELECT distinct s.nsecode  from tblportfolio p
+  LEFT Join tblstockmaster s ON p.iccode = s.iccode
+  
+  Intra@31 .
+  
+  
+  
+  /home/rcprhkdi/virtualenv/app/3.8/bin
+  
+  /home/rcprhkdi/virtualenv/app/3.8/bin/python -m pip install mysql-connector-python
+  
+  /home/rcprhkdi/virtualenv/app/3.8/bin/pip install --upgrade pip
+  
+  cd rcpro.in/jobs
+  

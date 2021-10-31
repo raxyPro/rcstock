@@ -1,0 +1,29 @@
+    #finding support resistance is next
+    #https://www.candlestick.ninja/2019/02/identifying-support-and-resistance-part2.html
+
+    #ChartPattern
+    #   
+    #hs.head_n_shoulders(df['close'])
+
+    #print(df.head(100))
+    #print(df)
+
+    #df = pd.read_csv('REL.CSV',parse_dates=True,index_col=0);
+    #df['100ma'] = df['Adj Close'].rolling(window=100).mean()
+    #df.dropna(inplace=True)
+    #df.plot
+    #plt.show()
+    #print(df.head(100))
+
+    # getYahooData()
+    # df=pd.read_csv('rsi.csv')
+    # print(df.columns)
+    # del df['symbol']
+    # df.insert(loc=0,column='symbol',value='')
+    # df['symbol']='Reliance'
+    # #print(df['symbol','date'].head(14))
+    # if rsl.TableExists(nc.conn,'yahoo'):
+        # nc.cur.execute("delete from yahoo where symbol='Reliance'")
+    # df.to_sql('yahoo',nc.conn,if_exists='append')
+    # print("data Appended to yahoo table")
+

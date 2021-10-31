@@ -1,0 +1,6 @@
+C:\raxFiles\Python\Python39\python.exe
+
+C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\jobs\upd_5_min.py
+
+user = admin
+password = admin00$

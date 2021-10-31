@@ -1,0 +1,49 @@
+{
+	"id": "a09f197d-a9a0-222a-42e3-a1e571c1c3c0",
+	"name": "Sample",
+	"description": "",
+	"order": [
+		"9686a116-0d6d-14c1-6599-d09a64788ee3"
+	],
+	"folders": [],
+	"folders_order": [],
+	"timestamp": 1608023439806,
+	"owner": "",
+	"public": false,
+	"requests": [
+		{
+			"id": "9686a116-0d6d-14c1-6599-d09a64788ee3",
+			"url": "https://rcpro.in/api/chartink.php",
+			"queryParams": [],
+			"method": "POST",
+			"headers": "//authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjejBXYVVKVF9wWmE5MXNpRl9QRXVxUUpqdm5VODhsMXdsVmNla1ZiUXBRIn0.eyJqdGkiOiJiZDE2OTEwMi1hOGI1LTQ4MmQtOTBjNC1mYjQ5YTY5MzYwNWEiLCJleHAiOjE2MTg5MjM3MzAsIm5iZiI6MCwiaWF0IjoxNTg3Mzg3NzMwLCJpc3MiOiJodHRwOi8vZ2F0ZXdheS5lMmVuZXR3b3Jrcy5jb20vYXV0aC9yZWFsbXMvYXBpbWFuIiwiYXVkIjoiYXBpbWFudWkiLCJzdWIiOiI1MTkzZDg1OS1kNzUyLTQwZWItYTk5Yy03ZDkwMDNlNGM0MWYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJhcGltYW51aSIsImF1dGhfdGltZSI6MCwic2Vzc2lvbl9zdGF0ZSI6IjBjYmZmYmRiLTBjNzItNGQ0NS05ZjI1LTU1NjMwZTNmMTc4ZCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOltdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsidW1hX2F1dGhvcml6YXRpb24iLCJhcGl1c2VyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwibmFtZSI6IkFrYXNoIEJlZGkiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJhYmVkaTA1MDFAZ21haWwuY29tIiwiZ2l2ZW5fbmFtZSI6IkFrYXNoIiwiZmFtaWx5X25hbWUiOiJCZWRpIiwiZW1haWwiOiJhYmVkaTA1MDFAZ21haWwuY29tIn0.ZhQX7UV8JfRwOfTIrcz_yoV9740cBhjPsenbJahGChKkForojSdnOStfYosIr-WBLqMNm03Ub2MRhxa7BTdNB_j9ziiGg2LCpAIpGZcgJ7tdGYgMhSxsaXZG5uxF1lCrZhkEAYqpFcMIBNovfN_4pnzZ1svIQ4O1b9oE2gbKTu9EJxRvwUOS5MR535ZuW9r_Rl9aooXlpEIYtWN3EjMhJX7MozcYZFTiRYmzNro_oi6vtE0KYrWAC8PQjsku27GiBHchGlkWg02Tabo68yj6IN8zxUiS0VQ78-q0gtXtLzYLJIh8HdkGlEJQCXMhgmmbTOx4SMYqC92RmVKpS-SY7w\nContent-Type: application/json\n",
+			"headerData": [
+				{
+					"key": "authorization",
+					"value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjejBXYVVKVF9wWmE5MXNpRl9QRXVxUUpqdm5VODhsMXdsVmNla1ZiUXBRIn0.eyJqdGkiOiJiZDE2OTEwMi1hOGI1LTQ4MmQtOTBjNC1mYjQ5YTY5MzYwNWEiLCJleHAiOjE2MTg5MjM3MzAsIm5iZiI6MCwiaWF0IjoxNTg3Mzg3NzMwLCJpc3MiOiJodHRwOi8vZ2F0ZXdheS5lMmVuZXR3b3Jrcy5jb20vYXV0aC9yZWFsbXMvYXBpbWFuIiwiYXVkIjoiYXBpbWFudWkiLCJzdWIiOiI1MTkzZDg1OS1kNzUyLTQwZWItYTk5Yy03ZDkwMDNlNGM0MWYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJhcGltYW51aSIsImF1dGhfdGltZSI6MCwic2Vzc2lvbl9zdGF0ZSI6IjBjYmZmYmRiLTBjNzItNGQ0NS05ZjI1LTU1NjMwZTNmMTc4ZCIsImFjciI6IjEiLCJhbGxvd2VkLW9yaWdpbnMiOltdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsidW1hX2F1dGhvcml6YXRpb24iLCJhcGl1c2VyIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwibmFtZSI6IkFrYXNoIEJlZGkiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJhYmVkaTA1MDFAZ21haWwuY29tIiwiZ2l2ZW5fbmFtZSI6IkFrYXNoIiwiZmFtaWx5X25hbWUiOiJCZWRpIiwiZW1haWwiOiJhYmVkaTA1MDFAZ21haWwuY29tIn0.ZhQX7UV8JfRwOfTIrcz_yoV9740cBhjPsenbJahGChKkForojSdnOStfYosIr-WBLqMNm03Ub2MRhxa7BTdNB_j9ziiGg2LCpAIpGZcgJ7tdGYgMhSxsaXZG5uxF1lCrZhkEAYqpFcMIBNovfN_4pnzZ1svIQ4O1b9oE2gbKTu9EJxRvwUOS5MR535ZuW9r_Rl9aooXlpEIYtWN3EjMhJX7MozcYZFTiRYmzNro_oi6vtE0KYrWAC8PQjsku27GiBHchGlkWg02Tabo68yj6IN8zxUiS0VQ78-q0gtXtLzYLJIh8HdkGlEJQCXMhgmmbTOx4SMYqC92RmVKpS-SY7w",
+					"enabled": false,
+					"description": ""
+				},
+				{
+					"key": "Content-Type",
+					"value": "application/json",
+					"enabled": true,
+					"description": ""
+				}
+			],
+			"data": [],
+			"dataMode": "raw",
+			"tests": null,
+			"preRequestScript": null,
+			"currentHelper": "normal",
+			"pathVariables": {},
+			"pathVariableData": [],
+			"version": 2,
+			"name": "https://rcpro.in/api/chartink.php",
+			"description": "",
+			"descriptionFormat": "html",
+			"collectionId": "a09f197d-a9a0-222a-42e3-a1e571c1c3c0",
+			"rawModeData": "{\n\"alert_name\": \"chartink test\",\n\"scan_name\": \"Test\",\n\"scan_url\": \"22-ema-short-imposrtasnt-list\",\n\"stocks\": \"Test1\",\n\"triggered_at\": \"1:45 pm\",\n\"webhook_url\": \"https://chartink-69458.fsirebaseio.com/ema_5_min_short.json\"\n}"
+		}
+	]
+}

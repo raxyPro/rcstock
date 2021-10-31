@@ -1,0 +1,2 @@
+https://kite.trade/docs/connect/v3/orders/
+https://kite.trade/docs/pykiteconnect/v3/
