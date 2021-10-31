@@ -173,15 +173,23 @@ for fl in files:
         print("File  Moved",  f,t,dest)
         #break
 
-    if ("dailyportfoliodata" in f.lower() or "_portfolioeqt" in f.lower()):
+    if ("dailyportfoliodata" in f.lower()):
         c=c+1
         print(f,"Update Portfolio Date From ChartInk ",f,d)
         upd_ci_1(f,d)
         print(f,"file processed")
         dest=shutil.move(f,t)
         print("File  Moved",  f,t,dest)
-    
 
+    '''
+    if ("mw-securities-in-f&o" in f.lower()):
+        c = c + 1
+        print(f, "Update FO Securities Date From nseindia ", f, d)
+        upd_nse_fo(f, d)
+        print(f, "file processed")
+        dest = shutil.move(f, t)
+        print("File  Moved", f, t, dest)
+    '''
     p = "Process Completed"
 
 print(f"{p} {c}............")

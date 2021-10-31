@@ -22,3 +22,18 @@ pip install pandas_datareader
 
 
 pip install bs4
+#pip install yahoo-finance - does not work
+pip install yfinance 
+pip install openpyxl
+
+REM KiteConnect
+pip install kiteconnect
+
+REM flask development 
+pip install flask
+ECHO for SSH
+pip install paramiko
+
+REM PDF
+
+pip install pypdf

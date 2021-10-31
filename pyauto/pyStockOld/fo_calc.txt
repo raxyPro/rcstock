@@ -1,9 +1,0 @@
-UPDATE fodaily
-SET
-    lot =(  SELECT lotSize FROM lots WHERE lots.SYMBOL=foDaily.SYMBOL),
-    copn = (select OPEN from yahoo where yahoo.symbol=foDaily.symbol and bhavdate='20191016'),
-    ccls = (select close from yahoo where yahoo.symbol=foDaily.symbol and bhavdate='20191016'),
-    premc = lot*close,
-    premo = lot*open
-WHERE
-    foDaily.timestamp='16-OCT-2019' and foDaily.expiry_dt='31-Oct-2019'

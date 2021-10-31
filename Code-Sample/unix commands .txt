@@ -1,0 +1,49 @@
+curl -X POST -H 'Content-type: application/json' --data '{"text":"Hello, World!"}' https://hooks.slack.com/services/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
+
+
+KALJEW
+
+
+SELECT distinct s.nsecode  from tblportfolio p
+  LEFT Join tblstockmaster s ON p.iccode = s.iccode
+  
+  Intra@31 .
+  
+  
+/home/rcprhkdi/app
+/home/rcprhkdi/virtualenv/app/3.6/bin
+  
+/home/rcprhkdi/virtualenv/app/3.6/bin/python -m pip install mysql-connector-python
+  
+/home/rcprhkdi/virtualenv/app/3.6/bin/pip3 install --upgrade pip
+  
+
+  
+cd rcpro.in/jobs
+  
+p ServiceiChart
+p upd_price
+p raxStockJobs
+  
+/home/rcprhkdi/virtualenv/app/3.8/bin/pip3.8 install --upgrade pandas
+
+
+
+/home/rcprhkdi/virtualenv/app/3.6/bin/python -m pip install mysql-connector-python
+pp install sqlalchemy
+pp install requests
+pp install nsetools
+
+
+
+ERROR and Solution
+
+Error
+OpenBLAS blas_thread_init: pthread_create: Resource temporarily unavailable
+Solution
+import os
+os.environ['OPENBLAS_NUM_THREADS'] = '1'
+
+
+
+/home/rcprhkdi/virtualenv/app/3.6/bin/python //home/rcprhkdi/rcpro.in/jobs/raxStockJobs

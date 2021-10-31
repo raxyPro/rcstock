@@ -1,0 +1,9 @@
+#string to JSON
+https://www.w3schools.com/python/python_json.asp
+import json
+x =  '{ "name":"John", "age":30, "city":"New York"}'
+y = json.loads(x)
+
+#error that took 1 hour
+#i was trying to reference a dictionary by list and not by key, the key was first element of the dictionary
+http://net-informations.com/python/iq/unhashable.htm

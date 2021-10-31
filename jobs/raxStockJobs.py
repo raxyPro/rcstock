@@ -1,7 +1,8 @@
 #this scheduler runs every hour and runs the job
 
-
+import DirConfig as DC #this should be first important in each file
 from datetime import datetime
+
 from datetime import timedelta
 from pytz import timezone
 #import upd_gprice as Job_googQuote
@@ -11,11 +12,13 @@ from pytz import timezone
 #---------Custom Imports
 import upd_price as upd_p
 import upd_pfdata as UPD
-import getichart as ICD
+import ServiceiChart as ICD
+import ServiceUtil as SU
+import dataservice as ds
 #--------------------------
 
 
-from time import gmtime, strftime, thread_time_ns
+from time import gmtime, strftime
 import time
 
 class raxJobTime:
@@ -24,7 +27,7 @@ class raxJobTime:
     
     def __init__(self):
         tm=datetime.now()
-        tm = datetime(2020,11,22,16,00)    
+        tm = datetime(2020,12,8,19,00)
         self.tm=tm
         self.hh=int(tm.strftime("%H"))
         self.mm=int(tm.strftime("%M"))
@@ -40,7 +43,7 @@ class raxJobTime:
     def isHour(self): # 
         #tm = datetime.now()
         tm = self.tm
-        if int(self.mm)==00:
+        if int(self.mm)<5:
             return True
         else:
             return False
@@ -61,12 +64,17 @@ if __name__ == "__main__":
     #caltm = timezone("Asia/Dubai")
     #tm=tm.astimezone(caltm)
     #print("Time Zone Asia")
+    DEBUG_X = True
     jt = raxJobTime()
-    print("Starting Rax Stock Jobs Manager",jt.tm)
-    if (jt.WeekDay and jt.isHour() and  (jt.hh >= 17 and jt.hh <=20)):
-        upd_p.getQuote("PF")
-        UPD.updateportfolio()
-        ICD.ProcessJob()
+    log=SU.getLogger('raxStockJobs','StockJobs.log')
+    log.info(f"Entering Rax Stock Jobs Manager{jt.tm}")
+
+    print("Entering Rax Stock Jobs Manager",jt.tm)
+    if (jt.WeekDay and jt.isHour() and  (jt.hh >= 17 and jt.hh <=20)) or DEBUG_X:
+        #upd_p.getQuote("PF")
+        #UPD.updateportfolio()
+        ICD.getTodayiChartFile()
+        ds.getDataCashEOD()
         #Job_APINews.getPortfolioNews()
     if (jt.isHour()):
         print("Processing the Getting API News API")

@@ -6,7 +6,7 @@ import mysql.connector
 import csv
 from datetime import datetime
 import pystock_conf as PYC
-import xlrd 
+#import xlrd 
 
 
 # ---------- Start Main Function
@@ -30,7 +30,7 @@ def doMainProcess(f):
   print("")
   for x in f:
     a = x.split(",")
-    #print(len(a))
+    print("a=",a)
     dt = a[0]
     print(dt)
     if dt == 'Trade Date': #first row that contains header
@@ -50,7 +50,8 @@ def doMainProcess(f):
     #brlow line convert a string varlable dt into date variable and then format into string
     #https://www.w3schools.com/python/python_datetime.asp
     print(dt)
-    dt1 = datetime.strptime(dt, '%d-%b-%Y').strftime('%Y-%m-%d')
+
+    dt1 = datetime.strptime(dt, '%d-%b-%y').strftime('%Y-%m-%d')
     ldt = datetime.today().strftime('%Y-%m-%d')
     str = f" Date is {dt} and Stock is {ic}"
     print(str)

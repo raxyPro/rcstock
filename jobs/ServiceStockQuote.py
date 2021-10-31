@@ -1,11 +1,28 @@
 #------------------------------------
 #---- get price from nsetools
 #------------------------------------
-from nsetools import Nse
+
 from datetime import datetime
+import ServiceUtil as SU
+
+def getPriceNSEToolsDate():
+    ns = 'RELIANCE'
+    q_dict=getPriceNSETools(ns)
+    #print(q_dict)
+    d = q_dict["pDate"]
+    return d
+
+
 def getPriceNSETools(ns):
+    from nsetools import Nse
     oNse = Nse()
     q = oNse.get_quote(ns)
+    if q:
+        pass
+    else:
+        print(ns + " no value returned from oNse.get_quote")
+        return {}
+
     q_dict={}
     dt=q['secDate']
     dt1=dt.split(" ")[0]
@@ -13,35 +30,66 @@ def getPriceNSETools(ns):
     if tm1=="00:00:00":
         tm1="15:30:00"
     dt=datetime.strptime(dt1+ " "+tm1,"%d-%b-%Y %H:%M:%S")
-    dtstr=f"{dt.year}-{dt.month}-{dt.day} {dt.hour}:{dt.minute}"
-    print(dtstr)
+    print(dt)
+    #dtstr=f"{dt.year}-{dt.month}-{dt.day} {dt.hour}:{dt.minute}:{dt.second}"
+
     #exit(1)
-    q_dict["pDate"]=dtstr
+    
+    q_dict["pDate"]=dt
     q_dict["Name"]=q['companyName'].replace("'","~")
     q_dict["Open"]=q['open']
     q_dict["Low"]=q['dayLow']
     q_dict["High"]=q['dayHigh']
-    q_dict["Close"]=q['closePrice']
-    q_dict["Pclose"]=q['lastPrice']
+    c = q['closePrice']
+    l = q['lastPrice']
+    if c == 0:
+      c=l
+    q_dict["Close"]=c
+    #q_dict["Last"]=q['lastPrice']
+    q_dict["PrevClose"]=0
     q_dict["52-wk high"]=q['high52']
     q_dict["52-wk low"]=q['low52']
+    if int(q_dict["Open"])==0 or int(q_dict["Close"]) ==0 or int(q_dict["High"]) ==0 or int(q_dict["Close"])==00:
+      print ("error in data", q_dict)
+      exit(1)
+    #print(q_dict)
+    
     return q_dict
 
 
 
-#------------------------------------
-#-- get data from google
-#------------------------------------
-import os
-if (os.name == "nt"):
-  #print ("importing brotil")
-  #import brotli
-  pass
-import requests
-from bs4 import BeautifulSoup
-import mysql.connector
+def getKiteQuote(symlist):
+    import config_rc as conf
+    from kiteconnect import KiteConnect
+    def readAccessCode():
+        f = open(conf.access_code, "r")
+        k = f.read()
+        ka = k.split("_")
+        k = ka[1]
+        f.close
+        return k
 
-def getQuote(sym):
+    def setKite():
+        api_key = "ntjirikhzleu7v2u"
+        api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
+        kite = KiteConnect(api_key=api_key)
+        access_token = readAccessCode()
+        # access_token="B8NDDIREhJ8W6cDkt7m8jGpTC2B6B1iG"
+        kite.set_access_token(access_token)
+        return kite
+    # -- get Quotesfrom Kites
+    kite = setKite()
+    quotes = kite.quote(symlist)
+    return quotes
+
+def getGoogleQuote(sym):
+    # -- get data from google
+    import os
+    if (os.name == "nt"):
+        pass
+    import requests
+    from bs4 import BeautifulSoup
+
     sym = sym.upper()
     head= \
     {'Connection': 'keep-alive', \
@@ -69,11 +117,12 @@ def getQuote(sym):
     #str1=str(r.headers)
     #print(os.name)
     if (os.name=="nt"):
-      f = open("quote.html","w+")
-      str1 = str(brotli.decompress(r.content))
+      f = open("../test/quote.html", "w+")
+      #str1 = str(brotli.decompress(r.content)) #TO UNCOMMENT to work properly
+      str1 = "" ##TO COMMENT to work properly
       f.write(str1)
     else:
-      f = open("quote.html","wb+")
+      f = open("../test/quote.html", "wb+")
       str1 = r.content
       #print(str1)
       f.write(str1)
@@ -157,11 +206,42 @@ def getQuote(sym):
 #-- update price using kite
 #----
 
+def getLtpYahoo(slist):
+    l=[]
 
+    d = {}
+    for s in slist:
 
+        d1 = {}
+        import yfinance as yf
+        # Interval required 5 minutes
+        data = yf.download(tickers=f'{s}.NS', period='1d', interval='1m')
+        # Print data
+        data = data.sort_values(by=['Datetime'], ascending=False)
+        tm = data.index[0].to_pydatetime()
+        dt = f"{tm.year}-{tm.month}-{tm.day} {tm.hour}:{tm.minute}"
+        d1["last_trade_time"]=dt
+        d1["last_price"] =data.iloc[0].Close
+        d[s] = d1
+        #l.append(d)
+    return d
+
+def sendAlert(email_notify,mobile_notify,msg):
+    try:
+        if email_notify:
+            SU.sendEmail(f"Rax Stock Alert {msg}",msg)
+        if mobile_notify:
+            #sendPushBullet(msg)
+            SU.sendSlack(msg)
+            return True
+    except Exception as e:
+        print(e)
+        return False
 
 
 if __name__ == "__main__":
-    q = getQuote("NSE:RELIANCE")
+    #q = getQuote("NSE:RELIANCE")
+    q = getPriceNSETools("RELIANCE")
+    print(q)
 
 

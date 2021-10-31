@@ -11,7 +11,8 @@ import pystock_conf as pConf
 from kiteconnect import KiteConnect
 
 def readKey():
-    f=open(conf.daily_token_file,"r")
+
+    f=open(conf.request_token,"r")
     k=f.read()
     ka=k.split("_")
     k=ka[1]
@@ -26,6 +27,8 @@ def setKite():
     api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
     kite=KiteConnect(api_key=api_key)
     access_token = readKey()
+    #access_token="B8NDDIREhJ8W6cDkt7m8jGpTC2B6B1iG"
+    #print(access_token)
     kite.set_access_token(access_token)
     return kite
 
@@ -132,13 +135,40 @@ def getQuote(stlist):
     UPD.updateportfolio()
 
 
+def getQuoteTrade():
+    sql = "SELECT nsecode,zd_cont from tbltradepos"
+    res,data1 = pConf.getData(sql)
+    print(res)
 
+    symlist=[]
+    for r in data1:
+      ns=r['zd_cont']
+      symlist.append("NFO:"+ns)
+    #print (symlist)
+    kite = setKite()
+    quotes=kite.quote(symlist)
+    #print (quotes)
+    #for q in quotes:
+    #    print(q)
 
-    
+    for s in symlist:
+        if s in quotes:
+            d=quotes[s]
+            dt=d['last_trade_time']
+            ltp=d['last_price']
+            #print(s,dt,ltp)
+            s1 = s.replace("NFO:","")
+            q = f"update tbltradepos set cprice={ltp},cdate='{dt}' where zd_cont='{s1}'"
+            pConf.exeSQL(q)
+            print("Update Successfull",s1)
+        else:
+            print("Data Not Found for ",s)
+
 if __name__ == "__main__":
-    getQuote("PF")
-    getQuote("FO")
-    getQuote("TB")
+    #getQuote("PF")
+    #getQuote("FO")
+    #getQuote("TB")
+    getQuoteTrade() #Trade Position
        
 
       

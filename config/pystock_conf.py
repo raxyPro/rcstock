@@ -14,8 +14,6 @@ def getData(sql):
     except Exception as e:
         print("Error exeSQL" , str(e))
         return False,{}
-
-
 def exeSQL(sql):
     try:
         con = getMSCon()
@@ -27,8 +25,29 @@ def exeSQL(sql):
         print("Error exeSQL" , str(e))
         return False
 
-def GetSQCon(srv):
-    if srv=='local':
+def getDataCon(sql,con):
+    try:
+        c = con.cursor(dictionary=True)
+        c.execute(sql)
+        ret=c.fetchall()
+        return True,ret
+    except Exception as e:
+        print("Error exeSQL" , str(e))
+        return False,{}
+def exeSQLCon(sql,con):
+    try:
+        c = con.cursor()
+        c.execute(sql)
+        con.commit()
+        return True
+    except Exception as e:
+        print("Error exeSQL" , str(e))
+        return False
+
+
+
+def GetSQALCCon(srv):
+    if srv=='Local':
         sqlEngine=create_engine('mysql+pymysql://root:@127.0.0.1:3406/rcpro', pool_recycle=3600)
         dbConnection    = sqlEngine.connect()
         return dbConnection
@@ -52,6 +71,10 @@ def getMSCon():
     return con
 
 def getDataPath():
+    print(os.getcwd())
+    if "rcpro.in-stage" in os.getcwd():
+        p = "C:\\raxWork\\rcpro. in -stage\\datafiles\\"
+        return p
     if (os.name=="nt"):
         p = "C:\\Users\\Rampal\\Dropbox\\AppDev\\Projects\\rcpro.in\\datafiles\\"
         return p
@@ -63,7 +86,27 @@ def getXLDate(d):
     #print (dt)
     #print (tt)
     return dt
-    
+
+
+def getrows(conn, sql):
+    cur = conn.cursor
+    cur = conn.cursor()
+    cur.execute(sql)
+    rows = cur.fetchall()
+    return rows
+
+
+def TableExists(conn, table):
+    sql = "SELECT name FROM sqlite_master WHERE type='table' AND name='" + table + "'";
+    cur = conn.cursor()
+    cur.execute(sql)
+    rw = cur.fetchall()
+
+    if len(rw) > 0:
+        return True
+    else:
+        return False
+
 
 if __name__  == "__main__":
     con = getMSCon()

@@ -1,0 +1,47 @@
+#Sample Python Code
+
+#-----------------get stock data using nsepy library
+import pandas as pd
+import numpy as np
+from nsepy import get_history
+import datetime
+
+to_dt=datetime.datetime.now().date()
+from_dt=to_dt-datetime.timedelta(days=400)
+df=get_history('RELIANCE',from_dt,to_dt,index=True)
+df
+
+#---------- list a file dir and contact to FO
+
+#!/usr/bin/python
+
+import os, sys
+import pandas as pd
+
+# Open a file
+path=r"C:\Users\Rampal\OneDrive\StockData\2019"
+dirs = os.listdir( path )
+
+# This would print all the files and directories
+
+l=[]
+i=0;
+for file in dirs:
+    i=i+1
+    if i>10:
+        break
+    if file.endswith(".csv"):
+       #print (file)
+       fl = path + "\\" + file
+       fo = pd.read_csv(fl)
+       l.append(fo)
+#print(l)
+df = pd.concat(l, axis=0, ignore_index=True)
+#df.shape
+df
+
+#Data Frame -----    use a function create column 
+
+def test():
+  return "james"
+df['Remark'] = df['sym'].apply(test())

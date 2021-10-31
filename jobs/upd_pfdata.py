@@ -14,6 +14,7 @@ def updateportfolio():
   sql = """SELECT p.id as PID,p.iccode,s.nsecode,s.stName , p.bprice, p.qty from tblportfolio p
   LEFT Join tblstockmaster s ON p.iccode = s.iccode
   """
+
   c.execute(sql)
   res = c.fetchall()
 

@@ -72,11 +72,13 @@ def updatePosition():
           qt_settle  = qt_buy
           qt_Bal=qt_bal-qt_settle
           status="C"
+          sql = f"update tblportfolio set status='{status}',sPrice={rt},qSettle = {qt_settle},SellOrderRef=SellOrderRef+'{brf}' where id={id2}"
         else:
           qt_settle  = qt_bal
-          qt_ba = 0 
-          status="P"
-        sql=f"update tblportfolio set status='{status}',sPrice={rt},qSettle = {qt_settle},SellOrderRef=SellOrderRef+'{brf}' where id={id2}"  
+          qt_bal = 0
+          status="O"
+          sql=f"update tblportfolio set qty=qty-{qt_settle}, status='{status}',sPrice={rt},qSettle = {qt_settle},SellOrderRef=SellOrderRef+'{brf}' where id={id2}"
+
         print(sql)
         print(f"Closing Position {st} {qt_bal} {status}")
         c2.execute(sql)
@@ -137,6 +139,8 @@ def updateportfolio():
         set qty={bq_tot}, bprice={bp_avg} , qSettle={sq_tot}, sprice={sp_avg} 
         where ac='{ac}' and pftype='{pt}' and iccode='{ic}'
         """
+
+
         if PYC.exeSQL(sql)==False:
           print("Error Consolidating Portfolio ", sql)
           exit(1)

@@ -4,7 +4,7 @@ def method1():
     #not sure how to upload file in this method
     from ftplib import FTP
     h="ftp.rcpro.in"
-    u="16956148@rcpro.website"
+    u="admin@rampalchauhan.com"
     p='HostingFtp00$'
     try:
         ftp = FTP(h)

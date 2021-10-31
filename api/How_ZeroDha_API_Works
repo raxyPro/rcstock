@@ -1,0 +1,28 @@
+Step 1 - Login to kite to access Access_Token
+Step 2 - Run Get Session Procedure to Get Session Token
+Step 3 - Set session token before Calling Every Kite API
+
+use ZeroSample Program to perform following action
+1. getURL() - Return the URL to be called for login
+2. the retun of the URL will be Access_Token
+3. set the Access_Token
+
+def genSetSession():
+    # Redirect the user to the login url obtained
+    # from kite.login_url(), and receive the request_token
+    # from the registered redirect url after the login flow.
+    # Once you have the request_token, obtain the access_token
+    # as follows.
+    kite=KiteConnect(api_key=api_key)
+    d = kite.generate_session("<!---Acess Token -->", api_secret=api_secret)
+    print(d)
+    act=d['access_token']
+    print(act)
+    kite.set_access_token(act)
+    #print(kite.holdings())
+    #print(kite.positions())
+
+
+4. getQuote
+
+

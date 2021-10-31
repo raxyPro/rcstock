@@ -28,7 +28,7 @@ def copy_file_to_remote(flname,floc):
     #not sure how to upload file in this method
     from ftplib import FTP
     h="ftp.rcpro.in"
-    u="16956148@rcpro.website"
+    u="admin@rampalchauhan.com"
     p='HostingFtp00$'
     try:
         ftp = FTP(h)
@@ -40,7 +40,7 @@ def copy_file_to_remote(flname,floc):
         fn=flname
         file=open(fn,"rb")
         ftp.storlines(f'STOR {flname}',file)
-        print(ftp.retrlines('LIST'))
+        #print(ftp.retrlines('LIST'))
         #ftp.close()
         ftp.quit()
         print(f"{flname} copied success to {floc}......")
@@ -59,6 +59,15 @@ if (arg=="PF"):
     print("you want to action on ",arg)
     print("Updating PF Data on Remote Server")
 '''
+
 export_table ('tblportfolio')
-#copy_file_to_remote ('tblportfolio.csv','rcpro.in/datafiles')
+export_table ('tbltradebook')
+export_table ('tblstockmaster')
+export_table ('tblalertmaster')
+
+copy_file_to_remote ('tblportfolio.csv','/datafiles')
+copy_file_to_remote ('tbltradebook.csv','/datafiles')
+copy_file_to_remote ('tblstockmaster.csv','/datafiles')
+copy_file_to_remote ('tblalertmaster.csv','/datafiles')
+
 #import_table_remote ('tblportfolio.csv',"tblportfolio_temp")
