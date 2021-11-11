@@ -10,7 +10,8 @@ from pandas._libs.tslibs.parsing import tzoffset
 import utilservice as utsrv
 import kiteservice as ks
 
-
+def SaveAlert2DB(sym,cont,typ,sub,mesg):
+    sql = ""
 def CheckOMAlert():
     f = r'C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\app\Option_Multiplier_DashBoard.xls'
     df = pd.read_excel(f, index_col=0, sheet_name='TodayTrade')
@@ -23,6 +24,8 @@ def CheckOMAlert():
     df1['cont'] = 'NFO:' + df1['cont'].apply(lambda x: x.replace("E-",""))
     #print(df1['cont'])
 
+    cols = ['sym', 'alertkey', 'catg', 'dt', 'tm', 'mesg', 'email', 'push']
+    dfa = pd.DataFrame(columns=cols)
     #rw=df1.loc[df1['cont'] == 'JINDALSTEL21NOV400PE']
 
     #print(len(rw))
@@ -54,8 +57,11 @@ def CheckOMAlert():
     print(f"looping... {time_now}")
 
     df['remk'] = ''
+    lsta = []
     for i in (range(len(df))):
+
         rw = df.loc[df.index[i]]
+        sym = rw.sym
         cont = rw.cont
         e = rw.entry
         t = rw.target
@@ -74,35 +80,57 @@ def CheckOMAlert():
         ltp = cmps[cont]['ohlc']['close']
         #print(cont,e,t,s,ltp_h,ltp_l)
         r = ''
+        dct_alert = {}
+        dct_alert['sym'] = sym
+        dct_alert['alertkey'] = cont
+        dct_alert['dt'] = datetime.today().strftime("%Y-%m-%b")
+        dct_alert['tm'] = datetime.today().strftime("%H-%M-%S")
         if ltp_h >= e:
-            #r = "Entry Triggered"
-            dct_alert[cont+'Entry'] = f'Entry Triggered for {cont} at {time_now} entry {e} ltp {ltp_h}'
+            #print("Entry Triggered",cont)
+            sub = f'{cont} Entry Alert'
+            mesg=f'Entry Triggered for {cont} at {time_now} entry {e} ltp {ltp_h}'
+            dct_alert['typ'] = 'Entry Alert'
+            dct_alert['mesg'] = mesg
+            dct_alert['sub'] = sub
+            lsta.append(dct_alert)
         if ltp_h >= t:
-            dct_alert[cont+'Target'] = f'Target Triggered for {cont} at {time_now} entry {e} ltp {ltp_h}'
+            #print("Target Triggered",cont)
+            sub = f'{cont} Entry Alert'
+            mesg=f'Target Achieved for {cont} at {time_now} entry {e} ltp {ltp_h}'
+            dct_alert['typ'] = 'Target Alert'
+            dct_alert['mesg'] = mesg
+            dct_alert['sub'] = sub
+            lsta.append(dct_alert)
         if ltp_l <= s:
-            #print("SL " , cont)
             cond=f'cont == "{cont}" '
             #print(cond)
             df2 = df1.query(cond)
             if len(df2)>0:
+                #print("SL Triggered", cont)
                 x = df2.iloc[0].cont
-                #print(type(x))
-                dct_alert[cont + 'SL'] = f'SL Triggered for {cont} at {time_now} entry {e} ltp {ltp_l}'
-                pass
+                sub = f'{cont} SL Alert'
+                mesg = f'SL Triggered for {cont} at {time_now} entry {e} ltp {ltp_l}'
+                dct_alert['typ'] = 'SL Alert'
+                dct_alert['mesg'] = mesg
+                dct_alert['sub'] = sub
+                lsta.append(dct_alert)
 
-        df.at[df.index[i], 'cmp'] = ltp
-        df.at[df.index[i], 'remk'] = r
-
-    # print(cont,e,ltp,r)
-    # for d in dct_alert:
-    #    print(dct_alert[d])
-    # break
-
-    # df.sort_values(by='remk',ascending=False)
-    for d in dct_alert:
-        s1 = f'Option Multiplier Alert {d}'
-        m1 = dct_alert[d]
-        print(dct_alert[d])
+    for l in lsta:
+        print(l)
+        sym = l['sym']
+        akey = l['alertkey']
+        typ = l['typ']
+        dt = l['dt']
+        tm = l['tm']
+        sub = l['sub']
+        mesg = l['mesg']
+        sql = f"select * from tblalertlog where sym='{sym}' and alertkey='{akey}'"
+        print(sql)
+        res,data = pConf.getData(sql)
+        if data:
+            em = data[0]['email']
+        else:
+            sql = "insert into tblalertlog(sym,alertkey,catg,dt) values (sym,alertkey,catg,dt)"
 
 if __name__=="__main__":
     CheckOMAlert()
