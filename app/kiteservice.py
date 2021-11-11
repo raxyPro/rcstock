@@ -61,59 +61,30 @@ def save_ci_level(id,val):
 
 
 def getcialert():
-    update_ci()
+    #update_ci()
     tbl=ci_html()
     return tbl
 
 def update_ci():
+    """
     import requests
     url="https://rcpro.in/api/data.txt"
     x = requests.get(url)
+    data_str = x.text
     #print(x.status_code)
     #print(x.text)
-    ar=x.text.split("\n")
+    """
+    f = open("api.txt", "r")
+    data_str = f.read()
+
+    ar=data_str.split("\n")
     for i in range(0 , len(ar)):
         s = ar[i]
         if s.startswith("{"):
-            parse_chart_ink_alert(s)
-
-def ci_html():
-    sql = "delete  FROM `tblchartink` where alert_name like '15 Minutes Marubozu%' or alert_name like 'Bollinger band + RSI Hour For BTST%'"
-    pConf.exeSQL(sql)
-
-    a_n='IntraDay - RSI Cross < 20 - Hourly'
-    a_n='IntraDay - RSI Cross > 80 on hourly Chart'
-    a_n=''
-
-    sql = "select ci.id as c_id,alert_name,ci.nsecode,sm.stname,alert_price,alert_date,alert_time,trade_sr from tblchartink ci inner join tblstockmaster sm on ci.nsecode=sm.nsecode  and ci.flag<>'N'"
-    if a_n != '':
-        sql = sql + f" where alert_name='{a_n}' "
-    sql = sql + " order by ci.id desc"
-
-
-    res, data1 = pConf.getData(sql)
-    tbl = "<table border=1>"
-    tbl = tbl + "<thead><tr><th>Scan Name</th><th>Stock Code</th><th>Stock Name</th><th>Price</th><th>Date</th><th>Time</th><th></th></tr></thead>"
-    tbl = tbl + "<tbody>"
-    for d in data1:
-        id = d['c_id']
-        nc = d['nsecode']
-        stn=d['stname'][0:10]
-        sn = d['alert_name']
-        ap = d['alert_price']
-        dt = d['alert_date']
-        tm = d['alert_time']
-        tsr = d['trade_sr']
-        if tsr==0:
-            tsr="''"
-        #print(tm)
-        txtid='txt' + str(id).strip()
-        spnid='spn' + str(id).strip()
-        inp_level=f"<input id={txtid} type=textbox value={tsr} maxlength=4 size=4> <button onclick=save_level('{id}')>Save</button> <span id='{spnid}'><span>"
-        tbl = tbl + f"<tr><td>{sn}</td><td>{nc}</td><td>{stn}</td><td>{ap}</td><td>{dt}</td><td>{tm}</td><td>{inp_level}</td></tr>"
-    tbl = tbl + "</tbody>"
-    tbl = tbl + "</table>"
-    return tbl
+            try:
+                parse_chart_ink_alert(s)
+            except Exception as e:
+                pass
 
 def parse_chart_ink_alert(astr):
     #astr="""
@@ -154,6 +125,44 @@ def parse_chart_ink_alert(astr):
     res, data1 = pConf.getData(sql)
     print (data1)
     """
+
+def ci_html():
+    sql = "delete  FROM `tblchartink` where alert_name like '15 Minutes Marubozu%' or alert_name like 'Bollinger band + RSI Hour For BTST%'"
+    pConf.exeSQL(sql)
+
+    a_n='IntraDay - RSI Cross < 20 - Hourly'
+    a_n='IntraDay - RSI Cross > 80 on hourly Chart'
+    a_n=''
+
+    sql = "select ci.id as c_id,alert_name,ci.nsecode,sm.stname,alert_price,alert_date,alert_time,trade_sr from tblchartink ci inner join tblstockmaster sm on ci.nsecode=sm.nsecode  and ci.flag<>'N'"
+    if a_n != '':
+        sql = sql + f" where alert_name='{a_n}' "
+    sql = sql + " order by ci.id desc"
+
+
+    res, data1 = pConf.getData(sql)
+    tbl = "<table border=1>"
+    tbl = tbl + "<thead><tr><th>Scan Name</th><th>Stock Code</th><th>Stock Name</th><th>Price</th><th>Date</th><th>Time</th><th></th></tr></thead>"
+    tbl = tbl + "<tbody>"
+    for d in data1:
+        id = d['c_id']
+        nc = d['nsecode']
+        stn=d['stname'][0:10]
+        sn = d['alert_name']
+        ap = d['alert_price']
+        dt = d['alert_date']
+        tm = d['alert_time']
+        tsr = d['trade_sr']
+        if tsr==0:
+            tsr="''"
+        #print(tm)
+        txtid='txt' + str(id).strip()
+        spnid='spn' + str(id).strip()
+        inp_level=f"<input id={txtid} type=textbox value={tsr} maxlength=4 size=4> <button onclick=save_level('{id}')>Save</button> <span id='{spnid}'><span>"
+        tbl = tbl + f"<tr><td>{sn}</td><td>{nc}</td><td>{stn}</td><td>{ap}</td><td>{dt}</td><td>{tm}</td><td>{inp_level}</td></tr>"
+    tbl = tbl + "</tbody>"
+    tbl = tbl + "</table>"
+    return tbl
 
 #---fo**
 def getfoquotes():

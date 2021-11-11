@@ -344,15 +344,16 @@ def getKiteData(typ,symlist,fdt,tdt,intv,cont,oi):
 
 def getDataCashEOD():
     typ="CashDay"
+
     fdt=datetime.datetime(2021, 1, 1)
     tdt=datetime.datetime.today()
     intv="day"
     cont = 0
     oi = 0
-    #print("Start 1", datetime.datetime.today().strftime('%H-%M-%f'))
-    #symlist=utsrv.getCashSymbols("FO")
-    #getKiteData(typ, symlist, fdt, tdt, intv, cont, oi)
-    #print("End 1", datetime.datetime.today().strftime('%H-%M-%f'))
+    print("Start 1", datetime.datetime.today().strftime('%H-%M-%f'))
+    symlist=utsrv.getCashSymbols("FO")
+    getKiteData(typ, symlist, fdt, tdt, intv, cont, oi)
+    print("End 1", datetime.datetime.today().strftime('%H-%M-%f'))
     #print(symlist)
     #exit(1)
     #below code is to get data for one instrument

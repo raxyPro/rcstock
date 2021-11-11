@@ -120,5 +120,5 @@ if (len(sys.argv)>1):
 
 if __name__ == '__main__':
     #GetNSaveCashData(nc.DATE_GETD)
-    GetNSaveFOData('25-Oct-2021')
+    #GetNSaveFOData('25-Oct-2021')
     #GetNSaveLotData()

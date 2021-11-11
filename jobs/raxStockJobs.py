@@ -64,13 +64,15 @@ if __name__ == "__main__":
     #caltm = timezone("Asia/Dubai")
     #tm=tm.astimezone(caltm)
     #print("Time Zone Asia")
-    DEBUG_X = True
+
+
     jt = raxJobTime()
     log=SU.getLogger('raxStockJobs','StockJobs.log')
     log.info(f"Entering Rax Stock Jobs Manager{jt.tm}")
 
+    DEBUG_X = True
     print("Entering Rax Stock Jobs Manager",jt.tm)
-    if (jt.WeekDay and jt.isHour() and  (jt.hh >= 17 and jt.hh <=20)) or DEBUG_X:
+    if (jt.WeekDay and jt.isHour() and  (jt.hh >= 17 and jt.hh <=21)) or DEBUG_X:
         #upd_p.getQuote("PF")
         #UPD.updateportfolio()
         ICD.getTodayiChartFile()

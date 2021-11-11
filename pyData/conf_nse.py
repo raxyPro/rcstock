@@ -1,6 +1,6 @@
 import sqlite3
 
-DATE_GETD='29-Oct-2021'
+DATE_GETD='10-Nov-2021'
 DATE_CALC='22-Oct-2021'
 DATE_PERF='22-Oct-2021'
 EXP_DT='28-Oct-2021'

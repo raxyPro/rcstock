@@ -50,6 +50,7 @@ def updateNSEData(tp,nseFile):
         print(str(e))
 
 def updateFOLot():
+    con=pConf.getMSCon()
     print("hi")
     p=nc.NSE_DATA_PATH
     df = pd.read_csv(p+'folot.csv')
@@ -58,22 +59,28 @@ def updateFOLot():
     #print(df.head(200))
     print("Updating stock Master")
     sql = "update tblstockmaster set fostock='N',lot=0"
-    if pConf.exeSQL(sql) == False:
+    if pConf.exeSQLCon(sql,con) == False:
         print("Error Executing SQL", sql )
         exit(1)
 
-    for index, row in df.iterrows():
-        n=row[0].strip()
-        s = row[1].strip()
-        if s.startswith("Symbol")==True:
-            continue
-        l = int(row[2])
-        #print(s,l)
+    for i in range(len(df)):
+        rw = df.loc[df.index[i]]
+        sym=rw[1]
+        lot=rw[2]
+        #print(sym,lot)
+        sql =f"update tblstockmaster set fostock='Y', lot={lot} where nsecode='{sym}'"
+        if pConf.exeSQLCon(sql,con) == False:
+            print("Error Executing SQL", sym,lot )
+            #exit(1)
+        else:
+            print("Succesfull Update", sym,lot )
+
+
 
 if __name__ == "__main__":
     cmFile = nc.NSE_DATA_PATH + 'cm' + nc.DATE_GETD.replace('-', '') + 'bhav.csv'
     foFile = nc.NSE_DATA_PATH + 'fo' + nc.DATE_GETD.replace('-', '') + 'bhav.csv'
     #updateFOLot()
-    #updateNSEData("Cash",cmFile)
+    updateNSEData("Cash",cmFile)
     updateNSEData("FO", foFile)
 

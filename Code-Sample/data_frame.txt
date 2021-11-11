@@ -45,4 +45,11 @@ df = df.reindex(columns=column_names)
 https://www.listendata.com/2019/07/how-to-filter-pandas-dataframe.html
 df = df[(df.dt>='2021-01-01')]
 
+#data frame sorting
 
+https://datatofish.com/sort-pandas-dataframe/
+
+
+#reading excel
+
+excel_data_df = pandas.read_excel('records.xlsx', sheet_name='Employees')
