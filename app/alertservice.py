@@ -1,3 +1,4 @@
+import DirConfig as DC
 from datetime import datetime
 import pandas as pd
 import pandas_datareader.data as web
@@ -9,6 +10,7 @@ from pandas._libs.tslibs.parsing import tzoffset
 
 import utilservice as utsrv
 import kiteservice as ks
+import ServiceUtil as SU
 
 def SaveAlert2DB(sym,cont,typ,sub,mesg):
     sql = ""
@@ -51,13 +53,12 @@ def CheckOMAlert():
     #print(cmps)
     #exit(1)
 
-    time_now = datetime.today()
-    hr = time_now.hour
-    time_now = time_now.strftime("%H %M %S")
-    print(f"looping... {time_now}")
+    time_now = datetime.today().strftime("%H %M %S")
+    print(f"Started Processing Alert... {time_now}")
 
     df['remk'] = ''
     lsta = []
+    #print(df)
     for i in (range(len(df))):
 
         rw = df.loc[df.index[i]]
@@ -115,8 +116,9 @@ def CheckOMAlert():
                 dct_alert['sub'] = sub
                 lsta.append(dct_alert)
 
+    con = pConf.getMSCon()
     for l in lsta:
-        print(l)
+        #print(l)
         sym = l['sym']
         akey = l['alertkey']
         typ = l['typ']
@@ -125,12 +127,30 @@ def CheckOMAlert():
         sub = l['sub']
         mesg = l['mesg']
         sql = f"select * from tblalertlog where sym='{sym}' and alertkey='{akey}'"
-        print(sql)
-        res,data = pConf.getData(sql)
-        if data:
-            em = data[0]['email']
-        else:
-            sql = "insert into tblalertlog(sym,alertkey,catg,dt) values (sym,alertkey,catg,dt)"
+        res,data = pConf.getDataCon(sql,con)
+        if not data:
+            sql = f"insert into tblalertlog(sym,alertkey,catg,dt,tm,sub,mesg) values ('{sym}','{akey}','{typ}','{dt}','{tm}','{sub}','{mesg}')"
+            pConf.exeSQL(sql)
 
+    today_dt = dt
+    lret=[]
+    sql = "select * from  tblalertlog where dt='{today_dt}'"
+    res,data = pConf.getDataCon(sql,con)
+    #print(data)
+    for d in data:
+        id = d['id']
+        e = d['email']
+        s = d['sub']
+        m = d['mesg']
+        if e == '':
+            SU.sendEmail(s,m)
+            lret.append('email alert sent ',s,m)
+            sql = f"update tblalertlog set email='Y' where id={id}"
+            pConf.exeSQLCon(sql,con)
+
+        #print(id,e)
+    time_now = datetime.today().strftime("%H %M %S")
+    print(f"End Processing Alert... {time_now}")
+    return lret
 if __name__=="__main__":
     CheckOMAlert()
