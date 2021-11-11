@@ -17,13 +17,15 @@ def SaveAlert2DB(sym,cont,typ,sub,mesg):
 def CheckOMAlert():
     f = r'C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\app\Option_Multiplier_DashBoard.xls'
     df = pd.read_excel(f, index_col=0, sheet_name='TodayTrade')
-    #get the Open Positions
-    f1 = r'C:\Users\Rampal\Dropbox\InvestingTrading\OpenPos.xls'
-    df1 = pd.read_excel(f1, index_col=0, sheet_name='TradePos')
 
-    df1 = df1[(df1.Rec =='OM') & (df1.Status != 'Close')]
-    df1['cont'] = df1['SYMBOL']  + df1['Expiry']+df1['Contract']
-    df1['cont'] = 'NFO:' + df1['cont'].apply(lambda x: x.replace("E-",""))
+    #get the Open Positions
+    #code not required - as added a column in excel itself
+    #f1 = r'C:\Users\Rampal\Dropbox\InvestingTrading\OpenPos.xls'
+    #df1 = pd.read_excel(f1, index_col=0, sheet_name='TradePos')
+
+    #df1 = df1[(df1.Rec =='OM') & (df1.Status != 'Close')]
+    #df1['cont'] = df1['SYMBOL']  + df1['Expiry']+df1['Contract']
+    #df1['cont'] = 'NFO:' + df1['cont'].apply(lambda x: x.replace("E-",""))
     #print(df1['cont'])
 
     cols = ['sym', 'alertkey', 'catg', 'dt', 'tm', 'mesg', 'email', 'push']
@@ -67,6 +69,7 @@ def CheckOMAlert():
         e = rw.entry
         t = rw.target
         s = rw.sl
+        op = rw.OpenPos
         ltp = 0
         ltp_h = 0
         ltp_l = 0
@@ -105,10 +108,7 @@ def CheckOMAlert():
         if ltp_l <= s:
             cond=f'cont == "{cont}" '
             #print(cond)
-            df2 = df1.query(cond)
-            if len(df2)>0:
-                #print("SL Triggered", cont)
-                x = df2.iloc[0].cont
+            if op=="Yes":
                 sub = f'{cont} SL Alert'
                 mesg = f'SL Triggered for {cont} at {time_now} entry {e} ltp {ltp_l}'
                 dct_alert['typ'] = 'SL Alert'
@@ -140,14 +140,19 @@ def CheckOMAlert():
     for d in data:
         id = d['id']
         e = d['email']
+        p = d['push']
         s = d['sub']
         m = d['mesg']
         if e == '':
             SU.sendEmail(s,m)
-            lret.append('email alert sent ',s,m)
+            lret.append(f'email alert sent {s} {m}')
             sql = f"update tblalertlog set email='Y' where id={id}"
             pConf.exeSQLCon(sql,con)
-
+        if p =="":
+            SU.sendPushBullet(m)
+            lret.append(f'push alert sent {s} {m}')
+            sql = f"update tblalertlog set push='Y' where id={id}"
+            pConf.exeSQLCon(sql,con)
         #print(id,e)
     time_now = datetime.today().strftime("%H %M %S")
     print(f"End Processing Alert... {time_now}")

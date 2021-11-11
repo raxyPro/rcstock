@@ -1,234 +1,13 @@
-#data download and service
+#Option Multiplier Trading System
 
-# 22-Aug-21 - Yahoo Library Not Working
-# pip install StockStats
-# https://www.sqlitetutorial.net/sqlite-string-functions/
-# https://pythondata.com/stockstats-python-module-various-stock-market-statistics-indicators/
-# https://www.youtube.com/watch?v=2BrpKpWwT2A
-# https://www.youtube.com/watch?v=0e-lsstqCdY
-# https://www.youtube.com/watch?v=QAkOnV1-lIg
-# import hs_pattern as hs
 from datetime import datetime
 import pandas as pd
-import pandas_datareader.data as web
 import pystock_conf as pConf
 import time
-import matplotlib.pyplot as plt
-import yfinance as yf
 from pandas._libs.tslibs.parsing import tzoffset
 
 import utilservice as utsrv
 import kiteservice as ks
-
-def getYahooData(s, sdt, edt):
-    # df = web.DataReader(s,'yahoo',sdt,edt)
-    sdt = sdt.strftime("%Y-%m-%d")
-    edt = edt.strftime("%Y-%m-%d")
-    print(sdt, edt)
-    # exit(1)
-    df = yf.download(s, sdt, edt, progress=False)
-    df['SMA20'] = df['Close'].rolling(20).mean()
-    df['SMA50'] = df['Close'].rolling(50).mean()
-
-    from stockstats import StockDataFrame as Sdf
-
-    stock_df = Sdf.retype(df)
-    df['rsi'] = stock_df['rsi_14']
-
-    del df['close_-1_s']
-    del df['close_-1_d']
-    del df['rs_14']
-    del df['rsi_14']
-    del df['closepm']
-    del df['closenm']
-    del df['closepm_14_smma']
-    del df['closenm_14_smma']
-    return df
-def getYahooDataRange():
-    con = pConf.getMSCon()
-    pConf.exeSQLCon("truncate tblyahoo", con)
-    sqcon = pConf.GetSQALCCon('Local')
-    start = datetime.datetime(2021, 1, 1)
-    end = datetime.datetime.today()
-
-
-    res, data1 = pConf.getDataCon("select nsecode from tblstockmaster where fostock='Y' limit 2", con)
-    # print(data1)
-    slist = []
-    slist.append("^NSEI")
-    slist.append("^NSEBANK")
-
-    for d in data1:
-        s = d['nsecode']
-        slist.append(s + ".NS")
-    # print(slist)
-
-    # print(slist)
-    # slist=['RELIANCE.NS']
-    # df = {}
-
-    for s in slist:
-        print("Getting Data from Yahoo for %s from %s to %s" % (s, start, end))
-        df = getYahooData(s, start, end)
-        print("Data saved to table" + s + str(datetime.datetime.now()))
-        sym = s.replace(".NS", "")
-        if (s == "^NSEI"): sym = "NIFTY"
-        if (s == "^NSEBANK"): sym = "BANKNIFTY"
-        df.insert(loc=0, column='symbol', value=sym)  # insert a column for symbol
-        # df['sno'] = range(1, len(df) + 1)
-        # to change the data base index name, first reset index and change then change the column name and then set the column to index
-        df.reset_index(inplace=True)
-        df.rename(columns={'symbol': 'sym', 'open': 'opn', 'close': 'cls', 'volume': 'vol', 'Date': 'dt'}, inplace=True)
-        df.rename(columns={'index': 'dt'}, inplace=True)
-        df.set_index('dt', inplace=True)
-        del df['adj close']
-        # df.to_excel('data.xlsx')
-        # print(df.columns)
-        # print(df.index)
-        # print(df)
-        # exit(1)
-        df.to_sql('tblyahoo', sqcon, if_exists='append')
-        # sql="update yahoo set bhavDate=substr(Date,1,4)||substr(Date,6,2)||substr(Date,9,2) where symbol='"+sym+"'"
-        # nc.cur.execute(sql)
-        # print(sql)
-        #print("data Appended to yahoo " + sym)
-def updateTodayQuotes(tdt):
-    con = pConf.getMSCon()
-    symlist = utsrv.getfosymbols()
-    #symlist=['NSE:RELIANCE']
-    quotes = ks.getKiteQuote(symlist)  # last quote of stock
-    #print(quotes)
-    ret_q = {}
-    for q in quotes:
-        ns=q.replace("NSE:","")
-        #print(ns)
-        #print(quotes[q])
-        dt = quotes[q]['last_trade_time']
-        ltp=quotes[q]['last_price']
-        o1=quotes[q]['ohlc']['open']
-        h1=quotes[q]['ohlc']['high']
-        l1=quotes[q]['ohlc']['low']
-        c1=quotes[q]['ohlc']['close']
-        gl = ((ltp - o1) / o1) * 100
-        #print(dt,ltp,o1,h1,l1,c1)
-        sql = f"select count(*) as count from tblyahoo where sym='{ns}' and dt='{tdt}'"
-        print(sql)
-        res, data1 = pConf.getDataCon(sql,con)
-        cnt = int(data1[0]['count'])
-        if cnt==0:
-            sql = f"insert into tblyahoo(sym,dt) values('{ns}','{tdt}') "
-            pConf.exeSQLCon(sql,con)
-            sql = f"update tblyahoo set sym='{ns}',dt='{dt}',opn={o1},high={h1},low={l1}, "
-            sql = sql + f" cls={c1}  where sym='{ns}' and dt='{tdt}'"
-            pConf.exeSQLCon(sql,con)
-            #print("data inserted for " + ns + tdt)
-        else:
-            #print("data exists for " + ns + tdt)
-            pass
-
-
-    #print(quotes)
-def getYahooDataWeb():
-    dt = datetime.datetime(2021, 10, 20)
-    dt1 = datetime.datetime(2021, 10, 22).strftime("%Y-%m-%d")
-    #print(dt1)
-    sql = f"select sym,dt,count(*) from tblyahoo where dt='{dt1}' group by sym,dt "
-    #print(sql)
-    res,ds = pConf.getData(sql)
-    #print(ds)
-    #exit(1)
-    l=len(ds)
-    if l==0:
-        getYahooDataRange()
-        updateTodayQuotes(dt1)
-        return f"Data Download for {dt1}"
-    else:
-        return f"Data Already Download for {dt1}"
-
-
-def Check4TradeAlert():
-    f = r'C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\app\Option_Multiplier_DashBoard.xls'
-    df = pd.read_excel(f, index_col=0, sheet_name='TodayTrade')
-    df = df.sort_values(by=['cont'], ascending=True)
-    cnt = df['cont']
-    type(cnt)
-    syms = []
-    for c in cnt:
-        syms.append(c)
-    # print(syms)
-    kite = ks.setKite()
-    # kite.ltp('NFO:ASHOKLEY21NOV147.5CE')
-    # kite.ltp(syms)
-    dct_alert = {}
-    dct_email = {}
-    lst_op = ['AMBUJACEM21NOV420CE', 'MARUTI21NOV7700CE', 'SAIL21NOV125CE', 'ULTRACEMCO21NOV7500CE',
-              'VOLTAS21NOV1240CE', 'TITAN21NOV2500CE']
-
-
-    while (True):
-
-        # cmps=ks.getKiteQuoteLtp(syms)
-        # print(cmps)
-        cmps=kite.quote(syms)
-        #print(cmps)
-        #exit(1)
-
-        time_now = datetime.today()
-        hr = time_now.hour
-        time_now = time_now.strftime("%H %M %S")
-        print(f"looping... {time_now}")
-
-        df['remk'] = ''
-        for i in (range(len(df))):
-            rw = df.loc[df.index[i]]
-            cont = rw.cont
-            e = rw.entry
-            t = rw.target
-            s = rw.sl
-            ltp = 0
-            if e == 0:
-                continue
-            if cont not in cmps:
-                print("ltp Not Found for ", cont, ltp)
-                continue
-            # ltp = cmps[cont]['last_price']
-            ltp = cmps[cont]['ohlc']['high']  # if high crosses means the trade was triggered during the day
-            r = ''
-            if ltp >= e:
-                r = "Entry Triggered"
-                if cont not in dct_alert:
-                    if cont not in lst_op:
-                        dct_alert[cont] = f'Entry Triggered for {cont} at {time_now} entry {e} ltp {ltp}'
-            if ltp >= t:
-                r = r + 'Target Triggered'
-            if ltp <= s:
-                if cont not in dct_alert:
-                    if cont in lst_op:
-                        dct_alert[cont] = f'SL Triggered for {cont} at {time_now}'
-                pass
-            df.at[df.index[i], 'cmp'] = ltp
-            df.at[df.index[i], 'remk'] = r
-
-        # print(cont,e,ltp,r)
-        # for d in dct_alert:
-        #    print(dct_alert[d])
-        # break
-
-        # df.sort_values(by='remk',ascending=False)
-        for d in dct_alert:
-            s1 = f'Option Multiplier Alert {d}'
-            m1 = dct_alert[d]
-            if d not in dct_email:
-                # SU.sendEmail(s1,m1)
-                dct_email[d] = f'Email Sent for {d} at {time_now}'
-            else:
-                print(f'Email Already Sent for {d}')
-        time.sleep(5)
-        break
-        if hr <= 8 or hr >= 16:
-            print("Loop Broken at ", time_now)
-            break
-
 
 def getStrikeStr(stk):
     stk_str = str(stk).replace(".00", "")
@@ -247,6 +26,8 @@ class clsOMTrade:
     sym = ""
     expdt = ""
     eym= ""
+    call_op= ""
+    put_op = ""
 
     lst_dt=[]
     lst_dt_1 = []
@@ -256,8 +37,9 @@ class clsOMTrade:
     lstt=[]
     def __init__(self):
         self.con = pConf.getMSCon()
-        self.lst_dt=['2021-11-10','2021-11-09','2021-11-08']
-        self.lst_dt_1 = ['10-Nov-2021','09-Nov-2021','08-Nov-2021']
+        self.lst_dt=['2021-11-11','2021-11-10','2021-11-09']
+        self.lst_dt_1 = ['11-Nov-2021','10-Nov-2021','09-Nov-2021']
+        #three days before the expiry will change to next Month#######
         self.exp_dt='25-Nov-2021'
         self.eym = '21NOV'
     def gethl(self):
@@ -303,52 +85,45 @@ class clsOMTrade:
 
 
     def getStrikeCall(self,hh1):
-        call_stks ={}
-        call_stks={'VOLTAS':1240,'MARUTI':7700,'ULTRACEMCO':7500,'TITAN':2500,'AMBUJACEM':420,'LT':860,'MINDTREE':5000,'ADANIENT':1700} #These are generally open positions
 
-        sql = f"select symbol,strike_pr,open_int from tblnsefo where symbol='{self.sym}' and option_typ='CE' and expiry_dt='{self.exp_dt}' and strike_pr>'{hh1}' order by timestamp desc,strike_pr limit 5"
-        #print(sql)
-        #print(data1)
-        res,data1=pConf.getDataCon(sql,self.con)
+        if self.st_call == 0:
+            sql = f"select symbol,strike_pr,open_int from tblnsefo where symbol='{self.sym}' and option_typ='CE' and expiry_dt='{self.exp_dt}' and strike_pr>'{hh1}' order by timestamp desc,strike_pr limit 5"
+            #print(sql)
+            #print(data1)
+            res,data1=pConf.getDataCon(sql,self.con)
 
-        st_call=0
-        for i in range(0,4):
-            st_call=float(data1[i]['strike_pr'])
-            oi=int(data1[i]['open_int'])
-            oi_lot = oi/self.lot
-            #print(st_call, oi_lot)
-            if oi_lot>=70:
-                break
-
-        if self.sym in call_stks:
-            st_call= call_stks[self.sym]
-
-        print("Call Strike", st_call)
-        return st_call
+            st_call=0
+            for i in range(0,4):
+                self.st_call=float(data1[i]['strike_pr'])
+                oi=int(data1[i]['open_int'])
+                oi_lot = oi/self.lot
+                #print(st_call, oi_lot)
+                if oi_lot>=70:
+                    break
+        else:
+            self.call_op = "Yes"
+        print("Call Strike", self.st_call)
+        return self.st_call
 
     def getStrikePut(self,ll1):
-        put_stks = {'JINDALSTEL': 400}
-        #put_stks = {'VOLTAS': 1100,'AUROPHARMA':650}
+        if self.st_put == 0:
+            sql = f"select symbol,strike_pr,open_int from tblnsefo where symbol='{self.sym}' and option_typ='PE' and expiry_dt='{self.exp_dt}' and strike_pr<'{ll1}' order by timestamp desc,strike_pr desc limit 5"
+            #print(sql)
+            res,data1=pConf.getDataCon(sql,self.con)
+            #print(data1)
+            st_put = 0
+            for i in range(0,4):
+                self.st_put=float(data1[i]['strike_pr'])
+                oi=int(data1[i]['open_int'])
+                oi_lot = oi/self.lot
+                #print(st,oi_lot)
+                if oi_lot>=70:
+                    break
+        else:
+            self.put_op = "Yes"
 
-
-        sql = f"select symbol,strike_pr,open_int from tblnsefo where symbol='{self.sym}' and option_typ='PE' and expiry_dt='{self.exp_dt}' and strike_pr<'{ll1}' order by timestamp desc,strike_pr desc limit 5"
-        #print(sql)
-        res,data1=pConf.getDataCon(sql,self.con)
-        #print(data1)
-        st_put = 0
-        for i in range(0,4):
-            st_put=float(data1[i]['strike_pr'])
-            oi=int(data1[i]['open_int'])
-            oi_lot = oi/self.lot
-            #print(st,oi_lot)
-            if oi_lot>=70:
-                break
-
-        if self.sym in put_stks:
-            st_put= put_stks[self.sym]
-
-        print("Put Strike", st_put)
-        return st_put
+        print("Put Strike", self.st_put)
+        return self.st_put
 
     def gethl_call(self,st_call):
         sql = f"select max(high) as max, min(low) as min from tblnsefo where symbol='{self.sym}' and option_typ='CE' and expiry_dt='{self.exp_dt}' and strike_pr='{st_call}' "
@@ -419,8 +194,6 @@ class clsOMTrade:
         print("Call Entry, Target, SL",ent_call,sl_call,tget_call)
         print("Put Entry, Target, SL", ent_put, sl_put, tget_put)
 
-
-
         lstt=[]
         dtrd={}
         dtrd['dt'] = self.trd_date
@@ -432,6 +205,8 @@ class clsOMTrade:
         dtrd['lot'] = self.lot
         dtrd['target'] = tget_call
         dtrd['sl'] = sl_call
+        dtrd['OpenPos'] = self.call_op
+        #dtrd['remark'] = self.remark_call
         lstt.append(dtrd)
         dtrd={}
         dtrd['dt'] = self.trd_date
@@ -443,6 +218,8 @@ class clsOMTrade:
         dtrd['lot'] = self.lot
         dtrd['target'] = tget_put
         dtrd['sl'] = sl_put
+        dtrd['OpenPos'] = self.put_op
+        #dtrd['remark'] = self.remark_put
         lstt.append(dtrd)
         self.lstt = lstt
 
@@ -451,7 +228,7 @@ class clsOMTrade:
         #append record to database
 
 def calOM():
-    cols = ['dt', 'sym', 'cont', 'action', 'entry', 'lot', 'cap', 'target', 'sl', 'remark']
+    cols = ['dt', 'sym', 'cont', 'action', 'entry', 'lot', 'cap', 'target', 'sl', 'OpenPos','remark']
     dft = pd.DataFrame(columns=cols)
     # print(dft)
     # exit(1)
@@ -465,6 +242,7 @@ def calOM():
     print(df.columns)
 
     syms = []
+
     for i in range(len(df)):
         rw = df.loc[df.index[i]]
         sym = rw.Scrip
@@ -472,20 +250,42 @@ def calOM():
         if calc1 == "Yes":
             syms.append(sym)
 
-    print(syms)
+    #print(syms)
     # exit(1)
-    # syms=['LT']
+
+    syms = ['ASHOKLEY', 'AUROPHARMA']
+    res,ops = pConf.getData("select nsecode,zd_cont,stk,typ from tbltradepos where status='Open' and recby='OM'")
+
     for sym in syms:
         print(sym)
         om = clsOMTrade()
         om.sym = sym
-        om.trd_date = '11-Nov-21'
+        om.trd_date = '12-Nov-21'  #ensure to download data for other wise false trade will be generated
+        #check if a position already exists
+        om.st_call=0
+        om.st_put = 0
+        for o1 in ops:
+            print(o1)
+            stk = o1['stk']
+            typ = o1['typ']
+
+            if o1['nsecode']==sym:
+                #print("Open Position",sym,typ,stk)
+                if typ=="CE":
+                    om.st_call =float(stk)
+                if typ=="PE":
+                    om.st_put =float(stk)
+                #exit(1)
         om.calcTrade()
         om.saveTrade()
         lstt = om.lstt
         dft = dft.append(lstt)
     # df.index = range(1, len(df)+1, 1)
-
+    #print(dft)
+    #dft = dft.reset_index()
+    #print(dft)
+    #dft['sno'] = range(1, len(dft) + 1)
+    #print(dft)
     dft.to_excel('om_order.xlsx')
 
 

@@ -241,3 +241,5 @@
 2021-09-14 11:59:17,183 - raxStockJobs5Min - INFO - Error Occured module 'upd_5_min' has no attribute 'getAlert'
 2021-09-14 11:59:36,493 - raxStockJobs5Min - INFO - 5 Minute Triggered - Starting getAlert()
 2021-09-14 11:59:36,493 - raxStockJobs5Min - INFO - Error Occured getTradePosQuote() missing 1 required positional argument: 'qs'
+2021-11-11 19:35:05,268 - raxStockJobs5Min - INFO - 5 Minute Triggered - Starting getAlert()
+2021-11-11 19:35:08,275 - raxStockJobs5Min - INFO - Error Occured module 'upd_5_min' has no attribute 'getAlert'

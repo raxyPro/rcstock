@@ -75,3 +75,6 @@ def getLogger(AppName,flName):
     logHandler.setFormatter(formatter)
     logger.addHandler(logHandler)
     return logger
+
+if __name__=="__main__":
+    sendPushBullet("hi test message")

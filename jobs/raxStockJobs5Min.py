@@ -1,4 +1,5 @@
 #this scheduler runs every 5 Minutes
+import DirConfig as DC
 from datetime import datetime
 from datetime import timedelta
 from pytz import timezone
@@ -16,6 +17,7 @@ import upd_5_min as UPD5
 
 from time import gmtime, strftime, thread_time_ns
 import time
+import alertservice as aserv
 
 class raxJobTime:
     #class variables defined in init method
@@ -59,6 +61,7 @@ class raxJobTime:
         #if ((d3!="Sat" and d3!="Sun") and (hh == 16 or hh==17 or hh==21)):
 
 if __name__ == "__main__":
+    #aserv.CheckOMAlert()
     #caltm = timezone("Asia/Dubai")
     #tm=tm.astimezone(caltm)
     #print("Time Zone Asia")
@@ -66,14 +69,16 @@ if __name__ == "__main__":
     jt = raxJobTime()
     try:
         print("Starting Rax Stock Jobs Manager",jt.tm)
-        if (jt.WeekDay and jt.isMinute(5) and  (jt.hh >= 17 and jt.hh <=20)):
+        if (jt.WeekDay and jt.isMinute(5) and  (jt.hh >= 9 and jt.hh <=16)):
             log.info("5 Minute Triggered - Starting getAlert()")
+            aserv.CheckOMAlert()
             #UPD5.get5MinteData()
-            UPD5.getTradePosQuote("kite")
-            UPD5.getAlert()
+            #UPD5.getTradePosQuote("kite")
+            #UPD5.getAlert()
             #upd_p.getQuote("PF")
             #UPD.updateportfolio()
             #ICD.ProcessTodayFile()
+
     except Exception as e:
         m=str(e)
         log.info(f"Error Occured {m}")
