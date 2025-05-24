@@ -1,0 +1,7 @@
+account 041676753013
+created account rampalxyz@gmail.com - this is root - stored in sheets
+created dynamodb table raxContact
+rcpro-dev-added raxy user to this group and provided dynamodb policy to this group
+created user raxy - password not sure
+access key available raxy_accessKeys.csv
+group
