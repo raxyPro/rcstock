@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Fantasy League</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+        #left-panel {
+            width: 25%;
+            padding: 10px;
+            background-color: #f4f4f4;
+            border-right: 1px solid #ccc;
+        }
+        #right-panel {
+            flex-grow: 1;
+            border: none;
+        }
+        select, ul {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        ul li {
+            cursor: pointer;
+            padding: 5px;
+            background-color: #eaeaea;
+            margin-bottom: 5px;
+            border: 1px solid #ccc;
+        }
+        ul li:hover {
+            background-color: #dcdcdc;
+        }
+    </style>
+    <script>
+        const matches = {
+            "Mumbai Indians": [
+                { name: "Match 1-vs CSK", url: "https://www.espncricinfo.com/series/ipl-2025-1449924/chennai-super-kings-vs-mumbai-indians-3rd-match-1473440/full-scorecard" },
+                { name: "Match 2", url: "match2.html" }
+            ],
+            "Chennai Super Kings": [
+                { name: "Match 3", url: "match3.html" },
+                { name: "Match 4", url: "match4.html" }
+            ],
+            "Royal Challengers Bangalore": [
+                { name: "Match 5", url: "match5.html" },
+                { name: "Match 6", url: "match6.html" }
+            ]
+        };
+
+        function populateMatches() {
+            const teamSelect = document.getElementById("team-select");
+            const matchList = document.getElementById("match-list");
+            const selectedTeam = teamSelect.value;
+
+            matchList.innerHTML = ""; // Clear previous matches
+
+            if (matches[selectedTeam]) {
+                matches[selectedTeam].forEach(match => {
+                    const li = document.createElement("li");
+                    li.textContent = match.name;
+                    li.onclick = () => loadMatch(match.url);
+                    matchList.appendChild(li);
+                });
+            }
+        }
+
+        function loadMatch(url) {
+            window.open(url, "_blank");
+        }
+    </script>
+</head>
+<body>
+    <div id="left-panel">
+        <h3>Select Team</h3>
+        <select id="team-select" onchange="populateMatches()">
+            <option value="">-- Select a Team --</option>
+            <option value="Mumbai Indians">Mumbai Indians</option>
+            <option value="Chennai Super Kings">Chennai Super Kings</option>
+            <option value="Royal Challengers Bangalore">Royal Challengers Bangalore</option>
+        </select>
+        <h3>Matches</h3>
+        <ul id="match-list"></ul>
+    </div>
+    <iframe id="right-panel"></iframe>
+</body>
+</html>

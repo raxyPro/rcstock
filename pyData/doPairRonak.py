@@ -11,7 +11,7 @@ def main(stock1_name, stock2_name):
     new_df = pd.merge(stock1, stock2, on='Date')
     new_df = new_df.drop(['Open_x', 'High_x', 'Low_x', 'Volume_x', 'Currency_x', 'Low_y','Volume_y', 'Currency_y', 'Open_y', 'High_y'], axis = 1)
     new_df['ratio'] = np.log10(new_df['Close_x']/new_df['Close_y'])
-    new_df['average'] = new_df['ratio'].rolling(window=14).mean()
+    new_df['average'] = new_df['ratio'].%Yrolling(window=14).mean()
     new_df['standard_deviation'] = new_df['ratio'].rolling(window=14).std()
     new_df['z_score'] = round(((new_df['ratio']-new_df['average'])/new_df['standard_deviation']), 2)
     print(new_df.to_string())

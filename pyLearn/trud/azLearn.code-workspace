@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../azLearn"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "trud"
+	}
+}

@@ -1,0 +1,58 @@
+len(df)
+df.columns
+df.head()
+
+
+#view select columns
+col=['sym','rsi','sma20','sma50','ema20','ema50']
+df[col].head
+
+#iterate data frame
+# iterate index and then get the column by index
+for ind in df.index:
+    print(df['sym'][ind])
+#row wise	
+for index, row in df.iterrows():
+    print(row.sym)
+#get a particular row , the below code row no 1 the idea is the pass teh index to location and df.index
+#is the way to get index
+rw=df.loc[df.index[1]]
+
+#modify a column by using at function 
+for i in reversed(range(len(df))) :
+    df.at[df.index[i],'cdl_1d']='Shadow' + str(i)
+
+
+# Python code demonstrate how to create  
+# Pandas DataFrame by lists of dicts. 
+import pandas as pd 
+    
+# Initialise data to lists. 
+data = [{'Geeks': 'dataframe', 'For': 'using', 'geeks': 'list'},
+        {'Geeks':10, 'For': 20, 'geeks': 30}] 
+    
+# Creates DataFrame. 
+df = pd.DataFrame(data) 
+    
+# Print the data 
+df 
+
+#rearrange the column name
+column_names = ["sym", "dt", "open","high","low","close"]
+df = df.reindex(columns=column_names)
+
+#filter dataframe 
+https://www.listendata.com/2019/07/how-to-filter-pandas-dataframe.html
+df = df[(df.dt>='2021-01-01')]
+
+newdf = df.query('origin == "JFK" & carrier == "B6"')
+
+
+#data frame sorting
+
+https://datatofish.com/sort-pandas-dataframe/
+
+
+#reading excel
+
+excel_data_df = pandas.read_excel('records.xlsx', sheet_name='Employees')

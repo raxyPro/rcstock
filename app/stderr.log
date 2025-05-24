@@ -1,0 +1,209 @@
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 5, in <module>
+    from kiteconnect import KiteTicker
+ModuleNotFoundError: No module named 'kiteconnect'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 5, in <module>
+    from kiteconnect import KiteTicker
+ModuleNotFoundError: No module named 'kiteconnect'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 5, in <module>
+    from kiteconnect import KiteTicker
+ModuleNotFoundError: No module named 'kiteconnect'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+Traceback (most recent call last):
+  File "/home/rcprhkdi/app/passenger_wsgi.py", line 1, in <module>
+    from gate import app as application
+  File "/home/rcprhkdi/app/gate.py", line 3, in <module>
+    import kiteApi as ka
+  File "/home/rcprhkdi/app/kiteApi.py", line 10, in <module>
+    class KiteApi():
+  File "/home/rcprhkdi/app/kiteApi.py", line 11, in KiteApi
+    token_file=conf.daily_token_file
+AttributeError: module 'config_rc' has no attribute 'daily_token_file'
+ERROR:gate:Exception on /tm [GET]
+Traceback (most recent call last):
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 2070, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1515, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1513, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1499, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**req.view_args)
+  File "/home/rcprhkdi/rcpro.in/app/gate.py", line 173, in show_tm
+    return render_template("TaskMaster.html",resp=resp)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 148, in render_template
+    ctx.app.jinja_env.get_or_select_template(template_name_or_list),
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 1068, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 997, in get_template
+    return self._load_template(name, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 958, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/loaders.py", line 125, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 59, in get_source
+    return self._get_source_fast(environment, template)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 95, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: TaskMaster.html
+ERROR:gate:Exception on /tm [GET]
+Traceback (most recent call last):
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 2070, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1515, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1513, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1499, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**req.view_args)
+  File "/home/rcprhkdi/rcpro.in/app/gate.py", line 173, in show_tm
+    return render_template("TaskMaster.html",resp=resp)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 148, in render_template
+    ctx.app.jinja_env.get_or_select_template(template_name_or_list),
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 1068, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 997, in get_template
+    return self._load_template(name, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 958, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/loaders.py", line 125, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 59, in get_source
+    return self._get_source_fast(environment, template)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 95, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: TaskMaster.html
+ERROR:gate:Exception on /tm [GET]
+Traceback (most recent call last):
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 2070, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1515, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1513, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1499, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**req.view_args)
+  File "/home/rcprhkdi/rcpro.in/app/gate.py", line 173, in show_tm
+    return render_template("TaskMaster.html",resp=resp)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 148, in render_template
+    ctx.app.jinja_env.get_or_select_template(template_name_or_list),
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 1068, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 997, in get_template
+    return self._load_template(name, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 958, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/loaders.py", line 125, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 59, in get_source
+    return self._get_source_fast(environment, template)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 95, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: TaskMaster.html
+ERROR:gate:Exception on /tm [GET]
+Traceback (most recent call last):
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 2070, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1515, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1513, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1499, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**req.view_args)
+  File "/home/rcprhkdi/rcpro.in/app/gate.py", line 173, in show_tm
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 148, in render_template
+    ctx.app.jinja_env.get_or_select_template(template_name_or_list),
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 1068, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 997, in get_template
+    return self._load_template(name, globals)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/environment.py", line 958, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/jinja2/loaders.py", line 125, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 59, in get_source
+    return self._get_source_fast(environment, template)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/templating.py", line 95, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: TaskMaster.html
+ERROR:gate:Exception on /gm [GET]
+Traceback (most recent call last):
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 2070, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1515, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1513, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/rcprhkdi/virtualenv/rcpro.in/app/3.6/lib/python3.6/site-packages/flask/app.py", line 1499, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**req.view_args)
+  File "/home/rcprhkdi/rcpro.in/app/gate.py", line 162, in show_gm
+    oPage = rLib.getTradeBook()
+  File "/home/rcprhkdi/rcpro.in/app/raxLibs.py", line 9, in getGoalMaster
+    return gm.GoalMaster()
+AttributeError: module 'GoalsMaster' has no attribute 'GoalMaster'
+enter the module GET
+2
+[{'id': 2, 'nseCode': 'MARICO', 'stName': 'Marico Limited', 'icCode': 'MARLIM', 'fostock': 'N', 'nse50': None, 'lot': 0}]

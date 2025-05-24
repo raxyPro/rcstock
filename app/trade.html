@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="trade.js"></script>
+    <link rel="stylesheet" href="option.css">
+
+    <title>Rax Trading</title>
+
+    <head>
+        <script>
+            function makeTableSortable(tableId) {
+                const table = document.getElementById(tableId);
+                //alert(table.innerHTML)
+                const headers = table.querySelectorAll('th');
+                headers.forEach((header, index) => {
+                    header.addEventListener('click', () => {
+                        sortTableByColumn(table, index);
+                    });
+                });
+            }
+
+            function sortTableByColumn(table, columnIndex) {
+                const rows = Array.from(table.querySelectorAll('tr:nth-child(n+2)'));
+                const isAscending = table.getAttribute('data-sort-asc') === 'true';
+                rows.sort((rowA, rowB) => {
+                    const cellA = rowA.children[columnIndex].innerText;
+                    const cellB = rowB.children[columnIndex].innerText;
+                    return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+                });
+                table.setAttribute('data-sort-asc', !isAscending);
+                rows.forEach(row => table.appendChild(row));
+            }
+        </script>
+        </script>
+        <script>
+            onload = function () {
+                //loadTrades();
+            }
+            function loadTrades() {
+                document.getElementById("p_trade_title").innerHTML = "Load Trade Quotes starts at- " + new Date().toLocaleString();
+                document.getElementById("p_trade_data").innerHTML = "Please wait...";
+                dt = document.getElementById("txtdt").value;
+                url = "http://localhost:5000/trade?rep=getTrades&dt=" + dt
+                //alert(url);
+                getText(url, loadTradeData);
+            }
+            function updateQuotes() {
+                document.getElementById("p_trade_title").innerHTML = "Updating Quotes starts at- " + new Date().toLocaleString();
+                document.getElementById("p_trade_data").innerHTML = "Please wait...";
+                dt = document.getElementById("txtdt").value;
+                url = "http://localhost:5000/trade?rep=updateQuotes&dt=" + dt
+                //alert(url);
+                getText(url, loadTradeData);
+            }
+            function updateBidOffer() {
+                document.getElementById("p_trade_title").innerHTML = "Updating Bid Offer starts at- " + new Date().toLocaleString();
+                document.getElementById("p_trade_data").innerHTML = "Please wait...";
+                dt = document.getElementById("txtdt").value;
+                url = "http://localhost:5000/trade?rep=updateBidOffer&dt=" + dt
+                //alert(url);
+                getText(url, loadTradeData);
+            }
+            function loadTradeData(x) {
+                dt = document.getElementById("txtdt").value;
+                document.getElementById("p_trade_title").innerHTML = "Success Trade Data - " + dt + " " + new Date().toLocaleString();
+                document.getElementById("p_trade_data").innerHTML = x;
+            }
+
+            function getOpenPos() {
+                //alert("hi");
+                url = "http://localhost:5000/trade?rep=getOpenPos"
+                getText(url, loadOpenPos);
+            }
+            function loadOpenPos(x) {
+                //alert(x);
+                document.getElementById("p_repname").innerHTML = "Open Position - " + new Date().toLocaleString();
+                document.getElementById("p_repdata").innerHTML = x;
+                //makeTableSortable("tblopsum");
+                makeTableSortable("tblopdet");
+
+            }
+            function squareOff(x) {
+                var table = document.getElementById("tblop");
+                var headers = [];
+                for (var j = 0, col; col = table.rows[0].cells[j]; j++) {
+                    headers[j] = col.innerText;
+                }
+                for (var i = 1, row; row = table.rows[i]; i++) {
+                    if (row.cells[0].innerText == x) {
+                        var json = {};
+                        for (var j = 0, col; col = row.cells[j]; j++) {
+                            json[headers[j]] = col.innerText;
+                        }
+                        console.log(json);
+                        break;
+                    }
+                }
+                json["SQ Price"] = document.getElementById(`txt${x}`).value;
+                url = "http://localhost:5000/trade?rep=doSqureOff&trdinfo=" + JSON.stringify(json);
+                getJson(url, loadTradeConf);
+            }
+            function loadTradeConf(data) {
+                alert(JSON.stringify(data, null, 2));
+            }
+
+        </script>
+    </head>
+
+</head>
+
+<body>
+    <header>
+        <h1>Welcome to rax Stock Page</h1>
+    </header>
+    <main>
+        <div class="container">
+
+            <input style="padding: 5px;" txt="text" id="txtdt" value="2024-10-17">
+            <button style="padding: 5px;" onclick="loadTrades()">Get Trades</button>
+            <button style="padding: 5px;" onclick="updateQuotes()">Update Quotes</button>
+            <button style="padding: 5px;" onclick="updateBidOffer()">Update Bid/Offer</button>
+            <div style="padding: 1em; background-color: #e0e0e07b; ">
+                <p id="p_trade_title"></p>
+                <p id="p_trade_data"></p>
+            </div>
+            <button style="padding: 5px;" onclick="getOpenPos()">Get Open Position</button>
+            <div style="padding: 1em; background-color: #e0e0e07b; ">
+                <p id="p_repname"></p>
+                <p id="p_repdata"></p>
+            </div>
+
+
+
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2024 rcPro and Consulting Services</p>
+    </footer>
+</body>
+
+</html>

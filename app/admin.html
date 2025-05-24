@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="pragma" content="no-cache">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rax Trading System Admin Module</title>
+    <script type="text/javascript" src="common.js"></script>
+
+    <link rel="stylesheet" href="admin.css">
+    <script type="text/javascript" src="admin.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Rax Trading System Admin Module</h1>
+
+        <table>
+            <tr>
+                <button id="toggleDivButton" onclick="toggleDivVisibility()">Show Input/Output</button>
+                <td>Last API Time</td>
+
+                <span id="span_api"></span>
+                <span id="span_time"></span>
+                <span id="span_sbk"></span>
+                <span id="span_test"></span>
+                <span id="span_op"></span>
+                <span id="span_oc"></span>
+            </tr>
+            <tr>
+                <td>
+                    <button onclick="callBreezeAPI('test')">Call Test Service </button>
+                    <button onclick="openBreezeLink()">Breeze Login - Ram</button>
+
+
+                    <input type="text" id="txt_ac" name="txt_ac" value="icRax" size="1">
+                    <input type="text" id="txt_key" name="txt_key" value="50954671" size="5">
+                    <button id="btnsbk" onclick="callBreezeAPI('sbk')">Set Breeze Key</button>
+                </td>
+
+            </tr>
+
+            <tr>
+                <td><button onclick="callBreezeAPI('op')">Get Open Position</button>
+
+                </td>
+            </tr>
+            <tr>
+
+                <td>
+                    <select id="sel_sym" name="sel_sym" onchange="fillExpDates()">
+                        <option value="NIFTY" selected>Nifty 50</option>
+                        <option value="CNXBAN">Bank Nifty</option>
+                        <option value="NIFFIN">Fin Nifty</option>
+                    </select>
+
+                    <select id="sel_int" name="sel_int" onchange="fillExpDates()">
+                        <option value="1day" selected>1 Day</option>
+                        <option value="1week">1 Week</option>
+                        <option value="1month">1 Month</option>
+                        <option value="1hour">1 Hour</option>
+                        <option value="1min">1 Minute</option>
+                        <option value="5min">5 Minutes</option>
+                        <option value="15min">15 Minutes</option>
+                        <option value="30min">30 Minutes</option>
+                    </select>
+
+                    <button onclick="callBreezeAPI('go')">GO</button>
+
+                    <select id="sel_exp_dt" name="sel_exp_dt"> </select>
+                    <script>fillExpDates()</script>
+                    <select id="sel_cp">
+                        <option value="CE">CE</option>
+                        <option value="PE">PE</option>
+                    </select>
+                    <button onclick="callBreezeAPI('oc')">Get Option Chain</button>
+                    <button onclick="callBreezeAPI('oc_all')">Get OC All</button>
+
+                </td>
+            </tr>
+
+
+
+        </table>
+
+        <br>
+        <div id="res_dttm"></div>
+        <div id="response"></div>
+        <br>
+
+        
+        <div id="detailsDiv" style="display: none;">
+            <div><textarea id="txtin" style="height: 100px;" readonly></textarea></div>
+            <div><textarea id="txtout" style="height: 200px;" readonly></textarea></div>
+        </div>
+
+        <script>
+            function toggleDivVisibility() {
+            const detailsDiv = document.getElementById('detailsDiv');
+            const button = document.getElementById('toggleDivButton');
+            if (detailsDiv.style.display === 'none') {
+                detailsDiv.style.display = 'block';
+                button.textContent = 'Hide Details';
+            } else {
+                detailsDiv.style.display = 'none';
+                button.textContent = 'Show Details';
+            }
+            }
+        </script>
+
+
+    </div>
+
+
+</body>
+
+</html>

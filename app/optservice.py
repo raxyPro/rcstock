@@ -37,8 +37,12 @@ class clsOMTrade:
     lstt=[]
     def __init__(self):
         self.con = pConf.getMSCon()
-        self.lst_dt=['2021-11-11','2021-11-10','2021-11-09']
-        self.lst_dt_1 = ['11-Nov-2021','10-Nov-2021','09-Nov-2021']
+        #self.lst_dt=['2021-11-11','2021-11-10','2021-11-09']
+        #self.lst_dt_1 = ['11-Nov-2021','10-Nov-2021','09-Nov-2021']
+
+        #self.lst_dt=['2021-11-10','2021-11-09','2021-11-08']
+        #self.lst_dt_1 = ['10-Nov-2021','09-Nov-2021','08-Nov-2021']
+
         #three days before the expiry will change to next Month#######
         self.exp_dt='25-Nov-2021'
         self.eym = '21NOV'
@@ -191,8 +195,8 @@ class clsOMTrade:
         tget_put = ent_put + (st_put * .02)
 
 
-        print("Call Entry, Target, SL",ent_call,sl_call,tget_call)
-        print("Put Entry, Target, SL", ent_put, sl_put, tget_put)
+        print("Call Entry, SL , Target",ent_call,sl_call,tget_call)
+        print("Put Entry, SL, Target", ent_put, sl_put, tget_put)
 
         lstt=[]
         dtrd={}
@@ -228,6 +232,37 @@ class clsOMTrade:
         #append record to database
 
 def calOM():
+    con=pConf.getMSCon()
+    trade_date='22-Nov-21'
+    lst_dt=['2021-11-18','2021-11-17','2021-11-16']
+    lst_dt_1 = ['18-Nov-2021','17-Nov-2021','16-Nov-2021']
+    # Checking data integrity
+
+    check_for_data=True
+    if check_for_data:
+        for l in lst_dt:
+            sql = f"select * from tblyahoo where dt='{l}'"
+            res,data = pConf.getDataCon(sql,con)
+            if data:
+                print("Success - Cash Data for ", l)
+            else:
+                print("Fail - Cash Data for ", l)
+                exit(1)
+
+        for l in lst_dt_1:
+            sql = f"select * from tblnsefo where timestamp='{l}'"
+            res,data = pConf.getDataCon(sql,con)
+            if data:
+                print("Success - FO Data for ", l)
+            else:
+                print("Fail - Cash Data for ", l)
+                exit(1)
+
+    #exit(1)
+
+
+    #CheckForData()
+
     cols = ['dt', 'sym', 'cont', 'action', 'entry', 'lot', 'cap', 'target', 'sl', 'OpenPos','remark']
     dft = pd.DataFrame(columns=cols)
     # print(dft)
@@ -253,14 +288,16 @@ def calOM():
     #print(syms)
     # exit(1)
 
-    syms = ['ASHOKLEY', 'AUROPHARMA']
+    #syms = ['DLF','ADANIENT']
     res,ops = pConf.getData("select nsecode,zd_cont,stk,typ from tbltradepos where status='Open' and recby='OM'")
 
     for sym in syms:
         print(sym)
         om = clsOMTrade()
         om.sym = sym
-        om.trd_date = '12-Nov-21'  #ensure to download data for other wise false trade will be generated
+        om.trd_date = trade_date  #ensure to download data for other wise false trade will be generated
+        om.lst_dt = lst_dt
+        om.lst_dt_1 = lst_dt_1
         #check if a position already exists
         om.st_call=0
         om.st_put = 0
@@ -282,14 +319,19 @@ def calOM():
         dft = dft.append(lstt)
     # df.index = range(1, len(df)+1, 1)
     #print(dft)
-    #dft = dft.reset_index()
+
     #print(dft)
+    dft.index.name = "sno"
+    dft.reset_index(inplace=True)
+    dft.drop(columns=['sno'], inplace=True)
+    dft.index.name = "sno"
+
+    #print(dft.columns)
     #dft['sno'] = range(1, len(dft) + 1)
+    #print(dft.index.name)
+
     #print(dft)
     dft.to_excel('om_order.xlsx')
-
-
-
 
 if __name__=="__main__":
     calOM()

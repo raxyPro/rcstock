@@ -1,0 +1,22 @@
+# below code gets the eod data, if you run this code during the day it will still give you data as on that time
+# make sure you run this code at eod 
+
+import DirConfig as DC #this is custom library to add path 
+from datetime import datetime
+from datetime import timedelta
+import kiteservice as ks
+
+kite=ks.setKite()
+d_sym='NSE:RELIANCE'
+days = timedelta(2)
+fdt=datetime.today()-days
+tdt=datetime.today()
+fdt1=fdt.strftime("%Y-%m-%d")
+tdt1=tdt.strftime("%Y-%m-%d")
+
+intv="day"
+cont = 0
+oi = 0
+dl = ks.getHistData(kite, d_sym, fdt1, tdt1, intv, cont, oi)
+dl
+

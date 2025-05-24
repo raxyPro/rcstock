@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="cache-control" content="no-cache">
+    <meta http-equiv="expires" content="0">
+    <meta http-equiv="pragma" content="no-cache">
+    <title>Rax Trading System Admin Module</title>
+    <link rel="stylesheet" href="admin.css">
+    <script type="text/javascript" src="common.js"></script>
+    <script type="text/javascript" src="pf.js"></script>
+</head>
+
+<body onload="init()">
+
+    <div class="container">
+        <h1>Rax Trading System Portfolio Module</h1>
+        <table>
+            <tr>
+                <td>
+                    <button id="toggleDivButton" onclick="toggleDivVisibility()">Show Input/Output</button>
+
+                    Last API Time
+
+
+                    <span id="span_test"></span>
+                    <span id="span_time"></span>
+                    <span id="span_list"></span>
+                    <span id="span_cmd"></span>
+                    <button onclick="callpfApi('test')">Call Test Service</button>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    
+                    <input type="text" id="txt_command" name="txt_command" value="" size="100">
+                    <button id="btncmd" onclick="callpfApi('cmd')">Execute</button>
+                    <button id="btnlist" onclick="callpfApi('ltrd')">List PF</button>
+                </td>
+            </tr>
+        </table>
+        <br>
+        <div id="res_dttm"></div>
+        <div id="response"></div>
+        <br>
+        <div id="detailsDiv" style="display: none;">
+            <div>
+                <textarea id="txtin" style="height: 100px;" readonly></textarea>
+            </div>
+            <div>
+                <textarea id="txtout" style="height: 200px;" readonly></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDivVisibility() {
+            const detailsDiv = document.getElementById('detailsDiv');
+            const button = document.getElementById('toggleDivButton');
+            if (detailsDiv.style.display === 'none') {
+                detailsDiv.style.display = 'block';
+                button.textContent = 'Hide Details';
+            } else {
+                detailsDiv.style.display = 'none';
+                button.textContent = 'Show Details';
+            }
+        }
+    </script>
+</body>
+
+</html>

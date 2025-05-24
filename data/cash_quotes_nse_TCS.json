@@ -1,0 +1,52 @@
+{
+  "Success": [
+    {
+      "exchange_code": "NSE",
+      "product_type": "",
+      "stock_code": "TCS",
+      "expiry_date": null,
+      "right": null,
+      "strike_price": 0.0,
+      "ltp": 3246.6,
+      "ltt": "09-Apr-2025 15:58:34",
+      "best_bid_price": 0.0,
+      "best_bid_quantity": "0",
+      "best_offer_price": 0.0,
+      "best_offer_quantity": "0",
+      "open": 3260.55,
+      "high": 3270.0,
+      "low": 3212.05,
+      "previous_close": 3292.95,
+      "ltp_percent_change": 1.40755249851956,
+      "upper_circuit": 3571.25,
+      "lower_circuit": 2921.95,
+      "total_quantity_traded": "2990265",
+      "spot_price": null
+    },
+    {
+      "exchange_code": "BSE",
+      "product_type": "",
+      "stock_code": "TCS",
+      "expiry_date": null,
+      "right": null,
+      "strike_price": 0.0,
+      "ltp": 3246.1,
+      "ltt": "11-Apr-2025 08:45:23",
+      "best_bid_price": 0.0,
+      "best_bid_quantity": "0",
+      "best_offer_price": 0.0,
+      "best_offer_quantity": "0",
+      "open": 3276.0,
+      "high": 3276.0,
+      "low": 3215.9,
+      "previous_close": 3293.55,
+      "ltp_percent_change": 1.44069469113874,
+      "upper_circuit": 3570.7,
+      "lower_circuit": 2921.5,
+      "total_quantity_traded": "131136",
+      "spot_price": null
+    }
+  ],
+  "Status": 200,
+  "Error": null
+}

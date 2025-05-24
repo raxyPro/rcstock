@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nifty Quotes</title>
+    <style>
+        .placeholder {
+            color: lightgray;
+        }
+        .fetching {
+            font-style: italic;
+            color: orange;
+        }
+        .quote-container {
+            margin-bottom: 15px; /* Add some spacing between quote sections */
+        }
+        .quotes-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Center align the quotes */
+        }
+    </style>
+    <script>
+        let fetching = false;
+
+        function updateClock() {
+            const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+            const currentTime = nowIST.toLocaleTimeString();
+            document.getElementById('clock').innerText = currentTime;
+        }
+
+        function fetchAndDisplayQuote() {
+            if (fetching) {
+                return; // Don't make multiple requests if one is pending
+            }
+
+            fetching = true;
+            document.getElementById('fetching-message').innerText = 'Fetching quotes... Please wait.';
+
+            fetch('/getquote')
+                .then(response => response.json())
+                .then(data => {
+                    fetching = false;
+                    document.getElementById('fetching-message').innerText = 'Quotes fetched successfully.';
+
+                    updateQuoteDisplay('nifty-quote', 'Nifty Spot', data.nifty);
+                    updateQuoteDisplay('call-quote', 'Nifty 22400 Call', data.call);
+                    updateQuoteDisplay('put-quote', 'Nifty 22400 Put', data.put);
+                })
+                .catch(error => {
+                    fetching = false;
+                    document.getElementById('fetching-message').innerText = 'Error fetching quotes. Please try again.';
+                    console.error('Error fetching quote:', error);
+                    updateQuoteDisplay('nifty-quote', 'Nifty Spot', null);
+                    updateQuoteDisplay('call-quote', 'Nifty 22400 Call', null);
+                    updateQuoteDisplay('put-quote', 'Nifty 22400 Put', null);
+                });
+        }
+
+        function updateQuoteDisplay(elementId, title, quoteData) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = ''; // Clear previous content
+
+            const titleElement = document.createElement('h2');
+            titleElement.innerText = title;
+            element.appendChild(titleElement);
+
+            if (quoteData) {
+                const ltpElement = document.createElement('p');
+                ltpElement.innerText = `Last Traded Price (LTP): ${quoteData.ltp}`;
+                element.appendChild(ltpElement);
+
+                const lttElement = document.createElement('p');
+                lttElement.innerText = `Last Traded Time (LTT): ${quoteData.ltt}`;
+                element.appendChild(lttElement);
+            } else {
+                const placeholderElement = document.createElement('p');
+                placeholderElement.className = 'placeholder';
+                placeholderElement.innerText = `${title} Quote`;
+                element.appendChild(placeholderElement);
+            }
+        }
+
+        // Update clock every second
+        setInterval(updateClock, 1000);
+
+        // Fetch and display quote every 5 seconds
+        setInterval(fetchAndDisplayQuote, 5000);
+
+        // Initial setup when the page loads
+        updateClock();
+        updateQuoteDisplay('nifty-quote', 'Nifty Spot', null);
+        updateQuoteDisplay('call-quote', 'Nifty 22400 Call', null);
+        updateQuoteDisplay('put-quote', 'Nifty 22400 Put', null);
+    </script>
+</head>
+<body>
+    <h1>Nifty Quotes</h1>
+
+    <div id="clock"></div>
+    <p id="fetching-message" class="fetching"></p>
+
+    <div class="quotes-wrapper">
+        <div id="nifty-quote" class="quote-container"></div>
+        <div id="call-quote" class="quote-container"></div>
+        <div id="put-quote" class="quote-container"></div>
+    </div>
+</body>
+</html>

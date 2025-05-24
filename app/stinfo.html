@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Information</title>
+    <script src="stinfo.js"></script>
+    <style>
+        .my-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .my-table th {
+            background-color: #f2f2f2;
+        }
+
+        .my-table th,
+        .my-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .my-table tr:hover {
+            background-color: #f2f2f2;
+        }
+    </style>
+    <script>
+        onload = function () {
+            var fromonline = true;
+            if (fromonline) {
+                startTime = performance.now();
+                showStockDetails();
+                endTime = performance.now();
+                console.log(`Execution time for showStockDetails: ${endTime - startTime} milliseconds`);
+            }
+            else {
+                startTime = performance.now();
+                showStockDetailsCache();
+                endTime = performance.now();
+                console.log(`Execution time for showStockDetailsCache: ${endTime - startTime} milliseconds`);
+            }
+
+
+
+
+        }
+        function showStockDetailsCache() {
+            const cachedData = localStorage.getItem('data');
+            if (cachedData) {
+                div1 = document.getElementById("div1");
+                div1.innerHTML = cachedData;
+            } else {
+                //showStockDetails();
+                alert("No data in cache");
+            }
+        }
+        function showStockDetails() {
+            div_e = document.getElementById("spn_e");
+            
+
+            div_e.innerHTML = "Fetching...";
+            div_i = "";
+            fetch("http://localhost:5000/stockMaster?grp=all")
+                .then(response => response.text())
+                .then(data => {
+                    //alert(data);
+                    //localStorage.setItem('data', data);
+                    div_e.innerHTML = "Fetched";
+                    div1 = document.getElementById("div1");
+                    div1.innerHTML = data;
+                    //alert("i am here");
+                    setSearch(); // Add search functionality
+                })
+                .catch(error => {
+
+                    //alert("Error: " + error);
+                    div_e = document.getElementById("spn_i");
+                    div_e.innerHTML = `<span style="color: red;">Error: ${error}</span>`;
+                    console.log(error);
+                });
+
+        }
+        // Sample static list of stocks
+
+    </script>
+</head>
+
+<body>
+    <div style="display: flex; flex-direction: column; height: 100vh;">
+        <div style="background-color: #f2f2f2; padding: 10px; text-align: center;">
+            <!-- Top header content -->
+            <h1>Stock Information</h1>
+        </div>
+        <div style="display: flex; flex: 1;">
+            <div style="flex: 20%; border-right: 1px solid #ddd; padding: 10px;">
+                <!-- Left menu content -->
+                <input type="text" id="searchInput" placeholder="Search by stock name">
+                <span id="spn_e"></span>
+                
+            </div>
+            <div style="flex: 80%; padding: 10px;">
+                <!-- Right detail content -->
+                <div id="div1">
+                    <!--stock data-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

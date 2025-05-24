@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>rax Stock-Indian NasDaq 100</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="text/javascript" src="stock.js"></script>
+  <script>
+    onload = function() {
+        //doStockMaster();
+        getOptionChain();
+    }
+  </script>
+
+</head>
+
+<body>
+  <div>
+    <h1>rax Stock Master</h1>
+  </div>
+  <div>
+    <div style="display: flex; gap: 10px;">
+      <select id="selgrp" style="flex: 1;">
+        <option value="all">All Stock</option>
+        <option value="n50">Nifty 50</option>
+        <option value="nfo">F&O Stocks</option>
+      </select>
+      <button id="btn" onclick="doStockMaster()" style="flex: 1;">Get List</button>
+      <select id="selocstk" style="flex: 1;">
+        <option value="Nifty">Nifty</option>
+        <option value="Reliance">Nifty 50</option>
+        <option value="TCS">F&O Stocks</option>
+      </select>
+      <button id="btn1" onclick="getOptionChain()" style="flex: 1;">Get Option Chain</button>
+    </div>
+
+  </div>
+  <div>
+    <span id="stkHead"></span>
+    <span id="stkData"></span>
+    <!-- placeholder for stkData-->
+  </div>
+  <div>
+    <span id="ocHead"></span>
+    <span id="ocData"></span>
+    <!-- placeholder for stkData-->
+  </div>
+
+</body>
+
+</html>

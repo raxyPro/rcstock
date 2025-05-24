@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="option.js"></script>
+
+    <title>JOB Search Portal</title>
+
+    <head>
+        <script>
+            function myFunction() {
+                {
+                    fetch('http://localhost:5000/test' )
+                        .then(response => response.text())
+                        .then(data => {
+                            let div_id = document.getElementById('myInput');
+                            div_id.value=data;
+                        });
+                }
+            }
+        </script>
+
+    </head>
+
+<body>
+    <header>
+        <h1>Welcome to JOB Search Page</h1>
+    </header>
+    <main>
+        <div class="container">
+            <p1>This is main section</p1>
+            <input type="text" id="myInput" onkeyup="myFunction()" placeholder="Search for jobs.."
+                title="Type in a name">
+            <button type="button" onclick="myFunction()">Search</button>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2024 Your Company</p>
+    </footer>
+</body>
+
+</html>

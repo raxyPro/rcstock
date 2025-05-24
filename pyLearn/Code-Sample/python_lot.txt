@@ -1,0 +1,20 @@
+def getLogger(AppName,flName):
+    import logging
+    import logging.handlers as handlers
+    import time
+    logger = logging.getLogger(AppName)
+    logger.setLevel(logging.INFO)
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    logHandler = handlers.RotatingFileHandler(flName, maxBytes=10000000 , backupCount=1)
+    logHandler.setLevel(logging.INFO)
+    logHandler.setFormatter(formatter)
+    logger.addHandler(logHandler)
+    return logger
+	
+def main():
+    logger = getLogger("Test12","app1.log")
+    for i in range(1,1000):
+        #time.sleep(1)
+        logger.info(f"A Sample Log Statement {i}" )
+
+main()

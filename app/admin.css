@@ -1,0 +1,44 @@
+        /* Limit max width and center content */
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        #loadingIndicator {
+            display: none;
+            font-size: 16px;
+            color: blue;
+        }
+
+        .my-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+
+        .my-table th,
+        .my-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .my-table th {
+            background-color: #f2f2f2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td,
+        th {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        textarea {
+            width: 100%;
+        }

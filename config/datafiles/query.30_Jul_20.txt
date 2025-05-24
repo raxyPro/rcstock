@@ -1,0 +1,8 @@
+insert into tblstockmaster (nsecode,STname,iccode)
+values 
+('APOLLOHOSP','Apollo Hospital Idea,'APOHOS'),
+('BHEL','Bhel Ltd','BHEL'),
+('HDFC','Housing Dev Fin','HDFC'),
+
+
+

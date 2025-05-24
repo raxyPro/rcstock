@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NIFTY Candlestick Chart with MA50 & RSI</title>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    #chart {
+      width: 100%;
+      max-width: 1000px;
+      height: 800px;
+      margin: 40px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>NIFTY Candlestick Chart with 50 MA and RSI</h2>
+  <div id="chart">Loading chart...</div>
+
+  <script>
+    function calculateSMA(data, period) {
+      const sma = [];
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) {
+          sma.push(null);
+          continue;
+        }
+        const slice = data.slice(i - period + 1, i + 1);
+        const sum = slice.reduce((acc, val) => acc + val, 0);
+        sma.push(sum / period);
+      }
+      return sma;
+    }
+
+    function calculateRSI(closes, period = 14) {
+      let gains = [];
+      let losses = [];
+      let rsi = Array(period).fill(null);
+
+      for (let i = 1; i < closes.length; i++) {
+        const delta = closes[i] - closes[i - 1];
+        gains.push(delta > 0 ? delta : 0);
+        losses.push(delta < 0 ? -delta : 0);
+      }
+
+      for (let i = period; i < closes.length; i++) {
+        const avgGain = gains.slice(i - period, i).reduce((a, b) => a + b, 0) / period;
+        const avgLoss = losses.slice(i - period, i).reduce((a, b) => a + b, 0) / period;
+
+        const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+        rsi.push(100 - (100 / (1 + rs)));
+      }
+
+      return rsi;
+    }
+
+    fetch('data.json')
+      .then(response => response.json())
+      .then(jsonData => {
+        const rawData = jsonData.Success;
+
+        const dates = rawData.map(d => d.datetime);
+        const opens = rawData.map(d => parseFloat(d.open));
+        const highs = rawData.map(d => parseFloat(d.high));
+        const lows = rawData.map(d => parseFloat(d.low));
+        const closes = rawData.map(d => parseFloat(d.close));
+
+        const sma50 = calculateSMA(closes, 50);
+        const rsi = calculateRSI(closes);
+
+        const candlestickTrace = {
+          x: dates,
+          open: opens,
+          high: highs,
+          low: lows,
+          close: closes,
+          type: 'candlestick',
+          xaxis: 'x',
+          yaxis: 'y',
+          name: 'Candles',
+          increasing: { line: { color: 'green' } },
+          decreasing: { line: { color: 'red' } }
+        };
+
+        const maTrace = {
+          x: dates,
+          y: sma50,
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: 'blue' },
+          name: 'MA 50',
+          xaxis: 'x',
+          yaxis: 'y'
+        };
+
+        const rsiTrace = {
+          x: dates,
+          y: rsi,
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: 'orange' },
+          name: 'RSI',
+          xaxis: 'x2',
+          yaxis: 'y2'
+        };
+
+        const rsi30 = {
+          x: dates,
+          y: Array(dates.length).fill(30),
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: 'gray', dash: 'dot' },
+          name: 'RSI 30',
+          xaxis: 'x2',
+          yaxis: 'y2',
+          showlegend: false
+        };
+
+        const rsi70 = {
+          x: dates,
+          y: Array(dates.length).fill(70),
+          type: 'scatter',
+          mode: 'lines',
+          line: { color: 'gray', dash: 'dot' },
+          name: 'RSI 70',
+          xaxis: 'x2',
+          yaxis: 'y2',
+          showlegend: false
+        };
+
+        const layout = {
+          title: 'NIFTY Candlestick with 50 MA and RSI',
+          grid: { rows: 2, columns: 1, pattern: 'independent', roworder: 'top to bottom' },
+          height: 800,
+          showlegend: true,
+          xaxis: { type: 'category', showticklabels: true },
+          yaxis: { title: 'Price' },
+          xaxis2: { type: 'category', showticklabels: true },
+          yaxis2: {
+            title: 'RSI',
+            domain: [0, 0.25],
+            range: [0, 100],
+            zeroline: false
+          }
+        };
+
+        Plotly.newPlot('chart', [candlestickTrace, maTrace, rsiTrace, rsi30, rsi70], layout);
+      })
+      .catch(error => {
+        console.error('Error loading JSON:', error);
+        document.getElementById('chart').innerText = 'Failed to load chart data.';
+      });
+  </script>
+
+</body>
+</html>

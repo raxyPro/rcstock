@@ -1,0 +1,45 @@
+<html>
+
+<head>
+  <title>rax Stock System Version 2024</title>
+  <script type="text/javascript" src="start.js"></script>
+</head>
+
+<body>
+  <div style="border: 1px solid #8f7a7a; background-color: hsl(0, 0%, 94%); padding: 10px; margin-top: 10px;">
+  <div>
+    <h1>rax Stock System Version 2024</h1>
+    <p>Click the button to get the data from the Flask API</p>
+  </div>
+  <div>
+    <button onclick="getData()">Get Data</button>
+    <span id="div_data_1"></span> <!-- This is where the result will be displayed -->
+  </div>
+
+
+  <div style="border: 1px solid #000; background-color: #f0f0f0; padding: 10px; margin-top: 10px;">
+    Rampal Trading
+    <button onclick="getOpenPos('icRax')">Get Open Position</button>
+    <span id="div_data_icRax"></span> <!-- This is where the result will be displayed -->
+  </div>
+
+  <div style="border: 1px solid #000; background-color: #f0f0f0; padding: 10px; margin-top: 10px;">
+    Rita Trading
+    <button onclick="getOpenPos('icRay')">Get Open Position</button>
+    <span id="div_data_icRay"></span> <!-- This is where the result will be displayed -->
+  </div>
+
+  <div style="border: 1px solid #000; background-color: #f0f0f0; padding: 10px; margin-top: 10px;">
+    Real time Option Chain
+    <select id="selfostk">
+      <option value="Nifty">Index Nifty</option>
+      <option value="Reliance">Reliance Industries</option>
+    </select>
+    <button onclick="getOptionChain()">Get Option Chain</button>
+    <span id="div_oc"></span> <!-- This is where the result will be displayed -->
+  </div>
+</div>
+  
+</body>
+
+</html>

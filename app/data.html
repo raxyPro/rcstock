@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="pragma" content="no-cache">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rax Trading - Data Module</title>
+    <script type="text/javascript" src="common.js"></script>
+
+    <style>
+        /* Limit max width and center content */
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        #loadingIndicator {
+            display: none;
+            font-size: 16px;
+            color: blue;
+        }
+
+        .my-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+
+        .my-table th,
+        .my-table td {
+            border: 1px solid black;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .my-table th {
+            background-color: #f2f2f2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        textarea {
+            width: 100%;
+        }
+    </style>
+    <script>
+
+
+        function deleteFirstRow(tableId) {
+            let table = document.getElementById(tableId);
+            if (table && table.rows.length > 1) { 
+                table.deleteRow(1);
+            }
+        }
+
+        function callBreezeAPI(par) {
+            let url = "http://127.0.0.1:5000/dataService?par=" + par;
+            let data = getFormData();
+            //alert(JSON.stringify(data));
+            data['par'] = par;
+            getDataPost(url, par, data, load_callBreezeAPI);
+        }
+
+        function load_callBreezeAPI(par, data, tm) {
+            let response = JSON.parse(data);
+            document.getElementById("response").innerHTML = response.status === "OK" ? response.data : "Error: " + response.data;
+            document.getElementById("span_api").innerHTML = par;
+            document.getElementById("span_time").innerHTML = tm;
+            document.getElementById("span_" + par).innerHTML = response.status + " : " + response.line;
+
+            if (response.data !== "") {
+                document.getElementById("response").innerHTML = response.data;
+                deleteFirstRow("my-table");
+            }
+            document.getElementById("txtout").innerText = JSON.stringify(response, null, 2);
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Rax Trading System-Data Module</h1>
+
+        <table>
+            <tr>
+                <td>Last API Time</td>
+                <td>
+                    <span id="span_api"></span>
+                    <span id="span_time"></span>
+                </td>
+            </tr>
+            <tr>
+                <td><button onclick="callBreezeAPI('test')">Call Test Service </button></td>
+                <td><span id="span_test"></span></td>
+            </tr>
+
+
+  
+            <tr>
+                
+                <td>
+                    <select id="sel_data" name="sel_data" style="width: 200px;">
+                        <option value="et" selected>Economic Times</option>
+                        <option value="toi" selected>Times of India</option>
+                    </select>
+                    
+                    <button onclick="callBreezeAPI('data')">Get Option Chain</button></td>
+                <td><span id="span_op"></span></td>
+            </tr>
+       
+        </table>
+
+        <br>
+        <div id="response"></div>
+        <br>
+
+        <div><textarea id="txtin" style="height: 100px;"></textarea></div>
+        <div><textarea id="txtout" style="height: 200px;"></textarea></div>
+    </div>
+</body>
+
+</html>

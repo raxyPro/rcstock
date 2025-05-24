@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head> 
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="option.js"></script>
+    <link rel="stylesheet" href="option.css">
+    <title>Option Reports</title>
+    <head>
+        <script>
+            onload = function () 
+            {
+                getExpDates();
+                
+            }
+            function getExpDates() {
+                url = "http://localhost:5000/OptionReport?rep=getExpDates"
+                getData(url, loadExpDates);
+            }
+            function loadExpDates(data) {
+
+                selFO = document.getElementById("selexpdt");
+                data.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.expdt;  // Set the option value
+                    option.textContent = item.expdt;  // Set the text to display
+
+                    selFO.appendChild(option);
+                });
+                selFO.value = "2025-03-27";
+                getBhavDates()
+            }
+            function getBhavDates() {
+                selFO = document.getElementById("selbhavdt");
+                selFO.innerHTML = "";
+                selFO = document.getElementById("selexpdt");
+
+                var ar = [];
+                ar.push("getBhavDates");
+                ar.push(selFO.value);
+                //alert(ar);
+                url = "http://localhost:5000/OptionReport?rep=" + ar;
+                getData(url, loadBhavDates);
+            }
+            function loadBhavDates(data) {
+                //alert(jsonResponse);
+                //alert(JSON.stringify(data));
+
+                selFO = document.getElementById("selbhavdt");
+
+                data.forEach(item => {
+                    // Assuming each item has a 'Symbol' field
+                    const option = document.createElement('option');
+                    option.value = item.dt;  // Set the option value
+                    option.textContent = item.dt;  // Set the text to display
+
+                    // Add the option to the select element
+                    selFO.appendChild(option);
+                });
+                //getFOStocks();
+            }
+            function getFOStocks() {
+                url = "http://localhost:5000/OptionReport?rep=getFOStocks";
+                //alert(url); 
+                getData(url, loadFOStocks);
+            }
+            function loadFOStocks(data) {
+                //alert(jsonResponse);
+                //alert(JSON.stringify(data));
+                selFO = document.getElementById("selSyms");
+                selFO.innerHTML = "";
+                data.forEach(item => {
+                    // Assuming each item has a 'Symbol' field
+                    const option = document.createElement('option');
+                    option.value = item.ncode;  // Set the option value
+                    option.textContent = item.ncode;  // Set the text to display
+
+                    // Add the option to the select element
+                    selFO.appendChild(option);
+                });
+            }
+            function loadAOPReport(data) {
+                //alert(jsonResponse);
+                //alert(JSON.stringify(data));
+                document.getElementById("p_repname").innerHTML = "A-Option Performance Report";
+                document.getElementById("p_repdata").innerHTML = data;
+            }
+            function loadOCReport(data) {
+                //alert(data);
+                //alert(JSON.stringify(data));
+                document.getElementById("p_repname").innerHTML = "Option Chain Report";
+                document.getElementById("p_repdata").innerHTML = data;
+            }
+            
+            function getOptionReport() {
+                const selectElement = document.getElementById('selRep');
+                const par = selectElement.value;
+
+                var ar = [];
+                ar.push(par);
+                ar.push(document.getElementById("selexpdt").value);
+                ar.push(document.getElementById("selbhavdt").value);
+                //alert(ar);
+                if (par === 'OC') 
+                {
+                    ar.push(document.getElementById("selSyms").value);
+                    url='http://localhost:5000/OptionReport?rep=' + ar;
+                    getText(url, loadOCReport); 
+                }
+                if (par == 'AOP' )
+                {
+                    ar.push(document.getElementById("selAOP").value);
+                    url='http://localhost:5000/OptionReport?rep=' + ar;
+                    getText(url, loadAOPReport); 
+                }
+
+                if (par == 'MLS') 
+                {
+                    //alert("Not implemented yet");
+                    url='http://localhost:5000/OptionReport?rep=' + ar;
+                    getText(url, loadAOPReport); 
+                }
+                if (par == "SABO" || par == "BASO")
+                {
+                    //alert("par = " + par);
+                    ar.push(document.getElementById("selSyms").value);
+                    url='http://localhost:5000/OptionReport?rep=' + ar;
+                    getText(url, loadAOPReport); 
+                }
+                
+            }
+             
+        </script>
+    </head>
+
+</head>
+
+<body>
+    <header>
+        <h1>Welcome to rax Stock Admin Page</h1>
+    </header>
+    <main>
+        <div class="container">
+            <div style="padding: 1em; background-color: #e0e0e0;">
+                <select style="padding: 5px; display: inline-block;" id="selSyms">
+                    <!-- Options 1 to 10 -->                  
+                    <option value="All">All</option>
+                    <option value="Nifty" selected>Nifty</option>
+                    <option value="DIXON">DIXON</option>
+                    <option value="SBIN">SBIN</option>
+                    <option value="REIANCE">Reliance</option>
+                </select>                
+                <select id="selexpdt" style="padding: 5px; " onchange="getBhavDates()">
+                    <!-- expiry dates to be filled-->
+                </select>
+                <select id="selbhavdt" style="padding: 5px; ">
+                    <!-- expiry dates to be filled-->
+                </select>
+                <select style="padding: 5px;" id="selRep" onchange="handleSelectChange()">
+                    <!--<option value="SOR">Select Option Report</option>-->
+                    <option value="TI">Trade Ideas</option>
+                    <option value="OC">Option Chain</option>
+                    <option value="MLS">Most Liquid Symbols</option>
+                    <option value="AOP">A-Option Performance</option>
+                    <option value="SABO">Find Deals - Sell ATM Buy OTM</option>
+                    <option value="BASO">Find Deals - Sell Buy ATM Sell OTM</option>
+                </select>
+                <select style="padding: 5px; display: none;" id="selAOP">
+                    <!-- Options 1 to 10 -->
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+
+                <script>
+                    function handleSelectChange() 
+                    {
+                        const selRep = document.getElementById('selRep');
+                        const selAOP = document.getElementById('selAOP');
+                        const selSYM = document.getElementById('selSyms');
+                        if (selRep.value === 'AOP') 
+                        {
+                            selAOP.style.display = 'inline-block';
+                        } else 
+                        {
+                            selAOP.style.display = 'none';
+                        }
+                        if (selRep.value === 'OC' || selRep.value === 'SABO' || selRep.value === 'BASO') 
+                        {
+                            selSYM.style.display = 'inline-block';
+                        } else 
+                        {
+                            selSYM.style.display = 'none';
+                        }                        
+                    }
+                </script>
+                <button style="padding: 5px;" onclick="getOptionReport()">Get Report</button>
+                <button style="padding: 5px;" onclick="moveNext()">Next</button>
+                <button style="padding: 5px;" onclick="movePrev()">Prev</button>
+                <script>
+                    function moveNext() {
+                        const selSyms = document.getElementById('selSyms');
+                        if (selSyms.selectedIndex < selSyms.options.length - 1) {
+                            selSyms.selectedIndex += 1;
+                        } else {
+                            selSyms.selectedIndex = 0; // Loop back to the first option
+                        }
+                        getOptionReport();
+                    }
+
+                    function movePrev() {
+                        const selSyms = document.getElementById('selSyms');
+                        if (selSyms.selectedIndex > 0) {
+                            selSyms.selectedIndex -= 1;
+                        } else {
+                            selSyms.selectedIndex = selSyms.options.length - 1; // Loop back to the last option
+                        }
+                        getOptionReport();
+                    }
+                </script>
+            </div>
+
+            <!-- <div style="padding: 1em; background-color: #e0e0e0;">
+                <select id="selFO" style="padding: 5px; ">
+                    
+                </select>
+                <button style="padding: 5px;" onclick="getOptionChain()">Get Option Chain</button>
+            </div> -->
+
+            <div style="padding: 1em; background-color: #e0e0e07b; ">
+                <p id="p_repname">Name of the report</p>
+                <p id="p_repdata">Actual Report</p>
+            </div>
+
+
+            <div style="padding: 1em; background-color: #e0e0e07b; ">
+                <span id="data_si"></span>
+                <span id="data_ce"></span>
+                <span id="data_pe"></span>
+            </div>
+
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2024 Your Company</p>
+    </footer>
+</body>
+
+</html>

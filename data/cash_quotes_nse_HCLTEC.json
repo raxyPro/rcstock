@@ -1,0 +1,52 @@
+{
+  "Success": [
+    {
+      "exchange_code": "NSE",
+      "product_type": "",
+      "stock_code": "HCLTEC",
+      "expiry_date": null,
+      "right": null,
+      "strike_price": 0.0,
+      "ltp": 1390.1,
+      "ltt": "11-Apr-2025 14:17:47",
+      "best_bid_price": 1390.1,
+      "best_bid_quantity": "124",
+      "best_offer_price": 1390.25,
+      "best_offer_quantity": "287",
+      "open": 1360.0,
+      "high": 1425.0,
+      "low": 1360.0,
+      "previous_close": 1380.0,
+      "ltp_percent_change": 0.731884057971014,
+      "upper_circuit": 1518.0,
+      "lower_circuit": 1242.0,
+      "total_quantity_traded": "3323573",
+      "spot_price": null
+    },
+    {
+      "exchange_code": "BSE",
+      "product_type": "",
+      "stock_code": "HCLTEC",
+      "expiry_date": null,
+      "right": null,
+      "strike_price": 0.0,
+      "ltp": 1389.75,
+      "ltt": "11-Apr-2025 14:17:48",
+      "best_bid_price": 1389.7,
+      "best_bid_quantity": "36",
+      "best_offer_price": 1390.65,
+      "best_offer_quantity": "23",
+      "open": 1372.4,
+      "high": 1425.0,
+      "low": 1365.0,
+      "previous_close": 1380.45,
+      "ltp_percent_change": 0.673693360860589,
+      "upper_circuit": 1518.45,
+      "lower_circuit": 1242.45,
+      "total_quantity_traded": "217926",
+      "spot_price": null
+    }
+  ],
+  "Status": 200,
+  "Error": null
+}

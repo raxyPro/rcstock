@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NIFTY Chart with MA50 and RSI</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+    #chart-container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 30px auto;
+    }
+    #main-chart, #rsi-chart {
+      height: 400px;
+    }
+    #rsi-chart {
+      height: 200px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="chart-container">
+    <div id="main-chart"></div>
+    <div id="rsi-chart"></div>
+  </div>
+
+  <script src="lightweight-charts.standalone.production.js"></script>
+  <script>
+    async function loadData() {
+      const response = await fetch('data.json');
+      const json = await response.json();
+      return json.Success.map(row => ({
+        time: row.datetime.split(' ')[0],
+        open: parseFloat(row.open),
+        high: parseFloat(row.high),
+        low: parseFloat(row.low),
+        close: parseFloat(row.close),
+      }));
+    }
+
+    function calculateSMA(data, period) {
+      const sma = [];
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) {
+          sma.push({ time: data[i].time, value: null });
+        } else {
+          const slice = data.slice(i - period + 1, i + 1);
+          const avg = slice.reduce((acc, val) => acc + val.close, 0) / period;
+          sma.push({ time: data[i].time, value: parseFloat(avg.toFixed(2)) });
+        }
+      }
+      return sma;
+    }
+
+    function calculateRSI(data, period = 14) {
+      let rsi = Array(period).fill({ time: data[0].time, value: null });
+      for (let i = period; i < data.length; i++) {
+        let gains = 0, losses = 0;
+        for (let j = i - period + 1; j <= i; j++) {
+          const change = data[j].close - data[j - 1].close;
+          if (change >= 0) gains += change;
+          else losses -= change;
+        }
+        const rs = gains / (losses || 1);
+        const value = 100 - (100 / (1 + rs));
+        rsi.push({ time: data[i].time, value: parseFloat(value.toFixed(2)) });
+      }
+      return rsi;
+    }
+
+    async function drawChart() {
+      const candleData = await loadData();
+      const maData = calculateSMA(candleData, 50);
+      const rsiData = calculateRSI(candleData, 14);
+
+      const chart = LightweightCharts.createChart(document.getElementById('main-chart'), {
+        layout: { background: { color: '#fff' }, textColor: '#333' },
+        grid: { vertLines: { color: '#eee' }, horzLines: { color: '#eee' } },
+        timeScale: { borderColor: '#ccc' },
+        rightPriceScale: { borderColor: '#ccc' },
+      });
+
+      const candleSeries = chart.addCandlestickSeries();
+      candleSeries.setData(candleData);
+
+      const maSeries = chart.addLineSeries({ color: 'blue', lineWidth: 2 });
+      maSeries.setData(maData.filter(d => d.value));
+
+      const rsiChart = LightweightCharts.createChart(document.getElementById('rsi-chart'), {
+        height: 200,
+        layout: { background: { color: '#fff' }, textColor: '#333' },
+        grid: { vertLines: { color: '#eee' }, horzLines: { color: '#eee' } },
+        timeScale: { borderColor: '#ccc' },
+        rightPriceScale: {
+          borderColor: '#ccc',
+          scaleMargins: { top: 0.1, bottom: 0.1 },
+        },
+      });
+
+      const rsiSeries = rsiChart.addLineSeries({ color: 'orange', lineWidth: 2 });
+      rsiSeries.setData(rsiData.filter(d => d.value));
+
+      // Add horizontal RSI lines
+      const rsi30 = rsiChart.addHorizontalLine(30, { color: '#aaa', lineStyle: 1 });
+      const rsi70 = rsiChart.addHorizontalLine(70, { color: '#aaa', lineStyle: 1 });
+    }
+
+    drawChart();
+  </script>
+
+</body>
+</html>

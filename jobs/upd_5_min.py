@@ -221,7 +221,7 @@ def generateAlert():
 
 if __name__ == "__main__":
 
-    getTradePosQuote("kite") #Trade Position
+    getTradePosQuote("nsetools") #Trade Position
     #get5MinData()
     #CalcSMA('NIFTY 50')
     #CalcSMA('NIFTY BANK')

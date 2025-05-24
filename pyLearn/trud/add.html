@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Profile - Individual</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .card-header {
+            background: #007bff;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .response-message {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header">Client Profile - Individual</div>
+        <div class="card-body">
+            <form id="clientForm">
+                <!-- Personal Details -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="w-auto px-2">Personal Details</legend>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name: *</label>
+                        <input type="text" class="form-control" id="full_name" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth: *</label>
+                            <input type="date" class="form-control" id="dob" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nationality:</label>
+                            <select class="form-select" id="nationality">
+                                <option value="">Select</option>
+                                <option value="Indian">Indian</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Gender:</label>
+                            <select class="form-select" id="gender">
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Residential Status:</label>
+                            <select class="form-select" id="residential_status">
+                                <option value="">Select</option>
+                                <option value="Resident">Resident</option>
+                                <option value="Non-Resident">Non-Resident</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <input class="form-check-input" type="checkbox" id="assign_poa">
+                        <label class="form-check-label">Assign POA</label>
+                    </div>
+                    <div class="mt-2">
+                        <label class="form-label">Name of POA: *</label>
+                        <input type="text" class="form-control" id="name_of_poa" required>
+                    </div>
+                </fieldset>
+
+                <!-- Contact Details -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="w-auto px-2">Contact Details</legend>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Phone Number:</label>
+                            <input type="tel" class="form-control" id="phone_number">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number:</label>
+                            <input type="tel" class="form-control" id="mobile_number">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email Address:</label>
+                            <input type="email" class="form-control" id="email_address">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Verification & Buttons -->
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="id_verified">
+                    <label class="form-check-label">The ID has been verified</label>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+
+            <!-- Response Message -->
+            <div id="responseMessage" class="alert mt-3 response-message"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('clientForm').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        // Collect form data
+        const formData = {
+            full_name: document.getElementById('full_name').value.trim(),
+            dob: document.getElementById('dob').value,
+            nationality: document.getElementById('nationality').value,
+            gender: document.getElementById('gender').value,
+            residential_status: document.getElementById('residential_status').value,
+            assign_poa: document.getElementById('assign_poa').checked,
+            name_of_poa: document.getElementById('name_of_poa').value.trim(),
+            phone_number: document.getElementById('phone_number').value.trim(),
+            mobile_number: document.getElementById('mobile_number').value.trim(),
+            email_address: document.getElementById('email_address').value.trim(),
+            id_verified: document.getElementById('id_verified').checked
+        };
+
+        // Validate required fields
+        if (!formData.full_name || !formData.dob || !formData.name_of_poa) {
+            showResponseMessage("Full Name, Date of Birth, and Name of POA are required.", "danger");
+            return;
+        }
+        alert(formData)
+        try {
+            const response = await fetch('http://127.0.0.1:5000/save_client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+            
+            if (response.ok) {
+                showResponseMessage(result.message, "success");
+                document.getElementById('clientForm').reset();
+            } else {
+                showResponseMessage(result.error, "danger");
+            }
+        } catch (error) {
+            showResponseMessage("Error: " + error.message, "danger");
+        }
+    });
+
+    function showResponseMessage(message, type) {
+        const responseDiv = document.getElementById('responseMessage');
+        responseDiv.textContent = message;
+        responseDiv.className = `alert alert-${type} mt-3 response-message`;
+        responseDiv.style.display = "block";
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

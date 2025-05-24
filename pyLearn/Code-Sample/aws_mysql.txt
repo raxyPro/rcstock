@@ -1,0 +1,26 @@
+choose RDS Service
+click on create database
+
+
+aws_lamp
+https://www.youtube.com/watch?v=kPPk_1aWqz8
+selected EC2
+Launch Instance
+Select Free Tier
+Microsoft Windows Server 2019 Base - ami-029bfac3973c1bda1
+Click review and Launch
+on top menu click add storage (keep it default, i got 30GiB)
+
+Add Tags
+Name - WebServer
+click on security
+
+Add Rule
+HTTP
+HTTP
+
+Click on review and launch
+create and download new key pair
+
+xitami - on windows - aws
+https://www.youtube.com/watch?v=x4KtSHyULVs

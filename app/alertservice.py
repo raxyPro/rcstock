@@ -1,6 +1,8 @@
 import DirConfig as DC
 from datetime import datetime
 import pandas as pd
+import numpy as np
+
 import pandas_datareader.data as web
 import pystock_conf as pConf
 import time
@@ -14,7 +16,59 @@ import ServiceUtil as SU
 
 def SaveAlert2DB(sym,cont,typ,sub,mesg):
     sql = ""
-def CheckOMAlert():
+def genRSI80Alert():
+    f = r'C:\Users\Rampal\Dropbox\InvestingTrading\keystocks.xls'
+    df = pd.read_excel(f, index_col=0, sheet_name='RSI80')
+
+    df['sno'] = range(0,len(df))
+    df['cont'] = "NSE:" +df['Stock']
+    df.set_index(keys=['sno'],inplace=True,append=True)
+    df['Alert'] = df['Alert'].fillna(0)
+
+    #print(df)
+    #exit(1)
+    stk = df['cont']
+    syms = []
+    for s in stk:
+        syms.append(s)
+    #print(syms)
+    #exit(1)
+    kite = ks.setKite()
+    cmps = kite.quote(syms)
+    #print(cmps)
+
+    con = pConf.getMSCon()
+    for i in (range(len(df))):
+        rw = df.loc[df.index[i]]
+        sym = rw.Stock
+        cont = rw.cont
+        alert = rw.Alert
+        #print(cont)
+        ltp_h = cmps[cont]['ohlc']['high']  # if high crosses means the trade was triggered during the day
+        if cont not in cmps:
+            print("quote not found for ", cont)
+        else:
+            #print("quote found for ", cont)
+            pass
+
+        if alert != 0 and ltp_h>=alert:
+            print(sym,alert,ltp_h,"alert Triggered for RSI 80")
+            akey = "RSI80"
+            typ = "Entry Alert"
+            dt = datetime.today().strftime("%Y-%m-%d")
+            tm = datetime.today().strftime("%H %M %S")
+            print(dt,tm)
+            sub = f"RSI 80 Buy Alert for {sym}"
+            mesg = f"RSI 80 Buy Alert for {sym} alert price {alert} and ltp_h {ltp_h}"
+            sql = f"select * from tblalertlog where sym='{sym}' and alertkey='{akey}' and dt='{dt}'"
+            res, data = pConf.getDataCon(sql, con)
+            if not data:
+                sql = f"insert into tblalertlog(sym,alertkey,catg,dt,tm,sub,mesg) values ('{sym}','{akey}','{typ}','{dt}','{tm}','{sub}','{mesg}')"
+                pConf.exeSQL(sql)
+                print("data inserted ",sql)
+
+
+def genOMAlert():
     f = r'C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\app\Option_Multiplier_DashBoard.xls'
     df = pd.read_excel(f, index_col=0, sheet_name='TodayTrade')
 
@@ -56,7 +110,10 @@ def CheckOMAlert():
     #exit(1)
 
     time_now = datetime.today().strftime("%H %M %S")
-    print(f"Started Processing Alert... {time_now}")
+    m=(f"Started Processing Alert... {time_now}")
+    lret = "<table>"
+    lret = lret + f"<tr><td>{m}</td></tr>"
+
 
     df['remk'] = ''
     lsta = []
@@ -78,18 +135,19 @@ def CheckOMAlert():
         if cont not in cmps:
             print("ltp Not Found for ", cont)
             continue
-        # ltp = cmps[cont]['last_price']
+
         ltp_h = cmps[cont]['ohlc']['high']  # if high crosses means the trade was triggered during the day
         ltp_l = cmps[cont]['ohlc']['low']  # if high crosses means the trade was triggered during the day
-        ltp = cmps[cont]['ohlc']['close']
-        #print(cont,e,t,s,ltp_h,ltp_l)
+        #ltp = cmps[cont]['ohlc']['close']
+        ltp = cmps[cont]['last_price']
+        print(cont,e,t,s,ltp)
         r = ''
         dct_alert = {}
         dct_alert['sym'] = sym
         dct_alert['alertkey'] = cont
-        dct_alert['dt'] = datetime.today().strftime("%Y-%m-%b")
+        dct_alert['dt'] = datetime.today().strftime("%Y-%m-%d")
         dct_alert['tm'] = datetime.today().strftime("%H-%M-%S")
-        if ltp_h >= e:
+        if ltp >= e:
             #print("Entry Triggered",cont)
             sub = f'{cont} Entry Alert'
             mesg=f'Entry Triggered for {cont} at {time_now} entry {e} ltp {ltp_h}'
@@ -97,7 +155,7 @@ def CheckOMAlert():
             dct_alert['mesg'] = mesg
             dct_alert['sub'] = sub
             lsta.append(dct_alert)
-        if ltp_h >= t:
+        if ltp >= t:
             #print("Target Triggered",cont)
             sub = f'{cont} Entry Alert'
             mesg=f'Target Achieved for {cont} at {time_now} entry {e} ltp {ltp_h}'
@@ -105,7 +163,7 @@ def CheckOMAlert():
             dct_alert['mesg'] = mesg
             dct_alert['sub'] = sub
             lsta.append(dct_alert)
-        if ltp_l <= s:
+        if ltp <= s:
             cond=f'cont == "{cont}" '
             #print(cond)
             if op=="Yes":
@@ -119,6 +177,7 @@ def CheckOMAlert():
     con = pConf.getMSCon()
     for l in lsta:
         #print(l)
+
         sym = l['sym']
         akey = l['alertkey']
         typ = l['typ']
@@ -126,17 +185,22 @@ def CheckOMAlert():
         tm = l['tm']
         sub = l['sub']
         mesg = l['mesg']
+
         sql = f"select * from tblalertlog where sym='{sym}' and alertkey='{akey}'"
         res,data = pConf.getDataCon(sql,con)
         if not data:
             sql = f"insert into tblalertlog(sym,alertkey,catg,dt,tm,sub,mesg) values ('{sym}','{akey}','{typ}','{dt}','{tm}','{sub}','{mesg}')"
             pConf.exeSQL(sql)
 
-    today_dt = dt
-    lret=[]
-    sql = "select * from  tblalertlog where dt='{today_dt}'"
+    #today_dt = dt
+def processAlert():
+    dt = datetime.today().strftime("%Y-%m-%d")
+    con=pConf.getMSCon()
+    sql = f"select * from  tblalertlog where dt='{dt}'"
     res,data = pConf.getDataCon(sql,con)
-    #print(data)
+    print(data)
+    #exit(1)
+    lret="<table>"
     for d in data:
         id = d['id']
         e = d['email']
@@ -145,17 +209,57 @@ def CheckOMAlert():
         m = d['mesg']
         if e == '':
             SU.sendEmail(s,m)
-            lret.append(f'email alert sent {s} {m}')
+            m = f'email alert sent {s} {m}'
+            lret = lret + f"<tr><td>{m}</td></tr>"
             sql = f"update tblalertlog set email='Y' where id={id}"
             pConf.exeSQLCon(sql,con)
-        if p =="":
+        if p =='':
             SU.sendPushBullet(m)
-            lret.append(f'push alert sent {s} {m}')
+            m = f'push alert sent {s} {m}'
+            lret = lret + f"<tr><td>{m}</td></tr>"
             sql = f"update tblalertlog set push='Y' where id={id}"
             pConf.exeSQLCon(sql,con)
-        #print(id,e)
+        print(id,m)
     time_now = datetime.today().strftime("%H %M %S")
-    print(f"End Processing Alert... {time_now}")
-    return lret
+    m=(f"End Processing Alert... {time_now}")
+    lret = lret + f"<tr><td>{m}</td></tr>"
+    lret = lret + "</table>"
+
+    #send table
+
+
+    cols=['sym','alertkey','catg','dt','tm','mesg','email','push']
+
+    #sql = "select * from tblalertlog dt='2021-11-12' order by dt desc, tm desc"
+    sql = f"select * from  tblalertlog where dt='{dt}' order by id desc"
+
+
+    #return sql
+    res,data=pConf.getData(sql)
+    tbl = "<table border=1><thead>"
+    for c in cols:
+        tbl = tbl + f"<th>{c}</th>"
+    tbl = tbl + "</thead>"
+    tbl = tbl + "<tbody>"
+    for d in data:
+        tbl = tbl + "<tr>"
+        for c in cols:
+            tbl = tbl + f"<td>{d[c]}</td>"
+        tbl = tbl + "</tr>"
+    tbl = tbl + "</tbody>"
+    tbl = tbl + "</table>"
+    return tbl
+    return tbl
+
+def genProcAlerts():
+    genOMAlert()
+    genRSI80Alert()
+    tbl=processAlert()
+    return tbl
 if __name__=="__main__":
-    CheckOMAlert()
+    genOMAlert()
+    #print(t)
+    #genRSI80Alert()
+    #t=processAlert()
+    #t=genProcAlerts()
+    #print(t)

@@ -1,0 +1,29 @@
+Data columns (total 26 columns):
+ #   Column                 Non-Null Count  Dtype  
+---  ------                 --------------  -----  
+ 0   exchange_code          118 non-null    object 
+ 1   product_type           118 non-null    object 
+ 2   stock_code             118 non-null    object 
+ 3   expiry_date            118 non-null    object 
+ 4   right                  118 non-null    object 
+ 5   strike_price           118 non-null    float64
+ 6   ltp                    118 non-null    float64
+ 7   ltt                    118 non-null    object 
+ 8   best_bid_price         118 non-null    float64
+ 9   best_bid_quantity      118 non-null    object 
+ 10  best_offer_price       118 non-null    float64
+ 11  best_offer_quantity    118 non-null    object 
+ 12  open                   118 non-null    float64
+ 13  high                   118 non-null    float64
+ 14  low                    118 non-null    float64
+ 15  previous_close         118 non-null    float64
+ 16  ltp_percent_change     118 non-null    float64
+ 17  upper_circuit          118 non-null    float64
+ 18  lower_circuit          118 non-null    float64
+ 19  total_quantity_traded  118 non-null    object 
+ 20  spot_price             118 non-null    object 
+ 21  ltq                    118 non-null    object 
+ 22  open_interest          118 non-null    float64
+ 23  chnge_oi               118 non-null    float64
+ 24  total_buy_qty          118 non-null    object 
+ 25  total_sell_qty         118 non-null    object 

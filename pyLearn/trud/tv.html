@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream TV</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; }
+        #channel-list { list-style: none; padding: 0; }
+        #channel-list li {
+            cursor: pointer;
+            padding: 10px;
+            border: 1px solid #ccc;
+            margin: 5px;
+            background: #f0f0f0;
+            display: inline-block;
+        }
+        iframe { width: 80%; height: 400px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Stream TV</h1>
+    <ul id="channel-list"></ul>
+    <iframe id="stream-frame" src="" frameborder="0" allowfullscreen></iframe>
+
+    <script>
+        const channels = [
+            { name: "BBC News (Live)", url: "https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig", type: "embed" },
+            { name: "CNN Live", url: "https://www.youtube.com/embed/live_stream?channel=UCBi2mrWuNuyYy4gbM6fU18Q", type: "embed" },
+            { name: "NASA Live", url: "https://www.youtube.com/embed/live_stream?channel=UCJ0-OtVpF0wOKEqT2Z1HEtA", type: "embed" },
+            { name: "Bloomberg Live", url: "https://www.youtube.com/embed/live_stream?channel=UCwppdrjsBPAZg5_cUwQjfMQ", type: "embed" },
+            { name: "Twitch ESL_CSGO", url: "https://player.twitch.tv/?channel=esl_csgo&parent=localhost", type: "embed" },
+            { name: "Rickroll 🎵 (May Not Embed)", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", type: "external" },  
+            { name: "Nature Documentary", url: "https://www.youtube.com/watch?v=aWmJ5DgyWPI", type: "external" }  
+        ];
+
+        const channelList = document.getElementById("channel-list");
+        const streamFrame = document.getElementById("stream-frame");
+
+        channels.forEach(channel => {
+            const li = document.createElement("li");
+            li.textContent = channel.name;
+            li.onclick = () => {
+                if (channel.type === "embed") {
+                    streamFrame.src = channel.url;
+                } else {
+                    window.open(channel.url, "_blank"); // Open in a new tab
+                }
+            };
+            channelList.appendChild(li);
+        });
+    </script>
+</body>
+</html>

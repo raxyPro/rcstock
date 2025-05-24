@@ -1,0 +1,32 @@
+
+.my-table {
+    font-family: Arial, sans-serif;
+    font-size: small;
+    border-collapse: collapse;
+    width: 100%;
+    margin: 20px 0;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+}
+
+.my-table th,
+.my-table td {
+    border: 1px solid #ddd;
+    padding: 5px 5px;
+    text-align: left;
+}
+
+.my-table th {
+    background-color: #009879;
+    color: #ffffff;
+    text-align: center;
+    font-weight: bold;
+}
+
+.my-table tr:nth-child(even) {
+    background-color: #f3f3f3;
+}
+
+.my-table tr:hover {
+    background-color: #f1f1f1;
+}
+          

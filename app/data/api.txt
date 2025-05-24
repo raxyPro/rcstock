@@ -1,0 +1,377 @@
+
+--------------
+This Page is Called at 2021/10/22, 12:45:13am 
+----------------
+{"stocks":"SRF","trigger_prices":"2309.5","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 12:45:13am 
+----------------
+{"stocks":"IEX,NIFTY","trigger_prices":"795.4,18276.75","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 01:45:13am 
+----------------
+{"stocks":"KOTAKBANK","trigger_prices":"2176","triggered_at":"11:15 am","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 02:45:14am 
+----------------
+{"stocks":"MGL,BERGEPAINT,HINDALCO,AMARAJABAT","trigger_prices":"1004.4,740,472.8,691.05","triggered_at":"12:15 pm","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 03:45:15am 
+----------------
+{"stocks":"METROPOLIS,FEDERALBNK","trigger_prices":"2848.75,95.35","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 03:45:15am 
+----------------
+{"stocks":"COLPAL","trigger_prices":"1566.5","triggered_at":"1:15 pm","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 04:45:14am 
+----------------
+{"stocks":"PNB,TATAMOTORS,ASHOKLEY,GRASIM","trigger_prices":"44.35,493.5,140.45,1721.8","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/22, 05:45:18am 
+----------------
+{"stocks":"TECHM","trigger_prices":"1517.3","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 12:45:15am 
+----------------
+{"stocks":"POLYCAB","trigger_prices":"2292.7","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 12:45:15am 
+----------------
+{"stocks":"INDIAMART,MGL,GUJGASLTD,SYNGENE,MCX,IGL,GODREJCP,BERGEPAINT,COLPAL,HINDALCO","trigger_prices":"7435,979.35,589.65,559.05,1669,464.85,936.4,720.5,1542.9,465.95","triggered_at":"10:15 am","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 12:45:16am 
+----------------
+{"stocks":"ICICIBANK","trigger_prices":"829.4","triggered_at":"10:15 am","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 01:45:15am 
+----------------
+{"stocks":"PNB,ASHOKLEY","trigger_prices":"44.65,139.85","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 02:45:18am 
+----------------
+{"stocks":"LT","trigger_prices":"1805.25","triggered_at":"12:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 03:45:16am 
+----------------
+{"stocks":"METROPOLIS,PERSISTENT,TECHM","trigger_prices":"2829.2,3988.05,1512.6","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/25, 05:30:21am 
+----------------
+{"stocks":"PVR,KOTAKBANK,HDFC","trigger_prices":"1740.5,2160.05,2891.8","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 12:45:17am 
+----------------
+{"stocks":"NAVINFLUOR,MCDOWELL-N,DRREDDY","trigger_prices":"3439.75,842.2,4686.95","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 12:45:18am 
+----------------
+{"stocks":"METROPOLIS,NIFTY,MINDTREE,TATAMOTORS,M&M,ASHOKLEY,ACC,TATAPOWER,GRASIM,BHEL","trigger_prices":"2856.15,18234.65,4530.05,502.4,898.6,139.85,2231.65,227.65,1738.75,70.5","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 04:45:17am 
+----------------
+{"stocks":"PERSISTENT,NATIONALUM,HINDALCO","trigger_prices":"3980.95,107.25,486.5","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 05:30:22am 
+----------------
+{"stocks":"BANKBARODA,TATAMOTORS","trigger_prices":"100.35,507.85","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 05:45:17am 
+----------------
+{"stocks":"MGL","trigger_prices":"1007.7","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 05:45:17am 
+----------------
+{"stocks":"LTI,INDIACEM,TATACHEM","trigger_prices":"6506.9,199.15,1006.45","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/26, 06:45:07am 
+----------------
+
+--------------
+This Page is Called at 2021/10/26, 06:45:07am 
+----------------
+{"stocks":"ITC,LT","trigger_prices":"236.7,1796.25","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}{"stocks":"PIIND,DEEPAKNTR,ASIANPAINT","trigger_prices":"3035.9,2467,2969.8","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 12:45:18am 
+----------------
+{"stocks":"JUBLFOOD,BERGEPAINT,DRREDDY,AMARAJABAT","trigger_prices":"3779,754.8,4718,702.55","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 12:45:19am 
+----------------
+{"stocks":"PERSISTENT,JUBLFOOD,OFSS","trigger_prices":"4102,3779,4574.05","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 01:45:16am 
+----------------
+{"stocks":"ASTRAL,STAR,NAVINFLUOR,COLPAL","trigger_prices":"2160,548.75,3447,1566","triggered_at":"11:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 01:45:17am 
+----------------
+{"stocks":"ASTRAL","trigger_prices":"2160","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 03:45:17am 
+----------------
+{"stocks":"METROPOLIS,FEDERALBNK,INFY","trigger_prices":"2852.7,101.1,1722.8","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 04:45:18am 
+----------------
+{"stocks":"MGL,PFIZER","trigger_prices":"1004.85,5099","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 04:45:18am 
+----------------
+{"stocks":"TATACHEM","trigger_prices":"1006","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/27, 05:30:26am 
+----------------
+{"stocks":"M&MFIN","trigger_prices":"192","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 12:45:17am 
+----------------
+
+--------------
+This Page is Called at 2021/10/28, 12:45:17am 
+----------------
+{"stocks":"IRCTC","trigger_prices":"927.7","triggered_at":"10:15 am","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}{"stocks":"METROPOLIS,GUJGASLTD,JUBLFOOD,INDIACEM,LT","trigger_prices":"2903.7,603,3793,200.6,1840","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 12:45:18am 
+----------------
+{"stocks":"JUBLFOOD","trigger_prices":"3793","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 01:45:16am 
+----------------
+{"stocks":"ADANIPORTS","trigger_prices":"692","triggered_at":"11:15 am","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 01:45:17am 
+----------------
+{"stocks":"BERGEPAINT","trigger_prices":"743.65","triggered_at":"11:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 01:45:17am 
+----------------
+{"stocks":"MINDTREE","trigger_prices":"4553","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 02:45:17am 
+----------------
+{"stocks":"MCDOWELL-N","trigger_prices":"941.55","triggered_at":"12:15 pm","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 04:45:18am 
+----------------
+{"stocks":"HDFCAMC","trigger_prices":"2648.5","triggered_at":"2:15 pm","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 05:45:18am 
+----------------
+{"stocks":"NTPC","trigger_prices":"136.95","triggered_at":"3:15 pm","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/28, 06:45:07am 
+----------------
+{"stocks":"PERSISTENT","trigger_prices":"3988.5","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 12:45:17am 
+----------------
+{"stocks":"VOLTAS","trigger_prices":"1183.95","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 12:45:19am 
+----------------
+{"stocks":"M&M,ASHOKLEY","trigger_prices":"893.65,142.5","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 12:45:19am 
+----------------
+{"stocks":"RBLBANK,NTPC","trigger_prices":"178.35,136.3","triggered_at":"10:15 am","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 01:45:20am 
+----------------
+{"stocks":"TVSMOTOR","trigger_prices":"679","triggered_at":"11:15 am","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 01:45:20am 
+----------------
+{"stocks":"GUJGASLTD","trigger_prices":"601","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 01:45:20am 
+----------------
+{"stocks":"BERGEPAINT","trigger_prices":"743.4","triggered_at":"11:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 02:45:22am 
+----------------
+{"stocks":"MGL,HAVELLS,SRF","trigger_prices":"995.2,1285.75,2153.05","triggered_at":"12:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 03:45:20am 
+----------------
+{"stocks":"ULTRACEMCO","trigger_prices":"7633.8","triggered_at":"1:15 pm","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 03:45:21am 
+----------------
+{"stocks":"PERSISTENT","trigger_prices":"3998.7","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 04:45:20am 
+----------------
+{"stocks":"BANKNIFTY,NIFTY,AXISBANK,HDFCBANK","trigger_prices":"38852.2,17643.15,739.5,1575.65","triggered_at":"2:15 pm","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 04:45:21am 
+----------------
+{"stocks":"PIIND,DRREDDY","trigger_prices":"3001.6,4897.2","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 05:30:25am 
+----------------
+{"stocks":"ABFRL,MANAPPURAM,ESCORTS","trigger_prices":"264.05,208.95,1587","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 05:45:22am 
+----------------
+{"stocks":"IGL,COLPAL,PFIZER","trigger_prices":"473.25,1542.2,5055","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 05:45:22am 
+----------------
+{"stocks":"HAL,LTI","trigger_prices":"1302.6,6668.5","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/10/29, 06:45:06am 
+----------------
+{"stocks":"GRASIM","trigger_prices":"1721.1","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 12:45:19am 
+----------------
+{"stocks":"POLYCAB,BERGEPAINT,PFIZER,DRREDDY,AMARAJABAT","trigger_prices":"2306,749.6,5053.15,4728.1,699.2","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 12:45:19am 
+----------------
+{"stocks":"AMBUJACEM","trigger_prices":"409.8","triggered_at":"10:15 am","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 12:45:20am 
+----------------
+{"stocks":"MINDTREE,NAUKRI,NATIONALUM,BHEL","trigger_prices":"4672.55,6193.75,101.75,71.65","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 01:45:20am 
+----------------
+{"stocks":"LAURUSLABS","trigger_prices":"489.15","triggered_at":"11:15 am","scan_name":"RSI Cross < 20 on hourly Chart","scan_url":"rsi-cross-20-on-hourly-chart","alert_name":"Alert for RSI Cross < 20 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 01:45:20am 
+----------------
+{"stocks":"PERSISTENT,HINDALCO","trigger_prices":"3988.1,477.35","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 01:45:20am 
+----------------
+{"stocks":"BOSCHLTD","trigger_prices":"17749.65","triggered_at":"11:15 am","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 02:45:19am 
+----------------
+{"stocks":"IEX,TATAPOWER","trigger_prices":"723,218.75","triggered_at":"12:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 03:45:20am 
+----------------
+{"stocks":"STAR,HAVELLS,EICHERMOT","trigger_prices":"537.1,1283.15,2548.3","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 03:45:21am 
+----------------
+{"stocks":"INDHOTEL","trigger_prices":"201.6","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 04:45:18am 
+----------------
+{"stocks":"JUBLFOOD","trigger_prices":"3747","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 04:45:20am 
+----------------
+{"stocks":"IRCTC,JUBLFOOD,LT,INFY","trigger_prices":"865.65,3747,1798.95,1701.25","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 05:30:25am 
+----------------
+{"stocks":"MINDTREE,GMRINFRA","trigger_prices":"4724,42.3","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 05:45:22am 
+----------------
+{"stocks":"NAVINFLUOR,PIIND,HEROMOTOCO","trigger_prices":"3363.95,2995.1,2684.95","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 05:45:23am 
+----------------
+{"stocks":"NIFTY,TECHM","trigger_prices":"17933,1528.6","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 06:45:06am 
+----------------
+{"stocks":"SRF,COLPAL","trigger_prices":"2122.1,1527.15","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/01, 06:45:06am 
+----------------
+{"stocks":"BANKNIFTY,POWERGRID,HDFCBANK","trigger_prices":"39763.75,187.75,1605.3","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 12:45:18am 
+----------------
+{"stocks":"DEEPAKNTR","trigger_prices":"2317.4","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 12:45:19am 
+----------------
+{"stocks":"IBULHSGFIN,TATAMOTORS,FEDERALBNK","trigger_prices":"224.45,491.2,99.85","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 01:45:21am 
+----------------
+{"stocks":"BANKNIFTY,ADANIPORTS,NATIONALUM,HINDALCO,VEDL","trigger_prices":"39822.9,714,101.7,477.1,312.6","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 02:45:20am 
+----------------
+{"stocks":"COLPAL","trigger_prices":"1531","triggered_at":"12:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 02:45:22am 
+----------------
+{"stocks":"ICICIBANK,KOTAKBANK,HDFCBANK","trigger_prices":"807.05,2088.6,1619.3","triggered_at":"12:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 03:45:20am 
+----------------
+{"stocks":"NAVINFLUOR","trigger_prices":"3367.25","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 04:45:21am 
+----------------
+{"stocks":"EICHERMOT","trigger_prices":"2549.55","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 05:30:27am 
+----------------
+{"stocks":"GMRINFRA,FEDERALBNK","trigger_prices":"42.1,101.1","triggered_at":"3:00 pm","scan_name":"BTST For Tomarrow - BUY","scan_url":"btst-for-tomarrow-buy","alert_name":"Alert for BTST For Tomarrow - BUY","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 05:45:22am 
+----------------
+{"stocks":"ABFRL","trigger_prices":"287.65","triggered_at":"3:15 pm","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 05:45:22am 
+----------------
+{"stocks":"ASIANPAINT","trigger_prices":"3106.05","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 05:45:24am 
+----------------
+{"stocks":"INFY","trigger_prices":"1699.5","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/02, 06:45:07am 
+----------------
+{"stocks":"HEROMOTOCO","trigger_prices":"2684.3","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 12:45:21am 
+----------------
+{"stocks":"ASIANPAINT","trigger_prices":"3119.9","triggered_at":"10:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 12:45:22am 
+----------------
+{"stocks":"INDIAMART,NIFTY,ADANIPORTS,TECHM,HINDALCO,GRASIM,VEDL,KOTAKBANK,INFY","trigger_prices":"7394.05,17961.15,713.25,1514.65,477.15,1762,312.45,2097.4,1706.4","triggered_at":"10:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 01:45:21am 
+----------------
+{"stocks":"JUBLFOOD","trigger_prices":"3760.95","triggered_at":"11:15 am","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 01:45:22am 
+----------------
+{"stocks":"JUBLFOOD,WIPRO,TATAMOTORS","trigger_prices":"3760.95,657.9,492.2","triggered_at":"11:15 am","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 03:45:20am 
+----------------
+{"stocks":"INDHOTEL","trigger_prices":"203.3","triggered_at":"1:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 04:45:21am 
+----------------
+{"stocks":"STAR","trigger_prices":"538","triggered_at":"2:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 05:45:21am 
+----------------
+{"stocks":"SIEMENS","trigger_prices":"2313.8","triggered_at":"3:15 pm","scan_name":"RSI Cross > 80 on hourly Chart","scan_url":"rsi-cross-80-on-hourly-chart","alert_name":"Alert for RSI Cross > 80 on hourly Chart","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 05:45:21am 
+----------------
+{"stocks":"HAVELLS","trigger_prices":"1291.4","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 40 After RSI < 20","scan_url":"hourly-rsi-40-after-rsi-20","alert_name":"Alert for Hourly RSI > 40 After RSI < 20","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 05:45:23am 
+----------------
+{"stocks":"LTI","trigger_prices":"6738.05","triggered_at":"3:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}
+--------------
+This Page is Called at 2021/11/03, 06:45:07am 
+----------------
+{"stocks":"BHEL","trigger_prices":"71.4","triggered_at":"4:15 pm","scan_name":"Hourly RSI > 50 After RSI > 80","scan_url":"hourly-rsi-50-after-rsi-80","alert_name":"Alert for Hourly RSI > 50 After RSI > 80","webhook_url":"https:\/\/rcpro.in\/api\/chartink.php"}

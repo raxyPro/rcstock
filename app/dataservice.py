@@ -44,6 +44,7 @@ def getYahooData(s, sdt, edt):
     del df['closepm_14_smma']
     del df['closenm_14_smma']
     return df
+
 def getYahooDataRange():
     con = pConf.getMSCon()
     pConf.exeSQLCon("truncate tblyahoo", con)
@@ -92,6 +93,7 @@ def getYahooDataRange():
         # nc.cur.execute(sql)
         # print(sql)
         #print("data Appended to yahoo " + sym)
+
 def updateTodayQuotes(tdt):
     con = pConf.getMSCon()
     symlist = utsrv.getfosymbols()

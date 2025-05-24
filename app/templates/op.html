@@ -37,7 +37,7 @@
           xhttp.onreadystatechange=function() {
             if (this.readyState == 4 && this.status == 200)
             {
-                sel = document.getElementById("div_op");
+              sel = document.getElementById("div_op");
               sel.innerHTML = this.responseText;
               st.innerHTML="Fetched at " + Date()
               //alert(sel.innerHTML);
@@ -58,7 +58,7 @@
           xhttp.onreadystatechange=function() {
             if (this.readyState == 4 && this.status == 200)
             {
-                sel = document.getElementById("div_al");
+              sel = document.getElementById("div_al");
               sel.innerHTML = this.responseText;
               st.innerHTML="Fetched at " + Date()
               //alert(sel.innerHTML);
@@ -74,7 +74,7 @@
     </script>
 
     <script language="JavaScript">
-    //setInterval(getOpenPos, 60000);
+    setInterval(getOpenPos, 60000);
     setInterval(getTradeAlert, 60000);
 
 
@@ -107,15 +107,16 @@
 
         <div class="row">
             <div class="col-sm-12 mt-2">
-                <div id="div_op"></div>
+                <div id="div_al"></div>
             </div>
         </div>
 
         <div class="row">
             <div class="col-sm-12 mt-2">
-                <div id="div_al"></div>
+                <div id="div_op"></div>
             </div>
         </div>
+
 
     </div>
 </div>

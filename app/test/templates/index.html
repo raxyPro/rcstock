@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Async Button API Demo with Stopwatch</title>
+    <style>
+        button { margin: 8px; padding: 10px 20px; }
+        #status { margin-top: 20px; font-weight: bold; color: green; }
+        #stopwatch { margin-top: 10px; font-size: 1.2em; color: darkblue; }
+    </style>
+</head>
+<body>
+    <h2>Run Simulated Tasks</h2>
+
+    <button onclick="callTask('task1')">Run Task 1 (1s)</button>
+    <button onclick="callTask('task2')">Run Task 2 (5s)</button>
+    <button onclick="callTask('task3')">Run Task 3 (15s)</button>
+    <button onclick="callTask('task4')">Run Task 4 (3s)</button>
+
+    <div id="status"></div>
+    <div id="stopwatch"></div>
+    <pre id="output"></pre>
+
+    <script>
+        let lock = false;
+        let stopwatchInterval = null;
+        let stopwatchSeconds = 0;
+
+        function startStopwatch() {
+            stopwatchSeconds = 0;
+            document.getElementById("stopwatch").innerText = `Elapsed: 0s`;
+
+            stopwatchInterval = setInterval(() => {
+                stopwatchSeconds++;
+                document.getElementById("stopwatch").innerText = `Elapsed: ${stopwatchSeconds}s`;
+            }, 1000);
+        }
+
+        function stopStopwatch() {
+            clearInterval(stopwatchInterval);
+            document.getElementById("stopwatch").innerText += " (stopped)";
+        }
+
+        async function callTask(task) {
+            if (lock) {
+                alert("Another task is running. Please wait...");
+                return;
+            }
+
+            lock = true;
+            const status = document.getElementById("status");
+            const output = document.getElementById("output");
+
+            status.innerText = `Running ${task}...`;
+            output.innerText = "";
+            startStopwatch();
+
+            try {
+                const response = await fetch('/run_task', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task: task })
+                });
+
+                const result = await response.json();
+                status.innerText = `✅ Completed: ${result.message}`;
+                output.innerText = JSON.stringify(result, null, 2);
+            } catch (err) {
+                status.innerText = "❌ Error calling API.";
+                output.innerText = err.toString();
+                console.error(err);
+            } finally {
+                stopStopwatch();
+                lock = false;
+            }
+        }
+    </script>
+</body>
+</html>

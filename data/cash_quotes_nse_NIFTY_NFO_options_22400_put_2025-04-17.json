@@ -1,0 +1,29 @@
+{
+  "Success": [
+    {
+      "exchange_code": "NFO",
+      "product_type": "",
+      "stock_code": "NIFTY",
+      "expiry_date": "17-Apr-2025",
+      "right": "P",
+      "strike_price": 22400.0,
+      "ltp": 274.0,
+      "ltt": "09-Apr-2025 15:29:59",
+      "best_bid_price": 274.05,
+      "best_bid_quantity": "75",
+      "best_offer_price": 277.05,
+      "best_offer_quantity": "75",
+      "open": 250.0,
+      "high": 333.75,
+      "low": 240.95,
+      "previous_close": 283.3,
+      "ltp_percent_change": 15.25,
+      "upper_circuit": 559.75,
+      "lower_circuit": 6.85,
+      "total_quantity_traded": "18985575",
+      "spot_price": "22399.15"
+    }
+  ],
+  "Status": 200,
+  "Error": null
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="stock.js"></script>
+  
+    <title>Mobile Friendly Page</title>
+    <head>
+        <script>
+            function checkAdmin(param) {
+                // Display alert for the server being checked
+                //alert('Check ' + param + ' button clicked');
+                
+                // Call the GET procedure using fetch API
+                fetch('http://localhost:5000/checkAdmin?cmd=' + param)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.text(); // Assuming the server returns JSON
+                    })
+                    .then(data => {
+                        console.log(data); // Handle the response data
+                        //alert('Server Response: ' + JSON.stringify(data));
+                        document.getElementById('p_resp').innerHTML = data;
+                    })
+                    .catch(error => {
+                        console.error('There was a problem with the fetch operation:', error);
+                        alert('Error: ' + error);
+                    });
+            }
+        </script>        
+    </head>
+    
+</head>
+<body>
+    <header>
+        <h1>Welcome to rax Stock Admin Page</h1>
+    </header>
+    <main>
+        <div class="container">
+            <div style="display: flex; width: 100%; ">
+                <div style="flex: 1; max-width: 20%; padding: 1em; background-color: #e0e0e0; display: flex; flex-direction: column; gap: 10px; margin-right: 10px;min-width: 200px;">
+                    <button style="width: 100%; padding: 5px;" onclick="checkAdmin('msqll')">Check mySql Local</button>
+                    <button style="width: 100%; padding: 5px;" onclick="checkAdmin('msqlr')">Check mySql Remote</button>
+                    <button style="width: 100%; padding: 5px;" onclick="checkAdmin('icbram')">Check Breeze-Ram</button>
+                    <button style="width: 100%; padding: 5px;" onclick="checkAdmin('icbrita')">Check Breeze-Rita</button>
+                </div>
+                <div style="flex: 4; max-width: 80%; padding: 1em; background-color: #e0e0e07b; min-width: 400px;">
+                    <p id="p_resp">This is place to Get Response</p>
+                </div>
+            </div>
+
+            <script>
+                function checkConnect() {
+                    alert('Check Connect button clicked');
+                }
+
+                function checkBreeze() {
+                    alert('Check Breeze button clicked');
+                }
+            </script>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2023 Your Company</p>
+    </footer>
+</body>
+</html>

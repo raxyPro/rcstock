@@ -1,0 +1,1 @@
+update tbltradebook set ac='Nilesh' where oref in  ('20200731N600015037')
