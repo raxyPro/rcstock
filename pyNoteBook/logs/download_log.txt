@@ -1493,3 +1493,8 @@
 2025-05-25 14:06:30,115 - __main__ - INFO - File already exists for today. Exiting.'C:\raxData\yahoo\nse500\360one_dwm.csv'
 2025-05-25 14:06:30,616 - __main__ - INFO - File already exists for today. Exiting.'C:\raxData\yahoo\nse500\3mindia_dwm.csv'
 2025-05-25 14:06:31,118 - __main__ - INFO - File already exists for today. Exiting.'C:\raxData\yahoo\nse500\aadharhfc_dwm.csv'
+2025-05-25 19:50:32,424 - __main__ - INFO - Successfully downloaded and saved data for some_dataset.csv
+2025-05-25 19:51:41,636 - __main__ - INFO - Successfully downloaded and saved data for some_dataset.csv
+2025-05-25 19:51:50,233 - __main__ - INFO - Successfully downloaded and saved data for some_dataset.csv
+2025-05-25 19:53:00,636 - __main__ - INFO - Successfully downloaded and saved data for C:\raxData\yahoo\nse500\reliance_dwm.csv
+2025-05-25 19:53:06,691 - __main__ - INFO - File already exists for today. Exiting.'C:\raxData\yahoo\nse500\reliance_dwm.csv'
