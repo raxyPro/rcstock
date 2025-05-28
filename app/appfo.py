@@ -1,3 +1,4 @@
+#opt=='CE' and (expdt.dt.year == 2025) and (expdt.dt.month == 6) and stk>=25000 and ret>25 and ret< 100 and safe>5 and opn>0
 
 from flask import Flask, request, render_template_string
 import pandas as pd
