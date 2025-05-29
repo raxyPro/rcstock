@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yahoo Finance Data Downloader</title>
+    <script>
+        function startDownload() {
+            fetch('/download', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+                updateStatus();
+            });
+        }
+
+        function stopDownload() {
+            fetch('/stop', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+            });
+        }
+
+        function updateStatus() {
+            fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+                if (data.progress) {
+                    let progressHTML = '<h3>Download Progress:</h3><ul>';
+                    for (const symbol in data.progress) {
+                        progressHTML += `<li>${symbol}: ${data.progress[symbol]}</li>`;
+                    }
+                    progressHTML += '</ul>';
+                    document.getElementById('progress').innerHTML = progressHTML;
+                } else {
+                    document.getElementById('progress').innerHTML = '';
+                }
+
+                if (data.status === 'Downloading in progress') {
+                    setTimeout(updateStatus, 1000);
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+    <h1>Yahoo Finance Data Downloader</h1>
+    <button onclick="startDownload()">Start Download</button>
+    <button onclick="stopDownload()">Stop Download</button>
+    <div id="status">Not started</div>
+    <div id="progress"></div>
+</body>
+</html>
