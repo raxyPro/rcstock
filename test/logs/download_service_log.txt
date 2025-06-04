@@ -1,0 +1,611 @@
+2025-05-30 19:53:28,242 - __main__ - INFO - Basic libraries loaded and parameters set (Service Mode)
+2025-05-30 19:53:54,119 - __main__ - INFO - Basic libraries loaded and parameters set (Service Mode)
+2025-05-30 19:53:54,121 - __main__ - INFO - Starting data download service...
+2025-05-30 19:53:54,306 - __main__ - INFO - Total number of symbols to process: 500 (Service Mode)
+2025-05-30 19:53:54,306 - __main__ - INFO - Downloading data for 360one.ns (1/500)... (Service Mode)
+2025-05-30 19:53:59,248 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\360one_dwm.csv
+2025-05-30 19:54:02,248 - __main__ - INFO - Downloading data for 3mindia.ns (2/500)... (Service Mode)
+2025-05-30 19:54:02,882 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\3mindia_dwm.csv
+2025-05-30 19:54:05,884 - __main__ - INFO - Downloading data for abb.ns (3/500)... (Service Mode)
+2025-05-30 19:54:09,853 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abb_dwm.csv
+2025-05-30 19:54:12,857 - __main__ - INFO - Downloading data for acc.ns (4/500)... (Service Mode)
+2025-05-30 19:54:13,630 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\acc_dwm.csv
+2025-05-30 19:54:16,631 - __main__ - INFO - Downloading data for acmesolar.ns (5/500)... (Service Mode)
+2025-05-30 19:54:16,800 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\acmesolar_dwm.csv
+2025-05-30 19:54:19,801 - __main__ - INFO - Downloading data for aiaeng.ns (6/500)... (Service Mode)
+2025-05-30 19:54:20,387 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aiaeng_dwm.csv
+2025-05-30 19:54:23,389 - __main__ - INFO - Downloading data for aplapollo.ns (7/500)... (Service Mode)
+2025-05-30 19:54:23,846 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aplapollo_dwm.csv
+2025-05-30 19:54:26,847 - __main__ - INFO - Downloading data for aubank.ns (8/500)... (Service Mode)
+2025-05-30 19:54:27,156 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aubank_dwm.csv
+2025-05-30 19:54:30,157 - __main__ - INFO - Downloading data for awl.ns (9/500)... (Service Mode)
+2025-05-30 19:54:30,397 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\awl_dwm.csv
+2025-05-30 19:54:33,398 - __main__ - INFO - Downloading data for aadharhfc.ns (10/500)... (Service Mode)
+2025-05-30 19:54:33,552 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aadharhfc_dwm.csv
+2025-05-30 19:54:36,554 - __main__ - INFO - Downloading data for aartiind.ns (11/500)... (Service Mode)
+2025-05-30 19:54:38,786 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aartiind_dwm.csv
+2025-05-30 19:54:41,788 - __main__ - INFO - Downloading data for aavas.ns (12/500)... (Service Mode)
+2025-05-30 19:54:42,232 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aavas_dwm.csv
+2025-05-30 19:54:45,233 - __main__ - INFO - Downloading data for abbotindia.ns (13/500)... (Service Mode)
+2025-05-30 19:54:45,824 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abbotindia_dwm.csv
+2025-05-30 19:54:48,826 - __main__ - INFO - Downloading data for ace.ns (14/500)... (Service Mode)
+2025-05-30 19:54:49,391 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ace_dwm.csv
+2025-05-30 19:54:52,392 - __main__ - INFO - Downloading data for adaniensol.ns (15/500)... (Service Mode)
+2025-05-30 19:54:52,678 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\adaniensol_dwm.csv
+2025-05-30 19:54:55,680 - __main__ - INFO - Downloading data for adanient.ns (16/500)... (Service Mode)
+2025-05-30 19:54:56,561 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\adanient_dwm.csv
+2025-05-30 19:54:59,563 - __main__ - INFO - Downloading data for adanigreen.ns (17/500)... (Service Mode)
+2025-05-30 19:54:59,939 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\adanigreen_dwm.csv
+2025-05-30 19:55:02,941 - __main__ - INFO - Downloading data for adaniports.ns (18/500)... (Service Mode)
+2025-05-30 19:55:03,438 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\adaniports_dwm.csv
+2025-05-30 19:55:06,439 - __main__ - INFO - Downloading data for adanipower.ns (19/500)... (Service Mode)
+2025-05-30 19:55:06,828 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\adanipower_dwm.csv
+2025-05-30 19:55:09,830 - __main__ - INFO - Downloading data for atgl.ns (20/500)... (Service Mode)
+2025-05-30 19:55:10,120 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\atgl_dwm.csv
+2025-05-30 19:55:13,121 - __main__ - INFO - Downloading data for abcapital.ns (21/500)... (Service Mode)
+2025-05-30 19:55:14,901 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abcapital_dwm.csv
+2025-05-30 19:55:17,903 - __main__ - INFO - Downloading data for abfrl.ns (22/500)... (Service Mode)
+2025-05-30 19:55:18,350 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abfrl_dwm.csv
+2025-05-30 19:55:21,351 - __main__ - INFO - Downloading data for abrel.ns (23/500)... (Service Mode)
+2025-05-30 19:55:22,064 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abrel_dwm.csv
+2025-05-30 19:55:25,066 - __main__ - INFO - Downloading data for abslamc.ns (24/500)... (Service Mode)
+2025-05-30 19:55:25,428 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\abslamc_dwm.csv
+2025-05-30 19:55:28,429 - __main__ - INFO - Downloading data for aegislog.ns (25/500)... (Service Mode)
+2025-05-30 19:55:28,589 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aegislog_dwm.csv
+2025-05-30 19:55:31,591 - __main__ - INFO - Downloading data for afcons.ns (26/500)... (Service Mode)
+2025-05-30 19:55:31,810 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\afcons_dwm.csv
+2025-05-30 19:55:34,811 - __main__ - INFO - Downloading data for affle.ns (27/500)... (Service Mode)
+2025-05-30 19:55:35,085 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\affle_dwm.csv
+2025-05-30 19:55:38,086 - __main__ - INFO - Downloading data for ajantpharm.ns (28/500)... (Service Mode)
+2025-05-30 19:55:38,768 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ajantpharm_dwm.csv
+2025-05-30 19:55:41,769 - __main__ - INFO - Downloading data for akums.ns (29/500)... (Service Mode)
+2025-05-30 19:55:41,945 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\akums_dwm.csv
+2025-05-30 19:55:44,947 - __main__ - INFO - Downloading data for aplltd.ns (30/500)... (Service Mode)
+2025-05-30 19:55:45,359 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aplltd_dwm.csv
+2025-05-30 19:55:48,360 - __main__ - INFO - Downloading data for alivus.ns (31/500)... (Service Mode)
+2025-05-30 19:55:50,824 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\alivus_dwm.csv
+2025-05-30 19:55:53,826 - __main__ - INFO - Downloading data for alkem.ns (32/500)... (Service Mode)
+2025-05-30 19:55:54,213 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\alkem_dwm.csv
+2025-05-30 19:55:57,215 - __main__ - INFO - Downloading data for alkylamine.ns (33/500)... (Service Mode)
+2025-05-30 19:55:57,697 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\alkylamine_dwm.csv
+2025-05-30 19:56:00,699 - __main__ - INFO - Downloading data for alokinds.ns (34/500)... (Service Mode)
+2025-05-30 19:56:01,528 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\alokinds_dwm.csv
+2025-05-30 19:56:04,530 - __main__ - INFO - Downloading data for are&m.ns (35/500)... (Service Mode)
+2025-05-30 19:56:04,765 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\are&m_dwm.csv
+2025-05-30 19:56:07,766 - __main__ - INFO - Downloading data for amber.ns (36/500)... (Service Mode)
+2025-05-30 19:56:08,103 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\amber_dwm.csv
+2025-05-30 19:56:11,104 - __main__ - INFO - Downloading data for ambujacem.ns (37/500)... (Service Mode)
+2025-05-30 19:56:11,771 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ambujacem_dwm.csv
+2025-05-30 19:56:14,772 - __main__ - INFO - Downloading data for anandrathi.ns (38/500)... (Service Mode)
+2025-05-30 19:56:15,395 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\anandrathi_dwm.csv
+2025-05-30 19:56:18,396 - __main__ - INFO - Downloading data for anantraj.ns (39/500)... (Service Mode)
+2025-05-30 19:56:19,044 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\anantraj_dwm.csv
+2025-05-30 19:56:22,045 - __main__ - INFO - Downloading data for angelone.ns (40/500)... (Service Mode)
+2025-05-30 19:56:22,322 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\angelone_dwm.csv
+2025-05-30 19:56:25,323 - __main__ - INFO - Downloading data for aparinds.ns (41/500)... (Service Mode)
+2025-05-30 19:56:28,312 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aparinds_dwm.csv
+2025-05-30 19:56:31,315 - __main__ - INFO - Downloading data for apollohosp.ns (42/500)... (Service Mode)
+2025-05-30 19:56:32,197 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\apollohosp_dwm.csv
+2025-05-30 19:56:35,199 - __main__ - INFO - Downloading data for apollotyre.ns (43/500)... (Service Mode)
+2025-05-30 19:56:36,017 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\apollotyre_dwm.csv
+2025-05-30 19:56:39,018 - __main__ - INFO - Downloading data for aptus.ns (44/500)... (Service Mode)
+2025-05-30 19:56:39,272 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aptus_dwm.csv
+2025-05-30 19:56:42,273 - __main__ - INFO - Downloading data for asahiindia.ns (45/500)... (Service Mode)
+2025-05-30 19:56:42,979 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\asahiindia_dwm.csv
+2025-05-30 19:56:45,981 - __main__ - INFO - Downloading data for ashokley.ns (46/500)... (Service Mode)
+2025-05-30 19:56:47,011 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ashokley_dwm.csv
+2025-05-30 19:56:50,013 - __main__ - INFO - Downloading data for asianpaint.ns (47/500)... (Service Mode)
+2025-05-30 19:56:50,626 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\asianpaint_dwm.csv
+2025-05-30 19:56:53,629 - __main__ - INFO - Downloading data for asterdm.ns (48/500)... (Service Mode)
+2025-05-30 19:56:53,967 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\asterdm_dwm.csv
+2025-05-30 19:56:56,968 - __main__ - INFO - Downloading data for astrazen.ns (49/500)... (Service Mode)
+2025-05-30 19:56:57,624 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\astrazen_dwm.csv
+2025-05-30 19:57:00,626 - __main__ - INFO - Downloading data for astral.ns (50/500)... (Service Mode)
+2025-05-30 19:57:02,312 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\astral_dwm.csv
+2025-05-30 19:57:05,313 - __main__ - INFO - Downloading data for atul.ns (51/500)... (Service Mode)
+2025-05-30 19:57:05,862 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\atul_dwm.csv
+2025-05-30 19:57:08,863 - __main__ - INFO - Downloading data for auropharma.ns (52/500)... (Service Mode)
+2025-05-30 19:57:09,613 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\auropharma_dwm.csv
+2025-05-30 19:57:12,614 - __main__ - INFO - Downloading data for aiil.ns (53/500)... (Service Mode)
+2025-05-30 19:57:12,765 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\aiil_dwm.csv
+2025-05-30 19:57:15,765 - __main__ - INFO - Downloading data for dmart.ns (54/500)... (Service Mode)
+2025-05-30 19:57:16,097 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dmart_dwm.csv
+2025-05-30 19:57:19,099 - __main__ - INFO - Downloading data for axisbank.ns (55/500)... (Service Mode)
+2025-05-30 19:57:19,783 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\axisbank_dwm.csv
+2025-05-30 19:57:22,785 - __main__ - INFO - Downloading data for basf.ns (56/500)... (Service Mode)
+2025-05-30 19:57:23,394 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\basf_dwm.csv
+2025-05-30 19:57:26,396 - __main__ - INFO - Downloading data for beml.ns (57/500)... (Service Mode)
+2025-05-30 19:57:28,180 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\beml_dwm.csv
+2025-05-30 19:57:31,182 - __main__ - INFO - Downloading data for bls.ns (58/500)... (Service Mode)
+2025-05-30 19:57:31,738 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bls_dwm.csv
+2025-05-30 19:57:34,740 - __main__ - INFO - Downloading data for bse.ns (59/500)... (Service Mode)
+2025-05-30 19:57:35,331 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bse_dwm.csv
+2025-05-30 19:57:38,332 - __main__ - INFO - Downloading data for bajaj-auto.ns (60/500)... (Service Mode)
+2025-05-30 19:57:40,263 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bajaj-auto_dwm.csv
+2025-05-30 19:57:43,264 - __main__ - INFO - Downloading data for bajfinance.ns (61/500)... (Service Mode)
+2025-05-30 19:57:44,164 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bajfinance_dwm.csv
+2025-05-30 19:57:47,165 - __main__ - INFO - Downloading data for bajajfinsv.ns (62/500)... (Service Mode)
+2025-05-30 19:57:47,898 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bajajfinsv_dwm.csv
+2025-05-30 19:57:50,900 - __main__ - INFO - Downloading data for bajajhldng.ns (63/500)... (Service Mode)
+2025-05-30 19:57:51,519 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bajajhldng_dwm.csv
+2025-05-30 19:57:54,521 - __main__ - INFO - Downloading data for bajajhfl.ns (64/500)... (Service Mode)
+2025-05-30 19:57:54,669 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bajajhfl_dwm.csv
+2025-05-30 19:57:57,670 - __main__ - INFO - Downloading data for balkrisind.ns (65/500)... (Service Mode)
+2025-05-30 19:57:58,614 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\balkrisind_dwm.csv
+2025-05-30 19:58:01,616 - __main__ - INFO - Downloading data for balramchin.ns (66/500)... (Service Mode)
+2025-05-30 19:58:02,214 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\balramchin_dwm.csv
+2025-05-30 19:58:05,216 - __main__ - INFO - Downloading data for bandhanbnk.ns (67/500)... (Service Mode)
+2025-05-30 19:58:05,548 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bandhanbnk_dwm.csv
+2025-05-30 19:58:08,549 - __main__ - INFO - Downloading data for bankbaroda.ns (68/500)... (Service Mode)
+2025-05-30 19:58:09,155 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bankbaroda_dwm.csv
+2025-05-30 19:58:12,157 - __main__ - INFO - Downloading data for bankindia.ns (69/500)... (Service Mode)
+2025-05-30 19:58:16,895 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bankindia_dwm.csv
+2025-05-30 19:58:19,896 - __main__ - INFO - Downloading data for mahabank.ns (70/500)... (Service Mode)
+2025-05-30 19:58:20,889 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\mahabank_dwm.csv
+2025-05-30 19:58:23,891 - __main__ - INFO - Downloading data for bataindia.ns (71/500)... (Service Mode)
+2025-05-30 19:58:24,741 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bataindia_dwm.csv
+2025-05-30 19:58:27,742 - __main__ - INFO - Downloading data for bayercrop.ns (72/500)... (Service Mode)
+2025-05-30 19:58:28,307 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bayercrop_dwm.csv
+2025-05-30 19:58:31,308 - __main__ - INFO - Downloading data for bergepaint.ns (73/500)... (Service Mode)
+2025-05-30 19:58:32,015 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bergepaint_dwm.csv
+2025-05-30 19:58:35,016 - __main__ - INFO - Downloading data for bdl.ns (74/500)... (Service Mode)
+2025-05-30 19:58:35,428 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bdl_dwm.csv
+2025-05-30 19:58:38,429 - __main__ - INFO - Downloading data for bel.ns (75/500)... (Service Mode)
+2025-05-30 19:58:39,284 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bel_dwm.csv
+2025-05-30 19:58:42,286 - __main__ - INFO - Downloading data for bharatforg.ns (76/500)... (Service Mode)
+2025-05-30 19:58:43,063 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bharatforg_dwm.csv
+2025-05-30 19:58:46,065 - __main__ - INFO - Downloading data for bhel.ns (77/500)... (Service Mode)
+2025-05-30 19:58:46,808 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bhel_dwm.csv
+2025-05-30 19:58:49,809 - __main__ - INFO - Downloading data for bpcl.ns (78/500)... (Service Mode)
+2025-05-30 19:58:52,135 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bpcl_dwm.csv
+2025-05-30 19:58:55,136 - __main__ - INFO - Downloading data for bhartiartl.ns (79/500)... (Service Mode)
+2025-05-30 19:58:55,859 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bhartiartl_dwm.csv
+2025-05-30 19:58:58,860 - __main__ - INFO - Downloading data for bhartihexa.ns (80/500)... (Service Mode)
+2025-05-30 19:58:59,031 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bhartihexa_dwm.csv
+2025-05-30 19:59:02,033 - __main__ - INFO - Downloading data for bikaji.ns (81/500)... (Service Mode)
+2025-05-30 19:59:02,267 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bikaji_dwm.csv
+2025-05-30 19:59:05,267 - __main__ - INFO - Downloading data for biocon.ns (82/500)... (Service Mode)
+2025-05-30 19:59:05,961 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\biocon_dwm.csv
+2025-05-30 19:59:08,963 - __main__ - INFO - Downloading data for bsoft.ns (83/500)... (Service Mode)
+2025-05-30 19:59:09,716 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bsoft_dwm.csv
+2025-05-30 19:59:12,717 - __main__ - INFO - Downloading data for bluedart.ns (84/500)... (Service Mode)
+2025-05-30 19:59:13,414 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bluedart_dwm.csv
+2025-05-30 19:59:16,415 - __main__ - INFO - Downloading data for bluestarco.ns (85/500)... (Service Mode)
+2025-05-30 19:59:17,080 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bluestarco_dwm.csv
+2025-05-30 19:59:20,082 - __main__ - INFO - Downloading data for bbtc.ns (86/500)... (Service Mode)
+2025-05-30 19:59:20,686 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\bbtc_dwm.csv
+2025-05-30 19:59:23,689 - __main__ - INFO - Downloading data for boschltd.ns (87/500)... (Service Mode)
+2025-05-30 19:59:28,421 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\boschltd_dwm.csv
+2025-05-30 19:59:31,423 - __main__ - INFO - Downloading data for firstcry.ns (88/500)... (Service Mode)
+2025-05-30 19:59:31,567 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\firstcry_dwm.csv
+2025-05-30 19:59:34,568 - __main__ - INFO - Downloading data for brigade.ns (89/500)... (Service Mode)
+2025-05-30 19:59:35,220 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\brigade_dwm.csv
+2025-05-30 19:59:38,223 - __main__ - INFO - Downloading data for britannia.ns (90/500)... (Service Mode)
+2025-05-30 19:59:39,272 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\britannia_dwm.csv
+2025-05-30 19:59:42,274 - __main__ - INFO - Downloading data for mapmyindia.ns (91/500)... (Service Mode)
+2025-05-30 19:59:42,570 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\mapmyindia_dwm.csv
+2025-05-30 19:59:45,570 - __main__ - INFO - Downloading data for ccl.ns (92/500)... (Service Mode)
+2025-05-30 19:59:46,373 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ccl_dwm.csv
+2025-05-30 19:59:49,374 - __main__ - INFO - Downloading data for cesc.ns (93/500)... (Service Mode)
+2025-05-30 19:59:50,218 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cesc_dwm.csv
+2025-05-30 19:59:53,219 - __main__ - INFO - Downloading data for cgpower.ns (94/500)... (Service Mode)
+2025-05-30 19:59:54,433 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cgpower_dwm.csv
+2025-05-30 19:59:57,434 - __main__ - INFO - Downloading data for crisil.ns (95/500)... (Service Mode)
+2025-05-30 19:59:59,279 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\crisil_dwm.csv
+2025-05-30 20:00:02,280 - __main__ - INFO - Downloading data for campus.ns (96/500)... (Service Mode)
+2025-05-30 20:00:02,809 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\campus_dwm.csv
+2025-05-30 20:00:05,811 - __main__ - INFO - Downloading data for canfinhome.ns (97/500)... (Service Mode)
+2025-05-30 20:00:06,507 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\canfinhome_dwm.csv
+2025-05-30 20:00:09,508 - __main__ - INFO - Downloading data for canbk.ns (98/500)... (Service Mode)
+2025-05-30 20:00:10,275 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\canbk_dwm.csv
+2025-05-30 20:00:13,276 - __main__ - INFO - Downloading data for caplipoint.ns (99/500)... (Service Mode)
+2025-05-30 20:00:13,708 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\caplipoint_dwm.csv
+2025-05-30 20:00:16,709 - __main__ - INFO - Downloading data for cgcl.ns (100/500)... (Service Mode)
+2025-05-30 20:00:17,227 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cgcl_dwm.csv
+2025-05-30 20:00:20,228 - __main__ - INFO - Downloading data for carboruniv.ns (101/500)... (Service Mode)
+2025-05-30 20:00:20,908 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\carboruniv_dwm.csv
+2025-05-30 20:00:23,910 - __main__ - INFO - Downloading data for castrolind.ns (102/500)... (Service Mode)
+2025-05-30 20:00:24,442 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\castrolind_dwm.csv
+2025-05-30 20:00:27,443 - __main__ - INFO - Downloading data for ceatltd.ns (103/500)... (Service Mode)
+2025-05-30 20:00:28,047 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ceatltd_dwm.csv
+2025-05-30 20:00:31,049 - __main__ - INFO - Downloading data for centralbk.ns (104/500)... (Service Mode)
+2025-05-30 20:00:31,513 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\centralbk_dwm.csv
+2025-05-30 20:00:34,514 - __main__ - INFO - Downloading data for cdsl.ns (105/500)... (Service Mode)
+2025-05-30 20:00:34,884 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cdsl_dwm.csv
+2025-05-30 20:00:37,886 - __main__ - INFO - Downloading data for centuryply.ns (106/500)... (Service Mode)
+2025-05-30 20:00:40,910 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\centuryply_dwm.csv
+2025-05-30 20:00:43,911 - __main__ - INFO - Downloading data for cera.ns (107/500)... (Service Mode)
+2025-05-30 20:00:44,770 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cera_dwm.csv
+2025-05-30 20:00:47,771 - __main__ - INFO - Downloading data for chalet.ns (108/500)... (Service Mode)
+2025-05-30 20:00:48,083 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\chalet_dwm.csv
+2025-05-30 20:00:51,085 - __main__ - INFO - Downloading data for chamblfert.ns (109/500)... (Service Mode)
+2025-05-30 20:00:51,874 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\chamblfert_dwm.csv
+2025-05-30 20:00:54,876 - __main__ - INFO - Downloading data for chennpetro.ns (110/500)... (Service Mode)
+2025-05-30 20:00:55,978 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\chennpetro_dwm.csv
+2025-05-30 20:00:58,980 - __main__ - INFO - Downloading data for cholahldng.ns (111/500)... (Service Mode)
+2025-05-30 20:00:59,740 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cholahldng_dwm.csv
+2025-05-30 20:01:02,741 - __main__ - INFO - Downloading data for cholafin.ns (112/500)... (Service Mode)
+2025-05-30 20:01:03,490 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cholafin_dwm.csv
+2025-05-30 20:01:06,492 - __main__ - INFO - Downloading data for cipla.ns (113/500)... (Service Mode)
+2025-05-30 20:01:08,198 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cipla_dwm.csv
+2025-05-30 20:01:11,200 - __main__ - INFO - Downloading data for cub.ns (114/500)... (Service Mode)
+2025-05-30 20:01:12,058 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cub_dwm.csv
+2025-05-30 20:01:15,059 - __main__ - INFO - Downloading data for clean.ns (115/500)... (Service Mode)
+2025-05-30 20:01:15,628 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\clean_dwm.csv
+2025-05-30 20:01:18,629 - __main__ - INFO - Downloading data for coalindia.ns (116/500)... (Service Mode)
+2025-05-30 20:01:19,130 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\coalindia_dwm.csv
+2025-05-30 20:01:22,135 - __main__ - INFO - Downloading data for cochinship.ns (117/500)... (Service Mode)
+2025-05-30 20:01:22,498 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cochinship_dwm.csv
+2025-05-30 20:01:25,500 - __main__ - INFO - Downloading data for coforge.ns (118/500)... (Service Mode)
+2025-05-30 20:01:26,118 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\coforge_dwm.csv
+2025-05-30 20:01:29,120 - __main__ - INFO - Downloading data for cohance.ns (119/500)... (Service Mode)
+2025-05-30 20:01:29,284 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cohance_dwm.csv
+2025-05-30 20:01:32,284 - __main__ - INFO - Downloading data for colpal.ns (120/500)... (Service Mode)
+2025-05-30 20:01:32,944 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\colpal_dwm.csv
+2025-05-30 20:01:35,946 - __main__ - INFO - Downloading data for cams.ns (121/500)... (Service Mode)
+2025-05-30 20:01:36,176 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cams_dwm.csv
+2025-05-30 20:01:39,177 - __main__ - INFO - Downloading data for concordbio.ns (122/500)... (Service Mode)
+2025-05-30 20:01:41,777 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\concordbio_dwm.csv
+2025-05-30 20:01:44,779 - __main__ - INFO - Downloading data for concor.ns (123/500)... (Service Mode)
+2025-05-30 20:01:46,057 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\concor_dwm.csv
+2025-05-30 20:01:49,059 - __main__ - INFO - Downloading data for coromandel.ns (124/500)... (Service Mode)
+2025-05-30 20:01:49,800 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\coromandel_dwm.csv
+2025-05-30 20:01:52,801 - __main__ - INFO - Downloading data for craftsman.ns (125/500)... (Service Mode)
+2025-05-30 20:01:53,464 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\craftsman_dwm.csv
+2025-05-30 20:01:56,465 - __main__ - INFO - Downloading data for creditacc.ns (126/500)... (Service Mode)
+2025-05-30 20:01:57,550 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\creditacc_dwm.csv
+2025-05-30 20:02:00,551 - __main__ - INFO - Downloading data for crompton.ns (127/500)... (Service Mode)
+2025-05-30 20:02:01,104 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\crompton_dwm.csv
+2025-05-30 20:02:04,107 - __main__ - INFO - Downloading data for cumminsind.ns (128/500)... (Service Mode)
+2025-05-30 20:02:05,059 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cumminsind_dwm.csv
+2025-05-30 20:02:08,062 - __main__ - INFO - Downloading data for cyient.ns (129/500)... (Service Mode)
+2025-05-30 20:02:08,707 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\cyient_dwm.csv
+2025-05-30 20:02:11,709 - __main__ - INFO - Downloading data for dcmshriram.ns (130/500)... (Service Mode)
+2025-05-30 20:02:12,392 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dcmshriram_dwm.csv
+2025-05-30 20:02:15,393 - __main__ - INFO - Downloading data for dlf.ns (131/500)... (Service Mode)
+2025-05-30 20:02:15,911 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dlf_dwm.csv
+2025-05-30 20:02:18,913 - __main__ - INFO - Downloading data for doms.ns (132/500)... (Service Mode)
+2025-05-30 20:02:19,090 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\doms_dwm.csv
+2025-05-30 20:02:22,091 - __main__ - INFO - Downloading data for dabur.ns (133/500)... (Service Mode)
+2025-05-30 20:02:22,694 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dabur_dwm.csv
+2025-05-30 20:02:25,696 - __main__ - INFO - Downloading data for dalbharat.ns (134/500)... (Service Mode)
+2025-05-30 20:02:26,003 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dalbharat_dwm.csv
+2025-05-30 20:02:29,004 - __main__ - INFO - Downloading data for datapattns.ns (135/500)... (Service Mode)
+2025-05-30 20:02:33,325 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\datapattns_dwm.csv
+2025-05-30 20:02:36,326 - __main__ - INFO - Downloading data for deepakfert.ns (136/500)... (Service Mode)
+2025-05-30 20:02:38,067 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\deepakfert_dwm.csv
+2025-05-30 20:02:41,068 - __main__ - INFO - Downloading data for deepakntr.ns (137/500)... (Service Mode)
+2025-05-30 20:02:41,661 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\deepakntr_dwm.csv
+2025-05-30 20:02:44,663 - __main__ - INFO - Downloading data for delhivery.ns (138/500)... (Service Mode)
+2025-05-30 20:02:44,888 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\delhivery_dwm.csv
+2025-05-30 20:02:47,889 - __main__ - INFO - Downloading data for devyani.ns (139/500)... (Service Mode)
+2025-05-30 20:02:48,118 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\devyani_dwm.csv
+2025-05-30 20:02:51,120 - __main__ - INFO - Downloading data for divislab.ns (140/500)... (Service Mode)
+2025-05-30 20:02:51,920 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\divislab_dwm.csv
+2025-05-30 20:02:54,921 - __main__ - INFO - Downloading data for dixon.ns (141/500)... (Service Mode)
+2025-05-30 20:02:55,297 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\dixon_dwm.csv
+2025-05-30 20:02:58,298 - __main__ - INFO - Downloading data for lalpathlab.ns (142/500)... (Service Mode)
+2025-05-30 20:02:58,703 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lalpathlab_dwm.csv
+2025-05-30 20:03:01,705 - __main__ - INFO - Downloading data for drreddy.ns (143/500)... (Service Mode)
+2025-05-30 20:03:02,569 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\drreddy_dwm.csv
+2025-05-30 20:03:05,570 - __main__ - INFO - Downloading data for eidparry.ns (144/500)... (Service Mode)
+2025-05-30 20:03:10,894 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\eidparry_dwm.csv
+2025-05-30 20:03:13,895 - __main__ - INFO - Downloading data for eihotel.ns (145/500)... (Service Mode)
+2025-05-30 20:03:15,203 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\eihotel_dwm.csv
+2025-05-30 20:03:18,204 - __main__ - INFO - Downloading data for eichermot.ns (146/500)... (Service Mode)
+2025-05-30 20:03:19,073 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\eichermot_dwm.csv
+2025-05-30 20:03:22,074 - __main__ - INFO - Downloading data for elecon.ns (147/500)... (Service Mode)
+2025-05-30 20:03:22,680 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\elecon_dwm.csv
+2025-05-30 20:03:25,682 - __main__ - INFO - Downloading data for elgiequip.ns (148/500)... (Service Mode)
+2025-05-30 20:03:26,423 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\elgiequip_dwm.csv
+2025-05-30 20:03:29,425 - __main__ - INFO - Downloading data for emamiltd.ns (149/500)... (Service Mode)
+2025-05-30 20:03:29,953 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\emamiltd_dwm.csv
+2025-05-30 20:03:32,954 - __main__ - INFO - Downloading data for emcure.ns (150/500)... (Service Mode)
+2025-05-30 20:03:33,150 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\emcure_dwm.csv
+2025-05-30 20:03:36,152 - __main__ - INFO - Downloading data for endurance.ns (151/500)... (Service Mode)
+2025-05-30 20:03:36,545 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\endurance_dwm.csv
+2025-05-30 20:03:39,545 - __main__ - INFO - Downloading data for enginersin.ns (152/500)... (Service Mode)
+2025-05-30 20:03:40,323 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\enginersin_dwm.csv
+2025-05-30 20:03:43,324 - __main__ - INFO - Downloading data for eris.ns (153/500)... (Service Mode)
+2025-05-30 20:03:45,370 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\eris_dwm.csv
+2025-05-30 20:03:48,371 - __main__ - INFO - Downloading data for escorts.ns (154/500)... (Service Mode)
+2025-05-30 20:03:49,114 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\escorts_dwm.csv
+2025-05-30 20:03:52,116 - __main__ - INFO - Downloading data for eternal.ns (155/500)... (Service Mode)
+2025-05-30 20:03:52,249 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\eternal_dwm.csv
+2025-05-30 20:03:55,251 - __main__ - INFO - Downloading data for exideind.ns (156/500)... (Service Mode)
+2025-05-30 20:03:55,804 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\exideind_dwm.csv
+2025-05-30 20:03:58,808 - __main__ - INFO - Downloading data for nykaa.ns (157/500)... (Service Mode)
+2025-05-30 20:03:59,053 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\nykaa_dwm.csv
+2025-05-30 20:04:02,054 - __main__ - INFO - Downloading data for federalbnk.ns (158/500)... (Service Mode)
+2025-05-30 20:04:03,079 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\federalbnk_dwm.csv
+2025-05-30 20:04:06,082 - __main__ - INFO - Downloading data for fact.ns (159/500)... (Service Mode)
+2025-05-30 20:04:06,668 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fact_dwm.csv
+2025-05-30 20:04:09,669 - __main__ - INFO - Downloading data for fincables.ns (160/500)... (Service Mode)
+2025-05-30 20:04:10,385 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fincables_dwm.csv
+2025-05-30 20:04:13,386 - __main__ - INFO - Downloading data for finpipe.ns (161/500)... (Service Mode)
+2025-05-30 20:04:15,430 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\finpipe_dwm.csv
+2025-05-30 20:04:18,432 - __main__ - INFO - Downloading data for fsl.ns (162/500)... (Service Mode)
+2025-05-30 20:04:22,166 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fsl_dwm.csv
+2025-05-30 20:04:25,167 - __main__ - INFO - Downloading data for fivestar.ns (163/500)... (Service Mode)
+2025-05-30 20:04:25,457 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fivestar_dwm.csv
+2025-05-30 20:04:28,459 - __main__ - INFO - Downloading data for fortis.ns (164/500)... (Service Mode)
+2025-05-30 20:04:29,380 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fortis_dwm.csv
+2025-05-30 20:04:32,387 - __main__ - INFO - Downloading data for gail.ns (165/500)... (Service Mode)
+2025-05-30 20:04:33,370 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gail_dwm.csv
+2025-05-30 20:04:36,371 - __main__ - INFO - Downloading data for gvt&d.ns (166/500)... (Service Mode)
+2025-05-30 20:04:37,050 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gvt&d_dwm.csv
+2025-05-30 20:04:40,053 - __main__ - INFO - Downloading data for gmrairport.ns (167/500)... (Service Mode)
+2025-05-30 20:04:40,697 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gmrairport_dwm.csv
+2025-05-30 20:04:43,699 - __main__ - INFO - Downloading data for grse.ns (168/500)... (Service Mode)
+2025-05-30 20:04:44,031 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\grse_dwm.csv
+2025-05-30 20:04:47,032 - __main__ - INFO - Downloading data for gicre.ns (169/500)... (Service Mode)
+2025-05-30 20:04:47,400 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gicre_dwm.csv
+2025-05-30 20:04:50,402 - __main__ - INFO - Downloading data for gillette.ns (170/500)... (Service Mode)
+2025-05-30 20:04:51,019 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gillette_dwm.csv
+2025-05-30 20:04:54,021 - __main__ - INFO - Downloading data for gland.ns (171/500)... (Service Mode)
+2025-05-30 20:04:59,286 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gland_dwm.csv
+2025-05-30 20:05:02,286 - __main__ - INFO - Downloading data for glaxo.ns (172/500)... (Service Mode)
+2025-05-30 20:05:03,279 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\glaxo_dwm.csv
+2025-05-30 20:05:06,281 - __main__ - INFO - Downloading data for glenmark.ns (173/500)... (Service Mode)
+2025-05-30 20:05:07,080 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\glenmark_dwm.csv
+2025-05-30 20:05:10,082 - __main__ - INFO - Downloading data for medanta.ns (174/500)... (Service Mode)
+2025-05-30 20:05:10,289 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\medanta_dwm.csv
+2025-05-30 20:05:13,290 - __main__ - INFO - Downloading data for godigit.ns (175/500)... (Service Mode)
+2025-05-30 20:05:13,451 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godigit_dwm.csv
+2025-05-30 20:05:16,453 - __main__ - INFO - Downloading data for gpil.ns (176/500)... (Service Mode)
+2025-05-30 20:05:17,100 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gpil_dwm.csv
+2025-05-30 20:05:20,101 - __main__ - INFO - Downloading data for godfryphlp.ns (177/500)... (Service Mode)
+2025-05-30 20:05:20,874 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godfryphlp_dwm.csv
+2025-05-30 20:05:23,876 - __main__ - INFO - Downloading data for godrejagro.ns (178/500)... (Service Mode)
+2025-05-30 20:05:24,213 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godrejagro_dwm.csv
+2025-05-30 20:05:27,214 - __main__ - INFO - Downloading data for godrejcp.ns (179/500)... (Service Mode)
+2025-05-30 20:05:27,898 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godrejcp_dwm.csv
+2025-05-30 20:05:30,900 - __main__ - INFO - Downloading data for godrejind.ns (180/500)... (Service Mode)
+2025-05-30 20:05:34,938 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godrejind_dwm.csv
+2025-05-30 20:05:37,940 - __main__ - INFO - Downloading data for godrejprop.ns (181/500)... (Service Mode)
+2025-05-30 20:05:38,590 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\godrejprop_dwm.csv
+2025-05-30 20:05:41,591 - __main__ - INFO - Downloading data for granules.ns (182/500)... (Service Mode)
+2025-05-30 20:05:42,276 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\granules_dwm.csv
+2025-05-30 20:05:45,277 - __main__ - INFO - Downloading data for graphite.ns (183/500)... (Service Mode)
+2025-05-30 20:05:46,022 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\graphite_dwm.csv
+2025-05-30 20:05:49,023 - __main__ - INFO - Downloading data for grasim.ns (184/500)... (Service Mode)
+2025-05-30 20:05:49,839 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\grasim_dwm.csv
+2025-05-30 20:05:52,840 - __main__ - INFO - Downloading data for gravita.ns (185/500)... (Service Mode)
+2025-05-30 20:05:53,429 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gravita_dwm.csv
+2025-05-30 20:05:56,430 - __main__ - INFO - Downloading data for geship.ns (186/500)... (Service Mode)
+2025-05-30 20:05:57,105 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\geship_dwm.csv
+2025-05-30 20:06:00,107 - __main__ - INFO - Downloading data for fluorochem.ns (187/500)... (Service Mode)
+2025-05-30 20:06:01,727 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\fluorochem_dwm.csv
+2025-05-30 20:06:04,728 - __main__ - INFO - Downloading data for gujgasltd.ns (188/500)... (Service Mode)
+2025-05-30 20:06:05,146 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gujgasltd_dwm.csv
+2025-05-30 20:06:08,148 - __main__ - INFO - Downloading data for gmdcltd.ns (189/500)... (Service Mode)
+2025-05-30 20:06:11,588 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gmdcltd_dwm.csv
+2025-05-30 20:06:14,589 - __main__ - INFO - Downloading data for gnfc.ns (190/500)... (Service Mode)
+2025-05-30 20:06:15,530 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gnfc_dwm.csv
+2025-05-30 20:06:18,531 - __main__ - INFO - Downloading data for gppl.ns (191/500)... (Service Mode)
+2025-05-30 20:06:19,730 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gppl_dwm.csv
+2025-05-30 20:06:22,731 - __main__ - INFO - Downloading data for gspl.ns (192/500)... (Service Mode)
+2025-05-30 20:06:23,465 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\gspl_dwm.csv
+2025-05-30 20:06:26,467 - __main__ - INFO - Downloading data for heg.ns (193/500)... (Service Mode)
+2025-05-30 20:06:29,168 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\heg_dwm.csv
+2025-05-30 20:06:32,175 - __main__ - INFO - Downloading data for hblengine.ns (194/500)... (Service Mode)
+2025-05-30 20:06:32,321 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hblengine_dwm.csv
+2025-05-30 20:06:35,323 - __main__ - INFO - Downloading data for hcltech.ns (195/500)... (Service Mode)
+2025-05-30 20:06:36,357 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hcltech_dwm.csv
+2025-05-30 20:06:39,358 - __main__ - INFO - Downloading data for hdfcamc.ns (196/500)... (Service Mode)
+2025-05-30 20:06:39,819 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hdfcamc_dwm.csv
+2025-05-30 20:06:42,820 - __main__ - INFO - Downloading data for hdfcbank.ns (197/500)... (Service Mode)
+2025-05-30 20:06:43,800 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hdfcbank_dwm.csv
+2025-05-30 20:06:46,801 - __main__ - INFO - Downloading data for hdfclife.ns (198/500)... (Service Mode)
+2025-05-30 20:06:50,847 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hdfclife_dwm.csv
+2025-05-30 20:06:53,848 - __main__ - INFO - Downloading data for hfcl.ns (199/500)... (Service Mode)
+2025-05-30 20:06:54,492 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hfcl_dwm.csv
+2025-05-30 20:06:57,494 - __main__ - INFO - Downloading data for happstmnds.ns (200/500)... (Service Mode)
+2025-05-30 20:06:57,849 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\happstmnds_dwm.csv
+2025-05-30 20:07:00,850 - __main__ - INFO - Downloading data for havells.ns (201/500)... (Service Mode)
+2025-05-30 20:07:01,860 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\havells_dwm.csv
+2025-05-30 20:07:04,861 - __main__ - INFO - Downloading data for heromotoco.ns (202/500)... (Service Mode)
+2025-05-30 20:07:05,568 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\heromotoco_dwm.csv
+2025-05-30 20:07:08,570 - __main__ - INFO - Downloading data for hscl.ns (203/500)... (Service Mode)
+2025-05-30 20:07:09,434 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hscl_dwm.csv
+2025-05-30 20:07:12,436 - __main__ - INFO - Downloading data for hindalco.ns (204/500)... (Service Mode)
+2025-05-30 20:07:13,327 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hindalco_dwm.csv
+2025-05-30 20:07:16,329 - __main__ - INFO - Downloading data for hal.ns (205/500)... (Service Mode)
+2025-05-30 20:07:16,637 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hal_dwm.csv
+2025-05-30 20:07:19,639 - __main__ - INFO - Downloading data for hindcopper.ns (206/500)... (Service Mode)
+2025-05-30 20:07:20,381 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hindcopper_dwm.csv
+2025-05-30 20:07:23,389 - __main__ - INFO - Downloading data for hindpetro.ns (207/500)... (Service Mode)
+2025-05-30 20:07:30,118 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hindpetro_dwm.csv
+2025-05-30 20:07:33,123 - __main__ - INFO - Downloading data for hindunilvr.ns (208/500)... (Service Mode)
+2025-05-30 20:07:34,091 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hindunilvr_dwm.csv
+2025-05-30 20:07:37,094 - __main__ - INFO - Downloading data for hindzinc.ns (209/500)... (Service Mode)
+2025-05-30 20:07:37,861 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hindzinc_dwm.csv
+2025-05-30 20:07:40,863 - __main__ - INFO - Downloading data for powerindia.ns (210/500)... (Service Mode)
+2025-05-30 20:07:41,599 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\powerindia_dwm.csv
+2025-05-30 20:07:44,602 - __main__ - INFO - Downloading data for homefirst.ns (211/500)... (Service Mode)
+2025-05-30 20:07:44,876 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\homefirst_dwm.csv
+2025-05-30 20:07:47,879 - __main__ - INFO - Downloading data for honasa.ns (212/500)... (Service Mode)
+2025-05-30 20:07:48,122 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\honasa_dwm.csv
+2025-05-30 20:07:51,125 - __main__ - INFO - Downloading data for honaut.ns (213/500)... (Service Mode)
+2025-05-30 20:07:51,736 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\honaut_dwm.csv
+2025-05-30 20:07:54,741 - __main__ - INFO - Downloading data for hudco.ns (214/500)... (Service Mode)
+2025-05-30 20:07:55,132 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hudco_dwm.csv
+2025-05-30 20:07:58,134 - __main__ - INFO - Downloading data for hyundai.ns (215/500)... (Service Mode)
+2025-05-30 20:07:58,289 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\hyundai_dwm.csv
+2025-05-30 20:08:01,289 - __main__ - INFO - Downloading data for icicibank.ns (216/500)... (Service Mode)
+2025-05-30 20:08:03,256 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\icicibank_dwm.csv
+2025-05-30 20:08:06,263 - __main__ - INFO - Downloading data for icicigi.ns (217/500)... (Service Mode)
+2025-05-30 20:08:06,679 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\icicigi_dwm.csv
+2025-05-30 20:08:09,688 - __main__ - INFO - Downloading data for icicipruli.ns (218/500)... (Service Mode)
+2025-05-30 20:08:10,228 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\icicipruli_dwm.csv
+2025-05-30 20:08:13,230 - __main__ - INFO - Downloading data for idbi.ns (219/500)... (Service Mode)
+2025-05-30 20:08:14,306 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\idbi_dwm.csv
+2025-05-30 20:08:17,313 - __main__ - INFO - Downloading data for idfcfirstb.ns (220/500)... (Service Mode)
+2025-05-30 20:08:17,851 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\idfcfirstb_dwm.csv
+2025-05-30 20:08:20,853 - __main__ - INFO - Downloading data for ifci.ns (221/500)... (Service Mode)
+2025-05-30 20:08:21,428 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ifci_dwm.csv
+2025-05-30 20:08:24,432 - __main__ - INFO - Downloading data for iifl.ns (222/500)... (Service Mode)
+2025-05-30 20:08:25,039 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\iifl_dwm.csv
+2025-05-30 20:08:28,051 - __main__ - INFO - Downloading data for inoxindia.ns (223/500)... (Service Mode)
+2025-05-30 20:08:28,274 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\inoxindia_dwm.csv
+2025-05-30 20:08:31,276 - __main__ - INFO - Downloading data for irb.ns (224/500)... (Service Mode)
+2025-05-30 20:08:31,788 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\irb_dwm.csv
+2025-05-30 20:08:34,793 - __main__ - INFO - Downloading data for ircon.ns (225/500)... (Service Mode)
+2025-05-30 20:08:44,936 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ircon_dwm.csv
+2025-05-30 20:08:47,938 - __main__ - INFO - Downloading data for itc.ns (226/500)... (Service Mode)
+2025-05-30 20:08:50,007 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\itc_dwm.csv
+2025-05-30 20:08:53,009 - __main__ - INFO - Downloading data for iti.ns (227/500)... (Service Mode)
+2025-05-30 20:08:53,979 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\iti_dwm.csv
+2025-05-30 20:08:56,983 - __main__ - INFO - Downloading data for indgn.ns (228/500)... (Service Mode)
+2025-05-30 20:08:57,259 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indgn_dwm.csv
+2025-05-30 20:09:00,260 - __main__ - INFO - Downloading data for indiacem.ns (229/500)... (Service Mode)
+2025-05-30 20:09:01,294 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indiacem_dwm.csv
+2025-05-30 20:09:04,296 - __main__ - INFO - Downloading data for indiamart.ns (230/500)... (Service Mode)
+2025-05-30 20:09:04,802 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indiamart_dwm.csv
+2025-05-30 20:09:07,803 - __main__ - INFO - Downloading data for indianb.ns (231/500)... (Service Mode)
+2025-05-30 20:09:08,549 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indianb_dwm.csv
+2025-05-30 20:09:11,551 - __main__ - INFO - Downloading data for iex.ns (232/500)... (Service Mode)
+2025-05-30 20:09:12,097 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\iex_dwm.csv
+2025-05-30 20:09:15,099 - __main__ - INFO - Downloading data for indhotel.ns (233/500)... (Service Mode)
+2025-05-30 20:09:19,656 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indhotel_dwm.csv
+2025-05-30 20:09:22,658 - __main__ - INFO - Downloading data for ioc.ns (234/500)... (Service Mode)
+2025-05-30 20:09:23,804 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ioc_dwm.csv
+2025-05-30 20:09:26,812 - __main__ - INFO - Downloading data for iob.ns (235/500)... (Service Mode)
+2025-05-30 20:09:27,627 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\iob_dwm.csv
+2025-05-30 20:09:30,629 - __main__ - INFO - Downloading data for irctc.ns (236/500)... (Service Mode)
+2025-05-30 20:09:31,085 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\irctc_dwm.csv
+2025-05-30 20:09:34,086 - __main__ - INFO - Downloading data for irfc.ns (237/500)... (Service Mode)
+2025-05-30 20:09:34,539 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\irfc_dwm.csv
+2025-05-30 20:09:37,540 - __main__ - INFO - Downloading data for ireda.ns (238/500)... (Service Mode)
+2025-05-30 20:09:37,813 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ireda_dwm.csv
+2025-05-30 20:09:40,814 - __main__ - INFO - Downloading data for igl.ns (239/500)... (Service Mode)
+2025-05-30 20:09:41,609 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\igl_dwm.csv
+2025-05-30 20:09:44,610 - __main__ - INFO - Downloading data for industower.ns (240/500)... (Service Mode)
+2025-05-30 20:09:45,251 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\industower_dwm.csv
+2025-05-30 20:09:48,253 - __main__ - INFO - Downloading data for indusindbk.ns (241/500)... (Service Mode)
+2025-05-30 20:09:49,020 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indusindbk_dwm.csv
+2025-05-30 20:09:52,022 - __main__ - INFO - Downloading data for naukri.ns (242/500)... (Service Mode)
+2025-05-30 20:09:55,614 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\naukri_dwm.csv
+2025-05-30 20:09:58,615 - __main__ - INFO - Downloading data for infy.ns (243/500)... (Service Mode)
+2025-05-30 20:09:59,659 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\infy_dwm.csv
+2025-05-30 20:10:02,661 - __main__ - INFO - Downloading data for inoxwind.ns (244/500)... (Service Mode)
+2025-05-30 20:10:03,163 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\inoxwind_dwm.csv
+2025-05-30 20:10:06,165 - __main__ - INFO - Downloading data for intellect.ns (245/500)... (Service Mode)
+2025-05-30 20:10:06,749 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\intellect_dwm.csv
+2025-05-30 20:10:09,750 - __main__ - INFO - Downloading data for indigo.ns (246/500)... (Service Mode)
+2025-05-30 20:10:10,318 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\indigo_dwm.csv
+2025-05-30 20:10:13,319 - __main__ - INFO - Downloading data for igil.ns (247/500)... (Service Mode)
+2025-05-30 20:10:13,581 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\igil_dwm.csv
+2025-05-30 20:10:16,583 - __main__ - INFO - Downloading data for iks.ns (248/500)... (Service Mode)
+2025-05-30 20:10:16,861 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\iks_dwm.csv
+2025-05-30 20:10:19,863 - __main__ - INFO - Downloading data for ipcalab.ns (249/500)... (Service Mode)
+2025-05-30 20:10:20,810 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ipcalab_dwm.csv
+2025-05-30 20:10:23,811 - __main__ - INFO - Downloading data for jbchepharm.ns (250/500)... (Service Mode)
+2025-05-30 20:10:24,499 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jbchepharm_dwm.csv
+2025-05-30 20:10:27,501 - __main__ - INFO - Downloading data for jkcement.ns (251/500)... (Service Mode)
+2025-05-30 20:10:31,437 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jkcement_dwm.csv
+2025-05-30 20:10:34,441 - __main__ - INFO - Downloading data for jbma.ns (252/500)... (Service Mode)
+2025-05-30 20:10:35,420 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jbma_dwm.csv
+2025-05-30 20:10:38,421 - __main__ - INFO - Downloading data for jktyre.ns (253/500)... (Service Mode)
+2025-05-30 20:10:39,371 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jktyre_dwm.csv
+2025-05-30 20:10:42,373 - __main__ - INFO - Downloading data for jmfinancil.ns (254/500)... (Service Mode)
+2025-05-30 20:10:43,032 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jmfinancil_dwm.csv
+2025-05-30 20:10:46,033 - __main__ - INFO - Downloading data for jswenergy.ns (255/500)... (Service Mode)
+2025-05-30 20:10:46,598 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jswenergy_dwm.csv
+2025-05-30 20:10:49,599 - __main__ - INFO - Downloading data for jswhl.ns (256/500)... (Service Mode)
+2025-05-30 20:10:50,182 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jswhl_dwm.csv
+2025-05-30 20:10:53,183 - __main__ - INFO - Downloading data for jswinfra.ns (257/500)... (Service Mode)
+2025-05-30 20:10:53,588 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jswinfra_dwm.csv
+2025-05-30 20:10:56,589 - __main__ - INFO - Downloading data for jswsteel.ns (258/500)... (Service Mode)
+2025-05-30 20:10:57,418 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jswsteel_dwm.csv
+2025-05-30 20:11:00,420 - __main__ - INFO - Downloading data for jppower.ns (259/500)... (Service Mode)
+2025-05-30 20:11:01,156 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jppower_dwm.csv
+2025-05-30 20:11:04,157 - __main__ - INFO - Downloading data for j&kbank.ns (260/500)... (Service Mode)
+2025-05-30 20:11:05,882 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\j&kbank_dwm.csv
+2025-05-30 20:11:08,884 - __main__ - INFO - Downloading data for jindalsaw.ns (261/500)... (Service Mode)
+2025-05-30 20:11:09,612 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jindalsaw_dwm.csv
+2025-05-30 20:11:12,614 - __main__ - INFO - Downloading data for jsl.ns (262/500)... (Service Mode)
+2025-05-30 20:11:13,313 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jsl_dwm.csv
+2025-05-30 20:11:16,315 - __main__ - INFO - Downloading data for jindalstel.ns (263/500)... (Service Mode)
+2025-05-30 20:11:17,146 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jindalstel_dwm.csv
+2025-05-30 20:11:20,148 - __main__ - INFO - Downloading data for jiofin.ns (264/500)... (Service Mode)
+2025-05-30 20:11:20,455 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jiofin_dwm.csv
+2025-05-30 20:11:23,456 - __main__ - INFO - Downloading data for jublfood.ns (265/500)... (Service Mode)
+2025-05-30 20:11:24,190 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jublfood_dwm.csv
+2025-05-30 20:11:27,191 - __main__ - INFO - Downloading data for jublingrea.ns (266/500)... (Service Mode)
+2025-05-30 20:11:27,561 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jublingrea_dwm.csv
+2025-05-30 20:11:30,562 - __main__ - INFO - Downloading data for jublpharma.ns (267/500)... (Service Mode)
+2025-05-30 20:11:32,491 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jublpharma_dwm.csv
+2025-05-30 20:11:35,493 - __main__ - INFO - Downloading data for jwl.ns (268/500)... (Service Mode)
+2025-05-30 20:11:36,048 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jwl_dwm.csv
+2025-05-30 20:11:39,049 - __main__ - INFO - Downloading data for justdial.ns (269/500)... (Service Mode)
+2025-05-30 20:11:41,810 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\justdial_dwm.csv
+2025-05-30 20:11:44,811 - __main__ - INFO - Downloading data for jyothylab.ns (270/500)... (Service Mode)
+2025-05-30 20:11:45,613 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jyothylab_dwm.csv
+2025-05-30 20:11:48,614 - __main__ - INFO - Downloading data for jyoticnc.ns (271/500)... (Service Mode)
+2025-05-30 20:11:48,872 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\jyoticnc_dwm.csv
+2025-05-30 20:11:51,874 - __main__ - INFO - Downloading data for kprmill.ns (272/500)... (Service Mode)
+2025-05-30 20:11:52,760 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kprmill_dwm.csv
+2025-05-30 20:11:55,761 - __main__ - INFO - Downloading data for kei.ns (273/500)... (Service Mode)
+2025-05-30 20:11:56,557 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kei_dwm.csv
+2025-05-30 20:11:59,559 - __main__ - INFO - Downloading data for knrcon.ns (274/500)... (Service Mode)
+2025-05-30 20:12:00,258 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\knrcon_dwm.csv
+2025-05-30 20:12:03,259 - __main__ - INFO - Downloading data for kpittech.ns (275/500)... (Service Mode)
+2025-05-30 20:12:03,706 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kpittech_dwm.csv
+2025-05-30 20:12:06,707 - __main__ - INFO - Downloading data for kajariacer.ns (276/500)... (Service Mode)
+2025-05-30 20:12:07,468 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kajariacer_dwm.csv
+2025-05-30 20:12:10,473 - __main__ - INFO - Downloading data for kpil.ns (277/500)... (Service Mode)
+2025-05-30 20:12:10,811 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kpil_dwm.csv
+2025-05-30 20:12:13,812 - __main__ - INFO - Downloading data for kalyankjil.ns (278/500)... (Service Mode)
+2025-05-30 20:12:14,178 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kalyankjil_dwm.csv
+2025-05-30 20:12:17,185 - __main__ - INFO - Downloading data for kansainer.ns (279/500)... (Service Mode)
+2025-05-30 20:12:20,258 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kansainer_dwm.csv
+2025-05-30 20:12:23,259 - __main__ - INFO - Downloading data for karurvysya.ns (280/500)... (Service Mode)
+2025-05-30 20:12:24,354 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\karurvysya_dwm.csv
+2025-05-30 20:12:27,361 - __main__ - INFO - Downloading data for kaynes.ns (281/500)... (Service Mode)
+2025-05-30 20:12:27,767 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kaynes_dwm.csv
+2025-05-30 20:12:30,769 - __main__ - INFO - Downloading data for kec.ns (282/500)... (Service Mode)
+2025-05-30 20:12:31,467 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kec_dwm.csv
+2025-05-30 20:12:34,468 - __main__ - INFO - Downloading data for kfintech.ns (283/500)... (Service Mode)
+2025-05-30 20:12:34,786 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kfintech_dwm.csv
+2025-05-30 20:12:37,786 - __main__ - INFO - Downloading data for kirlosbros.ns (284/500)... (Service Mode)
+2025-05-30 20:12:38,481 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kirlosbros_dwm.csv
+2025-05-30 20:12:41,482 - __main__ - INFO - Downloading data for kirloseng.ns (285/500)... (Service Mode)
+2025-05-30 20:12:42,202 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kirloseng_dwm.csv
+2025-05-30 20:12:45,204 - __main__ - INFO - Downloading data for kotakbank.ns (286/500)... (Service Mode)
+2025-05-30 20:12:46,036 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kotakbank_dwm.csv
+2025-05-30 20:12:49,038 - __main__ - INFO - Downloading data for kims.ns (287/500)... (Service Mode)
+2025-05-30 20:12:49,395 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\kims_dwm.csv
+2025-05-30 20:12:52,396 - __main__ - INFO - Downloading data for ltf.ns (288/500)... (Service Mode)
+2025-05-30 20:12:57,131 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ltf_dwm.csv
+2025-05-30 20:13:00,133 - __main__ - INFO - Downloading data for ltts.ns (289/500)... (Service Mode)
+2025-05-30 20:13:00,796 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ltts_dwm.csv
+2025-05-30 20:13:03,801 - __main__ - INFO - Downloading data for lichsgfin.ns (290/500)... (Service Mode)
+2025-05-30 20:13:05,856 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lichsgfin_dwm.csv
+2025-05-30 20:13:08,858 - __main__ - INFO - Downloading data for ltfoods.ns (291/500)... (Service Mode)
+2025-05-30 20:13:09,366 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ltfoods_dwm.csv
+2025-05-30 20:13:12,368 - __main__ - INFO - Downloading data for ltim.ns (292/500)... (Service Mode)
+2025-05-30 20:13:12,863 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\ltim_dwm.csv
+2025-05-30 20:13:15,864 - __main__ - INFO - Downloading data for lt.ns (293/500)... (Service Mode)
+2025-05-30 20:13:16,784 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lt_dwm.csv
+2025-05-30 20:13:19,786 - __main__ - INFO - Downloading data for latentview.ns (294/500)... (Service Mode)
+2025-05-30 20:13:20,184 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\latentview_dwm.csv
+2025-05-30 20:13:23,185 - __main__ - INFO - Downloading data for lauruslabs.ns (295/500)... (Service Mode)
+2025-05-30 20:13:23,817 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lauruslabs_dwm.csv
+2025-05-30 20:13:26,818 - __main__ - INFO - Downloading data for lemontree.ns (296/500)... (Service Mode)
+2025-05-30 20:13:27,356 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lemontree_dwm.csv
+2025-05-30 20:13:30,357 - __main__ - INFO - Downloading data for lici.ns (297/500)... (Service Mode)
+2025-05-30 20:13:32,268 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lici_dwm.csv
+2025-05-30 20:13:35,269 - __main__ - INFO - Downloading data for lindeindia.ns (298/500)... (Service Mode)
+2025-05-30 20:13:36,885 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lindeindia_dwm.csv
+2025-05-30 20:13:39,886 - __main__ - INFO - Downloading data for lloydsme.ns (299/500)... (Service Mode)
+2025-05-30 20:13:40,275 - __main__ - INFO - Saved: C:\raxData\yahoo\nse500\lloydsme_dwm.csv
+2025-05-30 20:13:53,976 - __main__ - INFO - Basic libraries loaded and parameters set (Service Mode)
+2025-05-30 20:13:53,977 - __main__ - INFO - Starting data download service...
+2025-05-30 20:13:54,022 - __main__ - INFO - Total number of symbols to process: 500 (Service Mode)
+2025-05-30 20:13:54,023 - __main__ - INFO - Downloading data for 360one.ns (1/500)... (Service Mode)
+2025-05-30 20:13:54,023 - __main__ - INFO - File 'C:\raxData\yahoo\nse500\360one_dwm.csv' already exists for today. Skipping.
+2025-05-30 20:13:57,024 - __main__ - INFO - Downloading data for 3mindia.ns (2/500)... (Service Mode)
+2025-05-30 20:13:57,025 - __main__ - INFO - File 'C:\raxData\yahoo\nse500\3mindia_dwm.csv' already exists for today. Skipping.
+2025-05-30 20:14:00,026 - __main__ - INFO - Downloading data for abb.ns (3/500)... (Service Mode)
+2025-05-30 20:14:00,026 - __main__ - INFO - File 'C:\raxData\yahoo\nse500\abb_dwm.csv' already exists for today. Skipping.
