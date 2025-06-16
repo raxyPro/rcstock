@@ -1,158 +1,54 @@
 <cv>
-<name>RAMPAL SINGH CHAUHAN</name>
-<tag>SAFe Agilist, PSM, PMP</tag>
-<profile>https://www.linkedin.com/in/rampalchauhan/</profile>
-<phone>+919667109271</phone>
-<email>rampal3d@gmail.com</email>
-<title>AGILE PROJECT MANAGER / SCRUM MASTER </title>
+  <name>RAMPAL SINGH CHAUHAN</name>
+  <tag>SAFe Agilist, PSM, PMP</tag>
+  <profile>https://www.linkedin.com/in/rampalchauhan/</profile>
+  <phone>+919667109271</phone>
+  <email>rampal3d@gmail.com</email>
+  <title>Agile Project Manager / Scrum Master </title>
 
-<summary> 
-Experienced Agile project Manager with sound technology expertise. Successfully managing scrum team for over 7 years. Domain experience in Banking and Utility and expertise in implementing projects on time and schedule.  Helps and coach team understands Agile benefits accelerate its adaption. keen follower of trend breaking technologies in space of AI, ML and data science.  
-</summary> 
+  <summary> 
+	Experienced Agile Project Manager with strong technical expertise and over 7 years of successful scrum team management. Possesses domain experience in Banking and Utilities, with a proven track record of delivering projects on time and within schedule. Skilled at helping and coaching teams to understand Agile benefits and accelerate adoption. A keen follower of emerging technologies in AI, ML, and data science.
+  </summary> 
 
-<summary-extended> 
-•	Lean Agile mind set, believes in delivering Value for Organizations/Customers   
-•	Sound practical knowledge of Scrum methodology and Scaled Practices 
-•	Ability to engage stakeholders across the organization.  
-•	Skilled at handling teams and individuals with diverse background  
-•	Passionate about project management  
-•	Keen learning AI, ML and data science technologies  
-•	Platform and technical expertise on .Net and Azure DevOps
-•	Platform and technical Java, &amp; .Net 
+  <summary1> 
+	•	Lean Agile mind set, believes in delivering Value for Organizations/Customers   
+	•	Sound practical knowledge of Scrum methodology and Scaled Practices 
+	•	Ability to engage stakeholders across the organization.  
+	•	Skilled at handling teams and individuals with diverse background  
+	•	Passionate about project management  
+	•	Keen on learning AI, ML, and data science technologies  
+	•	Platform and technical expertise on .Net and Azure DevOps
+	•	Platform and technical expertise in Java and .NET 
  
-Looking forward to work and grow with aspiring organizations for roles like Project Manager, Scrum Master Development lead or similar. 
-</summary-extended>
+	Looking forward to work and grow with aspiring organizations for roles like Project Manager, Scrum Master Development lead or similar. 
+  </summary1>
  
 <exp>
-<title>Employment Summary</title>
-<org>HCL Technologies (Client Unity water)	Since Feb 2022</org>
-<client>
-<name>Microsoft, Agile Project Consultant (Jan 2025 to Jun 2025)</name>
-<KeyResp>
-Recommended Uniform Process for a Delivery Unit Consisting of Five Agile Teams
-1.	Phase 1: Review the work of all five agile teams by observing daily stand-ups, sprint planning, and sprint-end reports; engage with product managers and team members; and review Azure Boards, OKRs, features, stories, and tasks.
-2.	Phase 2: Consolidate all feedback gathered during Phase 1 into a summary and draft a set of recommendations for improvement.
-3.	Phase 3: Present the final report, including findings and recommendations, to stakeholders for acceptance.
-Post-Acceptance: After the report was accepted, two additional sprints were observed to monitor progress, after which the process was formally closed out.
-</KeyResp>
-<KeyResults></KeyResults>
-</client>
-
-<client>
-<name>Client thesisCloud, Project SMS (Student Management System) (Jun 2024 - Oct 2024)</name>
-<KeyResp>  
-Led a cross-functional scrum team and managed Agile processes, including sprint planning, daily stand-ups, and reporting, to enhance and maintain the client’s Student Management System using Azure Cloud, ReactJS, .NET, and SQL Server.
-<KeyResp>
-<KeyResults>
-•	Successfully coordinated end-to-end Agile delivery, from board setup to sprint retrospectives and reporting.
-•	Delivered project enhancements and support via Azure Cloud, using a full-stack technology environment.
-•	Maintained close communication with Product Owners and Project Directors, ensuring smooth execution in the project’s final phase.
-It is a short project and closing by Oct24.
-</KeyResults>
-</client>
-
-<client>
-<name>Client Unitywater, Project IDP (Intelligent Data Platform) (Apr 2023 - May 2024)</name>
-<KeyResp>  
-Manage scrum teams (PowerBI, Data Model and Quality Assurance) and scrum of scrums. Setting up board, Sprint Planning, Daily Scrum call, send Daily DSR weekly sprint demo, sprint retro and end of sprint reporting. resolving impediments, onboarding, offboarding team. Bring team up to speed, continuously evaluation project situation and taking decisions to bring proceeding in the order. Project is about delivering data platform and I worked very closely with teams to ensure that everyone on same page with related to data model and implementation. As the solution was built and deployed over the Azure cloud. The related challenged were faced and handled efficiently and effectively. 
-</KeyResp>
-<KeyResults>
-1.	Multiple team management and Bring all work in one sprint 
-2.	Worked on Azure DevOps and managed 13 Sprints 
-3.	Coached and mentor team one to one 
-4.	Guide PowerBI team to help implement architecture as per project requirements 
-5.	Help Machine learning team with data understanding and resolving implement related to environments 
-6.	Helped Data Model team to stay on course with changing requirements 
-7.	Help core management group with key inputs to help project on track 
-</KeyResults>
-</client>
-
-<client>
-<name>Client RBS , Project eForms (Feb 2022 – Mar 2023)</name>
-<KeyResp>    
-Managing scrum teams, delivery eForms (digitizing the paper forms). Release planning comes on top, the process requires understanding the business needs, aligning with stakeholders, understanding the team capacity and scope. Once the release plan is achieved, the next step is to breakdown the delivery into sprint. Organization delivers value via Release Train. My job was to align my team objective with Program increment. Understanding of technology background helped me resolve the team impediments efficiently.   
-</KeyResp>    
-<KeyResults>
-8.	Delivered 6 plus releases 
-9.	Managed Scrum team (had one to one session to improve performance) 
-10.	Facilities Scrum ceremonies  
-11.	Worked with Core Platform Release Train Engineer to support the PI Increment 
-12.	Participated in the Monthly Project board and other Working Groups 
-13.	Setup Jira rhythm for team 
-14.	Develop and circulated the Jira Dashboard and Reports 
-</KeyResults>
-</client>
+    <org>Sabbatical / Self Learning 	Jul. 2020 – Jan 2022 </org>
+    <title>Self Learning</title>
+    <role>Independent Learner</role>
+    <KeyResults>
+        1.	Relocated to India from UAE / Family Settlement  
+        2.	Google Project Management Course (6 month) from Coursera 
+        3.	Learned Python Programming  
+        4.	Learned Automation with Python  
+        5.	Studying Fintech and Digital Transformation  
+    </KeyResults> 
 </exp>
 
-<exp>
-<org>Sabbatical / Self Learning 	Jul. 2020 – Jan 2022 </org>
-<KeyActivities>
-1.	Relocated to India from UAE / Family Settlement  
-2.	Google Project Management Course (6 month) from CouseEra 
-3.	Learned Python Programming  
-4.	Learned Automation with Python  
-5.	Studying Fintech and Digital Transformation  
-</KeyActivities> 
-</exp>
+<education>
+<edu>Academic and Credential </edu>
+<edu>University of Hull, UK | Master in Information Systems 2002</edu>
+<edu>Delhi University, New Delhi | Bachelor of Commerce 1996</edu>
+</education>
 
-<exp> 
-<org>First Abu Dhabi Bank, Abu Dhabi, UAE	Jul 2017 – Jun 2020</org>
-<role>Project Manager, Global Transaction Banking (Jul. 2017 – Jun. 2020)</role>
-<KeyResp>
-First Abu Dhabi Bank formed due to merger of two Big Abu Dhabi Banks (NBAD and First Gulf Bank); my Role was to drive the key programs during technology-integration for Global Transaction Banking. The role involved in aligning the project objective with the enterprise program’s objective and schedule.  Multiple teams formed to achieve the big integration and one of the KeyResp was to liaison with different team to achieve the project goals. Maintaining budget and tight control and schedule was critical as the milestones was published in advance to bank management and boards members.  
-</KeyResp>
-<KeyResults>
-1.	Delivered Integrated Cash Management Solution (July-2017 to Feb-2019) 
-2.	Delivered Integrated LMS (Liquidity Management Solution) July-2017 to Feb-2019 
-3.	Delivered Global Cash mobile application.  (Mar-2019 to May-2019) 
-4.	Delivered Strategic Project to increase digital channel penetration by enhancing below applications: (Jun-2019 – May2020) 
-Projects #1 and #2 were implemented using the PMP methodologies and I perform the role of Project Manager 
-Projects #3 and #4 were implemented using the agile methodologies and I perform the role of Scrum master.  
-</KeyResults>
-</exp>
-<exp>
-<org>Commercial Bank of Dubai, Dubai, UAE	Jan 2000 – Apr 2017</org>
-<title>Delivery Manager, Digital Channels (Jan. 2011 – Apr 2017)</title>
-<role>Senior Project Manager (Jan. 2004 – Dec. 2010)</role>
-<role>Project Manager (Jan. 2000 – Dec. 2003)</role>
-<KeyResp>
-Responsible for driving end-to-end implementation of digital channel solutions in coordination with implementation partner and internal teams. Obtain requirement and present the same to business committee. Spearhead Projects, aligning with business and handling technical aspects of projects.  Handled different teams (Corporate & Retail Internet Banking, mobile Banking, Government Payments, and Contact Center).   
-</KeyResp>
-<KeyResults>
-5.	Managed digital channels end to end. Lead different teams to manage different channels. 
-6.	Identify missing solution in the bank’s portfolio, and chart and plan strategy to implement the same. 
-7.	Strategize upgrades and replacement of applications by engaging business to deliver functional-rich and technological-superior applications. 
-8.	Collaborate closely with end users and stakeholders for making scope and feature decisions, negotiating timelines, and release schedules.  
-9.	Team Management 
-o	Determine training needs of employees to enhance operational efficiency leading to increased productivity.  
-o	Mentor different channel team and communicate with senior stakeholder in IT and management.  
-10.	Application Management / Support  
-o	Performance Assessment 
-o	High availability and Disaster Recovery Planning and Testing (using virtualization (Hyper-V and VMware) 
-11.	Delivered Projects  
-o	Contact Center Re-Architecting (2016) 
-o	Corporate Internet Banning FCDB (2015) 
-o	Active Saver Mobile App (2015) 
-o	Direct Debit (B2B Payment portal) (2015) 
-o	Retail Internet Banking FCDB (2014 & 2005) 
-o	Facebook Branch (2014) 
-o	Web Methods Implementation (2012) 
-o	Enterprise Internet Banking (2009) 
-o	Customer Information Intranet Portal (2004) 
-</KeyResults> 
-</exp>
+<allcerts>
+	<cert>SAFe Agilist Certification from Scaled Agile 2023</cert>
+	<cert>Professional Scrum Master from Scrum.org 2023</cert>
+	<cert>Agile Project Management from Google (Coursera) 2021</cert>
+	<cert>COBIT Foundation Certification &amp; Training from ISACA; 2015</cert>
+	<cert>RMP Certification from PMI; 2011</cert>
+	<cert>PMP Certification from PMI; 2008</cert>
+</allcerts>
 
-<education> 
-<title>ACADEMICS & CREDENTIALS</title>
-<edu1>University of Hull, UK | Master in Information Systems	2002 </edu1>
-<edu2>Delhi University, New Delhi | Bachelor of Commerce	1996 </edu2>
-</education> 
-<Certifications>
-•	SAFe Agilist Certification from Scaled Agile 2023 
-•	Professional Scrum Master from Scrum.org  2023 
-•	Agile Project Management from Google (CourseEra) 2021 
-•	COBIT Foundation Certification & Training from ISACA; 2015 
-•	RMP Certification from PMI; 2011 
-•	PMP Certification from PMI; 2008 
-</Certifications>
 </cv>

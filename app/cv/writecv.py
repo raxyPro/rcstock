@@ -13,30 +13,41 @@ def parse_cv(xml_file):
     cv['summary'] = root.findtext('summary')
     cv['summary1'] = root.findtext('summary1')
     cv['exp'] = []
-    exp = root.find('exp')
-    if exp is not None:
-        for org in exp.findall('org'):
+    expall = root.findall('exp')
+    #print(type(exp))
+    #print(exp.text)
+    if expall is not None:
+        print("Found experience section")        
+        for exp in expall:
+            print(exp)
             org_data = {}
-            org_data['name'] = org.findtext('name')
-            org_data['role'] = org.findtext('role')
-            org_data['title'] = org.findtext('title')
+            org_data['org'] = exp.findtext('org')
+            org_data['role'] = exp.findtext('role')
+            org_data['title'] = exp.findtext('title')
             org_data['clients'] = []
-            for client in org.findall('client'):
+            for client in exp.findall('client'):
                 client_data = {'client': client.text}
                 key_resp = client.getnext() if hasattr(client, 'getnext') else None
                 if key_resp is not None and key_resp.tag == 'Key Responsibilities':
                     client_data['responsibilities'] = key_resp.text
                 org_data['clients'].append(client_data)
-            org_data['key_responsibilities'] = org.findtext('Key Responsibilities')
-            org_data['key_activities'] = org.findtext('Key Activities')
-            org_data['key_achievements'] = org.findtext('Key Achievements')
+            org_data['key_responsibilities'] = exp.findtext('Key Responsibilities')
+            org_data['key_activities'] = exp.findtext('Key Activities')
+            org_data['key_achievements'] = exp.findtext('Key Achievements')
             cv['exp'].append(org_data)
+
     cv['education'] = []
     education = root.find('education')
     if education is not None:
         for edu in education:
             cv['education'].append(edu.text)
-    cv['certifications'] = root.findtext('Certifications')
+
+    cv['allcerts'] = []
+    allcerts = root.find('allcerts')
+    if allcerts is not None:
+        for cert in allcerts:
+            cv['allcerts'].append(cert.text)
+    print(cv['allcerts'])
     return cv
 
 def render_html(cv):
@@ -86,7 +97,7 @@ def render_html(cv):
     <div class="cv-section">
         <h2 class="cv-title">Certifications</h2>
         <ul>
-            {''.join(f'<li>{line.strip()}</li>' for line in (cv['certifications'] or '').split('•') if line.strip())}
+            {''.join(f'<li>{cert}</li>' for cert in cv['allcerts'])}
         </ul>
     </div>
 </div>
@@ -125,6 +136,7 @@ def render_org(org):
 if __name__ == "__main__":
     xml_file = "ramcv.xml"
     cv = parse_cv(xml_file)
+    print(f"Parsed CV: {cv['name']}")
     html = render_html(cv)
     with open("cv.html", "w", encoding="utf-8") as f:
         f.write(html)
