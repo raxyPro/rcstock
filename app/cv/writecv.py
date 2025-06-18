@@ -20,22 +20,19 @@ def parse_cv(xml_file):
         print("Found experience section")        
         for exp in expall:
             print(exp)
-            org_data = {}
-            org_data['org'] = exp.findtext('org')
-            org_data['role'] = exp.findtext('role')
-            org_data['title'] = exp.findtext('title')
-            org_data['clients'] = []
+            exp_data = {}
+            exp_data['org'] = exp.findtext('org')
+            exp_data['role'] = exp.findtext('role')
+            exp_data['title'] = exp.findtext('title')
+            exp_data['clients'] = []
             for client in exp.findall('client'):
-                client_data = {'client': client.text}
-                key_resp = client.getnext() if hasattr(client, 'getnext') else None
-                if key_resp is not None and key_resp.tag == 'Key Responsibilities':
-                    client_data['responsibilities'] = key_resp.text
-                org_data['clients'].append(client_data)
-            org_data['key_responsibilities'] = exp.findtext('Key Responsibilities')
-            org_data['key_activities'] = exp.findtext('Key Activities')
-            org_data['key_achievements'] = exp.findtext('Key Achievements')
-            cv['exp'].append(org_data)
-
+                client_data = {}
+                client_data['org'] = client.findtext('org')
+                client_data['keyResp'] = client.findtext('keyResp')
+                client_data['keyResults'] = client.findtext('keyResults')
+                exp_data['clients'].append(client_data)
+            cv['exp'].append(exp_data)
+    print(f"Parsed {len(cv['exp'])} experience entries")
     cv['education'] = []
     education = root.find('education')
     if education is not None:
@@ -108,28 +105,19 @@ def render_html(cv):
 
 def render_org(org):
     html = '<div class="mb-4">'
-    if org.get('name'):
-        html += f'<h5>{org["name"]}</h5>'
+    if org.get('org'):
+        html += f'<h5>{org["org"]}</h5>'
     if org.get('title'):
         html += f'<div><strong>{org["title"]}</strong></div>'
     if org.get('role'):
         html += f'<div>{org["role"]}</div>'
     if org.get('clients'):
         for client in org['clients']:
-            html += f'<div><strong>Client:</strong> {client["client"]}</div>'
-            if client.get('responsibilities'):
-                html += f'<div><em>Responsibilities:</em> {client["responsibilities"]}</div>'
-    if org.get('key_responsibilities'):
-        html += f'<div><strong>Responsibilities:</strong> {org["key_responsibilities"]}</div>'
-    if org.get('key_activities'):
-        html += f'<div><strong>Key Activities:</strong> {org["key_activities"]}</div>'
-    if org.get('key_achievements'):
-        html += '<div><strong>Achievements:</strong><ul>'
-        for line in org['key_achievements'].split('\n'):
-            line = line.strip()
-            if line and line[0].isdigit():
-                html += f'<li>{line[2:]}</li>'
-        html += '</ul></div>'
+            html += f'<div><strong>Client:</strong> {client["org"]}</div>'
+            if client.get('keyResp'):
+                html += f'<div><em>Responsibilities:</em> {client["keyResp"]}</div>'
+            if org.get('keyResult'):
+                html += f'<div><strong>Key Results:</strong> {org["keyResult"]}</div>'
     html += '</div>'
     return html
 

@@ -27,13 +27,17 @@
     <org>Sabbatical / Self Learning 	Jul. 2020 – Jan 2022 </org>
     <title>Self Learning</title>
     <role>Independent Learner</role>
-    <KeyResults>
+    <client>
+    <keyResp>
+    </keyResp>
+    <keyResults>
         1.	Relocated to India from UAE / Family Settlement  
         2.	Google Project Management Course (6 month) from Coursera 
         3.	Learned Python Programming  
         4.	Learned Automation with Python  
         5.	Studying Fintech and Digital Transformation  
-    </KeyResults> 
+    </keyResults>
+    </client> 
 </exp>
 
 <education>
