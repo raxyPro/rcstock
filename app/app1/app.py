@@ -1,6 +1,6 @@
 # app.py
 import os
-import sqlite3
+import pyodbc
 from datetime import datetime, timedelta
 import uuid
 
@@ -14,20 +14,17 @@ app = Flask(__name__)
 # and stored securely (e.g., environment variable).
 app.secret_key = os.urandom(24) # Generates a random 24-byte key
 app.permanent_session_lifetime = timedelta(days=1) # Session valid for 1 day
-
-# Define the database file path
-DATABASE = 'database.db'
-
-# --- Database Setup Functions ---
+# Define the database file path (MS Access .accdb)
+DATABASE = r'C:\Users\Hp\My Drive\Z-DataFiles\rcPro.accdb'
 
 def get_db():
     """Establishes a database connection or returns the existing one."""
     if 'db' not in g:
-        g.db = sqlite3.connect(
-            DATABASE,
-            detect_types=sqlite3.PARSE_DECLTYPES
+        conn_str = (
+            r'DRIVER={Microsoft Access Driver (*.mdb, *.accdb)};'
+            f'DBQ={DATABASE};'
         )
-        g.db.row_factory = sqlite3.Row # Allows accessing columns by name
+        g.db = pyodbc.connect(conn_str)
     return g.db
 
 def close_db(e=None):
@@ -37,39 +34,16 @@ def close_db(e=None):
         db.close()
 
 def init_db():
-    """Initializes the database schema."""
-    db = get_db()
-    with app.open_resource('schema.sql', mode='r') as f:
-        db.cursor().executescript(f.read())
-    db.commit()
+    """No-op for MS Access: assumes tables already exist."""
+    pass
+# Define the database file path
+DATABASE = r'C:\Users\Hp\My Drive\Z-DataFiles\rcPro.accdb'
 
 # Register database functions with the Flask app
 @app.teardown_appcontext
 def teardown_db(exception):
     close_db()
 
-# --- Database Schema (schema.sql content) ---
-# This will be created when init_db() is called.
-# You can imagine this content in a file named `schema.sql`
-# in the same directory as app.py
-schema_sql_content = """
-DROP TABLE IF EXISTS users;
-
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT UNIQUE NOT NULL,
-    pin_hash TEXT NOT NULL,
-    reset_token TEXT,
-    reset_token_expires_at TIMESTAMP
-);
-"""
-
-# Create the database and table if they don't exist
-with app.app_context():
-    # Write schema_sql_content to a temporary file named schema.sql
-    with open('schema.sql', 'w') as f:
-        f.write(schema_sql_content)
-    init_db()
 
 
 # --- Authentication Decorator ---
@@ -77,6 +51,7 @@ with app.app_context():
 def login_required(view):
     """Decorator to ensure a user is logged in before accessing a view."""
     import functools
+    
     @functools.wraps(view)
     def wrapped_view(**kwargs):
         if 'user_id' not in session:
