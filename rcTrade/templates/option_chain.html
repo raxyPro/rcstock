@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ stock_code }} Option Chain</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .call-table th { background-color: #d4edda; }
+        .put-table th { background-color: #f8d7da; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <h1>{{ stock_code }} Option Chain</h1>
+
+    <h2>Call Options</h2>
+    <table class="call-table">
+        <thead>
+            <tr>
+                <th>Strike Price</th>
+                <th>Last Traded Price</th>
+                <th>Open Interest</th>
+                <th>Change in OI</th>
+                <th>Implied Volatility</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for option in calls %}
+            <tr>
+                <td>{{ option['strike_price'] }}</td>
+                <td>{{ option['ltp'] }}</td>
+                <td>{{ option['open_interest'] }}</td>
+                <td>{{ option['oi_change'] }}</td>
+                <td>{{ option['implied_volatility'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Put Options</h2>
+    <table class="put-table">
+        <thead>
+            <tr>
+                <th>Strike Price</th>
+                <th>Last Traded Price</th>
+                <th>Open Interest</th>
+                <th>Change in OI</th>
+                <th>Implied Volatility</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for option in puts %}
+            <tr>
+                <td>{{ option['strike_price'] }}</td>
+                <td>{{ option['ltp'] }}</td>
+                <td>{{ option['open_interest'] }}</td>
+                <td>{{ option['oi_change'] }}</td>
+                <td>{{ option['implied_volatility'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
