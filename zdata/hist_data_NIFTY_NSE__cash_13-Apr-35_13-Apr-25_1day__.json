@@ -1,5 +1,0 @@
-{
-  "Success": null,
-  "Status": 500,
-  "Error": "from_date should be less than to_date"
-}

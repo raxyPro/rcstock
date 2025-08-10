@@ -1,6 +1,0 @@
-requirements - show open position and allow user to close the position
-steps
-get the open position from breeze and then display, on the table has close button
-once user click the close button 
-the sb api returns the dataframe
-from the dataframe the table are built and then table built can allow the click button

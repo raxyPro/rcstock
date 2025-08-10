@@ -1,5 +1,0 @@
-{
-  "Success": "",
-  "Status": 500,
-  "Error": "Product-type should be either 'futures', 'options', 'futureplus', or 'optionplus' for Exchange-Code 'NFO'"
-}
