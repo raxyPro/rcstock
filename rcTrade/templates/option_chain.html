@@ -2,67 +2,155 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ stock_code }} Option Chain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Option Chain - {{ stock_code }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1, h2 { color: #333; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .call-table th { background-color: #d4edda; }
-        .put-table th { background-color: #f8d7da; }
-        tr:nth-child(even) { background-color: #f9f9f9; }
+        body { font-size: 0.85rem; }
+        .table thead th {
+            position: sticky;
+            top: 0;
+            background-color: #f8f9fa;
+        }
+        .strike-link {
+            cursor: pointer;
+            color: #0d6efd;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .strike-link:hover { text-decoration: underline; }
     </style>
 </head>
-<body>
-    <h1>{{ stock_code }} Option Chain</h1>
+<body class="p-4">
 
-    <h2>Call Options</h2>
-    <table class="call-table">
-        <thead>
-            <tr>
-                <th>Strike Price</th>
-                <th>Last Traded Price</th>
-                <th>Open Interest</th>
-                <th>Change in OI</th>
-                <th>Implied Volatility</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for option in calls %}
-            <tr>
-                <td>{{ option['strike_price'] }}</td>
-                <td>{{ option['ltp'] }}</td>
-                <td>{{ option['open_interest'] }}</td>
-                <td>{{ option['oi_change'] }}</td>
-                <td>{{ option['implied_volatility'] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="container-fluid">
+        <a href="/" class="btn btn-secondary btn-sm mb-3">Home</a>
 
-    <h2>Put Options</h2>
-    <table class="put-table">
-        <thead>
-            <tr>
-                <th>Strike Price</th>
-                <th>Last Traded Price</th>
-                <th>Open Interest</th>
-                <th>Change in OI</th>
-                <th>Implied Volatility</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for option in puts %}
-            <tr>
-                <td>{{ option['strike_price'] }}</td>
-                <td>{{ option['ltp'] }}</td>
-                <td>{{ option['open_interest'] }}</td>
-                <td>{{ option['oi_change'] }}</td>
-                <td>{{ option['implied_volatility'] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <h2 class="mb-3">{{ stock_code }} Option Chain</h2>
+
+        <div class="card p-3 mb-4">
+            <div class="row g-3 align-items-center">
+                <form method="get" class="col-md-8 d-flex align-items-center">
+                    <label for="expiry" class="form-label me-2">Expiry:</label>
+                    <select name="expiry" id="expiry" class="form-select w-auto me-2" required>
+                        {% for exp_iso, label, dt in expiry_dates %}
+                            <option value="{{ exp_iso }}" {% if exp_iso == selected_expiry %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Get Chain</button>
+                    <button type="submit" name="go_refresh" value="1" class="btn btn-warning btn-sm ms-2">Force Refresh</button>
+                </form>
+
+                <div class="col-md-4 d-flex justify-content-end">
+                    <form method="get">
+                        <input type="hidden" name="expiry" value="{{ selected_expiry }}">
+                        {% if active_only == '1' %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Show All Traded Strikes</button>
+                        {% else %}
+                            <button type="submit" name="active_only" value="1" class="btn btn-success btn-sm">Show Active Strikes Only</button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if selected_expiry %}
+            <div class="mb-5">
+                <h4 class="text-center text-success">Calls</h4>
+                <h4>CALLS ({{ selected_expiry }}) - Days to expiry: {{ dtoe }}</h4>
+                <div class="table-responsive" style="max-height: 70vh;">
+                    <table class="table table-bordered table-sm table-hover text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Strike</th>
+                                <th>LFT</th>
+                                <th>Lot</th>
+                                <th>Prem</th>
+                                <th>PPD</th>
+                                <th>LTP</th>
+                                <th>IV</th>
+                                <th>Chg in OI</th>
+                                <th>OI</th>
+                                <th>Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set has_call = false %}
+                            {% for row in option_chain %}
+                                {% if row.call %}
+                                    {% set has_call = true %}
+                                    <tr>
+                                        <td>{{ row.strike }}</td>
+                                        <td>{{ row.call.lft }}</td>
+                                        <td>{{ row.call.lot }}</td>
+                                        <td>{{ row.call.prem }}</td>
+                                        <td>{{ row.call.ppd }}</td>
+                                        <td>{{ row.call.lastPrice }}</td>
+                                        <td>{{ row.call.impliedVolatility }}</td>
+                                        <td>{{ row.call.changeInOI }}</td>
+                                        <td>{{ row.call.openInterest }}</td>
+                                        <td>{{ row.call.volume }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            {% if not has_call %}
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">No Call Option Chain Available</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h4 class="text-center text-danger">Puts</h4>
+                <div class="table-responsive" style="max-height: 70vh;">
+                    <table class="table table-bordered table-sm table-hover text-center">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Strike</th>
+                                <th>LFT</th>
+                                <th>Lot</th>
+                                <th>Prem</th>
+                                <th>DTOE</th>
+                                <th>LTP</th>
+                                <th>IV</th>
+                                <th>Chg in OI</th>
+                                <th>OI</th>
+                                <th>Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set has_put = false %}
+                            {% for row in option_chain %}
+                                {% if row.put %}
+                                    {% set has_put = true %}
+                                    <tr>
+                                        <td>{{ row.strike }}</td>
+                                        <td>{{ row.put.lft }}</td>
+                                        <td>{{ row.put.lot }}</td>
+                                        <td>{{ row.put.prem }}</td>
+                                        <td>{{ row.put.dtoe }}</td>
+                                        <td>{{ row.put.lastPrice }}</td>
+                                        <td>{{ row.put.impliedVolatility }}</td>
+                                        <td>{{ row.put.changeInOI }}</td>
+                                        <td>{{ row.put.openInterest }}</td>
+                                        <td>{{ row.put.volume }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            {% if not has_put %}
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">No Put Option Chain Available</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
 </body>
 </html>
