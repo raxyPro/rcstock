@@ -9,39 +9,6 @@ app = Flask(__name__)
 isec = sb.getBreezeKey('icRax')
 
 
-def parse_iso(dt_str):
-    """Parses an ISO 8601 string into a datetime object."""
-    try:
-        return datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
-    except (ValueError, TypeError):
-        return None
-
-
-def last_thursday_of_month(year, month):
-    """Calculates the date of the last Thursday of a given month."""
-    if month == 12:
-        next_month_start = datetime(year + 1, 1, 1)
-    else:
-        next_month_start = datetime(year, month + 1, 1)
-    last_day_of_month = next_month_start - timedelta(days=1)
-
-    offset = (last_day_of_month.weekday() - 3) % 7
-    return (last_day_of_month - timedelta(days=offset)).date()
-
-
-def all_thursdays_of_month(year, month):
-    """Finds all Thursday dates in a given month."""
-    thursdays = []
-    d = datetime(year, month, 1)
-    # Find the first Thursday
-    while d.weekday() != 3:
-        d += timedelta(days=1)
-    # Add all subsequent Thursdays in the month
-    while d.month == month:
-        thursdays.append(d.date())
-        d += timedelta(days=7)
-    return thursdays
-
 
 def label_expiries(expiry_list):
     """Labels expiry dates as 'Weekly' or 'Monthly' and sorts them."""

@@ -1,0 +1,14 @@
+i want to make an HTML application where HTML is standalone and will be hosted using
+azure static website hosting
+the page will hae different div section
+header a thine saying "Rax Stock Manager
+date and time and indicating whether bse or nse are open
+the page will be divided into three section
+first section will show open position
+second sector will show orders pending, executed and cacenlled in different table
+third sectio will show all trades for today
+
+
+suggest me what is teh best way to call the API and then what is the best way to get the return 
+
+should i get the complete HTML from python flask website that act as service layer 
