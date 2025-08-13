@@ -1,3 +1,0 @@
-
-C:\Users\Rampal\Dropbox\AppDev\Projects\rcpro.in\app>python optservice.py  
-Terminate batch job (Y/N)? 
