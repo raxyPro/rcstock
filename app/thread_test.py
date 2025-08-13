@@ -4,7 +4,7 @@ if __name__ == "__main__":
     #genMostLiquidSymbols('2024-10-31')
     #getAOPReport('2024-10-31','2024-10-11',1)
 
-    import option as op 
+    import app25.option as op 
     import pystock_conf as pc
     sql="select ncode from tblgroup where grp='NiftyFO'"
     res,df = pc.getDF(sql)

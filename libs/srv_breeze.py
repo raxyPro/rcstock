@@ -334,7 +334,7 @@ def getDematHolding(isec):
 
 
 def getFileDir():
-    file_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\rcpro.in\\data\\"
+    file_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\"
     return file_dir
 
 def read_isec_from_disk(file_name="portfolio_positions.json"):

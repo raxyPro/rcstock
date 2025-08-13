@@ -1,4 +1,11 @@
-def doOpenPos(sb,isec):
+def get_exp_date():
+    # This function retrieves the available expiry dates from the database or any other source
+    exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
+    return exp_dates
+
+
+
+def getOpenPosition(sb,isec):
     df=sb.getOpenPos(isec)
     df
     df.to_csv(r'c:\raxdata\openpos.csv')

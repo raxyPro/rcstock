@@ -3,7 +3,7 @@ import os
 import pickle
 from datetime import  datetime,timedelta
 import importlib 
-import srv_breeze as sb
+import srv_breezev2 as sb
 importlib.reload(sb)
 # Define the module-level function to create an instance of clsOpenPos
 def get_open_pos_instance():
@@ -14,11 +14,11 @@ class clsOpenPos:
     def __init__(self):
         pass
 
-    def getPFdf2(self):
+    def getOpenPosition(self):
         try:
-            print("getPFdf2 enter",datetime.now())
+            print("getOpenPosition enter",datetime.now())
             res,pp = sb.getPFPos("")
-            print("getPFdf2 exit",datetime.now())   
+            print("getOpenPosition exit",datetime.now())   
             df2 = pd.DataFrame(pp['Success'])
             #print(df2)
             if len(df2) > 0:
@@ -26,16 +26,16 @@ class clsOpenPos:
             else:
                 return False,pd.DataFrame()
         except Exception as e:
-            print(f"Error in getPFdf2: {e}")
+            print(f"Error in getOpenPosition: {e}")
             return False, pd.DataFrame()
         
             
 
     # return the portfolio positions in a dataframe with key fields
-    def getPFdf22(self):
-        res,df2=self.getPFdf2()
-
-        df2['strike_price'] = df2['strike_price'].astype(float)
+    def getSaveOP2DB(self):
+        res,df2=self.getOpenPosition()
+        print(df2.columns)
+        df2['strike_price'] = pd.to_numeric(df2['strike_price'], errors='coerce').fillna(0)
         df2['quantity'] = df2['quantity'].astype(float)
         df2['average_price'] = df2['average_price'].astype(float)
         df2['ltp'] = df2['ltp'].astype(float)
@@ -56,24 +56,22 @@ class clsOpenPos:
         df2['pl'] = pd.to_numeric(df2['pl'], errors='coerce')
         
         import pystock_conf as pc
+        import importlib
         importlib.reload(pc)
-        # Save the DataFrame to a MySQL database
 
         engine = pc.GetSQALCon('Local')
         print(engine)
 
-        # Table name
         table_name = 'portfolio_positions'
-        # Delete existing records
         from sqlalchemy import text
 
-        with engine.connect() as conn:
+        with engine.begin() as conn:
+            # Delete existing records
             conn.execute(text(f"DELETE FROM {table_name}"))
-        print("hi-1")
-        # Insert new data
-        conn = engine.connect()
-        df2.to_sql(name=table_name, con=conn, if_exists='append', index=False)        
-        print("hi-2")
+            print("hi-1")
+            # Insert new data
+            df2.to_sql(name=table_name, con=conn, if_exists='append', index=False)
+            print("hi-2")
 
         #print(df2)
         

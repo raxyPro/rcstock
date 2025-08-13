@@ -15,8 +15,9 @@ class clsOptionChain:
 
     def __init__(self):
         pass
+
     def getAllExpOC(self,ic):
-        exp_dates = ['24-Apr-2025', '29-May-2025', '26-Jun-2025', '30-Jul-2025', '27-Aug-2025', '24-Sep-2025']
+        exp_dates = ['14-Aug-2025', ''21-Aug-2025','28-Aug-2025', '24-Sep-2025']
     def getOptionChain(self, ic, exp_dt, zero_d=True):
         lot = 75
 

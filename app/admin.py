@@ -87,7 +87,7 @@ def admin_go(frms):
 
 def admin_oc(frms,get_all=False):
     try:
-        import srv_optionchain as oc
+        import app25.srv_optionchain as oc
         importlib.reload(oc)
         clsoc=oc.clsOptionChain()
 
@@ -116,7 +116,7 @@ def admin_oc(frms,get_all=False):
         return str(e)
 
 def admin_op():
-    import srv_openpos as op
+    import app25.srv_openpos as op
     importlib.reload(op)
     clsop=op.clsOpenPos()
 
