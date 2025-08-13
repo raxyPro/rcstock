@@ -10,8 +10,9 @@ def getOrders():
     to_date = "2025-08-13"
 
 
-    df=sb.getOrders(from_date, to_date)
-    print(df)
+    res,df=sb.getOrders(from_date, to_date)
+    
+    return df
 
 def getOpenPosition(sb,isec):
     df=sb.getOpenPos(isec)

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Dates & Open Positions</title>
+    <!-- Dev-only Tailwind CDN. For production, compile Tailwind and link the built CSS. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="app08.css">
+    <style>
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            inset: 0;
+            background: rgba(0, 0, 0, .4);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .3);
+        }
+
+        .close-button {
+            position: absolute;
+            right: 12px;
+            top: 8px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-gray-1024 p-4 sm:p-8">
+    <div class="max-w-7xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+
+
+        <h1 class="text-3xl font-bold mb-6 text-gray-900">Trading Dashboard</h1>
+
+        <!-- Expiry Dates -->
+        <h2 class="text-xl font-semibold mb-3">Available Expiry Dates</h2>
+        <ul id="expDates" class="list-disc list-inside mb-6 text-sm"></ul>
+
+        <!-- Open Positions -->
+        <div id="openPositionsSection">
+            <div class="flex items-center justify-between mb-3 mt-6">
+                <h2 class="text-xl font-semibold">Open Positions</h2>
+                <button onclick="refreshOpenPositions()"
+                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
+                    Refresh
+                </button>
+            </div>
+            <div id="openPositionsContainer" class="overflow-x-auto rounded-lg border border-gray-200">
+                <div class="p-4 text-sm text-gray-500">Loading open positions…</div>
+            </div>
+        </div>
+
+        <!-- Order Book -->
+        <div id="orderBookSection">
+            <div class="flex items-center justify-between mb-3 mt-6">
+                <h2 class="text-xl font-semibold">Order Book</h2>
+                <button onclick="refreshOrders()"
+                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
+                    Refresh
+                </button>
+            </div>
+            <div id="ordersContainer" class="overflow-x-auto rounded-lg border border-gray-200">
+                <div class="p-4 text-sm text-gray-500">Loading orders…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <p id="modalMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        /*** CONFIG ***/
+        // Toggle this to true to use mock data if your API isn't ready.
+        const USE_MOCK = false;
+
+        // Centralize your API base here. Adjust if your backend runs elsewhere.
+        const BASE_URL = 'http://127.0.0.1:5000';
+
+        /*** UTILITIES ***/
+        function showMessage(message) {
+            const modal = document.getElementById('myModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const closeButton = document.querySelector('.close-button');
+            modalMessage.textContent = message;
+            modal.style.display = 'flex';
+            closeButton.onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        }
+
+        function createTable(data) {
+            if (!data || !data.columns || !Array.isArray(data.values) || data.values.length === 0) {
+                return '<p class="text-gray-500 italic mt-2 p-3 text-xs">No data available.</p>';
+            }
+
+            // Helper: detect numeric cells to right-align them
+            const isNumeric = (v) => typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v).replace(/[,₹$]/g, '')));
+
+            const head = data.columns
+                .map(c => `<th class="px-2 py-1 font-semibold">${c}</th>`)
+                .join('');
+
+            const body = data.values
+                .map(row =>
+                    `<tr class="bg-white border-b hover:bg-gray-50">
+        ${row.map(cell => {
+                        const numeric = isNumeric(cell);
+                        return `<td class="px-2 py-1 ${numeric ? 'text-right tabular-nums' : 'text-left'} whitespace-nowrap truncate max-w-[14rem]">${cell}</td>`;
+                    }).join('')}
+      </tr>`
+                ).join('');
+
+            return `
+    <div class="overflow-x-auto">
+      <table class="w-full table-auto text-xs leading-tight text-gray-700">
+        <thead class="text-[11px] uppercase bg-gray-50 sticky top-0">
+          ${head ? `<tr>${head}</tr>` : ''}
+        </thead>
+        <tbody>
+          ${body}
+        </tbody>
+      </table>
+    </div>`;
+        }
+
+
+        async function fetchJSON(path) {
+            if (USE_MOCK) return mockFetch(path); // short-circuit for mock mode
+
+            let res;
+            try {
+                res = await fetch(`${BASE_URL}${path}`, { headers: { 'Accept': 'application/json' } });
+            } catch (e) {
+                throw new Error(`Network error reaching ${path}. Is the server up at ${BASE_URL}? (${e.message})`);
+            }
+
+            if (!res.ok) {
+                // Read text to bubble up server error body (often HTML)
+                const text = await res.text().catch(() => '');
+                const msg = text ? `\n\nResponse body:\n${text.slice(0, 300)}…` : '';
+                throw new Error(`HTTP ${res.status} ${res.statusText} for ${path}.${msg}`);
+            }
+
+            const ct = res.headers.get('content-type') || '';
+            if (!ct.includes('application/json')) {
+                const text = await res.text().catch(() => '');
+                throw new Error(`Expected JSON but got "${ct || 'unknown'}" for ${path}.\n\nBody preview:\n${text.slice(0, 300)}…`);
+            }
+
+            return res.json();
+        }
+
+        /*** API CALLS ***/
+        async function fetchExpiryDates() {
+            const ul = document.getElementById('expDates');
+            ul.innerHTML = '<li class="text-gray-500 italic">Loading…</li>';
+            try {
+                const data = await fetchJSON('/exp_dates');
+                ul.innerHTML = '';
+                (data || []).forEach(exp => {
+                    const li = document.createElement('li');
+                    li.className = 'py-1'; li.textContent = exp;
+                    ul.appendChild(li);
+                });
+                if (!data || data.length === 0) {
+                    ul.innerHTML = '<li class="text-gray-500 italic">No expiry dates available.</li>';
+                }
+            } catch (err) {
+                ul.innerHTML = '';
+                showMessage(`Could not load expiry dates.\n\n${err.message}`);
+            }
+        }
+
+        async function fetchOpenPositions() {
+            const container = document.getElementById('openPositionsContainer');
+            container.innerHTML = '<div class="p-4 text-sm text-gray-500">Loading…</div>';
+            try {
+                const data = await fetchJSON('/open_positions');
+                container.innerHTML = createTable(data);
+            } catch (err) {
+                container.innerHTML = '<div class="p-4 text-sm text-red-600">Failed to load open positions.</div>';
+                showMessage(`Open Positions error:\n\n${err.message}`);
+            }
+        }
+
+        async function fetchOrders() {
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = '<div class="p-4 text-sm text-gray-500">Loading…</div>';
+            try {
+                const data = await fetchJSON('/orders');
+                container.innerHTML = createTable(data);
+            } catch (err) {
+                container.innerHTML = '<div class="p-4 text-sm text-red-600">Failed to load orders.</div>';
+                showMessage(`Order Book error:\n\n${err.message}\n\nTip: If your backend route is named differently (e.g. /order_book), update the path in fetchOrders().`);
+            }
+        }
+
+        function refreshOpenPositions() { fetchOpenPositions().then(() => showMessage('Open Positions refreshed.')); }
+        function refreshOrders() { fetchOrders().then(() => showMessage('Order Book refreshed.')); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchExpiryDates();
+            fetchOpenPositions();
+            fetchOrders();
+        });
+
+        /*** OPTIONAL MOCK DATA for local UI testing ***/
+        async function mockFetch(path) {
+            await new Promise(r => setTimeout(r, 400)); // simulate latency
+            if (path === '/exp_dates') return ['2025-08-14', '2025-08-21', '2025-08-28'];
+            if (path === '/open_positions') {
+                return {
+                    columns: ['Symbol', 'Qty', 'Avg Price', 'P/L'],
+                    values: [['NIFTY24AUGFUT', 2, 22450.5, '+₹3,200'], ['BANKNIFTY24AUGFUT', -1, 47880.0, '-₹1,150']]
+                };
+            }
+            if (path === '/orders') {
+                return {
+                    columns: ['Time', 'Symbol', 'Side', 'Qty', 'Price', 'Status'],
+                    values: [
+                        ['10:04:12', 'NIFTY24AUGFUT', 'BUY', 1, 22440.00, 'FILLED'],
+                        ['10:07:55', 'BANKNIFTY24AUGFUT', 'SELL', 1, 47920.00, 'REJECTED']
+                    ]
+                };
+            }
+            throw new Error(`Mock: unknown path ${path}`);
+        }
+    </script>
+</body>
+
+</html>
