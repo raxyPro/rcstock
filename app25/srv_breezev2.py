@@ -151,10 +151,11 @@ def getCashQuotes(mode,sym):
 
 
 
-def getOrders(isec, from_date, to_date):
+def getOrders(from_date, to_date):
+    isec=getBreezeKey("icRax")  
     # Fetch orders for NSE
-    from_date = "2025-04-01"
-    to_date = "2025-04-01"
+    #from_date = "2025-04-01"
+    #to_date = "2025-04-01"
 
     nse_orders = isec.get_order_list(exchange_code="NSE",
                                      from_date=f"{from_date}T00:00:00.000Z",

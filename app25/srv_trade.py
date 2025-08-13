@@ -1,9 +1,17 @@
+import srv_breezev2 as sb
 def get_exp_date():
     # This function retrieves the available expiry dates from the database or any other source
     exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
     return exp_dates
 
+def getOrders():
 
+    from_date = "2025-08-13"
+    to_date = "2025-08-13"
+
+
+    df=sb.getOrders(from_date, to_date)
+    print(df)
 
 def getOpenPosition(sb,isec):
     df=sb.getOpenPos(isec)
