@@ -149,37 +149,63 @@ def getCashQuotes(mode,sym):
         return False, {"Fail":f"Error in getCashQuotes: {e}"}
             
 
-
-
-def getOrders(mode,from_date, to_date):
-    isec=getBreezeKey("icRax")  
-    # Fetch orders for NSE
-    #from_date = "2025-04-01"
-    #to_date = "2025-04-01"
+def getOrders(mode, from_date, to_date):
+    isec = getBreezeKey("icRax")
     file_name = f"orders_{from_date}_{to_date}.json"
     file_path = getFileDir() + file_name
 
-    if mode=="Disk":
+    # If mode is Disk, try reading the saved file
+    if mode == "Disk":
         success, data = read_isec_from_disk(file_name)
         if success:
-            return success, data
+            # Extract orders from the loaded file and combine them
+            nse_orders = data.get("nse_orders", {})
+            nfo_orders = data.get("nfo_orders", {})
+            nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders.get('Success') else pd.DataFrame()
+            nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders.get('Success') else pd.DataFrame()
+            combined_df = pd.concat([nse_df, nfo_df], ignore_index=True)
+            return True, combined_df
         else:
             print("Error reading from disk, fetching data from API instead.")
 
-    nse_orders = isec.get_order_list(exchange_code="NSE",
-                                     from_date=f"{from_date}T00:00:00.000Z",
-                                     to_date=f"{to_date}T23:59:59.000Z")
-    nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders['Success'] else pd.DataFrame()
+    # Fetch orders for NSE
+    nse_orders = isec.get_order_list(
+        exchange_code="NSE",
+        from_date=f"{from_date}T00:00:00.000Z",
+        to_date=f"{to_date}T23:59:59.000Z"
+    )
+    nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders.get('Success') else pd.DataFrame()
+    print("NSE orders head:")
     print(nse_df.head())
+
     # Fetch orders for NFO
-    nfo_orders = isec.get_order_list(exchange_code="NFO",
-                                     from_date=f"{from_date}T00:00:00.000Z",
-                                     to_date=f"{to_date}T23:59:59.000Z")
-    nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders['Success'] else pd.DataFrame()
+    nfo_orders = isec.get_order_list(
+        exchange_code="NFO",
+        from_date=f"{from_date}T00:00:00.000Z",
+        to_date=f"{to_date}T23:59:59.000Z"
+    )
+    nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders.get('Success') else pd.DataFrame()
+    print("NFO orders head:")
     print(nfo_df.head())
-    # Combine both dataframes
+
+    # Save both orders to file
+    data_to_save = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
+    with open(file_path, "w") as f:
+        json.dump(data_to_save, f, indent=2)
+
+    # Read back the saved orders from file
+    with open(file_path, "r") as f:
+        saved_orders = json.load(f)
+
+    # Create DataFrames from the saved data
+    nse_saved = saved_orders.get("nse_orders", {})
+    nfo_saved = saved_orders.get("nfo_orders", {})
+    nse_df = pd.DataFrame(nse_saved['Success']) if nse_saved.get('Success') else pd.DataFrame()
+    nfo_df = pd.DataFrame(nfo_saved['Success']) if nfo_saved.get('Success') else pd.DataFrame()
+
+    # Combine DataFrames
     combined_df = pd.concat([nse_df, nfo_df], ignore_index=True)
-    return True,combined_df
+    return True, combined_df
 
 def getHistQuotes(mode, d_param):
     sym = d_param['stock_code']
@@ -323,13 +349,6 @@ def placeOrder(isec):
     isec.get_order_detail(exchange_code="NSE",
                             order_id="20220228N100000001")
 
-
-
-
-
-
-
-
 #
 def getFunds(isec):
     f = isec.get_funds()
@@ -425,5 +444,5 @@ if __name__ == "__main__":
     to_date = "2025-08-14"
 
 
-    res,df=getOrders(from_date, to_date)
+    res,df=getOrders("Disk",from_date, to_date)
     print(df)

@@ -1,4 +1,5 @@
 import srv_breezev2 as sb
+import pandas as pd
 def get_exp_date():
     # This function retrieves the available expiry dates from the database or any other source
     exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
@@ -10,11 +11,13 @@ def getOrders():
     to_date = "2025-08-14"
 
 
-    res,df=sb.getOrders(from_date, to_date)
+    res,df=sb.getOrders("Disk",from_date, to_date)
+    df=format_orders(df)
     return df
 
-import pandas as pd
 
+def format_orders(df):
+    
 def format_positions(df: pd.DataFrame) -> pd.DataFrame:
     """
     Input columns expected:
