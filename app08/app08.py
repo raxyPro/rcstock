@@ -1,9 +1,16 @@
 from flask import Flask, render_template, jsonify
 from flask_cors import CORS
-
+from datetime import datetime
 
 app = Flask(__name__)
 CORS(app)
+
+
+@app.route("/")
+def home():
+    now = datetime.today().strftime("%Y-%m-%d %H:%M:%S")
+    return f"rax stock api , the date and time is { now}"
+
 
 
 @app.route("/exp_dates")

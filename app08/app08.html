@@ -9,33 +9,7 @@
     <link rel="stylesheet" href="app08.css">
     <style>
         /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 50;
-            inset: 0;
-            background: rgba(0, 0, 0, .4);
-            align-items: center;
-            justify-content: center;
-        }
 
-        .modal-content {
-            background: #fff;
-            padding: 20px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 420px;
-            position: relative;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, .3);
-        }
-
-        .close-button {
-            position: absolute;
-            right: 12px;
-            top: 8px;
-            font-size: 20px;
-            cursor: pointer;
-        }
     </style>
 </head>
 
@@ -96,13 +70,31 @@
 
         /*** UTILITIES ***/
         function showMessage(message) {
-            const modal = document.getElementById('myModal');
-            const modalMessage = document.getElementById('modalMessage');
-            const closeButton = document.querySelector('.close-button');
-            modalMessage.textContent = message;
-            modal.style.display = 'flex';
-            closeButton.onclick = () => modal.style.display = 'none';
-            window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+            // Find the main container and title
+            let container = document.querySelector('.max-w-7xl');
+            let title = container ? container.querySelector('h1') : document.querySelector('h1');
+
+            // Check if a message banner already exists
+            let existingBanner = container ? container.querySelector('.dashboard-message-banner') : null;
+
+            if (existingBanner) {
+                // Update the message text
+                existingBanner.textContent = message;
+            } else {
+                // Create a new message banner
+                let messageBanner = document.createElement('div');
+                messageBanner.className = 'dashboard-message-banner my-4 px-4 py-2 mx-auto max-w-7xl text-center bg-indigo-100 text-indigo-900 rounded shadow';
+                messageBanner.textContent = message;
+
+                // Insert the message banner after the title
+                if (title) {
+                    title.insertAdjacentElement('afterend', messageBanner);
+                } else if (container) {
+                    container.insertBefore(messageBanner, container.firstChild);
+                } else {
+                    document.body.insertBefore(messageBanner, document.body.firstChild);
+                }
+            }
         }
 
         function createTable(data) {

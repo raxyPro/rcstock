@@ -7,6 +7,7 @@ import importlib
 import srv_breeze as sb
 importlib.reload(sb)
 import numpy as np
+
 # Define the module-level function to create an instance of clsOpenPos
 def get_option_chain_instance():
     return clsOptionChain()
@@ -16,21 +17,28 @@ class clsOptionChain:
     def __init__(self):
         pass
 
-    def getAllExpOC(self,ic):
-        exp_dates = ['14-Aug-2025', ''21-Aug-2025','28-Aug-2025', '24-Sep-2025']
+    def getAllExpOC(self):
+        exp_dates = ['14-Aug-2025', '21-Aug-2025','28-Aug-2025', '24-Sep-2025']
+        
     def getOptionChain(self, ic, exp_dt, zero_d=True):
-        lot = 75
-
+        
+        # zero_d whether the strike price is zero decimal or 2 decimal
+        lot = 75 #eventually read from database
+    
+        data_source = "Disk" # "Disk" or ""
+        ic=ic.upper()  # Ensure the instrument code is uppercase
         # Get cash quote
-        res, d = sb.getCashQuotes("Disk", ic)
+        res, d = sb.getCashQuotes(data_source,ic)
+        print(d)
+        
         cash_price = float(d['Success'][0]['ltp'])
         print("Cash Price:", cash_price)
 
         # Get option chain
-        res, call_data = sb.getOptionChain("Disk", ic, exp_dt, "call")
+        res, call_data = sb.getOptionChain(data_source, ic, exp_dt, "call")
         cdf = pd.DataFrame(call_data['Success'])
 
-        res, put_data = sb.getOptionChain("Disk", ic, exp_dt, "put")
+        res, put_data = sb.getOptionChain(data_source, ic, exp_dt, "put")
         pdf = pd.DataFrame(put_data['Success'])
 
         # Assign column names
@@ -124,15 +132,11 @@ class clsOptionChain:
         return cdf,pdf
 
 
-
-        
-            
-
     # return the portfolio positions in a dataframe with key fields
 
 
     def getOCTable(self,df,table_id, table_class):
- 
+        #return table for dataframe
         print(df)
         html = f'<table id="{table_id}" class="{table_class}" border="1">\n'
         
@@ -231,7 +235,7 @@ if __name__=="__main__":
     oc=clsOptionChain()
     
     try:
-        html=oc.getOChtml("NIFTY","24-Apr-2025")
+        html=oc.getOChtml("NIFTY","21-Aug-2025")
         print(html)
     except Exception as e:
         print(f"Error: {e}")

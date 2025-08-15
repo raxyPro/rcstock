@@ -17,7 +17,7 @@ class clsOpenPos:
     def getOpenPosition(self):
         try:
             print("getOpenPosition enter",datetime.now())
-            res,pp = sb.getPFPos("")
+            res,pp = sb.getPFPos("Disk")
             print("getOpenPosition exit",datetime.now())   
             df2 = pd.DataFrame(pp['Success'])
             #print(df2)

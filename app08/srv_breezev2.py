@@ -151,23 +151,32 @@ def getCashQuotes(mode,sym):
 
 
 
-def getOrders(from_date, to_date):
+def getOrders(mode,from_date, to_date):
     isec=getBreezeKey("icRax")  
     # Fetch orders for NSE
     #from_date = "2025-04-01"
     #to_date = "2025-04-01"
+    file_name = f"orders_{from_date}_{to_date}.json"
+    file_path = getFileDir() + file_name
+
+    if mode=="Disk":
+        success, data = read_isec_from_disk(file_name)
+        if success:
+            return success, data
+        else:
+            print("Error reading from disk, fetching data from API instead.")
 
     nse_orders = isec.get_order_list(exchange_code="NSE",
                                      from_date=f"{from_date}T00:00:00.000Z",
                                      to_date=f"{to_date}T23:59:59.000Z")
     nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders['Success'] else pd.DataFrame()
-
+    print(nse_df.head())
     # Fetch orders for NFO
     nfo_orders = isec.get_order_list(exchange_code="NFO",
                                      from_date=f"{from_date}T00:00:00.000Z",
                                      to_date=f"{to_date}T23:59:59.000Z")
     nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders['Success'] else pd.DataFrame()
-
+    print(nfo_df.head())
     # Combine both dataframes
     combined_df = pd.concat([nse_df, nfo_df], ignore_index=True)
     return True,combined_df
@@ -412,20 +421,9 @@ def getOptionChain(mode,ic,exp,otyp):
         return False, {"Fail":f"Error in getOptionChain: {e}"}    
     
 if __name__ == "__main__":
-    d_param = {'stock_code': 'NIFTY','exchange_code': 'NSE','product_type': 'cash','from_date': '2010-04-01',
-               'to_date': '2025-04-09','interval': '1day','strike_price': '','right': '', 'expiry_date': ''}   
-    # d_param = {'stock_code': 'RELIND','product_type': 'options','expiry_date': '2025-04-24',
-    #             'from_date': '2024-04-01','to_date': '2025-04-09','interval': '1day',
-    #             'strike_price': '1200','right': 'put','exchange_code': 'NFO'
-    # }
-    success, data = getHistQuotes(mode="Disk", d_param=d_param)
-    if success:
-        print("Historical data fetched successfully:")
-        #print(data)
-        df= pd.DataFrame(data["Success"])
-        print(df[['stock_code', 'datetime','strike_price','right', 'close','volume']])
-        print(df[['stock_code', 'datetime', 'close']])
-        df.to_csv("hist_data.csv", index=False)
-    else:
-        print("Failed to fetch historical data:")
-        print(data)
+    from_date = "2025-08-13"
+    to_date = "2025-08-14"
+
+
+    res,df=getOrders(from_date, to_date)
+    print(df)
