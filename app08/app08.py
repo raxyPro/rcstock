@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify
 from flask_cors import CORS
 from datetime import datetime
 
+
 app = Flask(__name__)
 CORS(app)
 
@@ -20,30 +21,26 @@ def exp_dates():
 
 @app.route("/open_positions")
 def open_positions():
-    df_op = get_open_positions()
-    # Convert DataFrame to dict for JSON
-    if df_op is not None and not df_op.empty:
-        data = {
-            "columns": list(df_op.columns),
-            "values": df_op.values.tolist()
-        }
-    else:
-        data = {"columns": [], "values": []}
-    return jsonify(data)
+    import importlib
+    import srv_trade as st
+    importlib.reload(st)
+
+    df=st.getop()
+    df=st.format_op(df)
+    html=st.make_op_table(df)
+    print(html)
+    return html
 
 @app.route("/orders")
 def orders():
-    df_orders = get_orders()
-    print(df_orders)
-    # Convert DataFrame to dict for JSON
-    if df_orders is not None and not df_orders.empty:
-        data = {
-            "columns": list(df_orders.columns),
-            "values": df_orders.values.tolist()
-        }
-    else:
-        data = {"columns": [], "values": []}
-    return jsonify(data)
+    import importlib
+    import srv_trade as st
+    importlib.reload(st)
+
+    df=st.getOrders()
+    df=st.format_orders(df)
+    html=st.make_order_table(df)
+    return html
 
 
 def get_exp_dates():
@@ -52,19 +49,6 @@ def get_exp_dates():
     importlib.reload(st)
     return st.get_exp_date()
 
-def get_open_positions():
-    import importlib
-    import srv_openpos as op
-    importlib.reload(op)
-    clsop = op.clsOpenPos()
-    _, df_op = clsop.getSaveOP2DB()
-    return df_op
-
-def get_orders():
-    import importlib
-    import srv_trade as st
-    importlib.reload(st)
-    return st.getOrders()
 
 
 

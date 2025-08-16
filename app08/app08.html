@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="app08.css">
     <style>
         /* Modal */
-
     </style>
 </head>
 
@@ -97,67 +96,8 @@
             }
         }
 
-        function createTable(data) {
-            if (!data || !data.columns || !Array.isArray(data.values) || data.values.length === 0) {
-                return '<p class="text-gray-500 italic mt-2 p-3 text-xs">No data available.</p>';
-            }
-
-            // Helper: detect numeric cells to right-align them
-            const isNumeric = (v) => typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v).replace(/[,₹$]/g, '')));
-
-            const head = data.columns
-                .map(c => `<th class="px-2 py-1 font-semibold">${c}</th>`)
-                .join('');
-
-            const body = data.values
-                .map(row =>
-                    `<tr class="bg-white border-b hover:bg-gray-50">
-        ${row.map(cell => {
-                        const numeric = isNumeric(cell);
-                        return `<td class="px-2 py-1 ${numeric ? 'text-right tabular-nums' : 'text-left'} whitespace-nowrap truncate max-w-[14rem]">${cell}</td>`;
-                    }).join('')}
-      </tr>`
-                ).join('');
-
-            return `
-    <div class="overflow-x-auto">
-      <table class="w-full table-auto text-xs leading-tight text-gray-700">
-        <thead class="text-[11px] uppercase bg-gray-50 sticky top-0">
-          ${head ? `<tr>${head}</tr>` : ''}
-        </thead>
-        <tbody>
-          ${body}
-        </tbody>
-      </table>
-    </div>`;
-        }
 
 
-        async function fetchJSON(path) {
-            if (USE_MOCK) return mockFetch(path); // short-circuit for mock mode
-
-            let res;
-            try {
-                res = await fetch(`${BASE_URL}${path}`, { headers: { 'Accept': 'application/json' } });
-            } catch (e) {
-                throw new Error(`Network error reaching ${path}. Is the server up at ${BASE_URL}? (${e.message})`);
-            }
-
-            if (!res.ok) {
-                // Read text to bubble up server error body (often HTML)
-                const text = await res.text().catch(() => '');
-                const msg = text ? `\n\nResponse body:\n${text.slice(0, 300)}…` : '';
-                throw new Error(`HTTP ${res.status} ${res.statusText} for ${path}.${msg}`);
-            }
-
-            const ct = res.headers.get('content-type') || '';
-            if (!ct.includes('application/json')) {
-                const text = await res.text().catch(() => '');
-                throw new Error(`Expected JSON but got "${ct || 'unknown'}" for ${path}.\n\nBody preview:\n${text.slice(0, 300)}…`);
-            }
-
-            return res.json();
-        }
 
         /*** API CALLS ***/
         async function fetchExpiryDates() {
@@ -184,8 +124,13 @@
             const container = document.getElementById('openPositionsContainer');
             container.innerHTML = '<div class="p-4 text-sm text-gray-500">Loading…</div>';
             try {
-                const data = await fetchJSON('/open_positions');
-                container.innerHTML = createTable(data);
+                const res = await fetch(`${BASE_URL}/open_positions`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    throw new Error(`HTTP ${res.status} ${res.statusText}.\n\nResponse body:\n${text.slice(0, 300)}…`);
+                }
+                const html = await res.text();
+                container.innerHTML = html;
             } catch (err) {
                 container.innerHTML = '<div class="p-4 text-sm text-red-600">Failed to load open positions.</div>';
                 showMessage(`Open Positions error:\n\n${err.message}`);
@@ -196,8 +141,13 @@
             const container = document.getElementById('ordersContainer');
             container.innerHTML = '<div class="p-4 text-sm text-gray-500">Loading…</div>';
             try {
-                const data = await fetchJSON('/orders');
-                container.innerHTML = createTable(data);
+                const res = await fetch(`${BASE_URL}/orders`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    throw new Error(`HTTP ${res.status} ${res.statusText}.\n\nResponse body:\n${text.slice(0, 300)}…`);
+                }
+                const html = await res.text();
+                container.innerHTML = html;
             } catch (err) {
                 container.innerHTML = '<div class="p-4 text-sm text-red-600">Failed to load orders.</div>';
                 showMessage(`Order Book error:\n\n${err.message}\n\nTip: If your backend route is named differently (e.g. /order_book), update the path in fetchOrders().`);

@@ -149,7 +149,7 @@ def getCashQuotes(mode,sym):
         return False, {"Fail":f"Error in getCashQuotes: {e}"}
             
 
-def getOrders(mode, from_date, to_date):
+def getAllOrders(mode, from_date, to_date):
     isec = getBreezeKey("icRax")
     file_name = f"orders_{from_date}_{to_date}.json"
     file_path = getFileDir() + file_name
@@ -444,5 +444,5 @@ if __name__ == "__main__":
     to_date = "2025-08-14"
 
 
-    res,df=getOrders("Disk",from_date, to_date)
+    res,df=getAllOrders("Disk",from_date, to_date)
     print(df)

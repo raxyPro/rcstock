@@ -1,127 +1,113 @@
 import srv_breezev2 as sb
 import pandas as pd
+
+#general functions
+
 def get_exp_date():
     # This function retrieves the available expiry dates from the database or any other source
     exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
     return exp_dates
 
+#orders -----------------------------------------------
 def getOrders():
 
     from_date = "2025-08-13"
     to_date = "2025-08-14"
 
 
-    res,df=sb.getOrders("Disk",from_date, to_date)
-    df=format_orders(df)
+    res,df=sb.getAllOrders("Disk",from_date, to_date)
     return df
 
 
 def format_orders(df):
-    
-def format_positions(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Input columns expected:
-      exg, prd, stock, exp, right_type, stk_pr, act, qqty, avg, ltp, pl
-    Output columns:
-      contract, expiry, symbol, strike, option, side, qty, price, pl
-    """
-    out = df.copy()
 
-    # Parse expiry like "Thu, 28 Aug 2025 00:00:00 GMT" -> "28-Aug"
-    out['expiry'] = pd.to_datetime(out['exp'], errors='coerce').dt.strftime('%d-%b')
+    df.drop(columns=['parent_order_id', 'modification_number',
+        'exchange_acknowledgement_date', 'SLTP_price','exchange_order_id',
+        'exchange_acknowledge_number', 'initial_limit', 'intial_sltp', 'LTP',
+        'limit_offset', 'mbc_flag', 'cutoff_price', 'validity_date','disclosed_quantity','cancelled_quantity','user_remark'], inplace=True)
+    print(df.columns)
+    colname=['oid',  'exg', 'ic', 'prd', 'act', 'typ', 'sl', 'qty','prc','valid','exp','right','stk','aprc','pqty','status','odt']
 
-    # Nifty capitalization
-    out['symbol'] = out['stock'].str.title()
-
-    # Strike as int
-    out['strike'] = pd.to_numeric(out['stk_pr'], errors='coerce').fillna(0).astype(int)
-
-    # Option type (lowercase: call/put)
-    out['option'] = out['right_type'].str.lower()
-
-    # Side: Buy/Sell (title case)
-    out['side'] = out['act'].str.title()
-
-    # Qty as int with thousands
-    qty = pd.to_numeric(out['qqty'], errors='coerce').fillna(0).astype(int)
-    out['qty'] = qty.map(lambda x: f'{x:,}')
-
-    # Price: use avg (2 decimals)
-    price = pd.to_numeric(out['avg'], errors='coerce').fillna(0.0)
-    out['price'] = price.map(lambda x: f'{x:,.2f}')
-
-    # P/L (2 decimals, keep sign)
-    pnl = pd.to_numeric(out['pl'], errors='coerce').fillna(0.0)
-    out['pl'] = pnl.map(lambda x: f'{x:,.2f}')
-
-    # Contract like: "NIFTY 28-Aug 23000 CE/PE"
-    out['contract'] = out.apply(
-        lambda r: f"{str(r['stock']).upper()} {r['expiry']} {int(pd.to_numeric(r['stk_pr'], errors='coerce') or 0)} "
-                  f"{'PE' if str(r['right_type']).lower()=='put' else 'CE'}",
-        axis=1
-    )
-
-    # Final column order
-    return out[['contract', 'expiry', 'symbol', 'strike', 'option', 'side', 'qty', 'price', 'pl']]
+    df.columns=colname
+    cols=['exp',  'ic', 'stk', 'right', 'act', 'typ','qty', 'status','action','action1']
+    df['action']='Clone'
+    df['action1']=''
+    for i,row in df.iterrows():
+        st=row['status']
+        if st == 'Pending':
+            df['action1'][i] = 'Cancel'    
+    return df[cols]
 
 
-def getOpenPosition(sb,isec):
-    df=sb.getOpenPos(isec)
-    df
-    df.to_csv(r'c:\raxdata\openpos.csv')
+def make_order_table(df):
+    # Build HTML using Bootstrap table classes with low margin
+    html = "<table border='1' >"
+    html += "<thead><tr>"
+    for col in df.columns:
+        html += f"<th>{col}</th>"
+    html += "</tr></thead><tbody>"
 
-    import pandas as pd
-    df=pd.read_csv(r'c:\raxdata\openpos.csv')
-    df.describe
-    df.index
-    df.columns
-    col1={}
-    col1['segment']='seg'
-    col1['exchange_code']='exg'
-    col1['Unnamed: 0']='col1'
-    col1['product_type']='prod'
-    col1['stock_code']='iccode'
-    col1['expiry_date']='exp_dt'
-    col1['strike_price']='stk'
-    col1['right']='CE'
-    col1['action']='act'
-    col1['quantity']='qty'
-    col1['average_price']='avg'
+    for _, row in df.iterrows():
+        html += "<tr>"
+        for col in df.columns:
+            html += f"<td>{row[col]}</td>"
+        html += "</tr>"
+    html += "</tbody></table>"
+    return html
 
-    df.rename(columns=col1,inplace=True)
-    #df.drop(['col1','settlement_id'],axis=1,inplace=True)
-    df['pl']=0
-    cols=['seg','iccode','exp_dt','stk','qty','avg','CE','act','ltp','pl']
-    df[cols].head(5)
-    df.columns
-    df.dtypes
-    df=df[cols].copy()
 
-    pl=0
-    pl1=[]
-    q=0
-    qty1=[]
-    for index, row in df.iterrows():
-        q=row['qty']
-        if row["act"]=="Sell":
-            q=row['qty'] * -1
-        qty1.append(q)
-        pl = (row["ltp"] - row["avg"]) * q
-        pl1.append(pl)
-    df['qty']=qty1
-    df['pl']=pl1
-    df[cols]
-    df['seq']=df.groupby('iccode').cumcount()
-    #df.loc[:'iccode','pl']
-    #df.groupby(by=["iccode"])['pl'].sum()
-    #df[['iccode', 'pl']]
-    df.index=[x for x in range(0,len(df))]
-    df1=df.groupby('iccode').first().copy()
-    l=[x for x in df1.index]
-    df.to_excel(r'c:\raxdata\test.xlsx')
+#open Positions -----------------------------------------------
+def getop():
+    res,pp = sb.getPFPos("Disk")
+    df = pd.DataFrame(pp['Success'])
     return df
+    
+
+
+
+def format_op(df: pd.DataFrame) -> pd.DataFrame:
+        print(df.columns)
+        df['strike_price'] = pd.to_numeric(df['strike_price'], errors='coerce').fillna(0)
+        df['quantity'] = df['quantity'].astype(float)
+        df['average_price'] = df['average_price'].astype(float)
+        df['ltp'] = df['ltp'].astype(float)
+        df['pl'] = (df['ltp'] - df['average_price']) * df['quantity']
+        df.loc[df['action'] == 'Sell', 'pl'] *= -1
+        cols = ['exchange_code', 'product_type', 'stock_code', 'expiry_date', 'right', 'strike_price', 'action', 'quantity',
+                'average_price', 'ltp', 'pl']
+        df = df[cols].copy()
+        ncols = ['exg', 'prd', 'stock', 'exp', 'right_type', 'stk_pr', 'act', 'qqty', 'avg', 'ltp', 'pl']
+        df.columns = ncols
+        #save the dataframe to database
+
+        df['exp'] = pd.to_datetime(df['exp'], errors='coerce').dt.date  # Convert to DATE
+        df['stk_pr'] = pd.to_numeric(df['stk_pr'], errors='coerce')
+        df['qqty'] = pd.to_numeric(df['qqty'], errors='coerce')
+        df['avg'] = pd.to_numeric(df['avg'], errors='coerce')
+        df['ltp'] = pd.to_numeric(df['ltp'], errors='coerce')
+        df['pl'] = pd.to_numeric(df['pl'], errors='coerce')
+        return df
+
+def make_op_table(df):
+    # Build HTML using Bootstrap table classes with low margin
+    html = "<table border='1' >"
+    html += "<thead><tr>"
+    for col in df.columns:
+        html += f"<th>{col}</th>"
+    html += "</tr></thead><tbody>"
+
+    for _, row in df.iterrows():
+        html += "<tr>"
+        for col in df.columns:
+            html += f"<td>{row[col]}</td>"
+        html += "</tr>"
+    html += "</tbody></table>"
+    return html
+
 def UpdateTradeBook():
     #this procedure reads CSV file in download folder and update into the database all the trade value
     pass
 if __name__=="__main__":
+    df=getOrders()
+    print(df.head())
     pass
