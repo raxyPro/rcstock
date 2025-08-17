@@ -19,8 +19,18 @@
         <h1 class="text-3xl font-bold mb-6 text-gray-900">Trading Dashboard</h1>
 
         <!-- Expiry Dates -->
-        <h2 class="text-xl font-semibold mb-3">Available Expiry Dates</h2>
-        <ul id="expDates" class="list-disc list-inside mb-6 text-sm"></ul>
+        <div id="expDatesSection">
+            <div class="flex items-center justify-between mb-3 mt-6">
+                <h2 class="text-xl font-semibold">Expiry Dates</h2>
+                <button onclick="refreshExpiryDates()"
+                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
+                    Refresh
+                </button>
+            </div>
+            <div id="expiryDatesContainer" class="overflow-x-auto rounded-lg border border-gray-200">
+                <div class="p-4 text-sm text-gray-500">Loading open positions…</div>
+            </div>
+        </div>
 
         <!-- Open Positions -->
         <div id="openPositionsSection">
@@ -99,24 +109,22 @@
 
 
 
-        /*** API CALLS ***/
+
+
         async function fetchExpiryDates() {
-            const ul = document.getElementById('expDates');
-            ul.innerHTML = '<li class="text-gray-500 italic">Loading…</li>';
+            const container = document.getElementById('expiryDatesContainer');
+            container.innerHTML = '<div class="p-4 text-sm text-gray-500">Loading…</div>';
             try {
-                const data = await fetchJSON('/exp_dates');
-                ul.innerHTML = '';
-                (data || []).forEach(exp => {
-                    const li = document.createElement('li');
-                    li.className = 'py-1'; li.textContent = exp;
-                    ul.appendChild(li);
-                });
-                if (!data || data.length === 0) {
-                    ul.innerHTML = '<li class="text-gray-500 italic">No expiry dates available.</li>';
+                const res = await fetch(`${BASE_URL}/exp_dates`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    throw new Error(`HTTP ${res.status} ${res.statusText}.\n\nResponse body:\n${text.slice(0, 300)}…`);
                 }
+                const html = await res.text();
+                container.innerHTML = html;
             } catch (err) {
-                ul.innerHTML = '';
-                showMessage(`Could not load expiry dates.\n\n${err.message}`);
+                container.innerHTML = '<div class="p-4 text-sm text-red-600">Failed to load open positions.</div>';
+                showMessage(`Open Positions error:\n\n${err.message}`);
             }
         }
 
@@ -156,6 +164,7 @@
 
         function refreshOpenPositions() { fetchOpenPositions().then(() => showMessage('Open Positions refreshed.')); }
         function refreshOrders() { fetchOrders().then(() => showMessage('Order Book refreshed.')); }
+        function refreshExpiryDates() { fetchExpiryDates().then(() => showMessage('Expiry Dates refreshed.')); }
 
         document.addEventListener('DOMContentLoaded', () => {
             fetchExpiryDates();

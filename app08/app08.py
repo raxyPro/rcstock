@@ -2,6 +2,9 @@ from flask import Flask, render_template, jsonify
 from flask_cors import CORS
 from datetime import datetime
 
+import importlib
+import srv_trade as st
+importlib.reload(st)
 
 app = Flask(__name__)
 CORS(app)
@@ -16,14 +19,12 @@ def home():
 
 @app.route("/exp_dates")
 def exp_dates():
-    exp_dates = get_exp_dates()
-    return jsonify(exp_dates)
+    df = st.get_exp_dates()
+    html = st.make_exp_date_select(df)
+    return html
 
 @app.route("/open_positions")
 def open_positions():
-    import importlib
-    import srv_trade as st
-    importlib.reload(st)
 
     df=st.getop()
     df=st.format_op(df)
@@ -33,9 +34,6 @@ def open_positions():
 
 @app.route("/orders")
 def orders():
-    import importlib
-    import srv_trade as st
-    importlib.reload(st)
 
     df=st.getOrders()
     df=st.format_orders(df)
@@ -43,11 +41,6 @@ def orders():
     return html
 
 
-def get_exp_dates():
-    import importlib
-    import srv_trade as st
-    importlib.reload(st)
-    return st.get_exp_date()
 
 
 

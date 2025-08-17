@@ -3,10 +3,18 @@ import pandas as pd
 
 #general functions
 
-def get_exp_date():
+def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
     exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
-    return exp_dates
+    df = pd.DataFrame(exp_dates, columns=["expiry_date"])
+    return df
+
+def make_exp_date_select(df):
+    options = []
+    for _, row in df.iterrows():
+        options.append(f"<option value='{row['expiry_date']}'>{row['expiry_date']}</option>")
+    return "<select>" + "".join(options) + "</select>"
+
 
 #orders -----------------------------------------------
 def getOrders():
@@ -40,19 +48,17 @@ def format_orders(df):
 
 
 def make_order_table(df):
-    # Build HTML using Bootstrap table classes with low margin
-    html = "<table border='1' >"
-    html += "<thead><tr>"
+    html = "<div class='table-responsive'><table class='table table-striped table-bordered table-sm align-middle'>"
+    html += "<thead class='table-light'><tr>"
     for col in df.columns:
-        html += f"<th>{col}</th>"
+        html += f"<th class='p-2'>{col}</th>"
     html += "</tr></thead><tbody>"
-
     for _, row in df.iterrows():
         html += "<tr>"
         for col in df.columns:
-            html += f"<td>{row[col]}</td>"
+            html += f"<td class='p-2'>{row[col]}</td>"
         html += "</tr>"
-    html += "</tbody></table>"
+    html += "</tbody></table></div>"
     return html
 
 
@@ -85,23 +91,21 @@ def format_op(df: pd.DataFrame) -> pd.DataFrame:
         df['qqty'] = pd.to_numeric(df['qqty'], errors='coerce')
         df['avg'] = pd.to_numeric(df['avg'], errors='coerce')
         df['ltp'] = pd.to_numeric(df['ltp'], errors='coerce')
-        df['pl'] = pd.to_numeric(df['pl'], errors='coerce')
+        df['pl'] = pd.to_numeric(df['pl'], errors='coerce').round(2)
         return df
 
 def make_op_table(df):
-    # Build HTML using Bootstrap table classes with low margin
-    html = "<table border='1' >"
-    html += "<thead><tr>"
+    html = "<div class='table-responsive'><table class='table table-striped table-bordered table-sm align-middle'>"
+    html += "<thead class='table-light'><tr>"
     for col in df.columns:
-        html += f"<th>{col}</th>"
+        html += f"<th class='p-2'>{col}</th>"
     html += "</tr></thead><tbody>"
-
     for _, row in df.iterrows():
         html += "<tr>"
         for col in df.columns:
-            html += f"<td>{row[col]}</td>"
+            html += f"<td class='p-2'>{row[col]}</td>"
         html += "</tr>"
-    html += "</tbody></table>"
+    html += "</tbody></table></div>"
     return html
 
 def UpdateTradeBook():
