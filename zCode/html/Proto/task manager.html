@@ -3,39 +3,28 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>rcPro Times — Task Manager (Newspaper Edition)</title>
-<meta name="description" content="A newspaper-style task manager for projects, due dates, tags, and ordering." />
+<title>rcPro Times — Task Manager (Mobile-Friendly Newspaper)</title>
+<meta name="description" content="Mobile-first newspaper-style task manager with projects, due dates, tags, ordering, and persistence." />
 
 <style>
   /* =========================
-     rcPro Times — Design Tokens
+     Design Tokens
      ========================= */
   :root{
-    --paper:#fffdf7;
-    --ink:#141414;
-    --ink-2:#3a3a3a;
-    --rule:#e7e2d9;
-    --accent:#0f172a;      /* headings / masthead */
-    --link:#0b57d0;
-    --muted:#6b6b6b;
-    --chip:#f5f1e8;
-    --chip-dark:#ece7da;
-    --danger:#b42318;
-    --ok:#166534;
-    --warn:#92400e;
+    --paper:#fffdf7; --ink:#161616; --ink-2:#3a3a3a; --rule:#e7e2d9;
+    --accent:#0f172a; --muted:#6f6f6f; --chip:#f5f1e8; --chip-2:#ece7da;
+    --danger:#b42318; --ok:#166534; --warn:#92400e;
     --serif:"Georgia","Times New Roman",Times,serif;
     --sans:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
-    --maxw:1200px;
-    --colgap:20px;
+    --maxw:1200px; --colgap:20px;
+    --hdr-h:60px; --mobbar-h:56px; --fab:56px;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --paper:#0f1115; --ink:#e6e6e6; --ink-2:#cfd3da; --rule:#293241;
-      --accent:#e5e7eb; --link:#93c5fd; --muted:#9aa3b2; --chip:#18202c; --chip-dark:#223049;
+      --accent:#e5e7eb; --muted:#99a4b3; --chip:#1a2332; --chip-2:#223042;
     }
   }
-
-  /* ========= Base / Reset ========= */
   *{ box-sizing:border-box; }
   html{ color-scheme:light dark; }
   body{
@@ -43,153 +32,219 @@
     font: 16px/1.6 var(--sans);
   }
   img{ max-width:100%; height:auto; display:block; }
-  a{ color:var(--link); text-decoration:none; }
-  a:hover{ text-decoration:underline; }
-  hr{ border:0; border-top:1px solid var(--rule); margin:12px 0; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font:inherit; }
 
-  /* ========= Frame ========= */
-  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 14px 36px; }
+  /* =========================
+     Masthead / Bars
+     ========================= */
   header.masthead{
-    background:var(--paper);
+    position:sticky; top:0; z-index:20; background:var(--paper);
     border-bottom:2px solid var(--ink);
-    position:sticky; top:0; z-index:10;
+  }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 14px; }
+  .bar{
+    height:var(--hdr-h); display:flex; align-items:center; gap:10px;
+    justify-content:space-between; color:var(--muted);
   }
   .brand{
-    text-align:center; padding:.8rem 0 .6rem;
+    text-align:center; padding:.4rem 0 .6rem;
   }
   .brand h1{
     margin:0; font-family:var(--serif);
-    font-size: clamp(34px, 5.5vw, 60px);
-    letter-spacing:1.2px; text-transform:uppercase; color:var(--accent);
+    font-size: clamp(26px, 6.5vw, 56px);
+    letter-spacing:1.1px; text-transform:uppercase; color:var(--accent);
   }
-  .brand .motto{ color:var(--muted); font-size:.95rem; margin-top:.2rem; }
-  .edition{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:.6rem 0 .4rem; color:var(--muted); font-size:.9rem;
-  }
-  .pill{ border:1px solid var(--ink); padding:.12rem .5rem; border-radius:999px; font-weight:600; }
+  .brand .motto{ color:var(--muted); font-size:.95rem; }
+
+  .pill{ border:1px solid var(--ink); padding:.12rem .5rem; border-radius:999px; font-weight:700; }
   nav.sections{
     border-top:1px solid var(--ink);
     border-bottom:1px solid var(--ink);
-    white-space:nowrap; overflow:auto; padding:.4rem 0;
+    white-space:nowrap; overflow:auto; padding:.4rem 0; font-weight:800;
   }
-  nav.sections a{ display:inline-block; padding:.35rem .6rem; color:inherit; font-weight:700; }
-  nav.sections a:hover{ background:var(--chip-dark); text-decoration:none; }
+  nav.sections a{ display:inline-block; padding:.35rem .6rem; }
+  nav.sections a:hover{ background:var(--chip-2); }
 
-  /* ========= Layout ========= */
-  main{ padding:16px 0 24px; }
-  .grid{
-    display:grid; gap:var(--colgap);
-    grid-template-columns: 260px 1fr;
-  }
-  @media (max-width: 960px){
-    .grid{ grid-template-columns: 1fr; }
-  }
-
-  /* ========= Sidebar (Projects) ========= */
-  .card{ background:transparent; border:1px solid var(--rule); }
-  .box{ padding:12px 14px; }
-  .sidebar header{
-    font-family:var(--serif); font-weight:800; letter-spacing:.3px;
-    padding:10px 14px; border-bottom:1px solid var(--rule);
-  }
-  .project-list{ list-style:none; margin:0; padding:6px 0; }
-  .project-list li{
-    display:flex; align-items:center; gap:8px; padding:8px 12px; cursor:pointer;
-    border-top:1px dashed var(--rule);
-  }
-  .project-list li:first-child{ border-top:0; }
-  .project-list li:hover{ background:var(--chip); }
-  .project-list .active{ background:var(--chip-dark); }
-  .project-count{ margin-left:auto; color:var(--muted); font-size:.9rem; }
-  .add-row{ display:flex; gap:8px; margin-top:10px; }
-  .input, select, textarea{
-    width:100%; padding:.5rem .6rem; border:1px solid var(--ink);
-    background:transparent; color:var(--ink); border-radius:4px; font: inherit;
-  }
-
-  /* ========= Controls (New Task) ========= */
-  .kicker{
-    text-transform:uppercase; letter-spacing:1px; font-weight:800; font-size:.76rem; color:var(--muted);
-  }
-  .headline{ font-family:var(--serif); font-weight:800; font-size:1.4rem; margin:.2rem 0 .6rem; }
-  .control-grid{
-    display:grid; gap:10px;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
-  }
-  .control-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .btn{
     appearance:none; border:1px solid var(--ink); background:transparent; color:var(--ink);
-    padding:.45rem .7rem; border-radius:4px; font-weight:700; cursor:pointer;
+    padding:.5rem .75rem; border-radius:6px; font-weight:800; cursor:pointer;
   }
   .btn:hover{ background:var(--chip); }
   .btn.primary{ background:var(--ink); color:var(--paper); }
   .btn.primary:hover{ filter:brightness(.9); }
-  .chip{
-    display:inline-flex; align-items:center; gap:6px;
-    padding:.15rem .5rem; border:1px solid var(--rule); border-radius:999px;
-    background:var(--chip); color:var(--ink-2); font-size:.82rem;
-  }
-  .chip button{ border:0; background:transparent; cursor:pointer; font-weight:700; }
 
-  /* ========= Task Lists ========= */
+  /* =========================
+     Layout + Drawer (Projects)
+     ========================= */
+  main{ padding:14px 0 calc(var(--mobbar-h) + 14px); }
+  .grid{ display:grid; gap:var(--colgap); grid-template-columns: 280px 1fr; }
+  @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+
+  /* Off-canvas drawer for projects on mobile */
+  .drawer{
+    position:fixed; inset:0; z-index:40; pointer-events:none;
+  }
+  .drawer .panel{
+    position:absolute; top:0; left:0; width:min(86vw, 360px); height:100%;
+    transform:translateX(-100%); transition:transform .24s ease;
+    background:var(--paper); border-right:1px solid var(--ink);
+    display:flex; flex-direction:column;
+  }
+  .drawer .scrim{
+    position:absolute; inset:0; background:rgba(0,0,0,.24); opacity:0; transition:opacity .24s ease;
+  }
+  .drawer.open{ pointer-events:auto; }
+  .drawer.open .panel{ transform:translateX(0); }
+  .drawer.open .scrim{ opacity:1; }
+  @media (min-width: 901px){ .drawer{ display:none; } }
+
+  /* Sidebar Projects (desktop view) */
+  .sidebar.card{ background:transparent; border:1px solid var(--rule); }
+  .sidebar header{
+    font-family:var(--serif); font-weight:800; letter-spacing:.3px;
+    padding:10px 14px; border-bottom:1px solid var(--rule);
+  }
+  .box{ padding:12px 14px; }
+  .project-list{ list-style:none; margin:0; padding:6px 0; }
+  .project-list li{
+    display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer;
+    border-top:1px dashed var(--rule);
+  }
+  .project-list li:first-child{ border-top:0; }
+  .project-list li:hover{ background:var(--chip); }
+  .project-list .active{ background:var(--chip-2); }
+  .project-count{ margin-left:auto; color:var(--muted); font-size:.9rem; }
+  .add-row{ display:flex; gap:8px; margin-top:10px; }
+  .input, select, textarea{
+    width:100%; padding:.6rem .7rem; border:1px solid var(--ink);
+    background:transparent; color:var(--ink); border-radius:6px; font:inherit;
+  }
+
+  /* =========================
+     Composer
+     ========================= */
+  .kicker{ text-transform:uppercase; letter-spacing:1px; font-weight:900; font-size:.78rem; color:var(--muted); }
+  .headline{ font-family:var(--serif); font-weight:900; font-size:1.35rem; margin:.2rem 0 .6rem; }
+  .card{ border:1px solid var(--rule); background:transparent; }
+  .control-grid{ display:grid; gap:10px; grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+  @media (max-width: 900px){ .control-grid{ grid-template-columns: 1fr; } }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:.25rem .6rem;
+    border:1px solid var(--rule); border-radius:999px; background:var(--chip); color:var(--ink-2);
+    font-weight:700; cursor:pointer; user-select:none;
+  }
+  .chip.active{ outline:2px solid var(--ink); }
+
+  /* =========================
+     Task Rows (responsive)
+     ========================= */
   .section-title{
-    font-family:var(--serif); font-size:1.2rem; font-weight:800; border-bottom:1px solid var(--ink);
-    padding-bottom:6px; margin: 14px 0 6px;
+    font-family:var(--serif); font-weight:900; font-size:1.2rem;
+    border-bottom:1px solid var(--ink); padding-bottom:6px; margin:16px 0 8px;
   }
   .task-list{ list-style:none; margin:0; padding:0; }
+
   .task{
     border-bottom:1px dashed var(--rule); padding:10px 6px;
-    display:grid; gap:10px; align-items:center;
-    grid-template-columns: 28px 1fr 160px 180px 160px 140px;
+    display:grid; align-items:center; gap:10px;
+    grid-template-columns: 36px 1fr 160px 1fr 140px 1fr;
+    grid-template-areas: "chk desc due tags proj acts";
   }
-  @media (max-width: 900px){
-    .task{ grid-template-columns: 24px 1fr 120px 120px 120px 120px; font-size:.95rem; }
+  .task > .chk{ grid-area: chk; display:flex; align-items:center; justify-content:center; }
+  .task > .desc{ grid-area: desc; font-family:var(--serif); font-weight:800; }
+  .task > .due{ grid-area: due; }
+  .task > .tags{ grid-area: tags; display:flex; gap:6px; flex-wrap:wrap; color:var(--muted); }
+  .task > .proj{ grid-area: proj; color:var(--muted); }
+  .task > .actions{ grid-area: acts; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+
+  /* Stack nicely on phones */
+  @media (max-width: 720px){
+    .task{
+      grid-template-columns: 36px 1fr;
+      grid-template-areas:
+        "chk desc"
+        "chk due"
+        "chk tags"
+        "chk proj"
+        "chk acts";
+      padding:12px 8px;
+    }
   }
-  @media (max-width: 680px){
-    .task{ grid-template-columns: 24px 1fr; row-gap:6px; }
-    .task .meta, .task .due, .task .proj, .task .actions{ grid-column: 2 / -1; }
-  }
-  .task .desc{ font-family:var(--serif); font-weight:700; }
-  .task .meta{ color:var(--muted); font-size:.92rem; display:flex; gap:6px; flex-wrap:wrap; }
-  .task .due strong{ font-weight:800; }
-  .task .due.overdue strong{ color:var(--danger); }
-  .task .due.today strong{ color:var(--warn); }
-  .task .due.future strong{ color:var(--ok); }
-  .actions{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-  .iconbtn{
-    border:1px solid var(--ink); background:transparent; border-radius:4px; padding:.25rem .5rem; cursor:pointer;
-  }
-  .iconbtn:hover{ background:var(--chip); }
+
+  .meta{ color:var(--muted); font-size:.95rem; }
+  .due strong{ font-weight:900; }
+  .due.overdue strong{ color:var(--danger); }
+  .due.today strong{ color:var(--warn); }
+  .due.future strong{ color:var(--ok); }
   .strike{ text-decoration: line-through; color:var(--muted); }
 
-  /* ========= Modal ========= */
-  .modal{ position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; place-items:center; z-index:20; }
-  .modal .sheet{
-    width:min(680px, 92vw); background:var(--paper); border:1px solid var(--ink);
-    padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.3);
+  .iconbtn{
+    border:1px solid var(--ink); background:transparent; border-radius:8px;
+    padding:.5rem .7rem; min-width:42px; min-height:40px; cursor:pointer; font-weight:900;
+    touch-action:manipulation;
   }
-  .sheet header{ display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--rule); padding-bottom:8px; margin-bottom:10px; }
-  .sheet .rows{ display:grid; gap:10px; }
-  .sheet .rows .row{ display:grid; gap:10px; grid-template-columns: 1fr 1fr; }
-  @media (max-width: 680px){ .sheet .rows .row{ grid-template-columns: 1fr; } }
+  .iconbtn:hover{ background:var(--chip); }
+  .iconbtn[disabled]{ opacity:.45; cursor:not-allowed; }
 
-  .help{ color:var(--muted); font-size:.9rem; }
+  /* =========================
+     Mobile Actions (FAB + bottom bar)
+     ========================= */
+  .fab{
+    position:fixed; right:16px; bottom:calc(var(--mobbar-h) + 14px);
+    width:var(--fab); height:var(--fab); border-radius:999px;
+    display:grid; place-items:center; z-index:30;
+    background:var(--ink); color:var(--paper); border:1px solid var(--ink);
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    font-size:1.4rem; font-weight:900; cursor:pointer;
+  }
+  .fab:active{ transform:translateY(1px); }
+  @media (min-width: 901px){ .fab{ display:none; } }
+
+  .mobile-bar{
+    position:fixed; bottom:0; left:0; right:0; height:var(--mobbar-h); z-index:25;
+    background:var(--paper); border-top:2px solid var(--ink); display:flex; gap:10px; align-items:center; justify-content:space-between;
+    padding:6px 12px;
+  }
+  .mobile-bar .btn{ width:48%; padding:.6rem .75rem; }
+  @media (min-width: 901px){ .mobile-bar{ display:none; } }
+
+  /* Hide desktop sidebar on mobile (drawer replaces it) */
+  @media (max-width: 900px){ .sidebar.card{ display:none; } }
 </style>
 </head>
 <body>
+  <!-- Projects Drawer (mobile) -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="panel">
+      <header class="bar" style="border-bottom:1px solid var(--rule); padding:0 12px;">
+        <strong>Projects</strong>
+        <button class="btn" onclick="toggleDrawer(false)" aria-label="Close projects">Close</button>
+      </header>
+      <div class="box" style="overflow:auto; height:calc(100% - var(--hdr-h));">
+        <ul id="drawerProjects" class="project-list"></ul>
+        <div class="add-row" style="position:sticky; bottom:0; background:var(--paper); padding-top:10px;">
+          <input id="drawerNewProject" class="input" placeholder="New project name…" />
+          <button class="btn" onclick="addProjectFromDrawer()">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="scrim" onclick="toggleDrawer(false)"></div>
+  </div>
+
   <header class="masthead">
     <div class="wrap">
-      <div class="edition">
-        <div>
+      <div class="bar">
+        <div class="left" style="display:flex; gap:8px; align-items:center;">
+          <button class="btn" aria-label="Open projects" onclick="toggleDrawer(true)">☰</button>
           <span class="pill">rcPro Times</span>
           <span class="pill">Task Desk</span>
         </div>
-        <div><span id="edDate"></span></div>
+        <div id="edDate" class="meta"></div>
       </div>
       <div class="brand">
         <h1>Task Manager</h1>
-        <div class="motto">Projects • Deadlines • Tags — all in crisp newspaper style</div>
+        <div class="motto">Projects • Deadlines • Tags — now truly mobile-friendly</div>
       </div>
       <nav class="sections" aria-label="Sections">
         <a href="#compose">Compose</a>
@@ -201,7 +256,7 @@
 
   <main class="wrap">
     <div class="grid">
-      <!-- Sidebar: Projects -->
+      <!-- Desktop Sidebar -->
       <aside class="sidebar card" aria-label="Projects">
         <header>Projects</header>
         <div class="box">
@@ -210,7 +265,7 @@
             <input id="newProjectName" class="input" placeholder="New project name…" />
             <button class="btn" id="addProjectBtn" title="Add Project">Add</button>
           </div>
-          <p class="help" style="margin-top:8px">Tip: Click a project to view tasks. “All” shows everything.</p>
+          <p class="meta" style="margin-top:8px">Tip: Click a project to filter tasks. “All” shows everything.</p>
         </div>
       </aside>
 
@@ -221,414 +276,377 @@
           <div class="kicker">Compose</div>
           <div class="headline">Add a New Task</div>
 
-          <div class="control-grid" style="margin-bottom:8px">
+          <div class="control-grid" style="margin-bottom:10px">
             <input id="taskDesc" class="input" placeholder="Task description (e.g., Ship v1 landing page)" />
             <input id="taskDue" type="date" class="input" />
             <select id="taskProject" title="Project" class="input"></select>
-            <input id="taskTags" class="input" placeholder="Tags (comma separated)" />
+            <input id="taskTags" class="input" placeholder="Tags (comma, e.g., design, review)" />
           </div>
 
-          <div class="control-row">
-            <span class="chip" id="mustTodayChip" role="button" tabindex="0" title="Set due date to today and add tag">
-              ⚑ Must Finish Today
-            </span>
+          <div class="control-row" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="chip" id="mustTodayChip" role="button" tabindex="0" title="Set due date to today and add tag">⚑ Must Finish Today</span>
             <button id="addTaskBtn" class="btn primary">Add Task</button>
             <button id="clearFormBtn" class="btn">Clear</button>
           </div>
         </article>
 
         <!-- Active Tasks -->
-        <section id="active" aria-label="Active Tasks">
+        <section id="active" aria-label="Active Tasks" style="margin-top:16px;">
           <h2 class="section-title">Active Tasks</h2>
           <ul id="activeList" class="task-list"></ul>
-          <p id="emptyActive" class="help" style="display:none">No active tasks here. Add one above.</p>
+          <p id="emptyActive" class="meta" style="display:none">No active tasks here. Add one above.</p>
         </section>
 
         <!-- Completed Tasks -->
         <section id="completed" aria-label="Completed Tasks" style="margin-top:22px">
           <h2 class="section-title">Completed</h2>
           <ul id="completedList" class="task-list"></ul>
-          <p id="emptyCompleted" class="help" style="display:none">No completed tasks yet.</p>
+          <p id="emptyCompleted" class="meta" style="display:none">No completed tasks yet.</p>
         </section>
       </section>
     </div>
   </main>
 
+  <!-- Mobile FAB -->
+  <button class="fab" aria-label="Add task" onclick="scrollToCompose()">＋</button>
+
+  <!-- Mobile Bottom Bar -->
+  <div class="mobile-bar">
+    <button class="btn" onclick="toggleDrawer(true)">☰ Projects</button>
+    <button class="btn primary" onclick="scrollToCompose()">＋ Add Task</button>
+  </div>
+
   <!-- Edit Modal -->
-  <div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-    <div class="sheet">
-      <header>
+  <div id="editModal" class="drawer" aria-hidden="true" style="z-index:60;">
+    <div class="panel" style="width:min(92vw, 700px); right:0; left:auto; transform:translateX(100%); border-right:none; border-left:1px solid var(--ink);">
+      <header class="bar" style="border-bottom:1px solid var(--rule); padding:0 12px;">
         <strong id="editTitle">Edit Task</strong>
         <button class="btn" id="closeEdit">Close</button>
       </header>
-      <div class="rows">
-        <input id="editDesc" class="input" placeholder="Task description" />
-        <div class="row">
-          <input id="editDue" type="date" class="input" />
-          <select id="editProject" class="input"></select>
-        </div>
-        <input id="editTags" class="input" placeholder="Tags (comma separated)" />
-        <div class="row">
-          <select id="editStatus" class="input">
-            <option value="active">Active</option>
-            <option value="completed">Completed</option>
-          </select>
-          <div class="control-row">
-            <button class="btn primary" id="saveEdit">Save</button>
-            <button class="btn danger" id="deleteEdit">Delete</button>
+      <div class="box" style="overflow:auto; height:calc(100% - var(--hdr-h));">
+        <div class="box" style="display:grid; gap:12px;">
+          <input id="editDesc" class="input" placeholder="Task description" />
+          <div style="display:grid; gap:10px; grid-template-columns: 1fr 1fr;">
+            <input id="editDue" type="date" class="input" />
+            <select id="editProject" class="input"></select>
+          </div>
+          <input id="editTags" class="input" placeholder="Tags (comma separated)" />
+          <div style="display:grid; gap:10px; grid-template-columns: 1fr 1fr;">
+            <select id="editStatus" class="input">
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+            </select>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button class="btn primary" id="saveEdit">Save</button>
+              <button class="btn" id="deleteEdit">Delete</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
+    <div class="scrim" onclick="closeEdit()"></div>
   </div>
 
 <script>
 /* ======================
-   Task Manager — State
+   State & Persistence
    ====================== */
-const STORAGE_KEY = 'rcpro_times_tasks_v1';
+const STORAGE_KEY = 'rcpro_times_tasks_v2_mobile';
 
 const state = {
   projects: ['Inbox', 'Work', 'Personal'],
   selectedProject: 'All',
   tasks: [
-    // Sample data
-    { id: uid(), desc: 'Draft newsletter outline', due: dateISO(0), status:'active', project:'Work', tags:['writing'], order:1, createdAt: Date.now() - 1000*60*60 },
-    { id: uid(), desc: 'Buy CI minutes top-up', due: dateISO(2), status:'active', project:'Work', tags:['ops'], order:2, createdAt: Date.now() - 1000*60*30 },
-    { id: uid(), desc: 'Fix flaky unit test', due: dateISO(1), status:'completed', project:'Work', tags:['bugfix'], order:1, createdAt: Date.now() - 1000*60*90 },
-    { id: uid(), desc: 'Call the electrician', due: dateISO(3), status:'active', project:'Personal', tags:['home'], order:1, createdAt: Date.now() - 1000*60*20 },
+    { id: uid(), desc: 'Draft newsletter outline', due: dateISO(0), status:'active', project:'Work', tags:['writing'], order:1, createdAt: Date.now()- 1.8e6 },
+    { id: uid(), desc: 'Buy CI minutes top-up', due: dateISO(2), status:'active', project:'Work', tags:['ops'], order:2, createdAt: Date.now()- 1.2e6 },
+    { id: uid(), desc: 'Fix flaky unit test', due: dateISO(1), status:'completed', project:'Work', tags:['bugfix'], order:1, createdAt: Date.now()- 5.4e6, completedAt:Date.now()-2.2e6 },
+    { id: uid(), desc: 'Call the electrician', due: dateISO(3), status:'active', project:'Personal', tags:['home'], order:1, createdAt: Date.now()- 9e5 },
   ]
 };
 
-/* ============== Utils ============== */
 function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function load(){
   const raw = localStorage.getItem(STORAGE_KEY);
-  if(!raw) { save(); return; }
+  if(!raw){ save(); return; }
   try{
     const data = JSON.parse(raw);
     if(Array.isArray(data.projects)) state.projects = data.projects;
     if(typeof data.selectedProject === 'string') state.selectedProject = data.selectedProject;
     if(Array.isArray(data.tasks)) state.tasks = data.tasks;
-  }catch(e){ console.warn('Failed to load saved data', e); }
+  }catch(e){ console.warn('load failed', e); }
 }
+
+/* ======================
+   Date helpers
+   ====================== */
 function dateISO(deltaDays=0){
-  const d = new Date();
-  d.setHours(0,0,0,0);
-  d.setDate(d.getDate()+deltaDays);
+  const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+deltaDays);
   return d.toISOString().slice(0,10);
 }
 function fmtDateShort(iso){
   if(!iso) return '—';
-  try{
-    const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString(undefined, { month:'short', day:'2-digit' });
-  }catch{ return iso; }
+  try{ const d = new Date(iso+'T00:00:00'); return d.toLocaleDateString(undefined,{month:'short', day:'2-digit'}); }
+  catch{ return iso; }
 }
 function daysFromToday(iso){
   if(!iso) return null;
   const t = new Date(); t.setHours(0,0,0,0);
-  const d = new Date(iso + 'T00:00:00');
-  const ms = d - t;
-  return Math.round(ms / 86400000);
+  const d = new Date(iso+'T00:00:00');
+  return Math.round((d - t)/86400000);
 }
 
-/* ============== Rendering ============== */
-const el = (sel) => document.querySelector(sel);
-const projectList = el('#projectList');
-const projectSelect = el('#taskProject');
-const activeList = el('#activeList');
-const completedList = el('#completedList');
+/* ======================
+   DOM
+   ====================== */
+const $ = s => document.querySelector(s);
+const projectList = $('#projectList');
+const projectSelect = $('#taskProject');
+const activeList = $('#activeList');
+const completedList = $('#completedList');
 
+/* ======================
+   Rendering
+   ====================== */
 function renderProjects(){
-  // Sidebar
   const counts = countByProject();
-  const items = ['All', ...state.projects].map(name=>{
+  const li = (name) => {
     const isActive = state.selectedProject === name;
-    const count = (counts[name] || 0);
-    return `<li data-project="${escapeHTML(name)}" class="${isActive?'active':''}">
-      <span>${escapeHTML(name)}</span>
-      <span class="project-count">${count}</span>
-    </li>`;
-  }).join('');
-  projectList.innerHTML = items;
+    return `<li data-project="${esc(name)}" class="${isActive?'active':''}">
+      <span>${esc(name)}</span><span class="project-count">${counts[name]||0}</span></li>`;
+  };
+  projectList.innerHTML = ['All', ...state.projects].map(li).join('');
+  // Drawer mirror
+  $('#drawerProjects').innerHTML = ['All', ...state.projects].map(li).join('');
 
-  projectList.querySelectorAll('li').forEach(li=>{
-    li.addEventListener('click', ()=>{
-      state.selectedProject = li.dataset.project;
-      save();
-      renderProjects();
-      renderTasks();
+  [...projectList.querySelectorAll('li'), ...$('#drawerProjects').querySelectorAll('li')].forEach(el=>{
+    el.onclick = () => {
+      state.selectedProject = el.dataset.project;
+      save(); renderProjects(); renderTasks(); toggleDrawer(false);
       syncProjectSelect();
-    });
+    };
   });
 
-  // Form selects
   syncProjectSelect();
 }
-
 function syncProjectSelect(){
-  const opts = state.projects.map(p=>`<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+  const opts = state.projects.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
   projectSelect.innerHTML = opts;
-  el('#editProject').innerHTML = opts;
-  // pick suitable default in composer: selected project if not All & exists
+  $('#editProject').innerHTML = opts;
   const target = state.projects.includes(state.selectedProject) ? state.selectedProject : 'Inbox';
   projectSelect.value = target;
 }
 
 function renderTasks(){
-  // Filter by selected project
-  const list = state.tasks.filter(t => state.selectedProject === 'All' ? true : t.project === state.selectedProject);
-  const actives = list.filter(t => t.status === 'active').sort(sortByOrderThenDate);
-  const dones = list.filter(t => t.status === 'completed').sort(sortByCompletedThenDate);
+  const list = state.tasks.filter(t => state.selectedProject==='All' ? true : t.project===state.selectedProject);
+  const actives = list.filter(t=>t.status==='active').sort(sortActive);
+  const dones = list.filter(t=>t.status==='completed').sort(sortDone);
 
-  // Active
-  activeList.innerHTML = actives.map((t, i) => taskRowHTML(t, i, actives.length)).join('') || '';
-  el('#emptyActive').style.display = actives.length ? 'none' : 'block';
+  activeList.innerHTML = actives.map((t,i)=> row(t,i,actives.length)).join('');
+  $('#emptyActive').style.display = actives.length ? 'none':'block';
 
-  // Completed
-  completedList.innerHTML = dones.map(t => taskRowHTML(t, null, null, true)).join('') || '';
-  el('#emptyCompleted').style.display = dones.length ? 'none' : 'block';
+  completedList.innerHTML = dones.map(t=> row(t,null,null,true)).join('');
+  $('#emptyCompleted').style.display = dones.length ? 'none':'block';
 
-  // Bind interactions
-  bindTaskRowEvents();
+  bindRowEvents();
 }
 
-function taskRowHTML(t, idx, len, isCompleted=false){
+function row(t, idx, len, isDone=false){
   const dft = daysFromToday(t.due);
   const dueClass = dft===null ? '' : (dft<0 ? 'overdue' : dft===0 ? 'today' : 'future');
   const dueLabel = dft===null ? '—' : (dft<0 ? `${Math.abs(dft)}d overdue` : dft===0 ? 'Today' : `in ${dft}d`);
-  const tags = (t.tags||[]).map(tag=>`<span class="chip">${escapeHTML(tag)}</span>`).join(' ');
+  const tags = (t.tags||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join(' ');
 
   return `<li class="task" data-id="${t.id}">
-    <div><input type="checkbox" class="chk" ${t.status==='completed'?'checked':''} title="Toggle complete" /></div>
-    <div class="desc ${t.status==='completed'?'strike':''}">${escapeHTML(t.desc)}</div>
+    <div class="chk"><input type="checkbox" ${t.status==='completed'?'checked':''} aria-label="Toggle complete" /></div>
+    <div class="desc ${t.status==='completed'?'strike':''}">${esc(t.desc)}</div>
     <div class="due ${dueClass}">
       <div><strong>${fmtDateShort(t.due)}</strong></div>
       <div class="meta">${dueLabel}</div>
     </div>
-    <div class="meta">${tags || '<span class="muted">No tags</span>'}</div>
-    <div class="proj meta">${escapeHTML(t.project)}</div>
+    <div class="tags">${tags || '<span class="meta">No tags</span>'}</div>
+    <div class="proj meta">${esc(t.project)}</div>
     <div class="actions">
-      ${isCompleted ? '' : `
-        <button class="iconbtn up" title="Move up" ${idx<=0 ? 'disabled':''}>↑</button>
-        <button class="iconbtn down" title="Move down" ${idx>=len-1 ? 'disabled':''}>↓</button>
+      ${isDone ? '' : `
+        <button class="iconbtn up" aria-label="Move up" ${idx<=0?'disabled':''}>↑</button>
+        <button class="iconbtn down" aria-label="Move down" ${idx>=len-1?'disabled':''}>↓</button>
       `}
-      <button class="iconbtn edit" title="Edit">✎</button>
-      <button class="iconbtn del" title="Delete">🗑</button>
+      <button class="iconbtn edit" aria-label="Edit">✎</button>
+      <button class="iconbtn del" aria-label="Delete">🗑</button>
     </div>
   </li>`;
 }
 
-function bindTaskRowEvents(){
-  document.querySelectorAll('.task').forEach(row=>{
-    const id = row.dataset.id;
-    row.querySelector('.chk')?.addEventListener('change', (e)=>{
-      toggleComplete(id, e.target.checked);
-    });
-    row.querySelector('.up')?.addEventListener('click', ()=> moveTask(id, -1));
-    row.querySelector('.down')?.addEventListener('click', ()=> moveTask(id, +1));
-    row.querySelector('.edit')?.addEventListener('click', ()=> openEdit(id));
-    row.querySelector('.del')?.addEventListener('click', ()=> deleteTask(id));
+function bindRowEvents(){
+  document.querySelectorAll('.task').forEach(li=>{
+    const id = li.dataset.id;
+    li.querySelector('input[type=checkbox]')?.addEventListener('change', e=> toggleComplete(id, e.target.checked));
+    li.querySelector('.up')?.addEventListener('click', ()=> moveTask(id, -1));
+    li.querySelector('.down')?.addEventListener('click', ()=> moveTask(id, +1));
+    li.querySelector('.edit')?.addEventListener('click', ()=> openEdit(id));
+    li.querySelector('.del')?.addEventListener('click', ()=> delTask(id));
   });
 }
 
-function sortByOrderThenDate(a, b){
-  // Primary: order (ascending), Secondary: due date (asc nulls last), Tertiary: createdAt
-  const oa = a.order ?? 9999, ob = b.order ?? 9999;
-  if(oa !== ob) return oa - ob;
+function sortActive(a,b){
+  const oa=(a.order??9999), ob=(b.order??9999);
+  if(oa!==ob) return oa-ob;
   if(a.due && b.due) return a.due.localeCompare(b.due) || (a.createdAt - b.createdAt);
   if(a.due && !b.due) return -1;
   if(!a.due && b.due) return 1;
-  return (a.createdAt - b.createdAt);
+  return a.createdAt - b.createdAt;
 }
-function sortByCompletedThenDate(a,b){
-  // Recently completed first (by createdAt/then due desc)
-  return (b.completedAt ?? 0) - (a.completedAt ?? 0) || (b.createdAt - a.createdAt);
-}
+function sortDone(a,b){ return (b.completedAt??0) - (a.completedAt??0) || (b.createdAt - a.createdAt); }
 function countByProject(){
-  const counts = {};
-  for(const p of ['All', ...state.projects]) counts[p]=0;
-  for(const t of state.tasks.filter(t=>t.status==='active')){
-    counts['All']++;
-    counts[t.project] = (counts[t.project]||0) + 1;
-  }
-  return counts;
+  const c = {}; for(const p of ['All',...state.projects]) c[p]=0;
+  for(const t of state.tasks.filter(t=>t.status==='active')){ c['All']++; c[t.project]=(c[t.project]||0)+1; }
+  return c;
 }
 
-/* ============== Actions ============== */
+/* ======================
+   Actions
+   ====================== */
 function addProject(){
-  const name = el('#newProjectName').value.trim();
+  const name = $('#newProjectName').value.trim();
   if(!name) return;
-  if(state.projects.includes(name)) { alert('Project already exists.'); return; }
-  state.projects.push(name);
-  save(); renderProjects();
-  el('#newProjectName').value = '';
-  // auto-select new project in composer
-  projectSelect.value = name;
+  if(state.projects.includes(name)) return alert('Project already exists.');
+  state.projects.push(name); save(); renderProjects();
+  $('#newProjectName').value=''; projectSelect.value=name;
 }
+function addProjectFromDrawer(){
+  const name = $('#drawerNewProject').value.trim();
+  if(!name) return;
+  if(state.projects.includes(name)) return alert('Project already exists.');
+  state.projects.push(name); save(); renderProjects();
+  $('#drawerNewProject').value='';
+}
+
 function addTask(){
-  const desc = el('#taskDesc').value.trim();
-  const due = el('#taskDue').value || null;
-  const project = el('#taskProject').value;
-  const tags = parseTags(el('#taskTags').value);
+  const desc = $('#taskDesc').value.trim();
+  const due = $('#taskDue').value || null;
+  const project = $('#taskProject').value;
+  const tags = parseTags($('#taskTags').value);
+  if(!desc) return alert('Please enter a task description.');
 
-  if(!desc){ alert('Please enter a task description.'); return; }
+  const maxOrder = state.tasks.filter(t=>t.project===project && t.status==='active')
+                              .reduce((m,t)=>Math.max(m, t.order||0), 0);
 
-  const listForProject = state.tasks.filter(t=>t.project===project && t.status==='active');
-  const maxOrder = listForProject.reduce((m,t)=>Math.max(m, t.order||0), 0);
-
-  state.tasks.push({
-    id: uid(),
-    desc, due, status:'active',
-    project, tags,
-    order: maxOrder + 1,
-    createdAt: Date.now()
-  });
-  save();
-  clearComposer();
-  renderProjects();
-  renderTasks();
+  state.tasks.push({ id:uid(), desc, due, status:'active', project, tags, order:maxOrder+1, createdAt:Date.now() });
+  save(); clearComposer(); renderProjects(); renderTasks();
 }
 function clearComposer(){
-  el('#taskDesc').value='';
-  el('#taskDue').value='';
-  el('#taskTags').value='';
-  el('#mustTodayChip').classList.remove('active');
+  $('#taskDesc').value=''; $('#taskDue').value=''; $('#taskTags').value='';
+  $('#mustTodayChip').classList.remove('active');
 }
 
 function toggleComplete(id, checked){
-  const t = state.tasks.find(x=>x.id===id);
-  if(!t) return;
-  t.status = checked ? 'completed' : 'active';
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  t.status = checked ? 'completed':'active';
   t.completedAt = checked ? Date.now() : null;
-  // Keep order value; only active list respects reordering
   save(); renderProjects(); renderTasks();
 }
-
-function deleteTask(id){
+function delTask(id){
   if(!confirm('Delete this task?')) return;
-  const i = state.tasks.findIndex(x=>x.id===id);
-  if(i>=0) state.tasks.splice(i,1);
+  const i = state.tasks.findIndex(x=>x.id===id); if(i>=0) state.tasks.splice(i,1);
   save(); renderProjects(); renderTasks();
 }
-
 function moveTask(id, delta){
-  // Move within current filtered ACTIVE list
   const scope = state.tasks
-    .filter(t => t.status==='active' && (state.selectedProject==='All' ? true : t.project===state.selectedProject))
-    .sort(sortByOrderThenDate);
-
-  const idx = scope.findIndex(t=>t.id===id);
-  if(idx<0) return;
-  const swapIdx = idx + delta;
-  if(swapIdx<0 || swapIdx>=scope.length) return;
-
-  // Swap order numbers
-  const a = scope[idx], b = scope[swapIdx];
-  const tmp = a.order; a.order = b.order; b.order = tmp;
-
+    .filter(t=>t.status==='active' && (state.selectedProject==='All' ? true : t.project===state.selectedProject))
+    .sort(sortActive);
+  const idx = scope.findIndex(t=>t.id===id); if(idx<0) return;
+  const j = idx + delta; if(j<0 || j>=scope.length) return;
+  const a = scope[idx], b = scope[j]; const t = a.order; a.order = b.order; b.order = t;
   save(); renderTasks();
 }
 
+/* ======================
+   Edit Modal (drawer)
+   ====================== */
 let editId = null;
 function openEdit(id){
   const t = state.tasks.find(x=>x.id===id); if(!t) return;
   editId = id;
-  el('#editDesc').value = t.desc;
-  el('#editDue').value = t.due || '';
-  el('#editProject').value = t.project;
-  el('#editTags').value = (t.tags||[]).join(', ');
-  el('#editStatus').value = t.status;
-  el('#editModal').style.display='grid';
+  $('#editDesc').value = t.desc;
+  $('#editDue').value = t.due || '';
+  $('#editProject').value = t.project;
+  $('#editTags').value = (t.tags||[]).join(', ');
+  $('#editStatus').value = t.status;
+  const modal = $('#editModal'); modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
 }
 function closeEdit(){
-  editId = null;
-  el('#editModal').style.display='none';
+  editId = null; const modal = $('#editModal'); modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
 }
 function saveEdit(){
   if(!editId) return;
   const t = state.tasks.find(x=>x.id===editId); if(!t) return;
-  const desc = el('#editDesc').value.trim();
-  if(!desc){ alert('Description cannot be empty.'); return; }
-
-  t.desc = desc;
-  t.due = el('#editDue').value || null;
-  const newProj = el('#editProject').value;
+  const desc = $('#editDesc').value.trim(); if(!desc) return alert('Description cannot be empty.');
+  t.desc = desc; t.due = $('#editDue').value || null;
+  const newProj = $('#editProject').value;
   if(t.project !== newProj){
-    // place at end of new project's active order
-    const listForProject = state.tasks.filter(x=>x.project===newProj && x.status==='active');
-    const maxOrder = listForProject.reduce((m,x)=>Math.max(m, x.order||0), 0);
-    t.order = maxOrder + 1;
-    t.project = newProj;
+    const maxOrder = state.tasks.filter(x=>x.project===newProj && x.status==='active').reduce((m,x)=>Math.max(m, x.order||0), 0);
+    t.order = maxOrder + 1; t.project = newProj;
   }
-  const newStatus = el('#editStatus').value;
-  if(t.status !== newStatus){
-    t.status = newStatus;
-    t.completedAt = newStatus==='completed' ? Date.now() : null;
-  }
-  t.tags = parseTags(el('#editTags').value);
-  t.updatedAt = Date.now();
+  const newStatus = $('#editStatus').value;
+  if(t.status !== newStatus){ t.status=newStatus; t.completedAt = newStatus==='completed'? Date.now(): null; }
+  t.tags = parseTags($('#editTags').value); t.updatedAt = Date.now();
   save(); renderProjects(); renderTasks(); closeEdit();
 }
 
-/* ============== Helpers (tags, safety) ============== */
-function parseTags(s){ return s.split(',').map(x=>x.trim()).filter(Boolean); }
-function escapeHTML(str=''){ return str.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+/* ======================
+   Mobile Drawer, FAB, Chips
+   ====================== */
+function toggleDrawer(open){
+  const d = $('#drawer');
+  if(open){ d.classList.add('open'); d.setAttribute('aria-hidden','false'); }
+  else { d.classList.remove('open'); d.setAttribute('aria-hidden','true'); }
+}
+function scrollToCompose(){ document.getElementById('compose').scrollIntoView({behavior:'smooth', block:'start'}); }
 
-/* ============== Must Finish Today chip ============== */
 function toggleMustToday(){
-  const chip = el('#mustTodayChip');
+  const chip = $('#mustTodayChip');
   const active = chip.classList.toggle('active');
   if(active){
-    el('#taskDue').value = dateISO(0);
-    // ensure tag is added (if not present)
-    const current = parseTags(el('#taskTags').value);
-    if(!current.map(x=>x.toLowerCase()).includes('must finish today')){
-      current.push('Must Finish Today');
-      el('#taskTags').value = current.join(', ');
+    $('#taskDue').value = dateISO(0);
+    const now = parseTags($('#taskTags').value);
+    if(!now.map(x=>x.toLowerCase()).includes('must finish today')){
+      now.push('Must Finish Today'); $('#taskTags').value = now.join(', ');
     }
-  } else {
-    // Don't clear user data, just leave as-is
   }
 }
 
-/* ============== Boot ============== */
+/* ======================
+   Utilities
+   ====================== */
+function parseTags(s){ return s.split(',').map(x=>x.trim()).filter(Boolean); }
+function esc(str=''){ return str.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ======================
+   Boot
+   ====================== */
 function boot(){
-  // date in masthead
-  el('#edDate').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  $('#edDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  load(); renderProjects(); renderTasks();
 
-  load();
+  // composer
+  $('#addProjectBtn').onclick = addProject;
+  $('#newProjectName').addEventListener('keydown', e=>{ if(e.key==='Enter') addProject(); });
 
-  // render
-  renderProjects();
-  renderTasks();
+  $('#addTaskBtn').onclick = addTask;
+  $('#clearFormBtn').onclick = clearComposer;
+  $('#mustTodayChip').addEventListener('click', toggleMustToday);
+  $('#mustTodayChip').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleMustToday(); } });
 
-  // events
-  el('#addProjectBtn').addEventListener('click', addProject);
-  el('#newProjectName').addEventListener('keydown', e=>{ if(e.key==='Enter') addProject(); });
+  // edit modal
+  $('#closeEdit').onclick = closeEdit;
+  $('#saveEdit').onclick = saveEdit;
+  $('#deleteEdit').onclick = ()=>{ if(!editId) return; delTask(editId); closeEdit(); };
 
-  el('#addTaskBtn').addEventListener('click', addTask);
-  el('#clearFormBtn').addEventListener('click', clearComposer);
-  el('#mustTodayChip').addEventListener('click', toggleMustToday);
-  el('#mustTodayChip').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); toggleMustToday(); } });
-
-  el('#closeEdit').addEventListener('click', closeEdit);
-  el('#saveEdit').addEventListener('click', saveEdit);
-  el('#deleteEdit').addEventListener('click', ()=>{
-    if(!editId) return;
-    deleteTask(editId);
-    closeEdit();
+  // drawer keyboard close (Esc)
+  window.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){ toggleDrawer(false); closeEdit(); }
   });
-
-  // Close modal on backdrop click
-  el('#editModal').addEventListener('click', (e)=>{ if(e.target.id==='editModal') closeEdit(); });
-
-  // Keep selects synced when projects change
-  // (already handled in renderProjects)
 }
-
 boot();
 </script>
 </body>
