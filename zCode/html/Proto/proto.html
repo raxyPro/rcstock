@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TradeLite · W3.CSS + Vanilla JS (Prototype)</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css" />
+  <style>
+    :root{ --bg:#0f1115; --card:#141a22; --text:#e7ecf3; --muted:#93a1b5; --theme:#0ea5e9; --accent:#22c55e; --danger:#ef4444; }
+    body{ background:var(--bg); color:var(--text); }
+    .card{ background:var(--card); color:var(--text); }
+    .muted{ color:var(--muted); }
+    .w3-theme, .w3-theme:hover{ background:var(--theme)!important; color:#fff!important; }
+    .border-theme{ border-color:var(--theme)!important; }
+    .chip{ display:inline-block; padding:4px 10px; border-radius:16px; background:#0b1220; color:#bcd0ea; font-size:12px; border:1px solid #1f2a3a; }
+    .gain{ color:var(--accent); }
+    .loss{ color:#f87171; }
+    .danger{ color:var(--danger); }
+    .badge{ font-size:11px; border:1px solid #1f2a3a; padding:2px 6px; border-radius:10px; }
+    .scroll-x{ overflow-x:auto; }
+    .table-compact td, .table-compact th{ padding:6px 8px!important; }
+    .pointer{ cursor:pointer; }
+    .grid-3x2{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    @media(max-width: 992px){ .grid-3x2{ grid-template-columns:1fr; } }
+    .strike{ font-weight:600; }
+    .pill{ padding:2px 8px; border-radius:999px; border:1px solid #1f2a3a; }
+    .tab-active{ background:rgba(255,255,255,0.08)!important; }
+  </style>
+</head>
+<body class="w3-content" style="max-width:1400px;">
+  <!-- Top bar -->
+  <div class="w3-bar w3-theme w3-card" style="position:sticky;top:0;z-index:9;">
+    <span class="w3-bar-item" style="font-weight:700;letter-spacing:.3px">Trade<span class="w3-opacity">Lite</span></span>
+    <a class="w3-bar-item w3-button tabbtn" onclick="openTab('Home')">Home</a>
+    <a class="w3-bar-item w3-button tabbtn" onclick="openTab('FO')">F&amp;O Deals</a>
+    <a class="w3-bar-item w3-button tabbtn" onclick="openTab('Positions')">Open Positions</a>
+    <a class="w3-bar-item w3-button tabbtn" onclick="openTab('Orders')">Orders</a>
+    <div class="w3-bar-item w3-right">
+      <span id="clock" class="w3-small">--:--:--</span>
+    </div>
+  </div>
+
+  <!-- Tab: Home -->
+  <div id="tab-Home" class="w3-container w3-padding">
+    <!-- Market Overview -->
+    <div class="w3-row-padding">
+      <div class="w3-col m12">
+        <div class="w3-card card w3-round w3-padding">
+          <div class="w3-row">
+            <div class="w3-col m6"><h4 class="w3-margin-top">Market Overview</h4></div>
+            <div class="w3-col m6 w3-right-align w3-margin-top">
+              <button class="w3-button w3-small w3-round w3-border border-theme" onclick="refreshMarket()">Refresh Market</button>
+            </div>
+          </div>
+          <div id="groups" class="w3-row-padding w3-section"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3x2 Dashboard -->
+    <div class="w3-section">
+      <div class="grid-3x2">
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Top Gainers</h5></header><div class="w3-container scroll-x"><table id="tblGainers" class="w3-table w3-striped table-compact"></table></div></div>
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Top Losers</h5></header><div class="w3-container scroll-x"><table id="tblLosers" class="w3-table w3-striped table-compact"></table></div></div>
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Top Volume Gainers</h5></header><div class="w3-container scroll-x"><table id="tblVolUp" class="w3-table w3-striped table-compact"></table></div></div>
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Top Volume Losers</h5></header><div class="w3-container scroll-x"><table id="tblVolDown" class="w3-table w3-striped table-compact"></table></div></div>
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Upper Circuit</h5></header><div class="w3-container scroll-x"><table id="tblUC" class="w3-table w3-striped table-compact"></table></div></div>
+        <div class="w3-card card w3-round"><header class="w3-container"><h5>Lower Circuit</h5></header><div class="w3-container scroll-x"><table id="tblLC" class="w3-table w3-striped table-compact"></table></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: F&O Deals -->
+  <div id="tab-FO" class="w3-container w3-padding" style="display:none;">
+    <div class="w3-row-padding">
+      <!-- Underlyings and constituents -->
+      <div class="w3-col l3 s12">
+        <div class="w3-card card w3-round w3-padding">
+          <h5>NIFTY 50</h5>
+          <ul id="listNifty" class="w3-ul w3-small"></ul>
+          <hr/>
+          <h5>BANKNIFTY</h5>
+          <ul id="listBankNifty" class="w3-ul w3-small"></ul>
+        </div>
+      </div>
+
+      <!-- Expiries & Option Chain -->
+      <div class="w3-col l9 s12">
+        <div class="w3-card card w3-round w3-padding">
+          <div class="w3-row w3-margin-bottom">
+            <div class="w3-col m4 s12">
+              <label class="w3-small muted">Selected</label>
+              <div id="selectedUL" class="chip">—</div>
+            </div>
+            <div class="w3-col m4 s12">
+              <label class="w3-small muted">Expiry</label>
+              <select id="expirySel" class="w3-select w3-round" onchange="renderOptionChain()"></select>
+            </div>
+            <div class="w3-col m4 s12">
+              <label class="w3-small muted">Strikes ±</label>
+              <input id="widthSel" type="number" min="3" max="20" value="8" class="w3-input w3-round" onchange="renderOptionChain()"/>
+            </div>
+          </div>
+          <div class="w3-small muted">Click a symbol on the left to load chain. Prices are simulated for demo.</div>
+          <div id="chainWrap" class="w3-section scroll-x">
+            <table id="tblChain" class="w3-table w3-striped table-compact"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Open Positions -->
+  <div id="tab-Positions" class="w3-container w3-padding" style="display:none;">
+    <div class="w3-card card w3-round">
+      <header class="w3-container"><h5 class="w3-padding">Open Positions</h5></header>
+      <div class="w3-responsive">
+        <table id="tblPos" class="w3-table w3-striped table-compact">
+          <thead><tr><th>Contract</th><th>Side</th><th>Qty</th><th>Avg</th><th>LTP</th><th>P&amp;L</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Orders -->
+  <div id="tab-Orders" class="w3-container w3-padding" style="display:none;">
+    <div class="w3-card card w3-round">
+      <header class="w3-container"><h5 class="w3-padding">Orders</h5></header>
+      <div class="w3-responsive">
+        <table id="tblOrders" class="w3-table w3-striped table-compact">
+          <thead><tr><th>Contract</th><th>Action</th><th>Qty</th><th>Price</th><th>LTP</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w3-center w3-small w3-padding-24 muted">Prototype only · Data is simulated · Built with W3.CSS + Vanilla JS</footer>
+
+  <script>
+  // ---------------------------------
+  // Simulated data & helpers
+  // ---------------------------------
+  const rnd = (min, max) => Math.random() * (max - min) + min;
+  const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const fmt = n => Number(n).toLocaleString(undefined, {maximumFractionDigits:2});
+  const pct = n => (n>0?'+':'') + n.toFixed(2) + '%';
+
+  const groups = ['Banks','IT','Pharma','Auto','Energy','FMCG','Metals'];
+  const STOCKS = [
+    {s:'RELIANCE', g:'Energy', p:2480, pc:2420, v:12.1, av:9.3},
+    {s:'TCS', g:'IT', p:3960, pc:4020, v:4.2, av:5.0},
+    {s:'INFY', g:'IT', p:1580, pc:1520, v:7.8, av:6.5},
+    {s:'HDFCBANK', g:'Banks', p:1610, pc:1600, v:10.4, av:9.1},
+    {s:'ICICIBANK', g:'Banks', p:1185, pc:1197, v:8.7, av:9.2},
+    {s:'SBIN', g:'Banks', p:828, pc:800, v:15.2, av:11.0},
+    {s:'AXISBANK', g:'Banks', p:1120, pc:1101, v:6.1, av:5.0},
+    {s:'KOTAKBANK', g:'Banks', p:1825, pc:1860, v:5.2, av:5.9},
+    {s:'LT', g:'Metals', p:3550, pc:3500, v:6.5, av:6.1},
+    {s:'TITAN', g:'FMCG', p:3440, pc:3495, v:3.1, av:3.0},
+    {s:'ULTRACEMCO', g:'Metals', p:10450, pc:10380, v:1.9, av:2.5},
+    {s:'HINDUNILVR', g:'FMCG', p:2530, pc:2555, v:4.0, av:4.4},
+    {s:'ITC', g:'FMCG', p:431, pc:420, v:12.4, av:8.5},
+    {s:'BHARTIARTL', g:'Energy', p:1410, pc:1398, v:5.2, av:4.9},
+    {s:'BPCL', g:'Energy', p:293, pc:310, v:16.0, av:7.5},
+    {s:'ONGC', g:'Energy', p:285, pc:270, v:18.8, av:9.0},
+    {s:'WIPRO', g:'IT', p:470, pc:465, v:6.0, av:5.8},
+    {s:'TECHM', g:'IT', p:1360, pc:1330, v:7.2, av:6.2},
+    {s:'SUNPHARMA', g:'Pharma', p:1510, pc:1470, v:9.5, av:7.1},
+    {s:'DRREDDY', g:'Pharma', p:6260, pc:6400, v:3.8, av:4.0},
+    {s:'TATASTEEL', g:'Metals', p:152, pc:160, v:22.4, av:14.0},
+    {s:'JSWSTEEL', g:'Metals', p:930, pc:945, v:10.1, av:9.8},
+    {s:'EICHERMOT', g:'Auto', p:4280, pc:4200, v:6.3, av:5.2},
+    {s:'MARUTI', g:'Auto', p:10800, pc:10950, v:3.4, av:4.2},
+    {s:'M&M', g:'Auto', p:2920, pc:2850, v:8.6, av:7.1},
+  ];
+
+  const NIFTY50 = ['RELIANCE','TCS','INFY','HDFCBANK','ICICIBANK','SBIN','AXISBANK','KOTAKBANK','LT','TITAN','HINDUNILVR','ITC','BHARTIARTL','ONGC','WIPRO','TECHM','SUNPHARMA','DRREDDY','TATASTEEL','JSWSTEEL','EICHERMOT','MARUTI','M&M'];
+  const BANKNIFTY = ['HDFCBANK','ICICIBANK','SBIN','AXISBANK','KOTAKBANK'];
+
+  // positions and orders (simulated)
+  const state = {
+    positions: [
+      { id: uid(), contract:'RELIANCE SEP FUT', side:'BUY', qty:75, avg:2450, ltp:2480 },
+      { id: uid(), contract:'NIFTY 17000 CE 28-AUG', side:'SELL', qty:50, avg:120, ltp:95 },
+    ],
+    orders: [
+      { id: uid(), contract:'ICICIBANK SEP FUT', action:'BUY', qty:100, price:1186, ltp:1184, status:'Pending' },
+      { id: uid(), contract:'SBIN 840 CE 21-AUG', action:'SELL', qty:150, price:14.5, ltp:12.8, status:'Filled' },
+      { id: uid(), contract:'RELIANCE 2500 PE 28-AUG', action:'BUY', qty:75, price:18.2, ltp:22.4, status:'Pending' },
+    ],
+    selectedUL: null,
+  };
+
+  function changePct(s){ return ((s.p - s.pc) / s.pc) * 100; }
+  function volRatio(s){ return (s.v / Math.max(0.1, s.av)) * 100 - 100; } // % vs avg volume
+
+  // ---------------------------------
+  // Home tab rendering
+  // ---------------------------------
+  function renderGroups(){
+    const el = document.getElementById('groups');
+    const byGrp = {};
+    for(const s of STOCKS){
+      (byGrp[s.g] ||= []).push(s);
+    }
+    el.innerHTML = Object.keys(byGrp).sort().map(g=>{
+      const arr = byGrp[g];
+      const adv = arr.filter(x=>x.p>=x.pc).length; const dec = arr.length-adv;
+      const avgChg = arr.reduce((a,b)=>a+changePct(b),0)/arr.length;
+      return `<div class='w3-col l3 m6 s12 w3-margin-bottom'>
+        <div class='w3-padding card w3-round w3-border'>
+          <div class='w3-small muted'>Group</div>
+          <div class='w3-large' style='font-weight:600'>${g}</div>
+          <div class='w3-small'>Breadth: <span class='gain'>${adv} ↑</span> / <span class='loss'>${dec} ↓</span></div>
+          <div class='w3-small'>Avg Change: <b class='${avgChg>=0?'gain':'loss'}'>${pct(avgChg)}</b></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderTableRows(arr){
+    return arr.map(s=>{
+      const c = changePct(s); const cls = c>=0? 'gain':'loss';
+      return `<tr>
+        <td><span class='badge'>${s.s}</span> <span class='muted'>${s.g}</span></td>
+        <td>${fmt(s.p)}</td>
+        <td>${fmt(s.pc)}</td>
+        <td class='${cls}'>${pct(c)}</td>
+        <td>${fmt(s.v)}M</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderHomeLists(){
+    const byChg = [...STOCKS].sort((a,b)=>changePct(b)-changePct(a));
+    const byVolUp = [...STOCKS].sort((a,b)=>volRatio(b)-volRatio(a));
+    const byVolDn = [...STOCKS].sort((a,b)=>volRatio(a)-volRatio(b));
+    const UC = STOCKS.filter(s=>changePct(s)>=10).sort((a,b)=>changePct(b)-changePct(a));
+    const LC = STOCKS.filter(s=>changePct(s)<=-10).sort((a,b)=>changePct(a)-changePct(b));
+
+    document.getElementById('tblGainers').innerHTML = `<thead><tr><th>Symbol</th><th>LTP</th><th>Prev</th><th>Chg%</th><th>Vol</th></tr></thead><tbody>${renderTableRows(byChg.slice(0,10))}</tbody>`;
+    document.getElementById('tblLosers').innerHTML = `<thead><tr><th>Symbol</th><th>LTP</th><th>Prev</th><th>Chg%</th><th>Vol</th></tr></thead><tbody>${renderTableRows(byChg.slice(-10).reverse())}</tbody>`;
+    document.getElementById('tblVolUp').innerHTML = `<thead><tr><th>Symbol</th><th>LTP</th><th>Prev</th><th>VolΔ%</th><th>Vol</th></tr></thead><tbody>${byVolUp.slice(0,10).map(s=>`<tr><td><span class='badge'>${s.s}</span> <span class='muted'>${s.g}</span></td><td>${fmt(s.p)}</td><td>${fmt(s.pc)}</td><td class='gain'>${pct(volRatio(s))}</td><td>${fmt(s.v)}M</td></tr>`).join('')}</tbody>`;
+    document.getElementById('tblVolDown').innerHTML = `<thead><tr><th>Symbol</th><th>LTP</th><th>Prev</th><th>VolΔ%</th><th>Vol</th></tr></thead><tbody>${byVolDn.slice(0,10).map(s=>`<tr><td><span class='badge'>${s.s}</span> <span class='muted'>${s.g}</span></td><td>${fmt(s.p)}</td><td>${fmt(s.pc)}</td><td class='loss'>${pct(volRatio(s))}</td><td>${fmt(s.v)}M</td></tr>`).join('')}</tbody>`;
+    document.getElementById('tblUC').innerHTML = `<thead><tr><th>Symbol</th><th>Chg%</th><th>LTP</th></tr></thead><tbody>${UC.map(s=>`<tr><td>${s.s}</td><td class='gain'>${pct(changePct(s))}</td><td>${fmt(s.p)}</td></tr>`).join('') || '<tr><td colspan=3 class="muted">No stocks at upper circuit.</td></tr>'}</tbody>`;
+    document.getElementById('tblLC').innerHTML = `<thead><tr><th>Symbol</th><th>Chg%</th><th>LTP</th></tr></thead><tbody>${LC.map(s=>`<tr><td>${s.s}</td><td class='loss'>${pct(changePct(s))}</td><td>${fmt(s.p)}</td></tr>`).join('') || '<tr><td colspan=3 class="muted">No stocks at lower circuit.</td></tr>'}</tbody>`;
+  }
+
+  function refreshMarket(){
+    // Random walk on prices & volume
+    for(const s of STOCKS){
+      const drift = rnd(-1.2,1.2); // +-1.2%
+      s.p = Math.max(1, s.p * (1 + drift/100));
+      s.v = Math.max(0.1, s.v * (1 + rnd(-15, 18)/100));
+    }
+    renderGroups();
+    renderHomeLists();
+  }
+
+  // ---------------------------------
+  // F&O tab
+  // ---------------------------------
+  function nextNThursdays(n=8){
+    const out=[]; const today=new Date();
+    let d=new Date(today);
+    for(let i=0;i<120 && out.length<n;i++){
+      d.setDate(d.getDate()+1);
+      if(d.getDay()===4){ // Thu
+        out.push(new Date(d));
+      }
+    }
+    return out;
+  }
+
+  function renderULLists(){
+    const bySymbol = Object.fromEntries(STOCKS.map(s=>[s.s,s]));
+    document.getElementById('listNifty').innerHTML = NIFTY50.map(s=>`<li class='pointer' onclick="selectUL('${s}')"><span class='badge'>${s}</span> <span class='muted'>LTP ${fmt((bySymbol[s]||{}).p||rnd(100,10000))}</span></li>`).join('');
+    document.getElementById('listBankNifty').innerHTML = BANKNIFTY.map(s=>`<li class='pointer' onclick="selectUL('${s}')"><span class='badge'>${s}</span> <span class='muted'>LTP ${fmt((bySymbol[s]||{}).p||rnd(100,10000))}</span></li>`).join('');
+
+    const exps = nextNThursdays(10).map(d=>({
+      key: d.toISOString().slice(0,10),
+      label: d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})
+    }));
+    document.getElementById('expirySel').innerHTML = exps.map(e=>`<option value='${e.key}'>${e.label}</option>`).join('');
+  }
+
+  function selectUL(sym){
+    state.selectedUL = sym;
+    document.getElementById('selectedUL').textContent = sym;
+    renderOptionChain();
+  }
+
+  function renderOptionChain(){
+    const tbl = document.getElementById('tblChain');
+    tbl.innerHTML = '';
+    if(!state.selectedUL){ tbl.innerHTML = '<tbody><tr><td class="muted">Select a symbol from the left list.</td></tr></tbody>'; return; }
+    const ex = document.getElementById('expirySel').value;
+    const width = Math.max(3, Math.min(20, Number(document.getElementById('widthSel').value)||8));
+
+    const base = STOCKS.find(s=>s.s===state.selectedUL);
+    const spot = base? base.p : rnd(100, 20000);
+    const step = spot>5000? 100 : spot>1000? 50 : 10;
+
+    const strikes = [];
+    const atm = Math.round(spot/step)*step;
+    for(let i=-width;i<=width;i++){ strikes.push(atm + i*step); }
+
+    const rows = strikes.map(k=>{
+      // Simulate greeks-ish prices
+      const dist = Math.abs(k-spot)/step;
+      const ce = Math.max(0.5, (Math.max(0, spot-k) * 0.6/Math.max(1,step)) + rnd(1, 25)/(dist+1));
+      const pe = Math.max(0.5, (Math.max(0, k-spot) * 0.6/Math.max(1,step)) + rnd(1, 25)/(dist+1));
+      const ceBid = Math.max(0.1, ce - rnd(0.1, 0.4));
+      const ceAsk = ce + rnd(0.1,0.4);
+      const peBid = Math.max(0.1, pe - rnd(0.1, 0.4));
+      const peAsk = pe + rnd(0.1,0.4);
+      const ceOI = Math.round(rnd(10000, 250000));
+      const peOI = Math.round(rnd(10000, 250000));
+      return `<tr>
+        <td class='strike'>${k}</td>
+        <td>${fmt(ceBid)}</td>
+        <td>${fmt(ce.toFixed(2))}</td>
+        <td>${fmt(ceAsk)}</td>
+        <td>${ceOI.toLocaleString()}</td>
+        <td>${fmt(peBid)}</td>
+        <td>${fmt(pe.toFixed(2))}</td>
+        <td>${fmt(peAsk)}</td>
+        <td>${peOI.toLocaleString()}</td>
+      </tr>`;
+    }).join('');
+
+    tbl.innerHTML = `<thead>
+      <tr><th rowspan=2>Strike</th><th colspan=4>CALLS</th><th colspan=4>PUTS</th></tr>
+      <tr><th>Bid</th><th>LTP</th><th>Ask</th><th>OI</th><th>Bid</th><th>LTP</th><th>Ask</th><th>OI</th></tr>
+    </thead><tbody>${rows}</tbody>`;
+  }
+
+  // ---------------------------------
+  // Positions
+  // ---------------------------------
+  function renderPositions(){
+    const tb = document.querySelector('#tblPos tbody');
+    tb.innerHTML = state.positions.map(p=>{
+      const pnl = (p.ltp - p.avg) * (p.side==='BUY'?1:-1) * p.qty;
+      const cls = pnl>=0? 'gain':'loss';
+      return `<tr>
+        <td>${p.contract}</td>
+        <td>${p.side}</td>
+        <td>${p.qty}</td>
+        <td>${fmt(p.avg)}</td>
+        <td>${fmt(p.ltp)}</td>
+        <td class='${cls}'>${fmt(pnl)}</td>
+        <td>
+          <button class='w3-button w3-round w3-small w3-border' onclick="exitPosition('${p.id}')">Exit</button>
+          <button class='w3-button w3-round w3-small w3-border' onclick="closePosition('${p.id}')">Close</button>
+        </td>
+      </tr>`;
+    }).join('') || `<tr><td colspan=7 class='muted'>No open positions.</td></tr>`;
+  }
+
+  function exitPosition(id){
+    // market exit: move to Orders as filled close
+    const i = state.positions.findIndex(x=>x.id===id); if(i<0) return;
+    const p = state.positions[i];
+    state.orders.unshift({ id: uid(), contract:p.contract, action: (p.side==='BUY'?'SELL':'BUY'), qty:p.qty, price:p.ltp, ltp:p.ltp, status:'Filled' });
+    state.positions.splice(i,1);
+    renderPositions();
+    renderOrders();
+  }
+  function closePosition(id){
+    // partial close: 50%
+    const p = state.positions.find(x=>x.id===id); if(!p) return;
+    const closeQty = Math.max(1, Math.floor(p.qty/2));
+    p.qty -= closeQty;
+    state.orders.unshift({ id: uid(), contract:p.contract, action:(p.side==='BUY'?'SELL':'BUY'), qty:closeQty, price:p.ltp, ltp:p.ltp, status:'Filled' });
+    if(p.qty<=0){ state.positions = state.positions.filter(x=>x.id!==id); }
+    renderPositions();
+    renderOrders();
+  }
+
+  // ---------------------------------
+  // Orders
+  // ---------------------------------
+  function renderOrders(){
+    const tb = document.querySelector('#tblOrders tbody');
+    tb.innerHTML = state.orders.map(o=>{
+      return `<tr>
+        <td>${o.contract}</td>
+        <td>${o.action}</td>
+        <td>${o.qty}</td>
+        <td>${fmt(o.price)}</td>
+        <td>${fmt(o.ltp)}</td>
+        <td>${o.status}</td>
+        <td>
+          <button class='w3-button w3-round w3-small w3-border' onclick="reorder('${o.id}')">Reorder</button>
+          <button class='w3-button w3-round w3-small w3-border' onclick="refreshStatus('${o.id}')">Refresh Status</button>
+          <button class='w3-button w3-round w3-small w3-border' onclick="refreshPrice('${o.id}')">Refresh Price</button>
+          ${o.status==='Pending' ? `<button class='w3-button w3-round w3-small w3-border' onclick="cancelOrder('${o.id}')">Cancel</button>`:''}
+        </td>
+      </tr>`;
+    }).join('') || `<tr><td colspan=7 class='muted'>No orders.</td></tr>`;
+  }
+
+  function reorder(id){
+    const o = state.orders.find(x=>x.id===id); if(!o) return;
+    state.orders.unshift({ id: uid(), contract:o.contract, action:o.action, qty:o.qty, price:o.price, ltp:o.ltp, status:'Pending' });
+    renderOrders();
+  }
+  function cancelOrder(id){
+    const o = state.orders.find(x=>x.id===id); if(!o||o.status!=='Pending') return; o.status='Cancelled'; renderOrders();
+  }
+  function refreshStatus(id){
+    const o = state.orders.find(x=>x.id===id); if(!o) return;
+    if(o.status==='Pending'){
+      const r = Math.random();
+      o.status = r<0.7? 'Filled' : r<0.9? 'Rejected' : 'Pending';
+      if(o.status==='Filled'){ o.ltp = o.price + rnd(-0.5,0.5); }
+    }
+    renderOrders();
+  }
+  function refreshPrice(id){
+    const o = state.orders.find(x=>x.id===id); if(!o) return; o.ltp = o.ltp * (1 + rnd(-0.8,0.8)/100); renderOrders();
+  }
+
+  // ---------------------------------
+  // Tabs & clock
+  // ---------------------------------
+  function openTab(name){
+    ['Home','FO','Positions','Orders'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display = (t===name? 'block':'none');
+    });
+    document.querySelectorAll('.tabbtn').forEach(btn=>btn.classList.remove('tab-active'));
+    const map = {Home:0, FO:1, Positions:2, Orders:3};
+    document.querySelectorAll('.tabbtn')[map[name]].classList.add('tab-active');
+    // lazy renders
+    if(name==='FO'){ renderULLists(); }
+    if(name==='Positions'){ renderPositions(); }
+    if(name==='Orders'){ renderOrders(); }
+  }
+  function tickClock(){
+    const d=new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString();
+  }
+
+  // ---------------------------------
+  // Init
+  // ---------------------------------
+  function init(){
+    renderGroups();
+    renderHomeLists();
+    openTab('Home');
+    setInterval(tickClock, 1000); tickClock();
+  }
+  init();
+
+  </script>
+</body>
+</html>

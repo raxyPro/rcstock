@@ -48,15 +48,15 @@ def format_orders(df):
 
 
 def make_order_table(df):
-    html = "<div class='table-responsive'><table class='table table-striped table-bordered table-sm align-middle'>"
-    html += "<thead class='table-light'><tr>"
+    html = "<div class='w3-responsive'><table class='w3-table w3-bordered w3-striped w3-small'>"
+    html += "<thead class='w3-light-grey'><tr>"
     for col in df.columns:
-        html += f"<th class='p-2'>{col}</th>"
+        html += f"<th class='w3-padding'>{col}</th>"
     html += "</tr></thead><tbody>"
     for _, row in df.iterrows():
         html += "<tr>"
         for col in df.columns:
-            html += f"<td class='p-2'>{row[col]}</td>"
+            html += f"<td class='w3-padding'>{row[col]}</td>"
         html += "</tr>"
     html += "</tbody></table></div>"
     return html
@@ -95,15 +95,15 @@ def format_op(df: pd.DataFrame) -> pd.DataFrame:
         return df
 
 def make_op_table(df):
-    html = "<div class='table-responsive'><table class='table table-striped table-bordered table-sm align-middle'>"
-    html += "<thead class='table-light'><tr>"
+    html = "<div class='w3-responsive'><table class='w3-table w3-bordered w3-striped w3-small'>"
+    html += "<thead class='w3-light-grey'><tr>"
     for col in df.columns:
-        html += f"<th class='p-2'>{col}</th>"
+        html += f"<th class='w3-padding'>{col}</th>"
     html += "</tr></thead><tbody>"
     for _, row in df.iterrows():
         html += "<tr>"
         for col in df.columns:
-            html += f"<td class='p-2'>{row[col]}</td>"
+            html += f"<td class='w3-padding'>{row[col]}</td>"
         html += "</tr>"
     html += "</tbody></table></div>"
     return html

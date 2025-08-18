@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>rcPro Times — Headline of Your Tech Story</title>
+  <meta name="description" content="A newspaper-style, single-article template for tech blog posts by rcPro Times." />
+  <meta property="og:title" content="rcPro Times — Headline of Your Tech Story" />
+  <meta property="og:description" content="A newspaper-style, single-article template for tech blog posts by rcPro Times." />
+  <meta property="og:type" content="article" />
+  <meta property="twitter:card" content="summary_large_image" />
+
+  <!-- HOW TO USE
+    - Replace headline/dek/byline, hero image, and story content.
+    - Duplicate this file per post or wire it to your CMS.
+    - Press Ctrl/Cmd+P for a clean, print-ready layout (A4/Letter).
+  -->
+
+  <style>
+    /* Tokens */
+    :root{
+      --bg:#faf9f7; --paper:#ffffff; --ink:#111827; --muted:#6b7280; --rule:#e5e7eb; --accent:#1f2937; --brand:#0f172a; --link:#1d4ed8; --chip:#f1f5f9;
+      --maxw: 1080px; --gutter: 18px; --cols-gap: 28px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{ --bg:#0f1115; --paper:#151923; --ink:#e6e6e6; --muted:#94a3b8; --rule:#263243; --accent:#cbd5e1; --brand:#e2e8f0; --link:#93c5fd; --chip:#1e293b; }
+    }
+
+    /* Base */
+    html{ color-scheme:light dark; }
+    body{ margin:0; background:var(--bg); color:var(--ink); font: 17px/1.7 Georgia, "Times New Roman", Times, serif; }
+    a{ color:var(--link); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    img{ max-width:100%; height:auto; }
+    figure{ margin: 10px 0; }
+    figcaption{ font: 12px/1.5 ui-sans-serif, system-ui; color:var(--muted); }
+    hr{ border:0; border-top:1px solid var(--rule); margin: 16px 0; }
+
+    .paper{ background:var(--paper); border:1px solid var(--rule); box-shadow: 0 1px 0 rgba(0,0,0,.03), 0 10px 30px rgba(0,0,0,.05); }
+    .container{ max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter) 64px; }
+
+    /* Masthead */
+    .masthead{ position:sticky; top:0; z-index:9; background:var(--paper); border-bottom:2px solid var(--ink); padding: 18px var(--gutter); display:flex; align-items:center; gap:12px; }
+    .brand{ font: 700 36px/1 "Times New Roman", Georgia, serif; letter-spacing:.4px; color:var(--brand); }
+    .tagline{ font: 12px/1.4 ui-sans-serif, system-ui; color:var(--muted); }
+    .edition{ margin-left:auto; text-align:right; }
+    .edition .meta{ font: 12px/1.2 ui-sans-serif, system-ui; color:var(--muted); }
+
+    .sections{ display:flex; flex-wrap:wrap; gap:6px 12px; padding: 8px var(--gutter); background:var(--paper); border-bottom:1px solid var(--rule); }
+    .sections a{ font:700 12px/1.8 ui-sans-serif, system-ui; letter-spacing:.8px; text-transform:uppercase; color:var(--accent); }
+
+    /* Article */
+    .post{ padding: 18px var(--gutter); }
+    .kicker{ font:700 11px/1.2 ui-sans-serif, system-ui; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); }
+    .headline{ font:700 40px/1.1 Georgia, serif; margin:6px 0 6px; }
+    .dek{ font-size:20px; color:var(--accent); margin: 6px 0 10px; }
+    .byline{ font: 12px/1.5 ui-sans-serif, system-ui; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; }
+
+    .post-body{ column-count: 1; column-gap: var(--cols-gap); margin-top: 12px; hyphens: auto; }
+    @media(min-width: 1024px){ .post-body{ column-count: 2; } }
+
+    .post-body p{ margin: 0 0 12px; }
+    .dropcap:first-letter{ float:left; font: 700 70px/58px Georgia, serif; padding: 4px 10px 0 0; color:var(--accent); }
+    .subhed{ font:700 18px/1.4 Georgia, serif; margin: 10px 0 6px; }
+
+    blockquote{ break-inside: avoid; border-left: 3px solid var(--rule); margin: 6px 0; padding: 6px 12px; font-style: italic; color: var(--accent); }
+    .pull{ break-inside: avoid; border:1px solid var(--rule); background:var(--paper); padding: 10px 12px; margin: 8px 0; }
+
+    pre, code{ font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    pre{ break-inside: avoid; border:1px solid var(--rule); background:var(--chip); padding: 12px; border-radius: 6px; overflow:auto; }
+    .full-bleed{ column-span: all; }
+
+    .meta-bar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+    .chip{ display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--rule); background:var(--chip); font: 11px/1.8 ui-sans-serif, system-ui; color:var(--muted); }
+
+    .share{ display:flex; gap:8px; flex-wrap:wrap; font: 12px/1.6 ui-sans-serif, system-ui; }
+    .share a{ border:1px solid var(--rule); padding: 4px 8px; border-radius: 6px; }
+
+    .credits{ font: 12px/1.6 ui-sans-serif, system-ui; color:var(--muted); }
+
+    /* Footer */
+    .footer{ padding: 16px var(--gutter); border-top:1px solid var(--rule); background:var(--paper); font: 12px/1.6 ui-sans-serif, system-ui; color:var(--muted); }
+
+    /* Print */
+    @media print{
+      body{ background:#fff; }
+      .masthead, .sections{ position: static; box-shadow:none; }
+      .brand{ font-size: 32pt; }
+      .headline{ font-size: 28pt; }
+      .post-body{ column-count: 2; column-gap: 10mm; }
+      .container{ max-width: 100%; padding: 0 12mm; }
+      a{ color: inherit; text-decoration: none; }
+      .share{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Masthead -->
+  <header class="masthead paper">
+    <div class="brand">rcPro <span style="opacity:.65">Times</span></div>
+    <div class="tagline">Tech · Open Source · AI · Developer Life</div>
+    <div class="edition">
+      <div class="meta">Vol. 1 · Issue 1</div>
+      <div id="edition-date" class="meta">—</div>
+    </div>
+  </header>
+
+  <!-- Sections / Breadcrumbs (optional) -->
+  <nav class="sections paper" aria-label="Sections">
+    <a href="#">Home</a>
+    <a href="#">AI</a>
+    <a href="#">Cloud</a>
+    <a href="#">Open Source</a>
+    <a href="#">Security</a>
+    <a href="#">Tools</a>
+  </nav>
+
+  <!-- Article -->
+  <main class="container paper">
+    <article class="post" itemscope itemtype="https://schema.org/NewsArticle">
+      <header class="full-bleed">
+        <div class="kicker" itemprop="articleSection">Exclusive</div>
+        <h1 class="headline" itemprop="headline">Your Big Tech Headline Goes Here, In Classic Newspaper Voice</h1>
+        <p class="dek" itemprop="description">A one–two sentence deck that frames the why now for your community — crisp, specific, and scannable.</p>
+        <div class="byline">
+          <span>By <strong itemprop="author">Your Name</strong></span>
+          <span>· <span id="readingTime">—</span></span>
+          <span>· <time id="pubDate" itemprop="datePublished" datetime="">—</time></span>
+          <span class="chip" itemprop="keywords">AI</span>
+          <span class="chip" itemprop="keywords">Open Source</span>
+        </div>
+        <figure class="full-bleed" itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
+          <img src="https://placehold.co/1200x600/png" alt="Hero image placeholder" itemprop="url" />
+          <figcaption class="credits"><span itemprop="caption">Caption: Replace with a real image and descriptive caption for accessibility.</span></figcaption>
+        </figure>
+      </header>
+
+      <section class="post-body" itemprop="articleBody">
+        <p class="dropcap">Start your story with a vivid scene, sharp stat, or conflict. Keep paragraphs short for rhythm and scannability. Link to primary sources and give credit.</p>
+        <p>Second paragraph. Summarize what changed, who’s affected, and what happens next. Keep verbs active; keep jargon minimal or explain it in-line.</p>
+        <h2 class="subhed">Why this matters</h2>
+        <p>Context: what led to this moment? Compare it to previous attempts. Tuck smaller details into parentheses or em dashes — like this — to avoid breaking flow.</p>
+        <blockquote>“A crisp pull quote advances the story and earns the space.”</blockquote>
+        <p>Numbers: be precise, show ranges, and name sources. Prefer absolute numbers plus percentages for clarity.</p>
+        <pre class="full-bleed"><code>// Example code block
+curl -s https://api.example.dev/v1/search \
+  -H "Authorization: Bearer &lt;token&gt;" \
+  -d '{"q":"vector databases"}'
+</code></pre>
+        <h2 class="subhed">What’s next</h2>
+        <p>Roadmap, risks, and timeline. Include how readers can try it today and where to follow progress (repo, roadmap, docs, Discord).</p>
+        <div class="pull">Tip: Use <strong>subheads</strong> every 4–6 paragraphs; use pull quotes for longer remarks; use short paragraphs for pace.</div>
+      </section>
+
+      <footer class="full-bleed">
+        <hr />
+        <div class="meta-bar">
+          <div class="share"><strong>Share:</strong>
+            <a id="shareX" href="#" target="_blank" rel="noopener">X</a>
+            <a id="shareLN" href="#" target="_blank" rel="noopener">LinkedIn</a>
+            <a id="shareHN" href="#" target="_blank" rel="noopener">Hacker News</a>
+            <a id="shareRD" href="#" target="_blank" rel="noopener">Reddit</a>
+          </div>
+          <div style="margin-left:auto" class="credits">© <span id="year"></span> rcPro Times</div>
+        </div>
+      </footer>
+
+      <!-- Structured data (fill before publish) -->
+      <script type="application/ld+json" id="jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": "Your Big Tech Headline Goes Here, In Classic Newspaper Voice",
+        "datePublished": "",
+        "dateModified": "",
+        "author": {"@type":"Person","name":"Your Name"},
+        "publisher": {"@type":"Organization","name":"rcPro Times"}
+      }
+      </script>
+    </article>
+  </main>
+
+  <footer class="footer paper">
+    Built with semantic HTML & print-ready CSS · <a href="#">About</a> · <a href="#">Advertise</a> · <a href="#">Submit a tip</a>
+  </footer>
+
+  <script>
+    // Date, reading time, share links
+    const now = new Date();
+    document.getElementById('edition-date').textContent = now.toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('year').textContent = now.getFullYear();
+
+    const bodyText = document.querySelector('[itemprop="articleBody"]').innerText;
+    const words = bodyText.trim().split(/\s+/).length;
+    const mins = Math.max(1, Math.round(words / 220)); // ~220 wpm
+    document.getElementById('readingTime').textContent = `${mins} min read`;
+    const pub = document.getElementById('pubDate');
+    pub.dateTime = new Date().toISOString();
+    pub.textContent = now.toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' });
+
+    const url = encodeURIComponent(location.href);
+    const title = encodeURIComponent(document.title);
+    document.getElementById('shareX').href = `https://x.com/intent/tweet?url=${url}&text=${title}`;
+    document.getElementById('shareLN').href = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+    document.getElementById('shareHN').href = `https://news.ycombinator.com/submitlink?u=${url}&t=${title}`;
+    document.getElementById('shareRD').href = `https://www.reddit.com/submit?url=${url}&title=${title}`;
+  </script>
+</body>
+</html>

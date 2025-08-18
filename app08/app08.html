@@ -12,58 +12,63 @@
     </style>
 </head>
 
-<body class="bg-gray-100 text-gray-1024 p-4 sm:p-8">
-    <div class="max-w-7xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+<body class="w3-light-grey">
+    <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px;">
 
-
-        <h1 class="text-3xl font-bold mb-6 text-gray-900">Trading Dashboard</h1>
+        <h1 class="w3-xxlarge w3-text-black w3-margin-bottom">Trading Dashboard</h1>
 
         <!-- Expiry Dates -->
-        <div id="expDatesSection">
-            <div class="flex items-center justify-between mb-3 mt-6">
-                <h2 class="text-xl font-semibold">Expiry Dates</h2>
-                <button onclick="refreshExpiryDates()"
-                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
-                    Refresh
-                </button>
+        <div id="expDatesSection" class="w3-container w3-card w3-round-large w3-margin-bottom"></div>
+            <div class="w3-row w3-margin-top w3-margin-bottom">
+                <div class="w3-col s6">
+                    <h2 class="w3-large w3-text-indigo">Expiry Dates</h2>
+                </div>
+                <div class="w3-col s6 w3-right-align">
+                    <button onclick="refreshExpiryDates()"
+                        class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+                </div>
             </div>
-            <div id="expiryDatesContainer" class="overflow-x-auto rounded-lg border border-gray-200">
-                <div class="p-4 text-sm text-gray-500">Loading open positions…</div>
+            <div id="expiryDatesContainer" class="w3-responsive w3-border w3-round-large">
+                <div class="w3-padding w3-small w3-text-grey">Loading open positions…</div>
             </div>
         </div>
 
         <!-- Open Positions -->
-        <div id="openPositionsSection">
-            <div class="flex items-center justify-between mb-3 mt-6">
-                <h2 class="text-xl font-semibold">Open Positions</h2>
-                <button onclick="refreshOpenPositions()"
-                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
-                    Refresh
-                </button>
+        <div id="openPositionsSection" class="w3-container w3-card w3-round-large w3-margin-bottom">
+            <div class="w3-row w3-margin-top w3-margin-bottom">
+                <div class="w3-col s6">
+                    <h2 class="w3-large w3-text-indigo">Open Positions</h2>
+                </div>
+                <div class="w3-col s6 w3-right-align">
+                    <button onclick="refreshOpenPositions()"
+                        class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+                </div>
             </div>
-            <div id="openPositionsContainer" class="overflow-x-auto rounded-lg border border-gray-200">
-                <div class="p-4 text-sm text-gray-500">Loading open positions…</div>
+            <div id="openPositionsContainer" class="w3-responsive w3-border w3-round-large">
+                <div class="w3-padding w3-small w3-text-grey">Loading open positions…</div>
             </div>
         </div>
 
         <!-- Order Book -->
-        <div id="orderBookSection">
-            <div class="flex items-center justify-between mb-3 mt-6">
-                <h2 class="text-xl font-semibold">Order Book</h2>
-                <button onclick="refreshOrders()"
-                    class="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition">
-                    Refresh
-                </button>
+        <div id="orderBookSection" class="w3-container w3-card w3-round-large w3-margin-bottom"></div>
+            <div class="w3-row w3-margin-top w3-margin-bottom">
+                <div class="w3-col s6">
+                    <h2 class="w3-large w3-text-indigo">Order Book</h2>
+                </div>
+                <div class="w3-col s6 w3-right-align">
+                    <button onclick="refreshOrders()"
+                        class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+                </div>
             </div>
-            <div id="ordersContainer" class="overflow-x-auto rounded-lg border border-gray-200">
-                <div class="p-4 text-sm text-gray-500">Loading orders…</div>
+            <div id="ordersContainer" class="w3-responsive w3-border w3-round-large">
+                <div class="w3-padding w3-small w3-text-grey">Loading orders…</div>
             </div>
         </div>
     </div>
 
     <!-- Modal -->
-    <div id="myModal" class="modal">
-        <div class="modal-content">
+    <div id="myModal" class="modal w3-container">
+        <div class="modal-content w3-card w3-round-large"></div>
             <span class="close-button">&times;</span>
             <p id="modalMessage"></p>
         </div>
@@ -105,11 +110,6 @@
                 }
             }
         }
-
-
-
-
-
 
         async function fetchExpiryDates() {
             const container = document.getElementById('expiryDatesContainer');

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SocialLite — Newspaper Edition (W3.CSS + Vanilla JS)</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css" />
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --card: #ffffff;
+      --ink: #1a1a1a;
+      --muted: #6b7280;
+      --rule: #e5e7eb;
+      --theme: #111827; /* masthead */
+      --accent: #374151;
+    }
+    body.dark {
+      --bg: #0f1115;
+      --card: #151923;
+      --ink: #e6e6e6;
+      --muted: #9aa3b2;
+      --rule: #243041;
+      --theme: #e5e7eb;
+      --accent: #94a3b8;
+    }
+
+    body { background: var(--bg); color: var(--ink); }
+    .w3-card-plain { background: var(--card); color: var(--ink); }
+    .muted { color: var(--muted); }
+    .rule { border-top: 1px solid var(--rule); }
+
+    /* Newspaper look */
+    .masthead { font-family: Georgia, "Times New Roman", serif; letter-spacing: .3px; }
+    .brand { font-weight: 800; font-size: 24px; }
+    .kicker { text-transform: uppercase; letter-spacing: 1.2px; font-size: 11px; color: var(--muted); }
+    .headline { font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1.2; font-size: 21px; }
+    .dek { color: var(--accent); }
+
+    /* Two-to-three column article flow */
+    #feed.news { column-count: 1; column-gap: 22px; }
+    @media (min-width: 993px) { #feed.news { column-count: 2; } }
+    @media (min-width: 1400px) { #feed.news { column-count: 3; } }
+    .article { break-inside: avoid; display: block; margin: 0 0 18px 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+    .byline { font-size: 12px; color: var(--muted); }
+    .tags { display:flex; flex-wrap: wrap; gap:6px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); }
+
+    .post-image { width: 100%; border-radius: 6px; }
+    .article-actions a { color: inherit; }
+
+    /* Layout: narrower sidebars, more room for content */
+    @media (min-width: 993px) {
+      .layout { display:grid; grid-template-columns: 240px minmax(0, 1fr) 260px; gap: 18px; align-items:start; }
+    }
+
+    /* Composer: toned down */
+    #composer textarea { font-family: Georgia, "Times New Roman", serif; }
+    #imageInput { display:none; }
+
+    /* Buttons minimal */
+    .btn-min { border: 1px solid var(--rule); background: transparent; padding:6px 10px; border-radius: 4px; }
+  </style>
+</head>
+<body class="w3-content" style="max-width:1320px;">
+  <!-- Masthead -->
+  <div class="w3-bar w3-card masthead" style="position:sticky;top:0;z-index:9;background:var(--card);border-bottom:1px solid var(--rule);">
+    <div class="w3-bar-item brand">Social<span class="w3-text-gray">Lite</span></div>
+    <div class="w3-bar-item w3-hide-small w3-hide-medium">|</div>
+    <div class="w3-bar-item w3-hide-small">
+      <span id="editionDate" class="muted"></span>
+    </div>
+    <div class="w3-bar-item" style="flex:1;max-width:620px;">
+      <input id="searchInput" class="w3-input w3-border w3-round" placeholder="Search stories & topics…" oninput="applySearch(this.value)">
+    </div>
+    <div class="w3-bar-item">
+      <button class="btn-min" onclick="toggleTheme()">Theme</button>
+    </div>
+  </div>
+
+  <!-- Sections ribbon (topics) -->
+  <div id="sectionsRibbon" class="w3-small w3-padding-small w3-hide-small" style="border-bottom:1px solid var(--rule); background:var(--card);"></div>
+
+  <main class="w3-section layout w3-padding-small">
+    <!-- Left rail: Profile & links (text-only) -->
+    <aside class="w3-hide-small">
+      <div class="w3-card w3-card-plain w3-round w3-padding">
+        <div class="kicker">Profile</div>
+        <div id="profileName" class="w3-large" style="font-weight:700"></div>
+        <div id="profileHandle" class="muted"></div>
+        <div class="w3-margin-top">
+          <button class="btn-min" onclick="openProfileModal()">Edit details</button>
+        </div>
+      </div>
+
+      <div class="w3-card w3-card-plain w3-round w3-margin-top">
+        <header class="w3-container w3-padding"><b>Shortcuts</b></header>
+        <div class="w3-bar-block w3-padding">
+          <a class="w3-bar-item w3-button" onclick="filterBy('all')">Home</a>
+          <a class="w3-bar-item w3-button" onclick="filterBy('saved')">Saved</a>
+          <a class="w3-bar-item w3-button" onclick="filterBy('liked')">Most Liked</a>
+          <a class="w3-bar-item w3-button" onclick="filterBy('images')">With Images</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: Articles -->
+    <section>
+      <!-- Composer (muted, like a "submit letter") -->
+      <div id="composer" class="w3-card w3-card-plain w3-round w3-padding">
+        <div class="kicker">Submit a note</div>
+        <textarea id="postText" class="w3-input w3-border w3-round" rows="3" placeholder="Write your story…" maxlength="500"></textarea>
+        <div class="w3-margin-top w3-small muted">
+          <label for="imageInput" class="pointer">Add image</label>
+          <input id="imageInput" type="file" accept="image/*" />
+          <span id="charCount" class="w3-right">0/500</span>
+        </div>
+        <div id="imagePreview" class="w3-margin-top" style="display:none">
+          <img id="previewImg" class="post-image" alt="Image preview" />
+          <div class="w3-right w3-small w3-margin-top"><button class="btn-min" onclick="clearPreview()">Remove image</button></div>
+        </div>
+        <div class="w3-right w3-margin-top"><button class="btn-min" onclick="submitPost()">Publish</button></div>
+      </div>
+
+      <!-- Controls -->
+      <div class="w3-margin-top w3-small" style="display:flex;gap:8px;align-items:center;">
+        <span class="muted">Sort:</span>
+        <select id="sortSelect" class="w3-select w3-border w3-round w3-small" style="max-width:180px" onchange="renderFeed(true)">
+          <option value="new">Latest</option>
+          <option value="top">Top</option>
+          <option value="old">Oldest</option>
+        </select>
+        <span class="muted" style="margin-left:auto">View: Newspaper</span>
+      </div>
+
+      <!-- Articles feed -->
+      <div id="feed" class="w3-margin-top news"></div>
+      <div class="w3-center w3-section">
+        <button id="loadMoreBtn" class="btn-min" onclick="loadMore()">More stories</button>
+      </div>
+    </section>
+
+    <!-- Right rail: Topics & Most discussed -->
+    <aside class="w3-hide-small">
+      <div class="w3-card w3-card-plain w3-round">
+        <header class="w3-container w3-padding"><b>Topics</b></header>
+        <div id="trending" class="w3-container w3-padding w3-small" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <div class="w3-card w3-card-plain w3-round w3-margin-top">
+        <header class="w3-container w3-padding"><b>Most Discussed</b></header>
+        <ul id="mostDiscussed" class="w3-ul w3-small"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-round w3-card-plain" style="max-width:520px">
+      <header class="w3-container" style="background:var(--card);border-bottom:1px solid var(--rule)">
+        <span onclick="document.getElementById('profileModal').style.display='none'" class="w3-button w3-display-topright">&times;</span>
+        <h4 class="masthead">Edit profile</h4>
+      </header>
+      <div class="w3-container w3-padding">
+        <label class="w3-small">Name</label>
+        <input id="editName" class="w3-input w3-border w3-round" />
+        <div class="w3-row w3-margin-top">
+          <div class="w3-half">
+            <label class="w3-small">Handle</label>
+            <input id="editHandle" class="w3-input w3-border w3-round" />
+          </div>
+          <div class="w3-half w3-padding-small">
+            <label class="w3-small">Accent color</label>
+            <input id="editColor" type="color" class="w3-input w3-border w3-round" />
+          </div>
+        </div>
+      </div>
+      <footer class="w3-container w3-padding w3-right-align">
+        <button class="btn-min" onclick="document.getElementById('profileModal').style.display='none'">Cancel</button>
+        <button class="btn-min" onclick="saveProfile()">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Post Detail Modal -->
+  <div id="postModal" class="w3-modal">
+    <div class="w3-modal-content w3-round w3-card-plain" style="max-width:780px">
+      <header class="w3-container" style="background:var(--card);border-bottom:1px solid var(--rule)">
+        <span onclick="closePostModal()" class="w3-button w3-display-topright">&times;</span>
+        <h4 class="masthead">Story</h4>
+      </header>
+      <div id="postModalBody" class="w3-container w3-padding"></div>
+    </div>
+  </div>
+
+  <footer class="w3-center w3-small w3-padding-24 muted">Newspaper edition · Built with W3.CSS & Vanilla JS</footer>
+
+<script>
+  // -------------------------------
+  // App State
+  // -------------------------------
+  const STORAGE_KEY = 'sociallite_v2_news';
+  const PAGE_SIZE = 12; // more stories per page
+
+  const state = {
+    me: { name: 'Alex Morgan', handle: 'alex', color: '#374151' },
+    posts: [],
+    saved: new Set(),
+    liked: new Set(),
+    theme: 'light',
+    filter: 'all',
+    search: '',
+    cursor: 0,
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const uid = () => 'p_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  function timeAgo(ts){ const s=Math.floor((Date.now()-ts)/1000); const u=[['y',31536000],['mo',2592000],['d',86400],['h',3600],['m',60]]; for(const [k,v] of u){ if(s>=v) return Math.floor(s/v)+k; } return s+'s'; }
+  function escapeHtml(str=''){ return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m])); }
+
+  function save(){ const payload={ me:state.me, posts:state.posts, saved:[...state.saved], liked:[...state.liked], theme:state.theme }; localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
+  function load(){ try{ const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return seed(); const d=JSON.parse(raw); state.me=d.me||state.me; state.posts=(d.posts||[]).sort((a,b)=>a.createdAt-b.createdAt); state.saved=new Set(d.saved||[]); state.liked=new Set(d.liked||[]); state.theme=d.theme||'light'; }catch(e){ console.warn('Load failed, seeding',e); seed(); } }
+
+  function seed(){ const now=Date.now(); state.posts=[
+    { id: uid(), author:{name:'Jamie Lee',handle:'jamie',color:'#222'}, text:'First coffee of the day fuels an unexpectedly productive morning. #monday #productivity', image:'', createdAt: now-1000*60*60*2, likes:3, comments:[{id:uid(),author:'alex',text:'Looks great!',createdAt:now-1000*60*50}] },
+    { id: uid(), author:{name:'Ravi Kumar',handle:'ravi',color:'#222'}, text:'A tiny CSS trick: fluid chips with flex-wrap improve readability on narrow columns. #css #frontend', image:'', createdAt: now-1000*60*60*5, likes:5, comments:[] },
+    { id: uid(), author:{name:'Taylor Chen',handle:'taylor',color:'#222'}, text:'Sunset ride along the river: soft wind, quiet roads, and a reminder to breathe. #weekend #cycling', image:'', createdAt: now-1000*60*60*28, likes:12, comments:[{id:uid(),author:'jamie',text:'Gorgeous!',createdAt:now-1000*60*60*25}] },
+  ]; save(); }
+
+  function initialsFrom(name='?'){ return name.split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase(); }
+  function extractTags(text=''){ return (text.match(/#([a-z0-9_]+)/ig)||[]).map(s=>s.slice(1).toLowerCase()); }
+  function linkify(text=''){ return text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">$1<\/a>'); }
+
+  // -------------------------------
+  // Rendering helpers
+  // -------------------------------
+  function headlineFrom(text=''){
+    const plain=text.replace(/#[^\s]+/g,'').trim();
+    const firstSentence = plain.split(/[.!?]/)[0];
+    const h = firstSentence.length>0? firstSentence : plain.slice(0,60);
+    return escapeHtml(h);
+  }
+  function excerptFrom(text=''){
+    const plain = text.replace(/#[^\s]+/g,'').trim();
+    return escapeHtml(plain.length>140? plain.slice(0,140)+'…' : plain);
+  }
+
+  function renderProfile(){
+    $('#profileName').textContent = state.me.name;
+    $('#profileHandle').textContent = '@'+state.me.handle;
+  }
+
+  function renderSectionsRibbon(){
+    const wrap = $('#sectionsRibbon');
+    const counts = new Map();
+    for(const p of state.posts) for(const t of extractTags(p.text)) counts.set(t, (counts.get(t)||0)+1);
+    const top = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12);
+    wrap.innerHTML = top.length ? top.map(([t,c])=>`<a class="w3-button w3-small" style="border:0" onclick="applyTag('${t}')">${t.toUpperCase()} <span class='muted'>(${c})</span></a>`).join('') : '<span class="muted">No topics yet.</span>';
+  }
+
+  function renderTrending(){
+    const counts = new Map();
+    for(const p of state.posts) for(const t of extractTags(p.text)) counts.set(t, (counts.get(t)||0)+1);
+    const items = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20);
+    $('#trending').innerHTML = items.length ? items.map(([t,c])=>`<span class="tag pointer" onclick="applyTag('${t}')">#${escapeHtml(t)} ${c}</span>`).join('') : '<div class="muted">No topics yet.</div>';
+  }
+
+  function renderMostDiscussed(){
+    const items = [...state.posts].sort((a,b)=> (b.comments?.length||0) - (a.comments?.length||0)).slice(0,8);
+    $('#mostDiscussed').innerHTML = items.map(p=>`<li class='pointer' onclick="openPost('${p.id}')"><div class='nowrap-ellipsis'>${headlineFrom(p.text)}</div><div class='muted'>${p.comments?.length||0} comments</div></li>`).join('') || '<li class="muted">Nothing yet.</li>'; 
+  }
+
+  function filteredPosts(){
+    let arr = state.posts.slice();
+    if(state.search.trim()){
+      const q=state.search.toLowerCase();
+      arr = arr.filter(p => (p.text + ' ' + p.author.name + ' ' + p.author.handle).toLowerCase().includes(q));
+    }
+    if(state.filter==='images') arr = arr.filter(p=>!!p.image);
+    if(state.filter==='saved') arr = arr.filter(p=>state.saved.has(p.id));
+    if(state.filter==='liked') arr = arr.filter(p=>state.liked.has(p.id));
+    const sort = $('#sortSelect').value || 'new';
+    if(sort==='new') arr.sort((a,b)=>b.createdAt - a.createdAt);
+    if(sort==='old') arr.sort((a,b)=>a.createdAt - b.createdAt);
+    if(sort==='top') arr.sort((a,b)=>(b.likes||0) - (a.likes||0));
+    return arr;
+  }
+
+  function renderFeed(reset=false){
+    if(reset) state.cursor=0;
+    const container = $('#feed');
+    if(state.cursor===0) container.innerHTML='';
+    const posts = filteredPosts();
+    const chunk = posts.slice(state.cursor, state.cursor + PAGE_SIZE);
+    state.cursor += chunk.length;
+    $('#loadMoreBtn').style.display = state.cursor < posts.length ? 'inline-block' : 'none';
+
+    for(const p of chunk) container.appendChild(renderArticle(p));
+    renderTrending();
+    renderMostDiscussed();
+    renderSectionsRibbon();
+  }
+
+  function renderArticle(p){
+    const saved = state.saved.has(p.id);
+    const wrap = document.createElement('div');
+    wrap.className = 'article';
+    const tags = extractTags(p.text);
+    wrap.innerHTML = `
+      <article class="w3-padding-16">
+        <div class="kicker">${tags[0] ? escapeHtml(tags[0]).toUpperCase() : 'STORY'}</div>
+        <h3 class="headline">${headlineFrom(p.text)}</h3>
+        <div class="byline">By ${escapeHtml(p.author.name)} · @${escapeHtml(p.author.handle)} · ${timeAgo(p.createdAt)} ago</div>
+        ${p.image ? `<img class="post-image w3-margin-top" src="${p.image}" alt="image" />` : ''}
+        <p class="dek w3-margin-top">${linkify(excerptFrom(p.text))}</p>
+        <div class="tags w3-margin-top">${tags.map(t=>`<span class='tag pointer' onclick="applyTag('${t}')">#${escapeHtml(t)}</span>`).join('')}</div>
+        <div class="article-actions w3-small w3-margin-top">
+          <a href="#" onclick="openPost('${p.id}');return false;">Read more</a>
+          · <a href="#" onclick="toggleLike('${p.id}');return false;">Like (${p.likes||0})</a>
+          · <a href="#" onclick="savePost('${p.id}');return false;">${saved? 'Saved' : 'Save'}</a>
+          ${p.author.handle===state.me.handle ? `· <a href="#" onclick="deletePost('${p.id}');return false;">Delete</a>` : ''}
+        </div>
+      </article>`;
+    return wrap;
+  }
+
+  // -------------------------------
+  // Interactions
+  // -------------------------------
+  function submitPost(){
+    const text=$('#postText').value.trim();
+    const file=$('#imageInput').files[0];
+    if(!text && !file){ alert('Write something or add an image.'); return; }
+    const makePost=(imageData='')=>{
+      const post={ id:uid(), author:{...state.me}, text, image:imageData, createdAt:Date.now(), likes:0, comments:[] };
+      state.posts.push(post); save();
+      $('#postText').value=''; $('#charCount').textContent='0/500'; clearPreview();
+      state.cursor=0; renderFeed(true);
+    };
+    if(file){ const reader=new FileReader(); reader.onload=e=>makePost(e.target.result); reader.readAsDataURL(file); } else { makePost(); }
+  }
+
+  function toggleLike(id){
+    const p=state.posts.find(x=>x.id===id); if(!p) return;
+    if(state.liked.has(id)){ state.liked.delete(id); p.likes=Math.max(0,(p.likes||0)-1); }
+    else { state.liked.add(id); p.likes=(p.likes||0)+1; }
+    save(); state.cursor=0; renderFeed(true);
+  }
+  function savePost(id){ if(state.saved.has(id)) state.saved.delete(id); else state.saved.add(id); save(); state.cursor=0; renderFeed(true); }
+  function sharePost(id){ const url=location.href.split('#')[0] + '#'+id; navigator.clipboard?.writeText(url); alert('Link copied'); }
+  function deletePost(id){ if(!confirm('Delete this story?')) return; state.posts=state.posts.filter(p=>p.id!==id); state.saved.delete(id); state.liked.delete(id); save(); state.cursor=0; renderFeed(true); }
+
+  function openPost(id){
+    const p=state.posts.find(x=>x.id===id); if(!p) return;
+    const body=$('#postModalBody'); body.innerHTML='';
+    const article=document.createElement('div');
+    article.innerHTML = `
+      <div class="w3-padding-16">
+        <div class="kicker">${(extractTags(p.text)[0]||'Story').toUpperCase()}</div>
+        <h3 class="headline">${headlineFrom(p.text)}</h3>
+        <div class="byline">By ${escapeHtml(p.author.name)} · @${escapeHtml(p.author.handle)} · ${timeAgo(p.createdAt)} ago</div>
+        ${p.image ? `<img class='post-image w3-margin-top' src='${p.image}' alt='image'/>` : ''}
+        <p class="w3-margin-top">${linkify(escapeHtml(p.text))}</p>
+      </div>`;
+    body.appendChild(article);
+
+    // comments thread
+    const thread=document.createElement('div'); thread.className='w3-section';
+    thread.innerHTML = `<div class='w3-small muted' style='margin-bottom:6px;'>Comments</div>` + (p.comments?.length?'' : '<div class="muted">Be the first to comment</div>');
+    for(const c of (p.comments||[]).sort((a,b)=>a.createdAt-b.createdAt)){
+      const au=findUser(c.author);
+      const li=document.createElement('div'); li.className='w3-margin-bottom';
+      li.innerHTML = `<div><b>${escapeHtml(au.name)}</b> <span class='muted'>@${escapeHtml(au.handle)} · ${timeAgo(c.createdAt)}</span></div><div>${linkify(escapeHtml(c.text))}</div>`;
+      thread.appendChild(li);
+    }
+    const form=document.createElement('div');
+    form.className='w3-row w3-margin-top';
+    form.innerHTML = `<div class='w3-rest' style='display:flex;gap:8px;'><input id='commentInput' class='w3-input w3-border w3-round' placeholder='Write a comment…'/><button class='btn-min' onclick="addComment('${p.id}')">Send</button></div>`;
+    body.appendChild(thread); body.appendChild(form);
+
+    $('#postModal').style.display='block'; setTimeout(()=>$('#commentInput')?.focus(),50);
+  }
+  function closePostModal(){ $('#postModal').style.display='none'; }
+  function addComment(postId){ const input=$('#commentInput'); const text=input?.value.trim(); if(!text) return; const p=state.posts.find(x=>x.id===postId); p.comments=p.comments||[]; p.comments.push({id:uid(),author:state.me.handle,text,createdAt:Date.now()}); save(); openPost(postId); }
+
+  function openProfileModal(){ $('#editName').value=state.me.name; $('#editHandle').value=state.me.handle; $('#editColor').value=state.me.color; $('#profileModal').style.display='block'; }
+  function saveProfile(){ state.me.name=$('#editName').value.trim()||state.me.name; state.me.handle=($('#editHandle').value.trim()||state.me.handle).replace(/[^a-z0-9_]/gi,'').toLowerCase(); state.me.color=$('#editColor').value||state.me.color; save(); renderProfile(); state.cursor=0; renderFeed(true); $('#profileModal').style.display='none'; }
+
+  function toggleTheme(){ state.theme = state.theme==='light' ? 'dark':'light'; document.body.classList.toggle('dark', state.theme==='dark'); save(); }
+  function applySearch(v){ state.search=v; state.cursor=0; renderFeed(true); }
+  function filterBy(mode){ state.filter=mode; state.cursor=0; renderFeed(true); }
+  function loadMore(){ renderFeed(false); }
+  function applyTag(tag){ $('#searchInput').value = '#'+tag; applySearch('#'+tag); }
+  function findUser(handle){ if(handle===state.me.handle) return state.me; const p=state.posts.find(p=>p.author.handle===handle); return p? p.author : {name:handle,handle,color:'#444'}; }
+
+  // Misc UI
+  $('#imageInput').addEventListener('change', (e)=>{ const f=e.target.files[0]; if(!f) return clearPreview(); const r=new FileReader(); r.onload=ev=>{ $('#previewImg').src=ev.target.result; $('#imagePreview').style.display='block'; }; r.readAsDataURL(f); });
+  function clearPreview(){ $('#imagePreview').style.display='none'; $('#previewImg').src=''; $('#imageInput').value=''; }
+  $('#postText').addEventListener('input', (e)=>{ $('#charCount').textContent = e.target.value.length + '/500'; });
+
+  // Boot
+  (function init(){
+    load();
+    document.body.classList.toggle('dark', state.theme==='dark');
+    const d=new Date(); $('#editionDate').textContent = d.toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+    renderProfile();
+    renderFeed(true);
+  })();
+</script>
+</body>
+</html>

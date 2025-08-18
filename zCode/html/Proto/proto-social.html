@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Media Clone · W3.CSS + Vanilla JS</title>
+  <!-- W3.CSS (allowed) -->
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css" />
+  
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --card: #ffffff;
+      --text: #222;
+      --muted: #666;
+      --theme: #3f51b5; /* indigo */
+      --chip: #e8eaf6;
+      --chip-text: #283593;
+    }
+    body.dark {
+      --bg: #0f1115;
+      --card: #151923;
+      --text: #e6e6e6;
+      --muted: #a0a6b4;
+      --theme: #8ab4f8;
+      --chip: #1e2633;
+      --chip-text: #b9d1ff;
+    }
+
+    body { background: var(--bg); color: var(--text); }
+    .w3-card-plain { background: var(--card); color: var(--text); }
+    .muted { color: var(--muted); }
+    .w3-theme, .w3-theme:hover { background: var(--theme) !important; color: #fff !important; }
+    .w3-border-theme { border-color: var(--theme) !important; }
+    .chip { background: var(--chip); color: var(--chip-text); padding: 4px 10px; border-radius: 16px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .chip button { border: 0; background: transparent; cursor: pointer; color: inherit; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 700; color: #fff; }
+    .avatar.sm { width: 36px; height: 36px; font-size: 14px; }
+    .post-image { width: 100%; border-radius: 8px; }
+    .action-btn { cursor: pointer; user-select: none; }
+    .action-btn:hover { opacity: 0.85; }
+    .like.active { color: var(--theme); font-weight: 600; }
+    .comment-input { border-radius: 20px; padding-left: 12px; }
+    .pointer { cursor: pointer; }
+    .maxh-300 { max-height: 300px; overflow: auto; }
+    .nowrap-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Simple grid helpers for center column on large screens */
+    @media (min-width: 993px) {
+      .layout { display: grid; grid-template-columns: 300px minmax(0, 720px) 320px; gap: 16px; align-items: start; }
+    }
+
+    /* Hide native file input, style label */
+    #imageInput { display: none; }
+    .image-label { border: 1px dashed var(--muted); padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+
+    .toolbar-icon { width: 22px; height: 22px; vertical-align: -5px; }
+
+    /* Smooth fade */
+    .fade-in { animation: fade .25s ease-in; }
+    @keyframes fade { from { opacity: .0; transform: translateY(4px);} to {opacity: 1; transform: translateY(0);} }
+  </style>
+</head>
+<body class="w3-content" style="max-width: 1300px;">
+  <!-- Top Nav -->
+  <div class="w3-bar w3-theme w3-card" style="position: sticky; top:0; z-index: 9;">
+    <div class="w3-bar-item w3-hide-small" style="font-weight:700; letter-spacing:.3px">Social<span class="w3-opacity">Lite</span></div>
+    <button class="w3-bar-item w3-button w3-hide-large w3-hide-medium" onclick="toggleLeft()" aria-label="Open menu">☰</button>
+    <div class="w3-bar-item w3-padding-small" style="flex:1; max-width: 640px;">
+      <input id="searchInput" class="w3-input w3-round" placeholder="Search posts, people, #tags…" oninput="applySearch(this.value)" />
+    </div>
+    <div class="w3-bar-item">
+      <button class="w3-button w3-round w3-white" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+    </div>
+    <div class="w3-bar-item">
+      <button class="w3-button w3-round w3-white" onclick="openNotifications()" title="Notifications">🔔</button>
+    </div>
+    <div id="navUser" class="w3-bar-item">
+      <div id="navAvatar" class="avatar" style="width:32px;height:32px;font-size:12px;">U</div>
+    </div>
+  </div>
+
+  <!-- Drawer for small screens -->
+  <nav id="leftDrawer" class="w3-sidebar w3-bar-block w3-card w3-animate-left w3-white" style="display:none;width:280px">
+    <button class="w3-bar-item w3-button" onclick="toggleLeft()">✕ Close</button>
+    <div class="w3-container w3-section">
+      <div id="drawerProfile"></div>
+      <hr />
+      <a class="w3-bar-item w3-button" onclick="scrollToComposer()">➕ Create Post</a>
+      <a class="w3-bar-item w3-button" onclick="filterBy('all')">🏠 Home</a>
+      <a class="w3-bar-item w3-button" onclick="filterBy('saved')">⭐ Saved</a>
+      <a class="w3-bar-item w3-button" onclick="filterBy('liked')">❤️ Liked</a>
+    </div>
+  </nav>
+
+  <main class="w3-section layout w3-padding-small">
+    <!-- Left Column -->
+    <section class="w3-hide-small">
+      <div class="w3-card w3-card-plain w3-round w3-padding">
+        <div class="w3-row w3-margin-bottom">
+          <div id="profileAvatar" class="avatar w3-left w3-margin-right"></div>
+          <div>
+            <div id="profileName" class="w3-large w3-text-bold"></div>
+            <div id="profileHandle" class="muted"></div>
+          </div>
+        </div>
+        <button class="w3-button w3-theme w3-round w3-small" onclick="openProfileModal()">Edit profile</button>
+      </div>
+
+      <div class="w3-card w3-card-plain w3-round w3-margin-top">
+        <header class="w3-container w3-padding"><b>Shortcuts</b></header>
+        <div class="w3-bar-block w3-padding">
+          <a class="w3-bar-item w3-button" onclick="filterBy('all')">🏠 Home</a>
+          <a class="w3-bar-item w3-button" onclick="filterBy('saved')">⭐ Saved</a>
+          <a class="w3-bar-item w3-button" onclick="filterBy('liked')">❤️ Liked</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column -->
+    <section>
+      <!-- Composer -->
+      <div id="composer" class="w3-card w3-card-plain w3-round w3-padding">
+        <div class="w3-row w3-margin-bottom">
+          <div id="composerAvatar" class="avatar w3-left w3-margin-right"></div>
+          <div class="w3-rest">
+            <textarea id="postText" class="w3-input w3-border w3-round" rows="3" placeholder="What's happening?" maxlength="500"></textarea>
+            <div class="w3-margin-top w3-small muted">
+              <label for="imageInput" class="image-label pointer">📷 Add image</label>
+              <input id="imageInput" type="file" accept="image/*" />
+              <span id="charCount" class="w3-right">0/500</span>
+            </div>
+            <div id="imagePreview" class="w3-margin-top" style="display:none">
+              <img id="previewImg" class="post-image" alt="Image preview" />
+              <div class="w3-right w3-small w3-margin-top"><button class="w3-button w3-round w3-border" onclick="clearPreview()">Remove image</button></div>
+            </div>
+            <div class="w3-margin-top w3-right">
+              <button class="w3-button w3-theme w3-round" onclick="submitPost()">Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Controls -->
+      <div class="w3-margin-top w3-small" style="display:flex;gap:8px;align-items:center;">
+        <span class="muted">Filter:</span>
+        <button class="w3-button w3-round w3-border" onclick="filterBy('all')">All</button>
+        <button class="w3-button w3-round w3-border" onclick="filterBy('images')">Images</button>
+        <button class="w3-button w3-round w3-border" onclick="filterBy('saved')">Saved</button>
+        <button class="w3-button w3-round w3-border" onclick="filterBy('liked')">Liked</button>
+        <span class="w3-hide-small" style="margin-left:auto"></span>
+        <span class="muted w3-hide-small">Sort:</span>
+        <select id="sortSelect" class="w3-select w3-border w3-round w3-small" style="max-width:180px" onchange="renderFeed()">
+          <option value="new">Latest</option>
+          <option value="top">Top</option>
+          <option value="old">Oldest</option>
+        </select>
+      </div>
+
+      <!-- Feed -->
+      <div id="feed" class="w3-margin-top"></div>
+      <div class="w3-center w3-section">
+        <button id="loadMoreBtn" class="w3-button w3-round w3-border" onclick="loadMore()">Load more</button>
+      </div>
+    </section>
+
+    <!-- Right Column -->
+    <aside class="w3-hide-small">
+      <div class="w3-card w3-card-plain w3-round">
+        <header class="w3-container w3-padding"><b>Trending</b></header>
+        <div id="trending" class="w3-container w3-padding w3-small" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div class="w3-card w3-card-plain w3-round w3-margin-top">
+        <header class="w3-container w3-padding"><b>Who to follow</b></header>
+        <ul id="suggestions" class="w3-ul"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="w3-modal">
+    <div class="w3-modal-content w3-card-4 w3-round w3-card-plain" style="max-width:520px">
+      <header class="w3-container w3-theme">
+        <span onclick="document.getElementById('profileModal').style.display='none'" class="w3-button w3-display-topright">&times;</span>
+        <h4>Edit profile</h4>
+      </header>
+      <div class="w3-container w3-padding">
+        <label class="w3-small">Name</label>
+        <input id="editName" class="w3-input w3-border w3-round" />
+        <div class="w3-row w3-margin-top">
+          <div class="w3-half">
+            <label class="w3-small">Handle</label>
+            <input id="editHandle" class="w3-input w3-border w3-round" />
+          </div>
+          <div class="w3-half w3-padding-small">
+            <label class="w3-small">Avatar color</label>
+            <input id="editColor" type="color" class="w3-input w3-border w3-round" />
+          </div>
+        </div>
+      </div>
+      <footer class="w3-container w3-padding w3-right-align">
+        <button class="w3-button w3-round w3-border" onclick="document.getElementById('profileModal').style.display='none'">Cancel</button>
+        <button class="w3-button w3-theme w3-round" onclick="saveProfile()">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Post Detail Modal (for comments list) -->
+  <div id="postModal" class="w3-modal">
+    <div class="w3-modal-content w3-round w3-card-plain" style="max-width:720px">
+      <header class="w3-container w3-theme">
+        <span onclick="closePostModal()" class="w3-button w3-display-topright">&times;</span>
+        <h4>Post</h4>
+      </header>
+      <div id="postModalBody" class="w3-container w3-padding"></div>
+    </div>
+  </div>
+
+  <footer class="w3-center w3-small w3-padding-24 muted">Built with ❤️ using W3.CSS & Vanilla JS</footer>
+
+  <script>
+    // -------------------------------
+    // Minimal Social App State
+    // -------------------------------
+    const STORAGE_KEY = 'sociallite_v1';
+    const PAGE_SIZE = 6; // posts per batch
+
+    const state = {
+      me: { name: 'Alex Morgan', handle: 'alex', color: '#673ab7' },
+      posts: [],
+      saved: new Set(),
+      liked: new Set(),
+      theme: 'light',
+      filter: 'all',
+      search: '',
+      cursor: 0, // pagination index
+    };
+
+    // Utilities
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function uid() { return 'p_' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+    function timeAgo(ts) {
+      const s = Math.floor((Date.now() - ts) / 1000);
+      const units = [ ['y', 31536000], ['mo', 2592000], ['d', 86400], ['h', 3600], ['m', 60] ];
+      for (const [u, v] of units) { if (s >= v) return Math.floor(s / v) + u; }
+      return s + 's';
+    }
+
+    function save() {
+      const payload = {
+        me: state.me,
+        posts: state.posts,
+        saved: Array.from(state.saved),
+        liked: Array.from(state.liked),
+        theme: state.theme,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return seed();
+        const data = JSON.parse(raw);
+        state.me = data.me || state.me;
+        state.posts = (data.posts || []).sort((a,b) => a.createdAt - b.createdAt);
+        state.saved = new Set(data.saved || []);
+        state.liked = new Set(data.liked || []);
+        state.theme = data.theme || 'light';
+      } catch (e) { console.warn('Load failed, seeding', e); seed(); }
+    }
+
+    function seed() {
+      const now = Date.now();
+      state.posts = [
+        { id: uid(), author: { name: 'Jamie Lee', handle: 'jamie', color: '#e91e63' }, text: 'First coffee ☕ of the day! #monday #productivity', image: '', createdAt: now - 1000*60*60*2, likes: 3, comments: [ {id: uid(), author: 'alex', text: 'Looks great!', createdAt: now - 1000*60*50} ] },
+        { id: uid(), author: { name: 'Ravi Kumar', handle: 'ravi', color: '#009688' }, text: 'Shipped a tiny CSS trick: fluid chips with flex-wrap. #css #frontend', image: '', createdAt: now - 1000*60*60*5, likes: 5, comments: [] },
+        { id: uid(), author: { name: 'Taylor Chen', handle: 'taylor', color: '#ff9800' }, text: 'Sunset ride 🚴‍♀️ along the river. #weekend', image: '', createdAt: now - 1000*60*60*28, likes: 12, comments: [ {id: uid(), author: 'jamie', text: 'Gorgeous!', createdAt: now - 1000*60*60*25} ] },
+      ];
+      save();
+    }
+
+    // -------------------------------
+    // Rendering
+    // -------------------------------
+    function renderProfile() {
+      const initials = initialsFrom(state.me.name);
+      $('#navAvatar').style.background = state.me.color;
+      $('#navAvatar').textContent = initials;
+      $('#profileAvatar').style.background = state.me.color;
+      $('#profileAvatar').textContent = initials;
+      $('#composerAvatar').style.background = state.me.color;
+      $('#composerAvatar').textContent = initials;
+      $('#profileName').textContent = state.me.name;
+      $('#profileHandle').textContent = '@' + state.me.handle;
+      $('#drawerProfile').innerHTML = `
+        <div class="w3-row">
+          <div class="avatar w3-left w3-margin-right" style="background:${state.me.color}">${initials}</div>
+          <div><div class="w3-large">${escapeHtml(state.me.name)}</div><div class="muted">@${escapeHtml(state.me.handle)}</div></div>
+        </div>`;
+    }
+
+    function renderTrending() {
+      const counts = new Map();
+      for (const p of state.posts) for (const tag of extractTags(p.text)) counts.set(tag, (counts.get(tag)||0)+1);
+      const items = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+      $('#trending').innerHTML = items.length ? items.map(([t,c])=>
+        `<span class="chip pointer" onclick="applyTag('${t}')">#${escapeHtml(t)} <small class="muted">${c}</small></span>`
+      ).join('') : '<div class="muted">No trending tags yet.</div>';
+    }
+
+    function renderSuggestions() {
+      const names = ['Jordan Park','Saanvi Iyer','Mateo Silva','Ariana Fox','Kenji Watanabe'];
+      $('#suggestions').innerHTML = names.map(n => {
+        const color = randomColor();
+        const init = initialsFrom(n);
+        return `<li class="w3-bar">
+          <div class="w3-bar-item"><div class="avatar sm" style="background:${color}">${init}</div></div>
+          <div class="w3-bar-item" style="width:100%">
+            <div class="nowrap-ellipsis">${escapeHtml(n)}</div>
+            <div class="muted w3-small">@${escapeHtml(n.split(' ')[0].toLowerCase())}</div>
+          </div>
+          <div class="w3-bar-item"><button class="w3-button w3-round w3-border">Follow</button></div>
+        </li>`;
+      }).join('');
+    }
+
+    function filteredPosts() {
+      let arr = state.posts.slice();
+      // Search
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase();
+        arr = arr.filter(p => (p.text + ' ' + p.author.name + ' ' + p.author.handle).toLowerCase().includes(q));
+      }
+      // Filter mode
+      if (state.filter === 'images') arr = arr.filter(p => !!p.image);
+      if (state.filter === 'saved') arr = arr.filter(p => state.saved.has(p.id));
+      if (state.filter === 'liked') arr = arr.filter(p => state.liked.has(p.id));
+      // Sort
+      const sort = $('#sortSelect').value || 'new';
+      if (sort === 'new') arr.sort((a,b) => b.createdAt - a.createdAt);
+      if (sort === 'old') arr.sort((a,b) => a.createdAt - b.createdAt);
+      if (sort === 'top') arr.sort((a,b) => (b.likes||0) - (a.likes||0));
+      return arr;
+    }
+
+    function renderFeed(reset=false) {
+      if (reset) state.cursor = 0;
+      const container = $('#feed');
+      if (state.cursor === 0) container.innerHTML = '';
+      const posts = filteredPosts();
+      const chunk = posts.slice(state.cursor, state.cursor + PAGE_SIZE);
+      state.cursor += chunk.length;
+      // Toggle load more visibility
+      $('#loadMoreBtn').style.display = state.cursor < posts.length ? 'inline-block' : 'none';
+
+      for (const p of chunk) container.appendChild(renderPostCard(p));
+      renderTrending();
+    }
+
+    function renderPostCard(p) {
+      const liked = state.liked.has(p.id);
+      const saved = state.saved.has(p.id);
+      const wrap = document.createElement('div');
+      wrap.className = 'w3-card w3-card-plain w3-round w3-margin-top fade-in';
+      wrap.innerHTML = `
+        <div class="w3-container w3-padding">
+          <div class="w3-row">
+            <div class="avatar w3-left w3-margin-right" style="background:${p.author.color}" aria-hidden="true">${initialsFrom(p.author.name)}</div>
+            <div class="w3-rest">
+              <b>${escapeHtml(p.author.name)}</b>
+              <span class="muted">@${escapeHtml(p.author.handle)} · ${timeAgo(p.createdAt)}</span>
+              <div class="w3-margin-top">${linkify(escapeHtml(p.text))}</div>
+            </div>
+          </div>
+          ${p.image ? `<div class="w3-margin-top"><img class="post-image" src="${p.image}" alt="Post image" /></div>` : ''}
+          <div class="w3-row w3-margin-top w3-small" style="display:flex;gap:12px;align-items:center;">
+            <span class="action-btn like ${liked? 'active':''}" onclick="toggleLike('${p.id}')">❤️ <span id="like-${p.id}">${p.likes||0}</span></span>
+            <span class="action-btn" onclick="openPost('${p.id}')">💬 ${p.comments?.length||0}</span>
+            <span class="action-btn" onclick="savePost('${p.id}')">${saved? '⭐ Saved':'☆ Save'}</span>
+            <span class="action-btn" onclick="sharePost('${p.id}')">🔗 Share</span>
+            <span class="action-btn w3-right" style="margin-left:auto" onclick="deletePost('${p.id}')">🗑️ Delete</span>
+          </div>
+        </div>`;
+      return wrap;
+    }
+
+    // -------------------------------
+    // Interactions
+    // -------------------------------
+    function submitPost() {
+      const text = $('#postText').value.trim();
+      const file = $('#imageInput').files[0];
+      if (!text && !file) { alert('Write something or add an image.'); return; }
+      const makePost = (imageData='') => {
+        const post = { id: uid(), author: {...state.me}, text, image: imageData, createdAt: Date.now(), likes: 0, comments: [] };
+        state.posts.push(post);
+        save();
+        // Reset UI
+        $('#postText').value = '';
+        $('#charCount').textContent = '0/500';
+        clearPreview();
+        // Show the new post at the top
+        state.cursor = 0; renderFeed(true);
+      };
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => makePost(e.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        makePost();
+      }
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x=>x.id===id);
+      if (!p) return;
+      if (state.liked.has(id)) { state.liked.delete(id); p.likes = Math.max(0,(p.likes||0)-1); }
+      else { state.liked.add(id); p.likes = (p.likes||0)+1; }
+      save();
+      const el = document.getElementById('like-'+id);
+      if (el) el.textContent = p.likes;
+      // re-render just buttons visually by re-building this card? keep simple: refresh feed slice
+      state.cursor = 0; renderFeed(true);
+    }
+
+    function savePost(id) {
+      if (state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
+      save();
+      state.cursor = 0; renderFeed(true);
+    }
+
+    function sharePost(id) {
+      const url = location.href.split('#')[0] + '#'+id;
+      navigator.clipboard?.writeText(url);
+      alert('Link copied to clipboard!');
+    }
+
+    function deletePost(id) {
+      if (!confirm('Delete this post?')) return;
+      state.posts = state.posts.filter(p=>p.id!==id);
+      state.saved.delete(id);
+      state.liked.delete(id);
+      save();
+      state.cursor = 0; renderFeed(true);
+    }
+
+    function openPost(id) {
+      const p = state.posts.find(x=>x.id===id);
+      if (!p) return;
+      const body = $('#postModalBody');
+      body.innerHTML = '';
+      body.appendChild(renderPostCard(p));
+      const thread = document.createElement('div');
+      thread.className = 'w3-section';
+      thread.innerHTML = `<div class="w3-small muted" style="margin-bottom:6px;">Comments</div>` +
+        (p.comments?.length ? '' : '<div class="muted">Be the first to comment</div>');
+      for (const c of (p.comments||[]).sort((a,b)=>a.createdAt-b.createdAt)) {
+        const li = document.createElement('div');
+        li.className = 'w3-row w3-margin-bottom';
+        const author = findUser(c.author);
+        li.innerHTML = `
+          <div class="avatar sm w3-left w3-margin-right" style="background:${author.color}">${initialsFrom(author.name)}</div>
+          <div class="w3-rest">
+            <b>${escapeHtml(author.name)}</b> <span class="muted">@${escapeHtml(author.handle)} · ${timeAgo(c.createdAt)}</span>
+            <div>${linkify(escapeHtml(c.text))}</div>
+          </div>`;
+        thread.appendChild(li);
+      }
+      // Composer for comments
+      const form = document.createElement('div');
+      form.className = 'w3-row w3-margin-top';
+      form.innerHTML = `
+        <div class="avatar sm w3-left w3-margin-right" style="background:${state.me.color}">${initialsFrom(state.me.name)}</div>
+        <div class="w3-rest" style="display:flex; gap:8px;">
+          <input id="commentInput" class="w3-input w3-border comment-input" placeholder="Write a comment…" />
+          <button class="w3-button w3-theme w3-round" onclick="addComment('${p.id}')">Send</button>
+        </div>`;
+      body.appendChild(thread);
+      body.appendChild(form);
+      $('#postModal').style.display = 'block';
+      setTimeout(()=> $('#commentInput')?.focus(), 50);
+    }
+
+    function closePostModal(){ $('#postModal').style.display = 'none'; }
+
+    function addComment(postId) {
+      const input = $('#commentInput');
+      const text = input?.value.trim();
+      if (!text) return;
+      const p = state.posts.find(x=>x.id===postId);
+      p.comments = p.comments || [];
+      p.comments.push({ id: uid(), author: state.me.handle, text, createdAt: Date.now() });
+      save();
+      openPost(postId); // re-render post modal
+    }
+
+    function openProfileModal() {
+      $('#editName').value = state.me.name;
+      $('#editHandle').value = state.me.handle;
+      $('#editColor').value = state.me.color;
+      $('#profileModal').style.display = 'block';
+    }
+
+    function saveProfile() {
+      state.me.name = $('#editName').value.trim() || state.me.name;
+      state.me.handle = ($('#editHandle').value.trim() || state.me.handle).replace(/[^a-z0-9_]/gi,'').toLowerCase();
+      state.me.color = $('#editColor').value || state.me.color;
+      save();
+      renderProfile();
+      state.cursor = 0; renderFeed(true);
+      $('#profileModal').style.display = 'none';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.body.classList.toggle('dark', state.theme==='dark');
+      save();
+    }
+
+    function toggleLeft() {
+      const el = document.getElementById('leftDrawer');
+      el.style.display = (el.style.display==='block') ? 'none' : 'block';
+    }
+
+    function scrollToComposer(){ document.getElementById('composer').scrollIntoView({behavior:'smooth'}); }
+
+    function applySearch(v) { state.search = v; state.cursor=0; renderFeed(true); }
+    function filterBy(mode) { state.filter = mode; state.cursor=0; renderFeed(true); }
+    function loadMore() { renderFeed(); }
+    function applyTag(tag) { $('#searchInput').value = '#'+tag; applySearch('#'+tag); }
+
+    // -------------------------------
+    // Helpers
+    // -------------------------------
+    function extractTags(text='') { return (text.match(/#([a-z0-9_]+)/ig)||[]).map(s=>s.slice(1).toLowerCase()); }
+    function initialsFrom(name='?') { return name.split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase(); }
+    function randomColor() { return `hsl(${Math.floor(Math.random()*360)},70%,50%)`; }
+    function escapeHtml(str='') { return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m])); }
+    function linkify(text='') {
+      // links
+      text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1<\/a>');
+      // hashtags
+      text = text.replace(/#([a-z0-9_]+)/ig, (m,tag)=>`<span class="pointer" onclick="applyTag('${tag.toLowerCase()}')">#${tag}<\/span>`);
+      return text;
+    }
+    function findUser(handle) {
+      if (handle === state.me.handle) return state.me;
+      // naive search through authors in posts
+      const p = state.posts.find(p=>p.author.handle===handle);
+      return p ? p.author : { name: handle, handle, color: '#607d8b' };
+    }
+
+    // Image preview
+    $('#imageInput').addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if (!file) return clearPreview();
+      const reader = new FileReader();
+      reader.onload = ev => {
+        $('#previewImg').src = ev.target.result; $('#imagePreview').style.display='block';
+      };
+      reader.readAsDataURL(file);
+    });
+    function clearPreview(){ $('#imagePreview').style.display='none'; $('#previewImg').src=''; $('#imageInput').value=''; }
+
+    // Character counter
+    $('#postText').addEventListener('input', (e)=>{
+      $('#charCount').textContent = e.target.value.length + '/500';
+    });
+
+    // Notifications demo
+    function openNotifications(){ alert('No new notifications. You are all caught up!'); }
+
+    // Hash deep-link to a post
+    window.addEventListener('hashchange', ()=>{ const id = location.hash.slice(1); if(id) openPost(id); });
+
+    // -------------------------------
+    // Boot
+    // -------------------------------
+    (function init(){
+      load();
+      document.body.classList.toggle('dark', state.theme==='dark');
+      renderProfile();
+      renderSuggestions();
+      renderFeed(true);
+      // open post if hash present
+      if (location.hash.length>1) setTimeout(()=> openPost(location.hash.slice(1)), 100);
+    })();
+  </script>
+</body>
+</html>
