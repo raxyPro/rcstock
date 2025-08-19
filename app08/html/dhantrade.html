@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dhantrade</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Load W3 CSS -->
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <script src="dhantrade.js"></script>
+</head>
+<body>
+
+
+<!-- Navbar -->
+<div class="w3-bar w3-black">
+    <a href="javascript:loadhome()" class="w3-bar-item w3-button">Home</a>
+    <a href="javascript:loadOptionChain()" class="w3-bar-item w3-button">Option Chain</a>
+    <a href="javascript:loadopenposition()" class="w3-bar-item w3-button">Open Position</a>
+    <a href="javascript:loadorders()" class="w3-bar-item w3-button">Orders</a>
+</div>
+
+<!-- Option Chain Section -->
+<div id="optionchain" class="w3-container" style="margin-top:64px; ">
+    <h2>Option Chain</h2>
+
+    <div class="w3-row">
+        <div class="w3-col s12">
+            <!-- Your content goes here -->
+
+        </div>
+    </div>
+    <script>
+        loadOptionChain()
+    </script>
+
+</div>
+
+<!-- Home Section -->
+<div id="home" class="w3-container" style="margin-top:64px; display: none;">
+
+    <div class="w3-row">
+        <div class="w3-col m6">
+            <div class="w3-container w3-border">
+                <h3>Top Gainer</h3>
+                <!-- Content for top gainer -->
+            </div>
+        </div>
+        <div class="w3-col m6">
+            <div class="w3-container w3-border">
+                <h3>Top Looser</h3>
+                <!-- Content for top looser -->
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="w3-row">
+        <div class="w3-col m6">
+            <div class="w3-container w3-border">
+                <h3>Top Volume Gainer</h3>
+                <!-- Content for top volume gainer -->
+            </div>
+        </div>
+        <div class="w3-col m6">
+            <div class="w3-container w3-border">
+                <h3>Top Volume Looser</h3>
+                <!-- Content for top volume looser -->
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Open Position Section -->
+<div id="openposition" class="w3-container" style="margin-top:64px; display: none;">
+    <h2>Open Position</h2>
+    <p>Review your open positions here.</p>
+</div>
+
+<!-- Orders Section -->
+<div id="orders" class="w3-container" style="margin-top:64px; display: none;">
+    <h2>Orders</h2>
+    <p>Track your orders in this section.</p>
+</div>
+
+
+</body>
+</html>
