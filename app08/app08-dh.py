@@ -29,10 +29,9 @@ def home():
 @app.route("/optionchain")
 def option_chain():
     dhan=app.config["dhan"]
-
-
-
-
+    expiry_list = dhan.expiry_list("NSE:NIFTY", "NSE")
+    option_chain = dhan.option_chain("NSE:NIFTY", "NSE", expiry_list[0])
+    return jsonify(option_chain)
 
 if __name__ == "__main__":
     app.run(debug=True)
