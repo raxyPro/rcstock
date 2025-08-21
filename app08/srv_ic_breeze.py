@@ -405,38 +405,13 @@ def read_isec_from_disk(file_name="portfolio_positions.json"):
     else:
         print("Disk Data file not found.")
         return False, pd.DataFrame()
-
-def getPFPos(mode):
-    file_name="portfolio_positions.json"
-    file_path = getFileDir()+"portfolio_positions.json"
     
-    try:
-        
-        if mode == "Disk":
-            return read_isec_from_disk(file_name)
-        else:
-            # Assuming isec.get_portfolio_positions() returns a dict with 'Success' key
-            print("getBreezeKey entry",datetime.now())   
-            isec=getBreezeKey("icRax")
-            print("getBreezeKey exit",datetime.now())
-            pp = isec.get_portfolio_positions()
-            print("getBreezeKey main",datetime.now())
-            if "Success" in pp:
-                with open(file_path, "w") as f:
-                    json.dump(pp, f, indent=2)
-            return True, pp
-
-    except Exception as e:
-        print(f"Error in getPFPos: {e}")
-        return False, {"Fail":f"Error in getPFPos: {e}"}
-
-
+@cache_to_disk("portfolio_positions.json")
+def getPFPos():
+    isec = getBreezeKey("icRax")
+    pp = isec.get_portfolio_positions()
+    return pp
     
 if __name__ == "__main__":
-    from_date = "2025-08-13"
-    to_date = "2025-08-14"
-    #res,df=getAllOrders("Disk",from_date, to_date)
-    dd=getCashQuotes("NIFTY")
+    dd=getPFPos()
     print(dd)
-    #dd= getOptionChain("NIFTY", "2025-08-21", "put")
-    #print(dd)

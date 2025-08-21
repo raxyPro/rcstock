@@ -34,11 +34,11 @@ def get_option_chain(ic,expdt):
 #orders -----------------------------------------------
 def getOrders():
 
-    from_date = "2025-08-13"
-    to_date = "2025-08-14"
+    from_date = "2025-08-21"
+    to_date = "2025-08-21"
 
 
-    res,df=sb.getAllOrders("Disk",from_date, to_date)
+    res,df=sb.getAllOrders("",from_date, to_date)
     return df
 
 
@@ -79,7 +79,7 @@ def make_order_table(df):
 
 #open Positions -----------------------------------------------
 def getop():
-    res,pp = sb.getPFPos("Disk")
+    pp = sb.getPFPos()
     df = pd.DataFrame(pp['Success'])
     return df
     
@@ -129,5 +129,5 @@ def UpdateTradeBook():
 if __name__=="__main__":
     #df=getOrders()
     #print(df.head())
-    html=get_option_chain()
-    pass
+    df=getop()
+    print(df.head())

@@ -1,6 +1,6 @@
 function loadexpdates()
 {
-    ochtml=getURL("/exp_dates","expiryDatesContainer");
+    ochtml=getURL("/exp_dates","expiryDatesContainer","");
     //alert(ochtml)
     
 }
@@ -11,12 +11,26 @@ function loadoc()
     document.getElementById("optionChainContainer").innerHTML = "";
     document.getElementById("exp_dt_status").innerHTML = "Loading options for expiry date: " + exp_dt;
     getURL("/option_chain?action=getoc&expiryDate=" + exp_dt,"optionChainContainer"),"exp_dt_status";
-    
-    
+}
+
+// open positions
+function loadop()
+{
+    //alert("hi");
+    document.getElementById("open_positions_status").innerHTML = "Loading open positions...";
+    getURL("/open_positions","openPositionsContainer","open_positions_status");
+    //alert(ochtml)
+}
+
+
+function loadOrders()
+{
+    document.getElementById("order_book_status").innerHTML = "Loading orders...";
+    getURL("/orders","ordersContainer","order_book_status");
 }
 
 // Using then() chaining with arrow functions and error handling
-function getURL(url, containerId) 
+function getURL(url, containerId,statusID) 
 {
     base_url = "http://127.0.0.1:5000";
     fetch(base_url + url)
@@ -29,7 +43,9 @@ function getURL(url, containerId)
         .then(data => {
             //alert(data)
             document.getElementById(containerId).innerHTML = data;
-            document.getElementById("exp_dt_status").innerHTML = "Option Chain Loaded";
+            if (statusID !== "") {
+                document.getElementById(statusID).innerHTML = "Data loaded successfully.";
+            }
         })
         .catch(error => {
             console.error('Fetch error:', error);

@@ -16,11 +16,12 @@
 </head>
 
 <body class="w3-light-grey" onload="doinit()">
-  <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px;">
+  <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px; ">
     <h1 class="w3-xxlarge w3-text-black w3-margin-bottom">Trading Dashboard</h1>
 
     <!-- Option Chain -->
-      <div id="optionChainSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
+     <!--
+      <div id="optionChainSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white" style="visibility: hidden;">
         <div class="w3-row w3-margin-top w3-margin-bottom">
           <div class="w3-col s6">
             <h2 class="w3-large w3-text-indigo">Option Chain</h2>
@@ -38,20 +39,20 @@
         </div>
 
       </div>
-
+  -->
 
     <!-- Open Positions -->
     <div id="openPositionsSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
       <div class="w3-row w3-margin-top w3-margin-bottom">
         <div class="w3-col s6">
-          <h2 class="w3-large w3-text-indigo">Open Positions</h2>
+          <h2 class="w3-large w3-text-indigo">Open Positions</h2><span id="open_positions_status" class="w3-text-grey"></span>
         </div>
         <div class="w3-col s6 w3-right-align">
-          <button onclick="refreshOpenPositions()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+          <button onclick="loadop()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
         </div>
       </div>
       <div id="openPositionsContainer" class="w3-responsive w3-border w3-round-large">
-        <div class="w3-padding w3-small w3-text-grey">Loading open positions…</div>
+        
       </div>
     </div>
 
@@ -59,14 +60,14 @@
     <div id="orderBookSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
       <div class="w3-row w3-margin-top w3-margin-bottom">
         <div class="w3-col s6">
-          <h2 class="w3-large w3-text-indigo">Order Book</h2>
+          <h2 class="w3-large w3-text-indigo">Order Book</h2><span id="order_book_status" class="w3-text-grey"></span>
         </div>
         <div class="w3-col s6 w3-right-align">
-          <button onclick="refreshOrders()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+          <button onclick="loadOrders()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
         </div>
       </div>
       <div id="ordersContainer" class="w3-responsive w3-border w3-round-large">
-        <div class="w3-padding w3-small w3-text-grey">Loading orders…</div>
+
       </div>
     </div>
   </div>

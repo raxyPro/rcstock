@@ -44,7 +44,7 @@ def option_chain():
     write_html("option_chain", html)
     return html
 
-@app.route("/op")
+@app.route("/open_positions")
 def open_positions():
 
     df=st.getop()
