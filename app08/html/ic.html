@@ -9,7 +9,9 @@
   <script src="ic.js"></script>
   <style>
     /* Optional: prevent background scroll when modal open */
-    .modal-open { overflow: hidden; }
+    .modal-open {
+      overflow: hidden;
+    }
   </style>
 </head>
 
@@ -17,25 +19,26 @@
   <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px;">
     <h1 class="w3-xxlarge w3-text-black w3-margin-bottom">Trading Dashboard</h1>
 
-    <!-- Expiry Dates -->
-    <div id="expDatesSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
-      <div class="w3-row w3-margin-top w3-margin-bottom">
-        <div class="w3-col s6">
-          <h2 class="w3-large w3-text-indigo">Option Chain</h2>
+    <!-- Option Chain -->
+      <div id="optionChainSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
+        <div class="w3-row w3-margin-top w3-margin-bottom">
+          <div class="w3-col s6">
+            <h2 class="w3-large w3-text-indigo">Option Chain</h2>
+          </div>
+          <div class="w3-col s6 w3-right-align">
+            <button onclick="loadexpdates()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+          </div>
         </div>
-        <div class="w3-col s6 w3-right-align">
-          <button onclick="loadexpdates()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+        <div id="expiryDatesContainer" class="w3-responsive w3-border w3-round-large">
+          <div class="w3-padding w3-small w3-text-grey">Loading expiry dates…</div>
         </div>
-      </div>
-      <div id="expiryDatesContainer" class="w3-responsive w3-border w3-round-large">
-        <div class="w3-padding w3-small w3-text-grey">Loading expiry dates…</div>
+
+        <div id="optionChainContainer" class="w3-responsive w3-border w3-round-large">
+          <div class="w3-padding w3-small w3-text-grey">Loading option chain…</div>
+        </div>
+
       </div>
 
-      <div id="optionChainContainer" class="w3-responsive w3-border w3-round-large">
-        <div class="w3-padding w3-small w3-text-grey">Loading option chain…</div>
-      </div>
-
-    </div>
 
     <!-- Open Positions -->
     <div id="openPositionsSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
@@ -83,11 +86,11 @@
       </footer>
     </div>
   </div>
-<script>
-  function doinit() {
-    loadexpdates();
-  }
-</script>
+  <script>
+    function doinit() {
+      loadexpdates();
+    }
+  </script>
 
 </body>
 

@@ -1,4 +1,6 @@
-from flask import Flask, render_template, jsonify
+import os
+from pydoc import html
+from flask import Flask, render_template, jsonify, request
 from flask_cors import CORS
 from datetime import datetime
 
@@ -6,6 +8,7 @@ import importlib
 import srv_trade as st
 importlib.reload(st)
 
+cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
 
 
 app = Flask(__name__)
@@ -25,14 +28,20 @@ def exp_dates():
     df = st.get_exp_dates()
     html = st.make_exp_date_select(df)
     html = html + " <button onclick='loadoc()' class='w3-button w3-indigo'>Go</button>"
-    print(html)
+    html = html + " <span id='exp_dt_status' class='w3-text-grey'></span>"
+    write_html("exp_dates", html)
     return html
 
-@app.route("/option_chain")
+@app.route("/option_chain",methods=['GET'])
 def option_chain():
-
-    html= st.get_option_chain()
-    
+    act=request.args.get('action', '')
+    if act == 'getoc':
+        exp_dt = request.args.get('expiryDate', '')
+        if not exp_dt:
+            return "Expiry date is required", 400
+    html= st.get_option_chain("NIFTY", exp_dt)
+    print(html)
+    write_html("option_chain", html)
     return html
 
 @app.route("/op")
@@ -42,6 +51,7 @@ def open_positions():
     df=st.format_op(df)
     html=st.make_op_table(df)
     print(html)
+    
     return html
 
 @app.route("/orders")
@@ -53,8 +63,9 @@ def orders():
     return html
 
 
-
-
+def write_html(fl, html):
+    with open(os.path.join(cache_dir, f"{fl}.html"), "w") as f:
+        f.write(html)
 
 
 if __name__ == "__main__":

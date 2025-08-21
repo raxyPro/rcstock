@@ -6,9 +6,13 @@ function loadexpdates()
 }
 function loadoc()
 {
-    alert("Loading Option Chain...");
-    ochtml=getURL("/option_chain","optionChainContainer");
-    alert(ochtml)
+    exp_dt=document.getElementById("expiryDate").value;
+    //alert(exp_dt)
+    document.getElementById("optionChainContainer").innerHTML = "";
+    document.getElementById("exp_dt_status").innerHTML = "Loading options for expiry date: " + exp_dt;
+    getURL("/option_chain?action=getoc&expiryDate=" + exp_dt,"optionChainContainer"),"exp_dt_status";
+    
+    
 }
 
 // Using then() chaining with arrow functions and error handling
@@ -23,7 +27,9 @@ function getURL(url, containerId)
             return response.text();
         })
         .then(data => {
+            //alert(data)
             document.getElementById(containerId).innerHTML = data;
+            document.getElementById("exp_dt_status").innerHTML = "Option Chain Loaded";
         })
         .catch(error => {
             console.error('Fetch error:', error);

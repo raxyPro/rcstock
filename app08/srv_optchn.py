@@ -202,11 +202,11 @@ class clsOptionChain:
             """
 
             # Combine everything into the final HTML
-            return True, navigation_links + tblc_with_back_to_top + tblp_with_back_to_top
+            return navigation_links + tblc_with_back_to_top + tblp_with_back_to_top
             print("getOCRaw exit",datetime.now())   
         except Exception as e:
             print(f"Error in getOChtml: {e}")
-            return False, e
+            return e
 
             
     def getTestHTML(self):

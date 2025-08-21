@@ -9,7 +9,7 @@ def setBreezeKey(key):
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
-    exp_dates = ["2025-08-14", "2025-08-21", "2025-08-28"]  # Example static data
+    exp_dates = ["2025-08-28", "2025-09-02", "2025-09-09"]  # Example static data
     df = pd.DataFrame(exp_dates, columns=["expiry_date"])
     return df
 
@@ -17,17 +17,18 @@ def make_exp_date_select(df):
     options = []
     for _, row in df.iterrows():
         options.append(f"<option value='{row['expiry_date']}'>{row['expiry_date']}</option>")
-    return "<select>" + "".join(options) + "</select>"
+    return "<select id='expiryDate'>" + "".join(options) + "</select>"
 
 
 
 #Option Chain
 
-def get_option_chain():
+def get_option_chain(ic,expdt):
     import srv_optchn as srv_oc
     oc = srv_oc.get_option_chain_instance()
-    oc.fetchOptionChain("NIFTY", "2025-08-28")
+    oc.fetchOptionChain(ic, expdt )
     html=oc.getOChtml()
+    
     return html
 
 #orders -----------------------------------------------
