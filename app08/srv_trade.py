@@ -2,6 +2,8 @@ import srv_breezev2 as sb
 import pandas as pd
 
 #general functions
+def setBreezeKey(key):
+    sb.genSaveBreezeKey("icRax",key)
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source

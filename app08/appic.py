@@ -9,6 +9,7 @@ importlib.reload(st)
 app = Flask(__name__)
 CORS(app)
 
+#st.setBreezeKey('52674183')
 
 @app.route("/")
 def home():
