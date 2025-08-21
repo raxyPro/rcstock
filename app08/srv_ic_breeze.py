@@ -9,6 +9,45 @@ import os
 import pickle
 from datetime import  datetime,timedelta
 import json 
+import functools
+
+
+cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
+
+def cache_to_disk(cache_filename):
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            #making the cache file name by adding all the arguments
+            args_str = "_".join(map(str, args)) if args else ""
+            kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
+            extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
+            cache_file = os.path.join(cache_dir, f"{cache_filename}{extra}")
+            print("cache file:", cache_file)
+            try:
+                if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
+                    with open(cache_file, "r") as f:
+                        data = json.load(f)
+                    print("cache file read")
+                    return data
+            except (FileNotFoundError, json.JSONDecodeError):
+                pass  # proceed to call the function if cache read fails
+
+            result = fn( *args, **kwargs)
+            print(*args, **kwargs)
+            print("file written to disk")
+            with open(cache_file, "w") as f:
+                json.dump(result, f)
+            return result
+        return wrapper
+    return decorator
+
+
+@cache_to_disk("option_chain.json")
+def getOptionChain(ic,exp,otyp):
+    isec = getBreezeKey("icRax")
+    pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code='NFO', product_type='options')            
+    return pp
 
 def startProc(msg):
     print(f'{msg} started at {datetime.now()}')
@@ -122,32 +161,12 @@ def getFOQuotes(mode,p_d):
         print(f"Error in getCashQuotes: {e}")
         return False, {"Fail":f"Error in getFOQuotes: {e}"}
 
+@cache_to_disk("cash_quotes_nse.json")
+def getCashQuotes(sym):
 
-def getCashQuotes(mode,sym):
-
-    file_name=f"cash_quotes_nse_{sym}.json"
-    file_path = getFileDir()+file_name
-    try:
-        if mode == "Disk":
-            success, data = read_isec_from_disk(file_name)
-            if success:
-                return success, data
-            else:
-                print("Error reading from disk, fetching data from API instead.")
-        # Assuming isec.get_portfolio_positions() returns a dict with 'Success' key
-        #print("getCashQuotes entry",datetime.now())   
-        isec=getBreezeKey("icRax")
-        #print("getCashQuotes exit",datetime.now())
-        pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
-        #print("getCashQuotes main",datetime.now())
-        if "Success" in pp:
-            with open(file_path, "w") as f:
-                json.dump(pp, f, indent=2)
-        return True, pp
-    except Exception as e:
-        print(f"Error in getCashQuotes: {e}")
-        return False, {"Fail":f"Error in getCashQuotes: {e}"}
-            
+    isec=getBreezeKey("icRax")
+    pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
+    return pp            
 
 def getAllOrders(mode, from_date, to_date):
     isec = getBreezeKey("icRax")
@@ -363,7 +382,7 @@ def getDematHolding(isec):
 
 
 def getFileDir():
-    file_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\"
+    file_dir="C:\\Users\\Hp\\Dropbox\\raxData\\ic\\cache\\"
     return file_dir
 
 def read_isec_from_disk(file_name="portfolio_positions.json"):
@@ -411,38 +430,13 @@ def getPFPos(mode):
         print(f"Error in getPFPos: {e}")
         return False, {"Fail":f"Error in getPFPos: {e}"}
 
-def getOptionChain(mode,ic,exp,otyp):
-    file_name=f"option_chain_call_{ic}_{exp}_{otyp}.json"
-    file_path = getFileDir()+file_name
-    print(ic,exp,otyp)
-    try:
-        
-        if mode == "Disk":
-            success, data = read_isec_from_disk(file_name)
-            if success:
-                return success, data
-            else:
-                print("Error reading from disk, fetching data from API instead.")
-        
-        # Assuming isec.get_portfolio_positions() returns a dict with 'Success' key
-        print("getOptionChain entry", datetime.now())   
-        isec = getBreezeKey("icRax")
-        print("getOptionChain exit", datetime.now())
-        pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code='NFO', product_type='options')            
-        print("getOptionChain main", datetime.now())
-        if "Success" in pp:
-            with open(file_path, "w") as f:
-                json.dump(pp, f, indent=2)
-        return True, pp
 
-    except Exception as e:
-        print(f"Error in getOptionChain: {e}")
-        return False, {"Fail":f"Error in getOptionChain: {e}"}    
     
 if __name__ == "__main__":
     from_date = "2025-08-13"
     to_date = "2025-08-14"
-
-
-    res,df=getAllOrders("Disk",from_date, to_date)
-    print(df)
+    #res,df=getAllOrders("Disk",from_date, to_date)
+    dd=getCashQuotes("NIFTY")
+    print(dd)
+    #dd= getOptionChain("NIFTY", "2025-08-21", "put")
+    #print(dd)

@@ -6,6 +6,8 @@ import importlib
 import srv_trade as st
 importlib.reload(st)
 
+
+
 app = Flask(__name__)
 CORS(app)
 
@@ -22,9 +24,18 @@ def home():
 def exp_dates():
     df = st.get_exp_dates()
     html = st.make_exp_date_select(df)
+    html = html + " <button onclick='loadoc()' class='w3-button w3-indigo'>Go</button>"
+    print(html)
     return html
 
-@app.route("/open_positions")
+@app.route("/option_chain")
+def option_chain():
+
+    html= st.get_option_chain()
+    
+    return html
+
+@app.route("/op")
 def open_positions():
 
     df=st.getop()

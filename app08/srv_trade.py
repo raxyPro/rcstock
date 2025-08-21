@@ -1,5 +1,7 @@
-import srv_breezev2 as sb
+import srv_ic_breeze as sb
 import pandas as pd
+
+
 
 #general functions
 def setBreezeKey(key):
@@ -17,6 +19,16 @@ def make_exp_date_select(df):
         options.append(f"<option value='{row['expiry_date']}'>{row['expiry_date']}</option>")
     return "<select>" + "".join(options) + "</select>"
 
+
+
+#Option Chain
+
+def get_option_chain():
+    import srv_optchn as srv_oc
+    oc = srv_oc.get_option_chain_instance()
+    oc.fetchOptionChain("NIFTY", "2025-08-28")
+    html=oc.getOChtml()
+    return html
 
 #orders -----------------------------------------------
 def getOrders():
@@ -114,6 +126,7 @@ def UpdateTradeBook():
     #this procedure reads CSV file in download folder and update into the database all the trade value
     pass
 if __name__=="__main__":
-    df=getOrders()
-    print(df.head())
+    #df=getOrders()
+    #print(df.head())
+    html=get_option_chain()
     pass

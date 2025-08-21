@@ -4,7 +4,7 @@ import os
 import pickle
 from datetime import  datetime,timedelta
 import importlib 
-import srv_breeze as sb
+import srv_ic_breeze as sb
 importlib.reload(sb)
 import numpy as np
 
@@ -13,32 +13,30 @@ def get_option_chain_instance():
     return clsOptionChain()
 
 class clsOptionChain:
-
+    
     def __init__(self):
-        pass
+        self.cdf = pd.DataFrame()
+        self.pdf = pd.DataFrame()
 
-    def getAllExpOC(self):
-        exp_dates = ['14-Aug-2025', '21-Aug-2025','28-Aug-2025', '24-Sep-2025']
         
-    def getOptionChain(self, ic, exp_dt, zero_d=True):
+    def fetchOptionChain(self, ic, exp_dt, zero_d=True):
         
         # zero_d whether the strike price is zero decimal or 2 decimal
         lot = 75 #eventually read from database
     
-        data_source = "Disk" # "Disk" or ""
         ic=ic.upper()  # Ensure the instrument code is uppercase
         # Get cash quote
-        res, d = sb.getCashQuotes(data_source,ic)
-        print(d)
+        d = sb.getCashQuotes(ic)
+        #print(d)
         
         cash_price = float(d['Success'][0]['ltp'])
-        print("Cash Price:", cash_price)
+        #print("Cash Price:", cash_price)
 
         # Get option chain
-        res, call_data = sb.getOptionChain(data_source, ic, exp_dt, "call")
+        call_data = sb.getOptionChain(ic, exp_dt, "call")
         cdf = pd.DataFrame(call_data['Success'])
 
-        res, put_data = sb.getOptionChain(data_source, ic, exp_dt, "put")
+        put_data = sb.getOptionChain(ic, exp_dt, "put")
         pdf = pd.DataFrame(put_data['Success'])
 
         # Assign column names
@@ -129,15 +127,16 @@ class clsOptionChain:
         # Calculate % of price away from cash price
         cdf['dis'] = ((cdf['strike'] - cdf['cash']) / cdf['cash'] * 100).round(2)
         pdf['dis'] = ((pdf['strike'] - pdf['cash']) / pdf['cash'] * 100).round(2)
-        return cdf,pdf
 
+        self.cdf = cdf
+        self.pdf = pdf
 
     # return the portfolio positions in a dataframe with key fields
 
 
     def getOCTable(self,df,table_id, table_class):
         #return table for dataframe
-        print(df)
+        #print(df)
         html = f'<table id="{table_id}" class="{table_class}" border="1">\n'
         
         columns = ['stock', 'expiry', 'opt', 'strike', 'ltp', 'ltt', 'bbp', 'bbq', 'bop', 'oi', 'lot', 'cash', 'prem', 'otyp','dis','d_e', 'ppd'] 
@@ -167,13 +166,13 @@ class clsOptionChain:
 
 
     
-    def getOChtml(self,ic,exp):
+    def getOChtml(self):
         try:
             print("getOCRaw enter",datetime.now())
-            
-            cf,pf=self.getOptionChain(ic,exp)
-            tblc=self.getOCTable(cf, table_id="tbl_oc_call", table_class="my-table")
-            tblp=self.getOCTable(pf, table_id="tbl_oc_put", table_class="my-table")
+
+
+            tblc=self.getOCTable(self.cdf, table_id="tbl_oc_call", table_class="my-table")
+            tblp=self.getOCTable(self.pdf, table_id="tbl_oc_put", table_class="my-table")
             # Create navigation links at the top
             navigation_links = """
             <div>
@@ -209,23 +208,6 @@ class clsOptionChain:
             print(f"Error in getOChtml: {e}")
             return False, e
 
-    def new_method(self, row):
-        exg = row['exg']
-        prd = row['prd']
-        stock = row['ic']
-        exp = row['exp']
-        right = row['uc']
-        stk_pr = row['lc']
-        act = row['t_buy']
-        qqty = row['t_sel']
-        avg = row['tqt']
-        ltp = row['ltq']
-        pl = row['pl']
-        lot = row['lot']
-        cash= row['cash']
-        prem= row['prem']
-        otyp= row['otyp']
-        return exp,exg,prd,stock,right,stk_pr,act,qqty,avg,ltp,pl,lot,cash,prem,otyp
             
     def getTestHTML(self):
         html="<table id='myTable' class='my-table' border='1'>\n"
@@ -233,15 +215,7 @@ class clsOptionChain:
     
 if __name__=="__main__":
     oc=clsOptionChain()
-    
-    try:
-        html=oc.getOChtml("NIFTY","21-Aug-2025")
-        print(html)
-    except Exception as e:
-        print(f"Error: {e}")
-        html = f"<p>Error: {e}</p>"
-
-    
-    pass
-
-
+    oc.fetchOptionChain("NIFTY","21-Aug-2025")
+    print("hi how r u")
+    res,html=oc.getOChtml()
+    print("html how  r  u",html)

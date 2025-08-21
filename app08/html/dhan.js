@@ -21,7 +21,7 @@ function getURL(url) {
         });
 }
 
-// Using async/await with try/catch
+// Using async/await with try/catch - NOT USED STILL
 async function getURLAsync(url) {
     try {
         const response = await fetch(url);
@@ -35,7 +35,7 @@ async function getURLAsync(url) {
     }
 }
 
-// Using fetch with options and traditional function expressions
+// Using fetch with options and traditional function expressions - NOT USED STILL
 function getURLWithOptions(url, options = {}) {
     fetch(url, options)
         .then(function(response) {

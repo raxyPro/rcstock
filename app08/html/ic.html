@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expiry Dates & Open Positions</title>
+  <!-- Local W3.CSS (must exist in same directory) -->
+  <link rel="stylesheet" href="w3.css">
+  <script src="ic.js"></script>
+  <style>
+    /* Optional: prevent background scroll when modal open */
+    .modal-open { overflow: hidden; }
+  </style>
+</head>
+
+<body class="w3-light-grey" onload="doinit()">
+  <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px;">
+    <h1 class="w3-xxlarge w3-text-black w3-margin-bottom">Trading Dashboard</h1>
+
+    <!-- Expiry Dates -->
+    <div id="expDatesSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
+      <div class="w3-row w3-margin-top w3-margin-bottom">
+        <div class="w3-col s6">
+          <h2 class="w3-large w3-text-indigo">Option Chain</h2>
+        </div>
+        <div class="w3-col s6 w3-right-align">
+          <button onclick="loadexpdates()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+        </div>
+      </div>
+      <div id="expiryDatesContainer" class="w3-responsive w3-border w3-round-large">
+        <div class="w3-padding w3-small w3-text-grey">Loading expiry dates…</div>
+      </div>
+
+      <div id="optionChainContainer" class="w3-responsive w3-border w3-round-large">
+        <div class="w3-padding w3-small w3-text-grey">Loading option chain…</div>
+      </div>
+
+    </div>
+
+    <!-- Open Positions -->
+    <div id="openPositionsSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
+      <div class="w3-row w3-margin-top w3-margin-bottom">
+        <div class="w3-col s6">
+          <h2 class="w3-large w3-text-indigo">Open Positions</h2>
+        </div>
+        <div class="w3-col s6 w3-right-align">
+          <button onclick="refreshOpenPositions()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+        </div>
+      </div>
+      <div id="openPositionsContainer" class="w3-responsive w3-border w3-round-large">
+        <div class="w3-padding w3-small w3-text-grey">Loading open positions…</div>
+      </div>
+    </div>
+
+    <!-- Order Book -->
+    <div id="orderBookSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
+      <div class="w3-row w3-margin-top w3-margin-bottom">
+        <div class="w3-col s6">
+          <h2 class="w3-large w3-text-indigo">Order Book</h2>
+        </div>
+        <div class="w3-col s6 w3-right-align">
+          <button onclick="refreshOrders()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+        </div>
+      </div>
+      <div id="ordersContainer" class="w3-responsive w3-border w3-round-large">
+        <div class="w3-padding w3-small w3-text-grey">Loading orders…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="myModal" class="w3-modal">
+    <div class="w3-modal-content w3-animate-top w3-card w3-round-large">
+      <header class="w3-container">
+        <span onclick="closeModal()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
+        <h3 class="w3-margin-right">Message</h3>
+      </header>
+      <div class="w3-container">
+        <p id="modalMessage" class="w3-small"></p>
+      </div>
+      <footer class="w3-container w3-padding">
+        <button onclick="closeModal()" class="w3-button w3-round-large w3-border">Close</button>
+      </footer>
+    </div>
+  </div>
+<script>
+  function doinit() {
+    loadexpdates();
+  }
+</script>
+
+</body>
+
+</html>
