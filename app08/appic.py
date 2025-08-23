@@ -14,7 +14,7 @@ cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
 app = Flask(__name__)
 CORS(app)
 
-#st.setBreezeKey('52674183')
+st.setBreezeKey('52701009') #23-Aug-25
 
 @app.route("/")
 def home():

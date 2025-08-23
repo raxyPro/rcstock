@@ -3,21 +3,34 @@
 #Rax-ram https://api.icicidirect.com/apiuser/login?api_key=y6W095C7%3d29181%24pJ480750n6%60b1334z
 #Ray-rita https://api.icicidirect.com/apiuser/login?api_key=51%2B94N3MY669%40)!r)6we89a%5EK8064%3D90
 
-import flask
-import pandas as pd
-import os
-import pickle
+import flask, pandas as pd,os, pickle,json , functools
 from datetime import  datetime,timedelta
-import json 
-import functools
 
 
-cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
+
+def read_api_config(cache_filename):
+    api_config_path = r"c:\Users\Hp\Dropbox\AppDev\rcPro.in\app08\config\ic-api.config"
+    data_mode="live"
+    try:
+        with open(api_config_path, 'r') as f:
+            config = json.load(f)
+            api_key = os.path.splitext(cache_filename)[0]
+            print(api_key)
+            data_mode = config["apis"][api_key]["dataSource"]
+    except Exception as e:
+        print(f"Error reading API config: {e}")
+        return data_mode
+    return data_mode
 
 def cache_to_disk(cache_filename):
     def decorator(fn):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
+            cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
+            print("enter cache_to_disk")
+            data_mode = read_api_config(cache_filename)
+            print(data_mode)
+            #exit(1)
             #making the cache file name by adding all the arguments
             args_str = "_".join(map(str, args)) if args else ""
             kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
@@ -25,16 +38,17 @@ def cache_to_disk(cache_filename):
             cache_file = os.path.join(cache_dir, f"{cache_filename}{extra}")
             print("cache file:", cache_file)
             try:
-                if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
-                    with open(cache_file, "r") as f:
-                        data = json.load(f)
-                    print("cache file read")
-                    return data
+                if data_mode == "cache":
+                    if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
+                        with open(cache_file, "r") as f:
+                            data = json.load(f)
+                        print("cache file read")
+                        return data
             except (FileNotFoundError, json.JSONDecodeError):
                 pass  # proceed to call the function if cache read fails
 
             result = fn( *args, **kwargs)
-            print(*args, **kwargs)
+            #print(*args, **kwargs)
             print("file written to disk")
             with open(cache_file, "w") as f:
                 json.dump(result, f)
@@ -42,6 +56,27 @@ def cache_to_disk(cache_filename):
         return wrapper
     return decorator
 
+#@cache_to_disk("contractQuotes.json")
+def getContractQuotes(contract):
+    #nifty-02 Sep 2025-24000-Put
+    cnt=contract.split("-")
+
+    sym=cnt[0].upper()
+    exp=cnt[1]
+    stk=cnt[2]
+    r=cnt[3]
+    exg = "NFO"
+    if r == "Call" or r == "Put":
+        
+        prd = "options"
+    exp = datetime.strptime(exp, "%d %b %Y").strftime("%Y-%m-%d")
+    exp=f"{exp}T00:00:00.000Z"
+    print(sym,exg,prd,exp,stk,r)
+    
+    isec=getBreezeKey("icRax")
+    pp = isec.get_quotes(stock_code=sym,exchange_code=exg,product_type=prd,right=r,strike_price=stk,expiry_date=exp)
+    
+    return pp
 
 @cache_to_disk("option_chain.json")
 def getOptionChain(ic,exp,otyp):
@@ -126,40 +161,6 @@ def getStockPath():
     return p2
 
 
-def getFOQuotes(mode,p_d):
-
-    sym=p_d['stock_code']
-    exg = p_d['exchange_code']
-    prd = p_d['product_type']
-    exp = p_d['expiry_date']
-    stk = p_d['strike_price']
-    r = p_d['right']
-    file_name=f"cash_quotes_nse_{sym}_{exg}_{prd}_{stk}_{r}_{exp}.json"
-    file_path = getFileDir()+file_name
-
-    
-    try:
-        
-        if mode == "Disk":
-           success, data = read_isec_from_disk(file_name)
-           if success:
-              return success, data
-           else:
-              print("Error reading from disk, fetching data from API instead.")
-           # Assuming isec.get_portfolio_positions() returns a dict with 'Success' key
-           #print("getCashQuotes entry",datetime.now())   
-        
-        isec=getBreezeKey("icRax")
-        #print("getCashQuotes exit",datetime.now())
-        pp = isec.get_quotes(stock_code=sym,exchange_code=f"{exg}",product_type=f"{prd}",right=f"{r}",strike_price=f"{stk}",expiry_date=exp)
-        #print("getCashQuotes main",datetime.now())
-        if "Success" in pp:
-            with open(file_path, "w") as f:
-                json.dump(pp, f, indent=2)
-        return True, pp
-    except Exception as e:
-        print(f"Error in getCashQuotes: {e}")
-        return False, {"Fail":f"Error in getFOQuotes: {e}"}
 
 @cache_to_disk("cash_quotes_nse.json")
 def getCashQuotes(sym):
@@ -168,63 +169,15 @@ def getCashQuotes(sym):
     pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
     return pp            
 
-def getAllOrders(mode, from_date, to_date):
+@cache_to_disk("getOrder.json")
+def getAllOrders(from_date, to_date):
     isec = getBreezeKey("icRax")
-    file_name = f"orders_{from_date}_{to_date}.json"
-    file_path = getFileDir() + file_name
-
-    # If mode is Disk, try reading the saved file
-    if mode == "Disk":
-        success, data = read_isec_from_disk(file_name)
-        if success:
-            # Extract orders from the loaded file and combine them
-            nse_orders = data.get("nse_orders", {})
-            nfo_orders = data.get("nfo_orders", {})
-            nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders.get('Success') else pd.DataFrame()
-            nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders.get('Success') else pd.DataFrame()
-            combined_df = pd.concat([nse_df, nfo_df], ignore_index=True)
-            return True, combined_df
-        else:
-            print("Error reading from disk, fetching data from API instead.")
-
-    # Fetch orders for NSE
-    nse_orders = isec.get_order_list(
-        exchange_code="NSE",
-        from_date=f"{from_date}T00:00:00.000Z",
-        to_date=f"{to_date}T23:59:59.000Z"
-    )
-    nse_df = pd.DataFrame(nse_orders['Success']) if nse_orders.get('Success') else pd.DataFrame()
-    print("NSE orders head:")
-    print(nse_df.head())
-
+    nse_orders = isec.get_order_list(exchange_code="NSE",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
     # Fetch orders for NFO
-    nfo_orders = isec.get_order_list(
-        exchange_code="NFO",
-        from_date=f"{from_date}T00:00:00.000Z",
-        to_date=f"{to_date}T23:59:59.000Z"
-    )
-    nfo_df = pd.DataFrame(nfo_orders['Success']) if nfo_orders.get('Success') else pd.DataFrame()
-    print("NFO orders head:")
-    print(nfo_df.head())
-
+    nfo_orders = isec.get_order_list(        exchange_code="NFO",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
     # Save both orders to file
     data_to_save = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
-    with open(file_path, "w") as f:
-        json.dump(data_to_save, f, indent=2)
-
-    # Read back the saved orders from file
-    with open(file_path, "r") as f:
-        saved_orders = json.load(f)
-
-    # Create DataFrames from the saved data
-    nse_saved = saved_orders.get("nse_orders", {})
-    nfo_saved = saved_orders.get("nfo_orders", {})
-    nse_df = pd.DataFrame(nse_saved['Success']) if nse_saved.get('Success') else pd.DataFrame()
-    nfo_df = pd.DataFrame(nfo_saved['Success']) if nfo_saved.get('Success') else pd.DataFrame()
-
-    # Combine DataFrames
-    combined_df = pd.concat([nse_df, nfo_df], ignore_index=True)
-    return True, combined_df
+    return  data_to_save
 
 def getHistQuotes(mode, d_param):
     sym = d_param['stock_code']
@@ -273,6 +226,7 @@ def getHistQuotes(mode, d_param):
 
 def getTrend(isec, sym):
     import pandas as pd
+    
     data=getHistData(isec,sym)
 
     df = pd.DataFrame(data["Success"])
@@ -382,7 +336,7 @@ def getDematHolding(isec):
 
 
 def getFileDir():
-    file_dir="C:\\Users\\Hp\\Dropbox\\raxData\\ic\\cache\\"
+    file_dir="C:\\Users\\Hp\\Dropbox\\data\\cache\\ic\\"
     return file_dir
 
 def read_isec_from_disk(file_name="portfolio_positions.json"):
@@ -406,12 +360,13 @@ def read_isec_from_disk(file_name="portfolio_positions.json"):
         print("Disk Data file not found.")
         return False, pd.DataFrame()
     
-@cache_to_disk("portfolio_positions.json")
+@cache_to_disk("openPositions.json")
 def getPFPos():
     isec = getBreezeKey("icRax")
     pp = isec.get_portfolio_positions()
     return pp
     
 if __name__ == "__main__":
-    dd=getPFPos()
+    contract="nifty-02 Sep 2025-24000-Put"
+    dd=getContractQuotes(contract)
     print(dd)

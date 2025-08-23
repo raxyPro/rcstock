@@ -1,7 +1,7 @@
 import srv_ic_breeze as sb
 import pandas as pd
-
-
+import importlib
+importlib.reload(sb)
 
 #general functions
 def setBreezeKey(key):
@@ -38,7 +38,12 @@ def getOrders():
     to_date = "2025-08-21"
 
 
-    res,df=sb.getAllOrders("",from_date, to_date)
+    data=sb.getAllOrders(from_date, to_date)
+    #print(type(data))
+    
+    df1 = pd.DataFrame(data['nse_orders']['Success'])
+    df2 = pd.DataFrame(data['nfo_orders']['Success'])
+    df = pd.concat([df1, df2], ignore_index=True)
     return df
 
 
@@ -82,32 +87,50 @@ def getop():
     pp = sb.getPFPos()
     df = pd.DataFrame(pp['Success'])
     return df
-    
 
+def getStrategy(contract):
+    # Implement your strategy logic here
+    df = pd.read_csv("config/open_position_map.csv")
+    strategy = df.loc[df['contract'] == contract, 'strategy'].values
+    return strategy[0] if strategy.size > 0 else ""
 
+def format_op(df):
+        new_rows = []
+        for _, row in df.iterrows():
+            # Convert and clean up individual fields
+            sp = pd.to_numeric(row['strike_price'], errors='coerce')
+            if pd.isna(sp):
+                sp = 0
 
-def format_op(df: pd.DataFrame) -> pd.DataFrame:
-        print(df.columns)
-        df['strike_price'] = pd.to_numeric(df['strike_price'], errors='coerce').fillna(0)
-        df['quantity'] = df['quantity'].astype(float)
-        df['average_price'] = df['average_price'].astype(float)
-        df['ltp'] = df['ltp'].astype(float)
-        df['pl'] = (df['ltp'] - df['average_price']) * df['quantity']
-        df.loc[df['action'] == 'Sell', 'pl'] *= -1
-        cols = ['exchange_code', 'product_type', 'stock_code', 'expiry_date', 'right', 'strike_price', 'action', 'quantity',
-                'average_price', 'ltp', 'pl']
-        df = df[cols].copy()
-        ncols = ['exg', 'prd', 'stock', 'exp', 'right_type', 'stk_pr', 'act', 'qqty', 'avg', 'ltp', 'pl']
-        df.columns = ncols
-        #save the dataframe to database
+            qty = float(row['quantity'])
+            avg_price = float(row['average_price'])
+            ltp = float(row['ltp'])
+            profit_loss = (ltp - avg_price) * qty
+            if row['action'] == 'Sell':
+                profit_loss *= -1
 
-        df['exp'] = pd.to_datetime(df['exp'], errors='coerce').dt.date  # Convert to DATE
-        df['stk_pr'] = pd.to_numeric(df['stk_pr'], errors='coerce')
-        df['qqty'] = pd.to_numeric(df['qqty'], errors='coerce')
-        df['avg'] = pd.to_numeric(df['avg'], errors='coerce')
-        df['ltp'] = pd.to_numeric(df['ltp'], errors='coerce')
-        df['pl'] = pd.to_numeric(df['pl'], errors='coerce').round(2)
-        return df
+            # Convert expiry_date to date
+            exp = pd.to_datetime(row['expiry_date'], errors='coerce')
+            exp = exp.date() if not pd.isna(exp) else None
+            date_format = "%d %b %Y" #"%Y/%m/%d"
+            contract = f"{row['stock_code'].lower()}-{exp.strftime(date_format)}-{int(sp)}-{row['right']}"
+            strategy = getStrategy(contract)
+            print(strategy)
+            new_row = {
+            'stock': row['stock_code'],
+            'contract': contract,
+            'act': row['action'],
+            'qty': qty,
+            'avg': avg_price,
+            'ltp': ltp,
+            'pl': round(profit_loss, 2),
+            'strategy': strategy
+            }
+            new_rows.append(new_row)
+
+        newdf = pd.DataFrame(new_rows)
+
+        return newdf
 
 def make_op_table(df):
     html = "<div class='w3-responsive'><table class='w3-table w3-bordered w3-striped w3-small'>"
@@ -123,11 +146,19 @@ def make_op_table(df):
     html += "</tbody></table></div>"
     return html
 
+def getContractLtp(cnt):
+    #ltp=getContractLtp("nifty-02 Sep 2025-24000-Put")
+    #{'Success': [{'exchange_code': 'NSE', 'product_type': '', 'stock_code': 'NIFTY', 'expiry_date': None, 'right': None, 'strike_price': 0.0, 'ltp': 24879.55, 'ltt': '22-Aug-2025 15:00:37', 'best_bid_price': 0.0, 'best_bid_quantity': '0', 'best_offer_price': 0.0, 'best_offer_quantity': '0', 'open': 25064.15, 'high': 25084.85, 'low': 24874.2, 'previous_close': 25083.75, 'ltp_percent_change': 0.814072855932626, 'upper_circuit': 0.0, 'lower_circuit': 0.0, 'total_quantity_traded': '0', 'spot_price': None}, {'exchange_code': 'NA', 'product_type': '', 'stock_code': 'NIFTY', 'expiry_date': None, 'right': None, 'strike_price': 0.0, 'ltp': 0.0, 'ltt': 'NA', 'best_bid_price': 0.0, 'best_bid_quantity': '0', 'best_offer_price': 0.0, 'best_offer_quantity': '0', 'open': 0.0, 'high': 0.0, 'low': 0.0, 'previous_close': 0.0, 'ltp_percent_change': 0.0, 'upper_circuit': 0.0, 'lower_circuit': 0.0, 'total_quantity_traded': '0', 'spot_price': None}], 'Status': 200, 'Error': None}
+    dd=sb.getContractQuotes(cnt)
+    ltp=dd['Success'][0]['ltp']
+    return ltp
+
 def UpdateTradeBook():
     #this procedure reads CSV file in download folder and update into the database all the trade value
     pass
 if __name__=="__main__":
-    #df=getOrders()
+    ltp=getContractLtp("nifty-02 Sep 2025-24000-Put")
+    print(ltp)
+    #df=getopdf()
     #print(df.head())
-    df=getop()
-    print(df.head())
+    pass

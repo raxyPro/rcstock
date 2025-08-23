@@ -17,6 +17,7 @@ function loadoc()
 function loadop()
 {
     //alert("hi");
+    document.getElementById("openPositionsContainer").innerHTML = "";
     document.getElementById("open_positions_status").innerHTML = "Loading open positions...";
     getURL("/open_positions","openPositionsContainer","open_positions_status");
     //alert(ochtml)
@@ -25,6 +26,7 @@ function loadop()
 
 function loadOrders()
 {
+    document.getElementById("ordersContainer").innerHTML = "";
     document.getElementById("order_book_status").innerHTML = "Loading orders...";
     getURL("/orders","ordersContainer","order_book_status");
 }

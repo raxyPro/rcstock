@@ -1,4 +1,0 @@
-insert into tblstockmaster (nsecode,STname,iccode)
-values 
-('IDEA','Vodaphone Idea,'IDECEL')
-

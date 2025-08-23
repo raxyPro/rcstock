@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dhan Orders – Viewer</title>
+  <!-- W3.CSS -->
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css" />
+  <style>
+    body { background:#f7f7f9; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .wrap { word-break: break-word; }
+    .table-container { overflow:auto; max-height: 70vh; border-radius:6px; }
+    thead th { position: sticky; top: 0; background:#fff; z-index:1; }
+  </style>
+</head>
+<body>
+  <div class="w3-container w3-margin-top w3-card w3-white w3-padding-large">
+    <h2 class="w3-margin-top">Dhan Orders – REST API Viewer</h2>
+
+    <div class="w3-row-padding w3-margin-bottom">
+      <div class="w3-third w3-margin-bottom">
+        <label class="w3-text-grey">API Base URL</label>
+        <input id="baseUrl" class="w3-input w3-border" value="https://api.dhan.co/orders" />
+      </div>
+      <div class="w3-third w3-margin-bottom">
+        <label class="w3-text-grey">Access Token (JWT)</label>
+        <input id="token" class="w3-input w3-border mono" placeholder="paste your token here" />
+      </div>
+      <div class="w3-third w3-margin-bottom">
+        <label class="w3-text-grey">Search</label>
+        <input id="search" class="w3-input w3-border" placeholder="Filter rows (orderId, status, symbol, etc.)" />
+      </div>
+    </div>
+
+    <div class="w3-bar w3-margin-bottom">
+      <button id="fetchBtn" class="w3-button w3-blue w3-round-large">
+        Fetch Orders
+      </button>
+      <button id="clearBtn" class="w3-button w3-light-grey w3-round-large w3-margin-left">Clear</button>
+      <span id="status" class="w3-margin-left w3-small w3-text-grey"></span>
+    </div>
+
+    <div id="spinner" class="w3-center w3-padding" style="display:none">
+      <div class="w3-spin w3-xxlarge">⏳</div>
+      <div class="w3-small w3-text-grey">Loading…</div>
+    </div>
+
+    <div id="tableWrap" class="table-container w3-border w3-white" style="display:none">
+      <table class="w3-table w3-table-all w3-hoverable w3-small" id="ordersTable">
+        <thead>
+          <tr id="theadRow"></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="empty" class="w3-panel w3-pale-yellow w3-border w3-round" style="display:none">
+      <p class="w3-margin-bottom">No data to display.</p>
+      <p class="w3-small w3-text-grey">Tip: Calling this API from a browser may require your account to allow <span class="mono">CORS</span>. If it fails here, try via a backend proxy.</p>
+    </div>
+  </div>
+
+  <script>
+    const columns = [
+      "dhanClientId","orderId","correlationId","orderStatus","transactionType",
+      "exchangeSegment","productType","orderType","validity","tradingSymbol",
+      "securityId","quantity","disclosedQuantity","price","triggerPrice",
+      "afterMarketOrder","boProfitValue","boStopLossValue","legName",
+      "createTime","updateTime","exchangeTime","drvExpiryDate","drvOptionType",
+      "drvStrikePrice","omsErrorCode","omsErrorDescription","filled_qty","algoId"
+    ];
+
+    const fetchBtn = document.getElementById('fetchBtn');
+    const clearBtn  = document.getElementById('clearBtn');
+    const tokenEl  = document.getElementById('token');
+    const baseUrlEl= document.getElementById('baseUrl');
+    const searchEl = document.getElementById('search');
+    const statusEl = document.getElementById('status');
+    const spinner  = document.getElementById('spinner');
+    const tableWrap= document.getElementById('tableWrap');
+    const emptyEl  = document.getElementById('empty');
+    const theadRow = document.getElementById('theadRow');
+    const tbody    = document.getElementById('tbody');
+
+    let fullData = [];
+
+    function showSpinner(show){ spinner.style.display = show ? 'block' : 'none'; }
+    function setStatus(msg, isError=false){
+      statusEl.textContent = msg || '';
+      statusEl.className = isError ? 'w3-margin-left w3-small w3-text-red' : 'w3-margin-left w3-small w3-text-grey';
+    }
+
+    function safe(v){
+      if (v === null || v === undefined) return '-';
+      if (typeof v === 'boolean') return v ? 'true' : 'false';
+      return String(v);
+    }
+
+    function renderHeader(){
+      theadRow.innerHTML = '';
+      for (const c of columns){
+        const th = document.createElement('th');
+        th.textContent = c;
+        th.className = 'wrap';
+        theadRow.appendChild(th);
+      }
+    }
+
+    function renderRows(rows){
+      tbody.innerHTML = '';
+      for (const item of rows){
+        const tr = document.createElement('tr');
+        for (const c of columns){
+          const td = document.createElement('td');
+          td.textContent = safe(item[c]);
+          td.className = 'wrap mono';
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      tableWrap.style.display = rows.length ? 'block' : 'none';
+      emptyEl.style.display = rows.length ? 'none' : 'block';
+    }
+
+    function filterRows(){
+      const q = searchEl.value.trim().toLowerCase();
+      if (!q) { renderRows(fullData); return; }
+      const filtered = fullData.filter(it => {
+        // Combine a few key fields for simple search
+        const hay = [it.orderId, it.orderStatus, it.tradingSymbol, it.securityId, it.transactionType]
+          .map(safe).join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+      renderRows(filtered);
+    }
+
+    async function fetchOrders(){
+      const url = baseUrlEl.value.trim();
+      const token = tokenEl.value.trim();
+      if (!url){ setStatus('https://api.dhan.co/orders', true); return; }
+      if (!token){ setStatus('eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzU4MTgxOTI1LCJ0b2tlbkNvbnN1bWVyVHlwZSI6IlNFTEYiLCJ3ZWJob29rVXJsIjoiIiwiZGhhbkNsaWVudElkIjoiMTEwNTYzNjE3NCJ9.zIMjJzw9xCCKfwONkpqn7-lJxdfmoQ16rcXHfcz4UnoLMtHAI9lLCOlnqKcmuGUDYRtAYRwKBcbrduU4mnLkkw', true); return; }
+
+      showSpinner(true); setStatus('Fetching…'); tableWrap.style.display='none'; emptyEl.style.display='none';
+      try{
+        const resp = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'access-token': token
+          }
+        });
+
+        if (!resp.ok){
+          const txt = await resp.text();
+          throw new Error(`HTTP ${resp.status} – ${txt}`);
+        }
+
+        const data = await resp.json();
+        if (!Array.isArray(data)){
+          throw new Error('Unexpected response: expected an array');
+        }
+
+        // Normalize: ensure all expected columns exist
+        fullData = data.map(row => {
+          const obj = {};
+          for (const c of columns){ obj[c] = row[c] ?? null; }
+          return obj;
+        });
+
+        renderHeader();
+        renderRows(fullData);
+        setStatus(`Loaded ${fullData.length} orders.`);
+      } catch(err){
+        console.error(err);
+        setStatus(err.message || 'Request failed', true);
+        fullData = [];
+        renderHeader();
+        renderRows(fullData);
+      } finally {
+        showSpinner(false);
+      }
+    }
+
+    fetchBtn.addEventListener('click', fetchOrders);
+    clearBtn.addEventListener('click', () => {
+      tokenEl.value = '';
+      searchEl.value = '';
+      setStatus('');
+      tbody.innerHTML = '';
+      tableWrap.style.display = 'none';
+      emptyEl.style.display = 'none';
+    });
+    searchEl.addEventListener('input', filterRows);
+
+    // Initial header render
+    renderHeader();
+  </script>
+</body>
+</html>

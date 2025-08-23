@@ -1,8 +1,0 @@
-SELECT distinct ic_code,s.nsecode from tbltradebook tb
-        LEFT  Join tblstockmaster s ON tb.ic_code = s.iccode
-		
-		select distinct ic_code from tbltradebook
-		
-		SELECT distinct ic_code,s.nsecode from tbltradebook tb
-        LEFT  Join tblstockmaster s ON tb.ic_code = s.iccode
-where s.nsecode is NULL

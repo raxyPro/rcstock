@@ -1,4 +1,0 @@
-,segment,product_type,exchange_code,stock_code,expiry_date,strike_price,right,action,quantity,average_price,settlement_id,margin_amount,ltp,price,stock_index_indicator,cover_quantity,stoploss_trigger,stoploss,take_profit,available_margin,squareoff_mode,mtf_sell_quantity,mtf_net_amount_payable,mtf_expiry_date,order_id,cover_order_flow,cover_order_executed_quantity,pledge_status,pnl,underlying,order_segment_code
-0,fno,Options,NFO,NIFTY,28-Aug-2025,23000,Put,Sell,750,9.5,,,6.85,0.03,Index,0,0,,,,,,,,,,,,,NIFTY,
-1,fno,Options,NFO,NIFTY,28-Aug-2025,26000,Call,Sell,750,6,,,4.25,0.03,Index,0,0,,,,,,,,,,,,,NIFTY,
-2,fno,Options,NFO,NIFTY,28-Aug-2025,26500,Call,Sell,1200,3.2,,,1.9,0.03,Index,0,0,,,,,,,,,,,,,NIFTY,
