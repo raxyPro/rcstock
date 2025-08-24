@@ -27,22 +27,22 @@ def cache_to_disk(cache_filename):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
-            print("enter cache_to_disk")
+            #print("enter cache_to_disk")
             data_mode = read_api_config(cache_filename)
-            print(data_mode)
+            #print(data_mode)
             #exit(1)
             #making the cache file name by adding all the arguments
             args_str = "_".join(map(str, args)) if args else ""
             kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
             extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
             cache_file = os.path.join(cache_dir, f"{cache_filename}{extra}")
-            print("cache file:", cache_file)
+            #print("cache file:", cache_file)
             try:
                 if data_mode == "cache":
                     if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
                         with open(cache_file, "r") as f:
                             data = json.load(f)
-                        print("cache file read")
+                        #print("cache file read")
                         return data
             except (FileNotFoundError, json.JSONDecodeError):
                 pass  # proceed to call the function if cache read fails
@@ -56,7 +56,7 @@ def cache_to_disk(cache_filename):
         return wrapper
     return decorator
 
-#@cache_to_disk("contractQuotes.json")
+@cache_to_disk("contractQuotes.json")
 def getContractQuotes(contract):
     #nifty-02 Sep 2025-24000-Put
     cnt=contract.split("-")
@@ -110,6 +110,13 @@ def init_breeze(ac,key1):
 
 def genSaveBreezeKey(ac,key1):
     #this procedure generate and save the object to file
+    token_file = getStockPath()+ ac + 'breeze.token'
+    with open(token_file, 'r') as file:
+        saved_token=file.read()
+        print(saved_token)
+        if saved_token==key1:
+            print("Token is same, no need to update")
+            return
     from breeze_connect import BreezeConnect
     print(ac)
     if ac=="icRax":
@@ -131,11 +138,15 @@ def genSaveBreezeKey(ac,key1):
 
     #Save the session to Pickle
     import pickle
-    p2=getStockPath()
-    p2 =p2+ac+'breeze.key'
+    p2 = getStockPath()
+    p2 = p2 + ac + 'breeze.key'
     with open(p2, 'wb') as file:
         # A new file will be created
         pickle.dump(isec, file)
+
+    
+    with open(token_file, 'w') as file:
+        file.write(key1)
 
     #dfpf=ss.readpf()
 def getBreezeKey(ac):
@@ -162,9 +173,8 @@ def getStockPath():
 
 
 
-@cache_to_disk("cash_quotes_nse.json")
+@cache_to_disk("cashQuotes.json")
 def getCashQuotes(sym):
-
     isec=getBreezeKey("icRax")
     pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
     return pp            

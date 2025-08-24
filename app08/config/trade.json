@@ -1,0 +1,39 @@
+{
+    "strategies": {
+        "ShortStraddle-30Sep": {
+            "type": "ShortStraddle",
+            "expiry": "30Sep25",
+            "contracts": ["nifty-30Sep25-23000-Put","nifty-30Sep25-27000-Call"]
+        },
+        "ShortStraddle-28Aug": {
+            "type": "ShortStraddle",
+            "expiry": "28Aug25",
+            "contracts": ["nifty-28Aug25-24000-Put", "nifty-28Aug25-25800-Call"]
+        },
+        "ShortStraddle-02Sep": {
+            "type": "ShortStraddle",
+            "expiry": "02Sep25",
+            "contracts": ["nifty-02Sep25-26000-Call", "nifty-02Sep25-24000-Put"]
+        },
+        "LongStraddle-28Aug": {
+            "type": "LongStraddle",
+            "expiry": "28Aug25",
+            "contracts": ["nifty-28Aug25-24500-Put", "nifty-28Aug25-25500-Call"]
+        },
+        "ShortPut-09Sep": {
+            "type": "ShortPut",
+            "expiry": "09Sep25",
+            "contracts": ["nifty-09Sep25-23600-Put"]
+        }
+    },
+    "contracts": {
+        "nifty-30Sep25-23000-Put": "ShortStraddle-30Sep",
+        "nifty-30Sep25-27000-Call": "ShortStraddle-30Sep",
+        "nifty-28Aug25-24000-Put": "ShortStraddle-28Aug",
+        "nifty-28Aug25-25800-Call": "ShortStraddle-28Aug",
+        "nifty-02Sep25-26000-Call": "ShortStraddle-02Sep",
+        "nifty-02Sep25-24000-Put": "ShortStraddle-02Sep",
+        "nifty-28Aug25-24500-Put": "LongStraddle-28Aug",
+        "nifty-28Aug25-25500-Call": "LongStraddle-28Aug",
+        "nifty-09Sep25-23600-Put": "ShortPut-09Sep"
+    }

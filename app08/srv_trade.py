@@ -1,10 +1,13 @@
 import srv_ic_breeze as sb
 import pandas as pd
 import importlib
+import json 
+import pystock_conf as pc
 importlib.reload(sb)
 
 #general functions
 def setBreezeKey(key):
+
     sb.genSaveBreezeKey("icRax",key)
 
 def get_exp_dates():
@@ -25,6 +28,7 @@ def make_exp_date_select(df):
 
 def get_option_chain(ic,expdt):
     import srv_optchn as srv_oc
+
     oc = srv_oc.get_option_chain_instance()
     oc.fetchOptionChain(ic, expdt )
     html=oc.getOChtml()
@@ -44,19 +48,20 @@ def getOrders():
     df1 = pd.DataFrame(data['nse_orders']['Success'])
     df2 = pd.DataFrame(data['nfo_orders']['Success'])
     df = pd.concat([df1, df2], ignore_index=True)
-    return df
-
-
-def format_orders(df):
-
     df.drop(columns=['parent_order_id', 'modification_number',
         'exchange_acknowledgement_date', 'SLTP_price','exchange_order_id',
         'exchange_acknowledge_number', 'initial_limit', 'intial_sltp', 'LTP',
         'limit_offset', 'mbc_flag', 'cutoff_price', 'validity_date','disclosed_quantity','cancelled_quantity','user_remark'], inplace=True)
-    print(df.columns)
-    colname=['oid',  'exg', 'ic', 'prd', 'act', 'typ', 'sl', 'qty','prc','valid','exp','right','stk','aprc','pqty','status','odt']
+    #print(df.columns)
+    cols=['oid',  'exg', 'ic', 'prd', 'act', 'typ', 'sl', 'qty','prc','valid','exp','right','stk','aprc','pqty','status','odt']
+    df.columns=cols
+    return df
 
-    df.columns=colname
+
+def format_orders(df):
+    if df.empty:    
+        return df
+    #print(df.columns)
     cols=['exp',  'ic', 'stk', 'right', 'act', 'typ','qty', 'status','action','action1']
     df['action']='Clone'
     df['action1']=''
@@ -81,6 +86,22 @@ def make_order_table(df):
     html += "</tbody></table></div>"
     return html
 
+def UpdateOrder2DB(df):
+
+    for _, row in df.iterrows():
+        cont=f"{row['ic']}{row['exp']}{row['stk']}{row['right']}"
+        print(cont)
+        ac="IC"
+        sql=f"""
+        INSERT INTO stockdata.tblorder(ac,oid, ic, cont, act, qty, avgp, sts) 
+        VALUES('{ac}', '{row['oid']}', '{row['ic']}', '{cont}', '{row['act']}', {row['qty']}, {row['aprc']}, '{row['status']}')
+        """
+        print(sql)
+        try:
+            pc.exeSQL(sql)
+        except Exception as e:
+            print(f"Error executing SQL: {e}")
+    return True
 
 #open Positions -----------------------------------------------
 def getop():
@@ -89,10 +110,14 @@ def getop():
     return df
 
 def getStrategy(contract):
-    # Implement your strategy logic here
-    df = pd.read_csv("config/open_position_map.csv")
-    strategy = df.loc[df['contract'] == contract, 'strategy'].values
-    return strategy[0] if strategy.size > 0 else ""
+    strategy=""
+    with open("config/strategy.json") as f:
+        j1 = json.load(f)
+        cnt=j1['contracts']
+    #print(cnt)
+        if contract in cnt:
+            strategy=cnt[contract]
+    return strategy
 
 def format_op(df):
         new_rows = []
@@ -111,14 +136,18 @@ def format_op(df):
 
             # Convert expiry_date to date
             exp = pd.to_datetime(row['expiry_date'], errors='coerce')
+            d_to_e = (exp - pd.Timestamp.now()).days
             exp = exp.date() if not pd.isna(exp) else None
-            date_format = "%d %b %Y" #"%Y/%m/%d"
-            contract = f"{row['stock_code'].lower()}-{exp.strftime(date_format)}-{int(sp)}-{row['right']}"
+            date_format = "%d%b%y" #"%Y/%m/%d"
+            contract = f"{row['stock_code'].lower().strip()}-{exp.strftime(date_format).strip()}-{int(sp)}-{row['right'].strip()}"
             strategy = getStrategy(contract)
+            cash_price=getCashQuotes(row['stock_code'])
             print(strategy)
             new_row = {
             'stock': row['stock_code'],
             'contract': contract,
+            'd2e': f"{d_to_e} Days",
+            'cash': cash_price,
             'act': row['action'],
             'qty': qty,
             'avg': avg_price,
@@ -153,9 +182,33 @@ def getContractLtp(cnt):
     ltp=dd['Success'][0]['ltp']
     return ltp
 
+def getCashQuotes(sym):
+    pp = sb.getCashQuotes(sym)
+    ltp=pp['Success'][0]['ltp']
+    return ltp
+
 def UpdateTradeBook():
     #this procedure reads CSV file in download folder and update into the database all the trade value
     pass
+
+#strategies
+def checkStrgExists(strg_json):
+    sql=f"select count(*) as tot from tblstrg where inst='{strg_json['inst']}' and styp='{strg_json['styp']}' and skey='{strg_json['skey']}' and sts='{strg_json['sts']}'"
+    res,data = pc.getData(sql)
+    print(data)
+    if data[0]['tot']>0:
+        return True
+    else:
+        return False
+
+def createNewsStrg(strg_json):
+    import pystock_conf as pc
+    #newst={"inst":"Nifty","styp":"longStraddle","skey":"sep-1","sts":"Open","res":"","pl":0.00,"sdt":"24-Aug-2025","edt":""}
+    sql=f"insert into tblstrg (inst,styp,skey,sts,pl,sdt) values('{strg_json['inst']}','{strg_json['styp']}','{strg_json['skey']}','{strg_json['sts']}','{strg_json['pl']}','{strg_json['sdt']}')"
+    #print(sql)
+    ret = pc.exeSQL(sql)
+    return ret
+
 if __name__=="__main__":
     ltp=getContractLtp("nifty-02 Sep 2025-24000-Put")
     print(ltp)
