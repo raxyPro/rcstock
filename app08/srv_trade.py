@@ -38,13 +38,15 @@ def get_option_chain(ic,expdt):
 #orders -----------------------------------------------
 def getOrders():
 
-    from_date = "2025-08-21"
-    to_date = "2025-08-21"
+    from_date = "2025-08-15"
+    to_date = "2025-08-22"
 
 
     data=sb.getAllOrders(from_date, to_date)
-    #print(type(data))
-    
+    print(data)
+    if not data:
+        return pd.DataFrame()
+
     df1 = pd.DataFrame(data['nse_orders']['Success'])
     df2 = pd.DataFrame(data['nfo_orders']['Success'])
     df = pd.concat([df1, df2], ignore_index=True)
@@ -73,6 +75,7 @@ def format_orders(df):
 
 
 def make_order_table(df):
+    
     html = "<div class='w3-responsive'><table class='w3-table w3-bordered w3-striped w3-small'>"
     html += "<thead class='w3-light-grey'><tr>"
     for col in df.columns:
@@ -86,22 +89,31 @@ def make_order_table(df):
     html += "</tbody></table></div>"
     return html
 
-def UpdateOrder2DB(df):
+def UpdateOrderDB(df):
 
     for _, row in df.iterrows():
-        cont=f"{row['ic']}{row['exp']}{row['stk']}{row['right']}"
-        print(cont)
+        exp_date = pd.to_datetime(row['exp'], errors='coerce')
+        expdt = exp_date.strftime('%d%b%y') if pd.notnull(exp_date) else ''
+        stk = ("{:.2f}".format(row['stk'])).rstrip('0').rstrip('.') if isinstance(row['stk'], (int, float)) else row['stk']
+        odt = pd.to_datetime(row['odt'], errors='coerce').strftime('%Y-%m-%d %H:%M:%S')
+        cont=f"{row['ic']}-{expdt}-{stk}-{row['right']}"
+        print(cont,odt)
         ac="IC"
         sql=f"""
-        INSERT INTO stockdata.tblorder(ac,oid, ic, cont, act, qty, avgp, sts) 
-        VALUES('{ac}', '{row['oid']}', '{row['ic']}', '{cont}', '{row['act']}', {row['qty']}, {row['aprc']}, '{row['status']}')
+        INSERT INTO stockdata.tblorder(ac,odt,oid, ic, cont, act, qty, avgp, sts) 
+        VALUES('{ac}', '{odt}', '{row['oid']}', '{row['ic']}', '{cont}', '{row['act']}', {row['qty']}, {row['aprc']}, '{row['status']}')
         """
         print(sql)
         try:
             pc.exeSQL(sql)
+            pass
         except Exception as e:
             print(f"Error executing SQL: {e}")
     return True
+def getOrdersDB():
+    sql = "SELECT * FROM stockdata.tblorder order by oid desc"
+    res, df = pc.getDF(sql)
+    return df
 
 #open Positions -----------------------------------------------
 def getop():
@@ -140,7 +152,7 @@ def format_op(df):
             exp = exp.date() if not pd.isna(exp) else None
             date_format = "%d%b%y" #"%Y/%m/%d"
             contract = f"{row['stock_code'].lower().strip()}-{exp.strftime(date_format).strip()}-{int(sp)}-{row['right'].strip()}"
-            strategy = getStrategy(contract)
+            strategy = "" #getStrategy(contract)
             cash_price=getCashQuotes(row['stock_code'])
             print(strategy)
             new_row = {

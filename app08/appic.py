@@ -14,7 +14,7 @@ cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
 app = Flask(__name__)
 CORS(app)
 
-st.setBreezeKey('52701009') #23-Aug-25
+st.setBreezeKey('52711205') #25-Aug-25
 
 @app.route("/")
 def home():
@@ -57,8 +57,8 @@ def open_positions():
 @app.route("/orders")
 def orders():
 
-    df=st.getOrders()
-    df=st.format_orders(df)
+    df=st.getOrdersDB()
+    #df=st.format_orders(df)
     html=st.make_order_table(df)
     return html
 
