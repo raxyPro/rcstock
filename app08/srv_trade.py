@@ -121,15 +121,6 @@ def getop():
     df = pd.DataFrame(pp['Success'])
     return df
 
-def getStrategy(contract):
-    strategy=""
-    with open("config/strategy.json") as f:
-        j1 = json.load(f)
-        cnt=j1['contracts']
-    #print(cnt)
-        if contract in cnt:
-            strategy=cnt[contract]
-    return strategy
 
 def format_op(df):
         new_rows = []
@@ -152,7 +143,7 @@ def format_op(df):
             exp = exp.date() if not pd.isna(exp) else None
             date_format = "%d%b%y" #"%Y/%m/%d"
             contract = f"{row['stock_code'].lower().strip()}-{exp.strftime(date_format).strip()}-{int(sp)}-{row['right'].strip()}"
-            strategy = "" #getStrategy(contract)
+            strategy = "" 
             cash_price=getCashQuotes(row['stock_code'])
             print(strategy)
             new_row = {
@@ -204,8 +195,53 @@ def UpdateTradeBook():
     pass
 
 #strategies
-def checkStrgExists(strg_json):
-    sql=f"select count(*) as tot from tblstrg where inst='{strg_json['inst']}' and styp='{strg_json['styp']}' and skey='{strg_json['skey']}' and sts='{strg_json['sts']}'"
+def getStrategyOrders():
+    sql=f"select * from tblstrg order by sdt desc"
+    res,df = pc.getDF(sql)
+    return df
+
+def buildOpenPosition(df):
+    # This function will build the open position DataFrame
+    # login of Open Position
+
+    df.loc[df['act'] == 'Sell', 'qty'] *= -1
+    df.groupby()
+
+    new_rows = []
+    df.groupby('cont')
+    for _, row in df.iterrows():
+            new_row = {
+            'stock': row['ic'],
+            'contract': row['cont'],
+            }
+            new_rows.append(new_row)
+
+    return pd.DataFrame(new_rows)
+
+def make_strg_table(df):
+    html=""    
+    for _, row in df.iterrows():
+        html += "<div>"
+        html += f"<strong>Strategy Key:</strong> {row['skey']} | <strong>Type:</strong> {row['styp']} | <strong>Instrument:</strong> {row['inst']} | <strong>Status:</strong> {row['sts']} | <strong>P&L:</strong> {row['pl']} | <strong>Start Date:</strong> {row['sdt']} | <strong>End Date:</strong> {row['edt']} | <strong>Result:</strong> {row['res']}"
+        html += "<table border=1>"
+        sql=f"select 	odt,	oid,	ic,	cont,	act,	qty,	avgp,	sts from tblorder where skey='{row['skey']}'"
+        res,df1 = pc.getDF(sql)
+        df1=buildOpenPosition(df1)
+        html += "<table><tr>"
+        for col in df1.columns:
+            html += f"<td>{col}</td>"
+        html += "</tr>"
+        for _,row in df1.iterrows():
+            html += "<tr>"
+            for col in df1.columns:
+                html += f"<td class='w3-padding'>{row[col]}</td>"
+            html += "</tr>"
+        html += "</table></div>"
+
+    return html
+
+def checkStrgExists(skey):
+    sql=f"select count(*) as tot from tblstrg where skey='{skey}'"
     res,data = pc.getData(sql)
     print(data)
     if data[0]['tot']>0:
@@ -219,6 +255,16 @@ def createNewsStrg(strg_json):
     sql=f"insert into tblstrg (inst,styp,skey,sts,pl,sdt) values('{strg_json['inst']}','{strg_json['styp']}','{strg_json['skey']}','{strg_json['sts']}','{strg_json['pl']}','{strg_json['sdt']}')"
     #print(sql)
     ret = pc.exeSQL(sql)
+    return ret
+
+def setOrderKey(order_id, strategy_key):
+    if checkStrgExists(strategy_key)==False:
+        print("Strategy Does not exists.")
+        return False
+
+    sql = f"UPDATE tblorder SET skey='{strategy_key}' WHERE oid='{order_id}'"
+    ret = pc.exeSQL(sql)
+    print(ret)
     return ret
 
 if __name__=="__main__":

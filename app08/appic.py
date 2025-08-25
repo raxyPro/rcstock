@@ -21,7 +21,11 @@ def home():
     now = datetime.today().strftime("%Y-%m-%d %H:%M:%S")
     return f"rax stock api , the date and time is { now}"
 
-
+@app.route("/strategy")
+def strategy():
+    df = st.getStrategyOrders()
+    html = st.make_strg_table(df)
+    return html
 
 @app.route("/exp_dates")
 def exp_dates():

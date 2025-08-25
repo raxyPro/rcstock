@@ -31,6 +31,13 @@ function loadOrders()
     getURL("/orders","ordersContainer","order_book_status");
 }
 
+function loadStrategy()
+{
+    document.getElementById("strategyContainer").innerHTML = "";
+    document.getElementById("strategy_status").innerHTML = "Loading strategy...";
+    getURL("/strategy","strategyContainer","strategy_status");
+}
+
 // Using then() chaining with arrow functions and error handling
 function getURL(url, containerId,statusID) 
 {

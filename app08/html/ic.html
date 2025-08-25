@@ -16,11 +16,21 @@
 </head>
 
 <body class="w3-light-grey" onload="doinit()">
-  <div class="w3-content w3-white w3-padding-large w3-round-large w3-card-4" style="max-width:1600px; ">
-    <h1 class="w3-xxlarge w3-text-black w3-margin-bottom">Trading Dashboard</h1>
+  <div class="" style="max-width:1600px; ">
+    <h1 class="">Trading Dashboard</h1>
 
+    <!-- strategy -->
+
+    <div class="w3-row w3-margin-top w3-margin-bottom">
+        <h2 class="">Strategy</h2><span id="strategy_status" class=""></span>
+        <button onclick="loadStrategy()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
+      <p id="strategyContainer" class="w3-padding w3-small w3-text-grey">place holder for strategy</p>
+      </div>
+
+      
+    <!-- end Strategy-->
     <!-- Option Chain -->
-     <!--
+    <!--
       <div id="optionChainSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white" style="visibility: hidden;">
         <div class="w3-row w3-margin-top w3-margin-bottom">
           <div class="w3-col s6">
@@ -42,17 +52,55 @@
   -->
 
     <!-- Open Positions -->
-    <div id="openPositionsSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
-      <div class="w3-row w3-margin-top w3-margin-bottom">
-        <div class="w3-col s6">
-          <h2 class="w3-large w3-text-indigo">Open Positions</h2><span id="open_positions_status" class="w3-text-grey"></span>
+    <style>
+      /* Styles for Open Positions section */
+      #openPositionsSection {
+        background-color: #fff; /* w3-white */
+        padding: 16px; /* similar to w3-container */
+        margin-bottom: 16px; /* w3-margin-bottom */
+        border-radius: 8px; /* w3-round-large */
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* approximates w3-card */
+      }
+      #openPositionsHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 16px 0; /* w3-margin-top and w3-margin-bottom */
+      }
+      #openPositionsHeader h2 {
+        font-size: 1.5em; /* approximates w3-large */
+        color: #3f51b5; /* approximates w3-text-indigo */
+        margin: 0;
+      }
+      #open_positions_status {
+        color: grey; /* w3-text-grey */
+        margin-left: 8px;
+      }
+      #openPositionsButton {
+        background-color: #3f51b5; /* w3-indigo */
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px; /* w3-round-large */
+        font-size: 0.8em; /* w3-small */
+        cursor: pointer;
+      }
+      #openPositionsContainer {
+        border: 1px solid #ccc; /* approximates w3-border */
+        border-radius: 8px; /* w3-round-large */
+        overflow: auto; /* similar to w3-responsive */
+        padding: 8px;
+      }
+    </style>
+    <div id="openPositionsSection">
+      <div id="openPositionsHeader">
+        <div>
+          <h2>Open Positions</h2>
+          <span id="open_positions_status"></span>
         </div>
-        <div class="w3-col s6 w3-right-align">
-          <button onclick="loadop()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
-        </div>
+        <button id="openPositionsButton" onclick="loadop()">Refresh</button>
       </div>
-      <div id="openPositionsContainer" class="w3-responsive w3-border w3-round-large">
-        
+      <div id="openPositionsContainer">
       </div>
     </div>
 

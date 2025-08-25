@@ -58,7 +58,7 @@ def cache_to_disk(cache_filename):
 
 @cache_to_disk("contractQuotes.json")
 def getContractQuotes(contract):
-    #nifty-02 Sep 2025-24000-Put
+    #nifty-02Sep2025-24000-Put
     cnt=contract.split("-")
 
     sym=cnt[0].upper()
@@ -66,10 +66,9 @@ def getContractQuotes(contract):
     stk=cnt[2]
     r=cnt[3]
     exg = "NFO"
-    if r == "Call" or r == "Put":
-        
+    if r == "Call" or r == "Put":        
         prd = "options"
-    exp = datetime.strptime(exp, "%d %b %Y").strftime("%Y-%m-%d")
+    exp = datetime.strptime(exp, "%d%b%y").strftime("%Y-%m-%d")
     exp=f"{exp}T00:00:00.000Z"
     print(sym,exg,prd,exp,stk,r)
     
