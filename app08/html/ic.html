@@ -21,11 +21,19 @@
 
     <!-- strategy -->
 
-    <div class="w3-row w3-margin-top w3-margin-bottom">
-        <h2 class="">Strategy</h2><span id="strategy_status" class=""></span>
-        <button onclick="loadStrategy()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
-      <p id="strategyContainer" class="w3-padding w3-small w3-text-grey">place holder for strategy</p>
-      </div>
+<!-- Open Positions -->
+<div id="strategyContainer" class="section-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-heading">Open Positions</h2>
+      <span id="strategy_status" class="section-status"></span>
+    </div>
+    <button onclick="loadStrategy()" class="section-button">Refresh</button>
+  </div>
+  <div id="strategyContainer" class="section-container">
+    <!-- dynamic content -->
+  </div>
+</div>
 
       
     <!-- end Strategy-->
@@ -51,90 +59,39 @@
       </div>
   -->
 
-    <!-- Open Positions -->
-    <style>
-      /* Styles for Open Positions section */
-      #openPositionsSection {
-        background-color: #fff; /* w3-white */
-        padding: 16px; /* similar to w3-container */
-        margin-bottom: 16px; /* w3-margin-bottom */
-        border-radius: 8px; /* w3-round-large */
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* approximates w3-card */
-      }
-      #openPositionsHeader {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 16px 0; /* w3-margin-top and w3-margin-bottom */
-      }
-      #openPositionsHeader h2 {
-        font-size: 1.5em; /* approximates w3-large */
-        color: #3f51b5; /* approximates w3-text-indigo */
-        margin: 0;
-      }
-      #open_positions_status {
-        color: grey; /* w3-text-grey */
-        margin-left: 8px;
-      }
-      #openPositionsButton {
-        background-color: #3f51b5; /* w3-indigo */
-        color: #fff;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 8px; /* w3-round-large */
-        font-size: 0.8em; /* w3-small */
-        cursor: pointer;
-      }
-      #openPositionsContainer {
-        border: 1px solid #ccc; /* approximates w3-border */
-        border-radius: 8px; /* w3-round-large */
-        overflow: auto; /* similar to w3-responsive */
-        padding: 8px;
-      }
-    </style>
-    <div id="openPositionsSection">
-      <div id="openPositionsHeader">
-        <div>
-          <h2>Open Positions</h2>
-          <span id="open_positions_status"></span>
-        </div>
-        <button id="openPositionsButton" onclick="loadop()">Refresh</button>
-      </div>
-      <div id="openPositionsContainer">
-      </div>
-    </div>
+    <!-- Shared Section Styles -->
 
-    <!-- Order Book -->
-    <div id="orderBookSection" class="w3-container w3-card w3-round-large w3-margin-bottom w3-white">
-      <div class="w3-row w3-margin-top w3-margin-bottom">
-        <div class="w3-col s6">
-          <h2 class="w3-large w3-text-indigo">Order Book</h2><span id="order_book_status" class="w3-text-grey"></span>
-        </div>
-        <div class="w3-col s6 w3-right-align">
-          <button onclick="loadOrders()" class="w3-button w3-indigo w3-round-large w3-small">Refresh</button>
-        </div>
-      </div>
-      <div id="ordersContainer" class="w3-responsive w3-border w3-round-large">
 
-      </div>
+<!-- Open Positions -->
+<div id="openPositionsSection" class="section-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-heading">Open Positions</h2>
+      <span id="open_positions_status" class="section-status"></span>
     </div>
+    <button onclick="loadPositions()" class="section-button">Refresh</button>
   </div>
-
-  <!-- Modal -->
-  <div id="myModal" class="w3-modal">
-    <div class="w3-modal-content w3-animate-top w3-card w3-round-large">
-      <header class="w3-container">
-        <span onclick="closeModal()" class="w3-button w3-display-topright" aria-label="Close">&times;</span>
-        <h3 class="w3-margin-right">Message</h3>
-      </header>
-      <div class="w3-container">
-        <p id="modalMessage" class="w3-small"></p>
-      </div>
-      <footer class="w3-container w3-padding">
-        <button onclick="closeModal()" class="w3-button w3-round-large w3-border">Close</button>
-      </footer>
-    </div>
+  <div id="positionsContainer" class="section-container">
+    <!-- dynamic content -->
   </div>
+</div>
+
+<!-- Order Book -->
+<div id="orderBookSection" class="section-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-heading">Order Book</h2>
+      <span id="order_book_status" class="section-status"></span>
+    </div>
+    <button onclick="loadOrders()" class="section-button">Refresh</button>
+  </div>
+  <div id="ordersContainer" class="section-container">
+    <!-- dynamic content -->
+  </div>
+</div>
+
+
+
   <script>
     function doinit() {
       loadexpdates();

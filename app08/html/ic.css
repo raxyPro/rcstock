@@ -1,46 +1,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-body {
-    font-family: 'Inter', sans-serif;
-}
-
-.table-responsive {
-    max-height: 400px;
-    overflow-y: auto;
-}
-
-/* Custom modal for displaying messages */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 50;
-    inset: 0;
-    background: rgba(0, 0, 0, .4);
+  .section-card {
+    background-color: #fff; /* w3-white */
+    padding: 16px; /* w3-container */
+    margin-bottom: 16px; /* w3-margin-bottom */
+    border-radius: 8px; /* w3-round-large */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* w3-card */
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-}
-
-.modal-content {
-    background: #fff;
-    padding: 20px;
-    border-radius: 12px;
-    width: 90%;
-    max-width: 420px;
-    position: relative;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, .3);
-}
-
-
-.close-button {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.close-button:hover,
-.close-button:focus {
-    color: black;
-    text-decoration: none;
+    margin: 16px 0;
+  }
+  .section-heading {
+    font-size: 1.5em;
+    color: #3f51b5; /* w3-text-indigo */
+    margin: 0;
+  }
+  .section-status {
+    color: grey; /* w3-text-grey */
+    margin-left: 8px;
+  }
+  .section-button {
+    background-color: #3f51b5; /* w3-indigo */
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.8em;
     cursor: pointer;
-}
+  }
+  .section-container {
+    border: 1px solid #ccc; /* w3-border */
+    border-radius: 8px;
+    overflow: auto; /* w3-responsive */
+    padding: 8px;
+  }
