@@ -2,7 +2,7 @@
 def get_config():    
     import platform
     pc=platform.node().upper()
-    print(pc)
+    #print(pc)
     config={}
     if pc=="I5HP-LP":
         config={

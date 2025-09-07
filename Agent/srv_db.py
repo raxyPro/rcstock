@@ -31,6 +31,17 @@ def getDF(sql):
     except Exception as e:
         print("Error getDF", str(e))
         return False, pd.DataFrame()
+def exeSQL(sql):
+    try:
+        con = getMSCon()
+        c = con.cursor()
+        c.execute(sql)
+        con.commit()
+        return True
+    except Exception as e:
+        print("Error exeSQL" , str(e))
+        return False
+    
 
 if __name__ == "__main__":
     con=getMSCon()

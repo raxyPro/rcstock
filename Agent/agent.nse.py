@@ -173,16 +173,16 @@ def importNseOptionFile(p, f):
     print(datetime.now())
 
 def doFOCalc():
-    import pystock_conf as pc
+    
     import os
     from datetime import datetime
     
     
     def focalc(lstDates):
-        mydb = pc.getMSCon()
+        mydb = sdb.getMSCon()
         con = mydb.cursor()    
         for dt in lstDates:
-            mydb=pc.getMSCon()
+            mydb=sdb.getMSCon()
             con=mydb.cursor()
             print("doing calculation for bhav date ",dt,"started at ",datetime.now())
 
@@ -212,20 +212,20 @@ def doFOCalc():
 
     def updateDates():
         sql="delete from tblfodates;"
-        pc.exeSQL(sql)
+        sdb.exeSQL(sql)
         print("tblfodates update started",datetime.now())
         sql="""
         INSERT IGNORE INTO tblfodates (expdt, dt)
         SELECT DISTINCT expdt, dt
         FROM tblfo where sym='RELIANCE' #Only stock expiries are considered
         ORDER BY expdt, dt;"""
-        pc.exeSQL(sql)
+        sdb.exeSQL(sql)
         print("tblfodates update completed",datetime.now())
 
-    import pystock_conf as pc
+    
     sql="select distinct dt from tblfo where calc is null or calc='N';"
     #sql="select distinct dt from tblfo where pl=1 or pl=100;"
-    res,df=pc.getDF(sql)
+    res,df=sdb.getDF(sql)
     l=df['dt'].tolist()
     if len(l)==0:
         print("No data to calculate")
@@ -314,6 +314,7 @@ def processfiles():
 
 if __name__ == "__main__":
     processfiles()
+    doFOCalc()
     #sortfiles()
     #exit(1)
     #print(sys.argv)
