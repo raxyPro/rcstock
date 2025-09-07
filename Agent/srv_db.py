@@ -1,0 +1,40 @@
+import mysql.connector
+import agent_config as ac
+import pandas as pd
+def getMSCon():
+
+    con_str = ac.get_config()['mysqlcon']
+    #print(con_str)
+    h = con_str['host']
+    u = con_str['user']
+    p = con_str['password']
+    d = con_str['database']
+    pt = con_str['port']
+    con=mysql.connector.connect(  host=h,  user=u,  password=p,  database = d,port=pt)
+    return con
+
+
+def getDF(sql):
+    try:
+        #example, l = pc.getDF("select ncode from tblgroup where grp='Nifty50' limit 5")[1]['ncode'].tolist()
+        #example, res,df-getDF("select * from tblgroup where grp='Nifty50' limit 5") in df you get dataset
+        mydb = getMSCon()
+        con = mydb.cursor()
+        con.execute(sql)
+        rows = con.fetchall()
+        cols=[desc[0] for desc in con.description]
+        df = pd.DataFrame(rows, columns=cols)
+        #print(df.head(10))
+        con.close()
+        mydb.close()
+        return True, df
+    except Exception as e:
+        print("Error getDF", str(e))
+        return False, pd.DataFrame()
+
+if __name__ == "__main__":
+    con=getMSCon()
+    if con.is_connected():
+        print("Connected to MySQL database")
+    else:
+        print("Connection to MySQL database failed")    

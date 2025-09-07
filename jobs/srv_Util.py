@@ -86,6 +86,7 @@ def load_dict_from_file(filename: str) -> dict:
         print(f"❌ Error loading dictionary: {e}")
         return {}
 
+
 # Example Usage
 if __name__ == "__main__":
     sample_data = {"sym": "NIFTY", "expdt": "27-Mar-25"}
