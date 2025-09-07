@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>vi / vim Quick Reference</title>
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+</head>
+<body class="w3-light-grey">
+
+<div class="w3-content w3-card w3-white w3-margin-top w3-padding" style="max-width:600px;">
+    <h2 class="w3-center w3-text-indigo">vi / vim Quick Reference</h2>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Modes</h4>
+        <ul class="w3-ul">
+            <li>Normal mode &rarr; default (movement, delete, copy, etc.)</li>
+            <li>Insert mode &rarr; press <b>i</b>, <b>a</b>, <b>o</b>, <b>O</b></li>
+            <li>Command-line mode &rarr; press <b>:</b></li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Switching modes</h4>
+        <ul class="w3-ul">
+            <li><b>i</b> &rarr; insert before cursor</li>
+            <li><b>a</b> &rarr; insert after cursor</li>
+            <li><b>o</b> &rarr; new line below</li>
+            <li><b>O</b> &rarr; new line above</li>
+            <li><b>Esc</b> &rarr; return to normal mode</li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Moving around</h4>
+        <ul class="w3-ul">
+            <li><b>h</b> / <b>l</b> &rarr; left / right</li>
+            <li><b>j</b> / <b>k</b> &rarr; down / up</li>
+            <li><b>0</b> &rarr; start of line</li>
+            <li><b>^</b> &rarr; first non-space of line</li>
+            <li><b>$</b> &rarr; end of line</li>
+            <li><b>w</b> &rarr; next word</li>
+            <li><b>b</b> &rarr; previous word</li>
+            <li><b>gg</b> &rarr; first line</li>
+            <li><b>G</b> &rarr; last line</li>
+            <li><b>:n</b> &rarr; go to line n (e.g. <b>:10</b>)</li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Editing</h4>
+        <ul class="w3-ul">
+            <li><b>x</b> &rarr; delete character</li>
+            <li><b>dd</b> &rarr; delete (cut) line</li>
+            <li><b>yy</b> &rarr; yank (copy) line</li>
+            <li><b>p</b> &rarr; paste after cursor</li>
+            <li><b>P</b> &rarr; paste before cursor</li>
+            <li><b>u</b> &rarr; undo</li>
+            <li><b>Ctrl + r</b> &rarr; redo</li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Searching</h4>
+        <ul class="w3-ul">
+            <li><b>/word</b> &rarr; search forward</li>
+            <li><b>?word</b> &rarr; search backward</li>
+            <li><b>n</b> &rarr; next match</li>
+            <li><b>N</b> &rarr; previous match</li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Save &amp; quit</h4>
+        <ul class="w3-ul">
+            <li><b>:w</b> &rarr; save (write)</li>
+            <li><b>:q</b> &rarr; quit</li>
+            <li><b>:wq</b> or <b>ZZ</b> &rarr; save + quit</li>
+            <li><b>:q!</b> &rarr; quit without saving</li>
+            <li><b>:x</b> &rarr; save + quit (like <b>:wq</b>)</li>
+        </ul>
+    </div>
+
+    <div class="w3-section">
+        <h4 class="w3-text-teal">Handy extras</h4>
+        <ul class="w3-ul">
+            <li><b>&gt;&gt;</b> &rarr; indent line right</li>
+            <li><b>&lt;&lt;</b> &rarr; indent line left</li>
+            <li><b>:%s/old/new/g</b> &rarr; replace all</li>
+            <li><b>:%s/old/new/gc</b> &rarr; replace all, confirm each</li>
+        </ul>
+    </div>
+
+    <div class="w3-panel w3-pale-yellow w3-leftbar w3-border-yellow">
+        <b>Tip:</b> Always press <b>Esc</b> if you’re unsure which mode you’re in.
+    </div>
+</div>
+
+</body>
+</html>
