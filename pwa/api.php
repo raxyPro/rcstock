@@ -1,16 +1,43 @@
 <?php
-// news-pwa/api.php
 header('Content-Type: application/json; charset=utf-8');
 
-$CACHE_FILE = __DIR__ . '/cache/feed.json';
+$CACHE_FILE = __DIR__ . '/cache/feed_' . ($_GET['category'] ?? 'all') . '.json';
 $CACHE_TTL  = 600; // 10 minutes
 
-$feeds = [
-  'https://www.theverge.com/rss/index.xml',
-  'https://techcrunch.com/feed/',
-  'https://www.engadget.com/rss.xml',
-  'https://arstechnica.com/feed/'
+$categories = [
+  'indian_business' => [
+    'https://economictimes.indiatimes.com/rssfeedsdefault.cms',
+    'https://www.livemint.com/rss/companies',
+    'https://www.business-standard.com/rss/latest.rss',
+    'https://www.moneycontrol.com/rss/markets.xml'
+  ],
+  'global_tech' => [
+    'https://www.theverge.com/rss/index.xml',
+    'https://techcrunch.com/feed/',
+    'https://www.engadget.com/rss.xml',
+    'https://arstechnica.com/feed/',
+    'https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml',
+    'https://www.wired.com/feed/rss'
+  ],
+  'indian_sports' => [
+    'https://timesofindia.indiatimes.com/rssfeeds/4719148.cms',
+    'https://www.espn.in/espn/rss/news',
+    'https://www.sportskeeda.com/feed'
+  ]
 ];
+
+$category = $_GET['category'] ?? 'all';
+$feeds = [];
+
+if ($category === 'all') {
+    foreach ($categories as $catFeeds) {
+        $feeds = array_merge($feeds, $catFeeds);
+    }
+} elseif (isset($categories[$category])) {
+    $feeds = $categories[$category];
+} else {
+    $feeds = $categories['global_tech']; // fallback
+}
 
 if (file_exists($CACHE_FILE) && (time() - filemtime($CACHE_FILE) < $CACHE_TTL)) {
   readfile($CACHE_FILE);
