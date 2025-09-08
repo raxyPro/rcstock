@@ -1,0 +1,35 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0b1220; color:#e5e7eb; }
+
+/* Header */
+header { position: sticky; top:0; backdrop-filter:saturate(1.2) blur(4px); background:rgba(11,18,32,.7); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1f2937; }
+h1 { margin:0; font-size:1.25rem; }
+.header-actions { display:flex; gap:8px; }
+button { padding:8px 12px; border-radius:10px; border:1px solid #334155; background:#111827; color:#e5e7eb; cursor:pointer; }
+button[hidden] { display:none !important; }
+
+/* A2HS banner (iOS) */
+.a2hs { position: sticky; top:0; z-index: 20; padding:8px 12px; background:#0f172a; border-bottom:1px solid #1f2937; }
+.a2hs-content { max-width:900px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+.a2hs-content strong { margin-right:6px; }
+.ios-share { display:inline-block; padding:0 6px; border:1px solid #334155; border-radius:6px; background:#111827; font-size:.9em; }
+#a2hs button, .a2hs button { margin-left:auto; padding:6px 10px; border-radius:8px; }
+#a2hs [hidden], .a2hs [hidden] { display:none; }
+
+/* Main content */
+main { padding:16px; display:grid; gap:12px; max-width:900px; margin:0 auto; }
+.card { border:1px solid #263244; border-radius:14px; padding:14px; background:#0f172a; }
+.card h2 { margin:0 0 6px; font-size:1rem; }
+.card .meta { opacity:.75; margin:0; font-size:.85rem; }
+a { color:#93c5fd; text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+footer { max-width:900px; margin:24px auto; padding:0 16px; opacity:.8; }
+.error { background:#7f1d1d; padding:12px; border-radius:10px; }
+
+/* Small screens */
+@media (max-width: 420px) {
+  header { padding:10px 12px; }
+  .card { padding:12px; }
+}
