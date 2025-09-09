@@ -1,0 +1,152 @@
+<html>
+<head>
+    <title>Agents 2.7</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f7f7f7; margin: 0; }
+        .header { background: #2d3748; color: #fff; padding: 18px 0 8px 0; text-align: center; }
+        .subtitle { color: #cbd5e1; font-size: 1.1em; margin-bottom: 8px; }
+        #datetime { font-size: 1em; color: #ffd700; margin-bottom: 8px; }
+        .agent-list {
+            margin: 30px auto 0 auto;
+            max-width: 700px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0001;
+            padding: 20px 24px;
+        }
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .agent-item:last-child { border-bottom: none; }
+        .agent-name { flex: 1; font-size: 1.05em; color: #2d3748; }
+        .agent-args { width: 220px; max-width: 40vw; padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        .agent-run-btn { background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 7px 16px; cursor: pointer; font-size: 1em; }
+        .agent-run-btn:hover { background: #1e40af; }
+        #output-section { margin: 32px auto 0 auto; max-width: 900px; }
+        #output-header { display: flex; align-items: center; gap: 10px; }
+        #output-label { font-weight: bold; font-size: 1.05em; }
+        #copy-btn { background: #38bdf8; color: #222; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+        #copy-btn:hover { background: #0ea5e9; color: #fff; }
+        #output-meta { color: #555; font-size: 0.97em; margin: 8px 0 8px 0; }
+        #output { background: #222; color: #e0e0e0; border-radius: 8px; padding: 16px; min-height: 70px; font-family: 'Fira Mono', 'Consolas', monospace; font-size: 1em; white-space: pre-wrap; word-break: break-word; }
+        @media (max-width: 900px) {
+            #output-section { max-width: 98vw; }
+            .agent-args { width: 120px; }
+        }
+        @media (max-width: 600px) {
+            .agent-list { padding: 8px 2vw; }
+            .agent-args { width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- (script moved to end of body) -->
+
+    <div class="header">
+        <h2 style="margin-bottom: 4px;">Agents to Make Life Better</h2>
+        <div class="subtitle">Run your agent scripts with ease</div>
+        <div id="datetime"></div>
+    </div>
+    <div class="agent-list">
+    <div> the python executable: {{ sys_executable }} </div>
+        <div style="font-size: 1.1em; font-weight: bold; margin-bottom: 12px; text-align: center;">Available Agents</div>
+        {% for file in files %}
+        <div class="agent-item">
+            <span class="agent-name">{{ file }}</span>
+            <input type="text" class="agent-args" id="args_{{ loop.index0 }}" placeholder="Arguments (optional)">
+            <button class="agent-run-btn" onclick="runFile('{{ file }}', 'args_{{ loop.index0 }}')">Run</button>
+        </div>
+        {% endfor %}
+        {% if files|length == 0 %}
+        <div style="color:#888; text-align:center; padding: 18px;">No agent files found.</div>
+        {% endif %}
+    </div>
+    <div id="output-section" style="display:none;">
+        <div id="output-header">
+            <span id="output-label">Output</span>
+            <button id="copy-btn" onclick="copyOutput()">Copy</button>
+        </div>
+        <div id="output-meta"></div>
+        <div id="output"></div>
+    </div>
+
+
+  
+</body>
+</html>
+
+<script>
+(() => {
+  // Build a same-origin, subpath-aware URL like "<current_page_url>/run"
+  const RUN_URL = new URL('run', window.location.href).toString();
+  alert(RUN_URL)
+  function updateDateTime() {
+    var now = new Date();
+    var s = now.toLocaleString();
+    var el = document.getElementById('datetime');
+    if (el) el.textContent = s;
+  }
+  setInterval(updateDateTime, 1000);
+  updateDateTime();
+
+  function runFile(filename, argInputId) {
+    var args = document.getElementById(argInputId).value;
+    document.getElementById('output-section').style.display = 'block';
+    document.getElementById('output').textContent = "⚙️ Application running...";
+    document.getElementById('output-meta').textContent = '';
+    let startTime = new Date();
+
+    let formData = new URLSearchParams();
+    formData.append('filename', filename);
+    formData.append('args', args);
+
+    fetch(RUN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData.toString()
+    })
+    .then(async (response) => {
+      let endTime = new Date();
+      let duration = ((endTime - startTime) / 1000).toFixed(2);
+      const ct = response.headers.get('content-type') || '';
+
+      if (response.ok && ct.includes('application/json')) {
+        let data = await response.json();
+        document.getElementById('output').textContent = data.output;
+        document.getElementById('output-meta').textContent =
+          "Started: " + startTime.toLocaleString() +
+          " | Ended: " + endTime.toLocaleString() +
+          " | Time taken: " + duration + " sec";
+      } else {
+        let text = await response.text();
+        document.getElementById('output').textContent =
+          "Server error (" + response.status + " " + response.statusText + "):\n" + text;
+        document.getElementById('output-meta').textContent = '';
+      }
+    })
+    .catch((err) => {
+      document.getElementById('output').textContent = "Error: " + err;
+      document.getElementById('output-meta').textContent = '';
+    });
+  }
+
+  function copyOutput() {
+    var text = document.getElementById('output').textContent;
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+
+  // Expose for inline onclick handlers
+  window.runFile = runFile;
+  window.copyOutput = copyOutput;
+
+  // Optional welcome (keep or remove)
+  //alert("Welcome to Agents 2.6! Select an agent and click Run to execute it. Check the output below.");
+})();
+</script>
+</body>
+</html>
