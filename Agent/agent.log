@@ -1,0 +1,69 @@
+
+---
+Time: 2025-09-09T13:58:08.665747
+Agent: agent.nse.py
+Args: 
+Start: 2025-09-09T13:58:05.993506
+End: 2025-09-09T13:58:08.665747
+Duration: 2.67 sec
+Output:
+BhavCopy_NSE_CM_0_0_0_20250903_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250904_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250905_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250908_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250903_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250904_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250905_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250908_F_0000.csv.zip File already imported
+No data to calculate
+tblfodates update started 2025-09-09 13:58:08.318730
+tblfodates update completed 2025-09-09 13:58:08.576926
+
+[2025-09-09 14:03:41] enter run file[2025-09-09 14:03:42] enter run file[2025-09-09 14:03:42] enter run file[2025-09-09 14:03:43] 
+---
+Agent: agent.pf.py
+Args: 
+Start: 2025-09-09T14:03:42.059906
+End: 2025-09-09T14:03:43.751493
+Duration: 1.69 sec
+Output:
+['agent.pf.py']
+   id     nsecode     qty  avg     ac clnt
+0   1    AJAXENGG      23  592  ic-73  ram
+1   2  bom:512149  200000    1  ic-73  ram
+Saving to: temp/pf_analysis20250909.csv
+
+[2025-09-09 14:03:44] 
+---
+Agent: agent.pf.py
+Args: 
+Start: 2025-09-09T14:03:42.770145
+End: 2025-09-09T14:03:44.366620
+Duration: 1.60 sec
+Output:
+['agent.pf.py']
+   id     nsecode     qty  avg     ac clnt
+0   1    AJAXENGG      23  592  ic-73  ram
+1   2  bom:512149  200000    1  ic-73  ram
+Saving to: temp/pf_analysis20250909.csv
+
+[2025-09-09 14:03:44] enter run file[2025-09-09 14:03:47] 
+---
+Agent: agent.nse.py
+Args: 
+Start: 2025-09-09T14:03:44.967835
+End: 2025-09-09T14:03:47.746956
+Duration: 2.78 sec
+Output:
+BhavCopy_NSE_CM_0_0_0_20250903_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250904_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250905_F_0000.csv.zip File already imported
+BhavCopy_NSE_CM_0_0_0_20250908_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250903_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250904_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250905_F_0000.csv.zip File already imported
+BhavCopy_NSE_FO_0_0_0_20250908_F_0000.csv.zip File already imported
+No data to calculate
+tblfodates update started 2025-09-09 14:03:47.431467
+tblfodates update completed 2025-09-09 14:03:47.674922
+
