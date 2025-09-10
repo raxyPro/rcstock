@@ -6,6 +6,9 @@ import agent_config as ac
 from datetime import datetime
 import srv_db as sdb
 import math
+import pandas as pd
+import numpy as np
+
 
 def importNseCashFile(p,f):
     
@@ -87,9 +90,7 @@ def importNseCashFile(p,f):
             #print("MySQL connection is closed")
     print(datetime.now())
 
-import pandas as pd
-import numpy as np
-from datetime import datetime
+
 
 def importNseOptionFile(p, f):
     """
@@ -304,7 +305,7 @@ def sortfiles():
                     print(f"Moved {filename} to {year_dir}")
 
 def processfiles():
-    directory_path = ac.get_config()['nsefiles']
+    directory_path = ac.get_config()['datafiles'] + "\\nsefiles\\2025\\"
     for filename in os.listdir(directory_path):
         if filename.startswith('BhavCopy_NSE_CM'):
             importNseCashFile(directory_path, filename)
