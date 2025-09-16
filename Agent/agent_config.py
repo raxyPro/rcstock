@@ -1,8 +1,11 @@
 
+import os
+
+
 def get_config():    
     import platform
     pc=platform.node().upper()
-    print(pc)
+    #print(pc)
     config={}
     if pc=="AMD5JC":
         config={
@@ -20,6 +23,11 @@ def get_config():
             'datafiles': '/home/rcprhkdi/data/',
             'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':'rcPro2025$','database':'rcprhkdi_rcpro','port':3306}
         }
+        #these lines for pandas to load properly in web hosting server
+        import os
+        os.environ["OPENBLAS_NUM_THREADS"] = "1"
+        os.environ["OMP_NUM_THREADS"] = "1"
+
     return config
 
 def getTradeDates():

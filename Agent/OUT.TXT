@@ -1,0 +1,16 @@
+
+C:\Users\Hp\Dropbox\AppDev\rcPro.in\Agent>python agent.dhan.py  
+I5HP-LP
+Provided trade date 2025-09-12 is before today 2025-09-13 so using provided trade date 2025-09-12
+getting data for NIFTY id 2 from 2015-09-15 to 2025-09-12 exg IDX_I inst INDEX
+last date in data is  2025-09-11
+2025-09-12 2025-09-12
+symbol file is recent, using existing one
+2290
+2015-09-15 2025-09-11
+C:\Users\Hp\ramsc-od\OneDrive\Data\\dhan\\syms\011NSETEST_14747_2015-09-15_2025-09-11_dhan.csv 011NSETEST 14747 EQUITY 011NSETEST
+getting data for 011NSETEST id 14747 from 2015-09-15 to 2025-09-11 exg NSE_EQ inst EQUITY
+          sym sec_id  ... date date_ist
+0  011NSETEST  14747  ...  NaT      NaT
+
+[1 rows x 7 columns]
