@@ -20,9 +20,10 @@ import sqlite3
 from datetime import datetime
 
 UPDATE_DATA = False
+pdt=date(2025,9,16).strftime('%Y-%m-%d')
 if UPDATE_DATA:
     #sql="select * from tblfo where dt='"+str(pdt.date())+"' and oi>0 and sym='NIFTY'"
-    pdt=date(2025,9,15).strftime('%Y-%m-%d')
+    
     sql="select * from tblfo where dt='"+pdt+"'"
     #print(sql)
     res,df= sdb.getDF(sql)
@@ -55,22 +56,25 @@ allcolls=['id', 'dt', 'sym', 'cont', 'lot', 'pp', 'expdt', 'stk', 'opt', 'opn',
 columns =[ 'sym', 'expdt', 'cash','stk', 'opt', 'opn', 'lst', 'oi','oprem','cprem','pl']
 df2=df2[columns]
 
-df=df2.copy()
-# Filter for CE (Call) options where stk > cash and PE (Put) options where stk < cash
-#df = df[((df['opt'] == 'CE') & (df['stk'] > df['cash'])) | ((df['opt'] == 'PE') & (df['stk'] < df['cash']))]
 
-df = df2[((df['opt'] == 'CE') & (df['stk'] < df['cash'])) | ((df['opt'] == 'PE') & (df['stk'] > df['cash']))]
+SHOW_GL=False
+if SHOW_GL:
+    df=df2.copy()
+    # Filter for CE (Call) options where stk > cash and PE (Put) options where stk < cash
+    #df = df[((df['opt'] == 'CE') & (df['stk'] > df['cash'])) | ((df['opt'] == 'PE') & (df['stk'] < df['cash']))]
 
-# Print top 5 rows by 'pl' for each 'expdt'
-# Top 5 gainers (highest 'pl') for each 'expdt'
-top5_gainers = df.sort_values(['expdt', 'pl'], ascending=[True, False]).groupby('expdt').head(1)
-print("Top 5 Gainers for each expiry date:")
-print(top5_gainers)
+    df = df2[((df['opt'] == 'CE') & (df['stk'] < df['cash'])) | ((df['opt'] == 'PE') & (df['stk'] > df['cash']))]
 
-# Top 5 losers (lowest 'pl') for each 'expdt'
-top5_losers = df.sort_values(['expdt', 'pl'], ascending=[True, True]).groupby('expdt').head(1)
-print("\nTop 5 Losers for each expiry date:")
-print(top5_losers)
+    # Print top 5 rows by 'pl' for each 'expdt'
+    # Top 5 gainers (highest 'pl') for each 'expdt'
+    top5_gainers = df.sort_values(['expdt', 'pl'], ascending=[True, False]).groupby('expdt').head(1)
+    print("Top 5 Gainers for each expiry date:")
+    print(top5_gainers)
+
+    # Top 5 losers (lowest 'pl') for each 'expdt'
+    top5_losers = df.sort_values(['expdt', 'pl'], ascending=[True, True]).groupby('expdt').head(1)
+    print("\nTop 5 Losers for each expiry date:")
+    print(top5_losers)
 
 # Add 'dis' column: distance between cash and stk in % (relative to cash)
 def calc_dis(row):
@@ -109,8 +113,26 @@ df['ppd'] = df.apply(calc_ppd, axis=1)
 
 
 # Show all CE options with strike > 26000 and display all columns
-ce_w = df[(df['opt'] == 'CE') & (df['stk'] >= 26000) & (df['d2e'] > 0)].copy()
+print("\n Writing Candidates Call")
+
+ce_w = df[
+    (df['opt'] == 'CE')
+    & (df['stk'] >= 27000)
+    & (df['d2e'] > 0)
+    & (pd.to_datetime(df['expdt'], errors='coerce').dt.year <= 2025)
+].copy()
 #ce_w = df[(df['opt'] == 'CE') & (df['stk']
 ce_w.sort_values(by=['ppd'], ascending=[ False], inplace=True)
-print("\n Writing Candidates")
+print(ce_w.head(20))
+
+print("\n Writing Candidates Put")
+
+ce_w = df[
+    (df['opt'] == 'PE')
+    & (df['stk'] <= 23000)
+    & (df['d2e'] > 0)
+    & (pd.to_datetime(df['expdt'], errors='coerce').dt.year <= 2025)
+].copy()
+#ce_w = df[(df['opt'] == 'CE') & (df['stk']
+ce_w.sort_values(by=['ppd'], ascending=[ False], inplace=True)
 print(ce_w.head(20))

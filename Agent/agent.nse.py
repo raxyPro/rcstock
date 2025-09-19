@@ -32,7 +32,7 @@ def importNseCashFile(p,f):
     sql=f"select count(*) from tblfiles where fname='{f}'"
     res,df1=sdb.getDF(sql)
     if df1.iloc[0,0]>0:
-        print(f"{f} File already imported")
+        #print(f"{f} File already imported")
         return
     else:
         print(f"{f} importing in database........the cash file")
@@ -112,7 +112,7 @@ def importNseOptionFile(p, f):
     sql=f"select count(*) from tblfiles where fname='{f}'"
     res,df1=sdb.getDF(sql)
     if df1.iloc[0,0]>0:
-        print(f"{f} File already imported")
+        #print(f"{f} File already imported")
         return
     else:
         print(f"{f} importing in database........the option file")

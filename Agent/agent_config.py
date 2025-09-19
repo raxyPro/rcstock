@@ -1,5 +1,6 @@
 
 import os
+from datetime import datetime, timedelta
 
 
 def get_config():    
@@ -31,7 +32,7 @@ def get_config():
     return config
 
 def getTradeDates():
-    from datetime import datetime, timedelta
+
 
     # List of market holidays in 2025 (format: 'YYYY-MM-DD')
     holidays_2025 = {
@@ -77,7 +78,15 @@ def getTradeDates():
     prev_trade_date = get_prev_trade_date(trade_date)
 
     return trade_date, prev_trade_date
+def start_tracker(msg):
+    start_time = datetime.now()
+    print(msg, start_time)
+    return start_time
 
+def end_tracker(start_time,msg):
+    end_time = datetime.now()
+    print(msg, end_time - start_time)
+    return end_time
 if __name__ == "__main__":
     #get_config()
     #testmscon()
