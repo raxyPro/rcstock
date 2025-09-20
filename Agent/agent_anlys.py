@@ -1,8 +1,9 @@
 #find mutlbegget stock
-import sqlite3, agent_config as ac
+import sqlite3
+import agent_config as ac
 import pandas as pd
 
-dhan_db="C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\temp\\dhan.db"
+dhan_db=ac.temp_dir + "dhan.db"
 import srv_db as sdb
 
 
@@ -53,9 +54,7 @@ def get_agg(df, per):
             'stlcls': last['stlcls'],
             'tvol': group['tvol'].sum(),
             'tval': group['tval'].sum(),
-            'notrn': group['notrn'].sum(),
-            'dt_num_first': first['dt_num'],
-            'dt_num_last': last['dt_num']
+            'notrn': group['notrn'].sum()
         }
         return pd.Series(agg)
 
@@ -70,17 +69,17 @@ def get_agg(df, per):
     # Add a representative 'month' column for compatibility
     agg_df['month'] = pd.to_datetime(agg_df['dt_first']).dt.to_period('M')
 
+    agg_df['gn'] = agg_df['cls'] - agg_df['pcls']
+    agg_df['gn_p'] = (agg_df['cls'] - agg_df['pcls']) / agg_df['pcls'] * 100
+    # Extract year and month as separate columns
+    agg_df['year'] = agg_df['month'].dt.year
+    agg_df['month_num'] = agg_df['month'].dt.month
+
     return agg_df
 
 monthly_df = get_agg(df2,"6M")
 print(monthly_df)
 # Calculate monthly gain
-monthly_df['gn'] = monthly_df['cls'] - monthly_df['pcls']
-monthly_df['gn_p'] = (monthly_df['cls'] - monthly_df['pcls']) / monthly_df['pcls'] * 100
-
-# Extract year and month as separate columns
-monthly_df['year'] = monthly_df['month'].dt.year
-monthly_df['month_num'] = monthly_df['month'].dt.month
 
 # Display only required columns
 result = monthly_df[['sym', 'year', 'month_num','pcls', 'opn', 'cls', 'gn','gn_p']]
