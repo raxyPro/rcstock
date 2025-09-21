@@ -5,6 +5,14 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 from datetime import datetime, timedelta
 
+from pathlib import Path
+
+# Get the user's home directory
+home_dir = Path.home()
+download_folder=home_dir / "Downloads/"
+
+# Create the full path to the Downloads folder
+downloads_folder = home_dir / "Downloads"
 
 temp_dir = "This is a shared variable"
 
@@ -90,6 +98,27 @@ def end_tracker(start_time,msg):
     end_time = datetime.now()
     print(msg, end_time - start_time)
     return end_time
+
+streamlit_custom_css = """
+<style>
+.block-container {
+    padding-top:1.8rem!important;
+}
+header[data-testid="stHeader"] {
+    height:2.5rem;
+    min-height:2.5rem;
+    padding:0 0.5rem;
+}
+.st-emotion-cache-18ni7ap {
+    padding-top:0.5rem;
+    padding-bottom:0.5rem;
+}
+.st-emotion-cache-10trblm { /* Streamlit h1 header */
+    font-size: 1.5rem !important;
+}
+</style>
+"""
+
 if __name__ == "__main__":
     #get_config()
     #testmscon()

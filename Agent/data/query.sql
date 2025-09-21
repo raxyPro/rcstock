@@ -43,3 +43,28 @@ INSERT INTO json_test(data) VALUES (
     ]
   }'
 );
+
+
+
+CREATE TABLE "ictradefo" 
+(
+   "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+  "tdate" TEXT,
+  "cont" TEXT,
+  "exg" TEXT,
+  "act" TEXT,
+  "qty" INTEGER,
+  "ltp" REAL,
+  "avg" REAL,
+  "val" REAL,
+  "oref" TEXT,
+  "stt" REAL,
+  "trnch" REAL,
+  "sduty" REAL,
+  "sebitc" REAL,
+  "brk" REAL,
+  "stb" REAL,
+  "totch" REAL
+);
+
+alter table ictradefo add column "status" TEXT;
