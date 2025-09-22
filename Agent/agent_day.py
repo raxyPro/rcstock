@@ -1,6 +1,8 @@
 import sys
 import logging,os,json,time
-from datetime import datetime 
+from datetime import datetime
+
+from flask import Flask 
 import agent_config as ac
 
 # Setup logger
@@ -85,4 +87,3 @@ if oda.hour>15 :
     if oda.market_open:
        oDayTask.doPosAnalysis()
        oDayTask.doAlertMarketClose()
-

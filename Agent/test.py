@@ -49,6 +49,7 @@ def test1():
     import pandas as pd
 
     import pandas as pd
+
     print("after load Pandas ...")
 
     """
@@ -63,5 +64,34 @@ def test1():
     conn.close()
     """
 
-import sys
-print(sys.executable)
+def test3():
+    import yfinance as yf
+    import pandas as pd
+
+    tickers = [
+        "INFY", "WIT", "IBN", "HDB",  # example ADR tickers
+        "^DJI",                       # Dow Jones Industrial Average
+        "^NDX"                        # NASDAQ 100 Index
+    ]
+    data = yf.download(tickers, period="3mo", interval="1d", auto_adjust=False)
+
+    # Flatten MultiIndex columns if present
+    if isinstance(data.columns, pd.MultiIndex):
+        data.columns = [f"{col[1]}_{col[0]}" for col in data.columns]
+
+    # Reshape to tidy format
+    df = data.reset_index()
+    long = df.melt(id_vars="Date", var_name="Ticker_Field", value_name="Value")
+    long[["Ticker", "Field"]] = long["Ticker_Field"].str.rsplit("_", n=1, expand=True)
+    long = long.pivot_table(index=["Date", "Ticker"], columns="Field", values="Value").reset_index()
+
+    # ✅ Get only the last day for all tickers
+    last_date = long["Date"].max()
+    last_day = long[long["Date"] == last_date]
+
+    print(last_day)
+
+
+
+if __name__ == "__main__":
+    test3()
