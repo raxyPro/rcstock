@@ -374,7 +374,43 @@ def getPFPos():
     isec = getBreezeKey("icRax")
     pp = isec.get_portfolio_positions()
     return pp
-    
+
+def mapCols(cols):
+    col_map = {
+        "segment": "seg",
+        "product_type": "prd",
+        "exchange_code": "exg",
+        "stock_code": "sym",
+        "expiry_date": "exp",
+        "strike_price": "stk",
+        "right": "opt",
+        "action": "act",
+        "quantity": "qty",
+        "average_price": "avg",
+        "settlement_id": "sid",
+        "margin_amount": "mrgamt",
+        "ltp": "ltp",
+        "price": "prc",
+        "stock_index_indicator": "si_ind",
+        "cover_quantity": "Cover Quantity",
+        "stoploss_trigger": "Stoploss Trigger",
+        "stoploss": "Stoploss",
+        "take_profit": "Take Profit",
+        "available_margin": "Available Margin",
+        "squareoff_mode": "Squareoff Mode",
+        "mtf_sell_quantity": "MTF Sell Quantity",
+        "mtf_net_amount_payable": "MTF Net Amount Payable",
+        "mtf_expiry_date": "MTF Expiry Date",
+        "order_id": "Order ID",
+        "cover_order_flow": "Cover Order Flow",
+        "cover_order_executed_quantity": "Cover Order Executed Qty",
+        "pledge_status": "Pledge Status",
+        "pnl": "P&L",
+        "underlying": "Underlying",
+        "order_segment_code": "Order Segment Code"
+    }
+    return [col_map.get(col, col) for col in cols]   
+
 if __name__ == "__main__":
     contract="nifty-02 Sep 2025-24000-Put"
     dd=getContractQuotes(contract)

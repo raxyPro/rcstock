@@ -3,7 +3,7 @@ import agent_config as ac
 import pandas as pd
 def getMSCon():
 
-    con_str = ac.get_config()['mysqlcon']
+    con_str = ac.config['mysqlcon']
     #print(con_str)
     h = con_str['host']
     u = con_str['user']

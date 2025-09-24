@@ -1,6 +1,5 @@
 import os
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["OMP_NUM_THREADS"] = "1"
+
 import sys,shutil,pandas as pd
 import agent_config as ac
 from datetime import datetime
@@ -305,7 +304,7 @@ def sortfiles():
                     print(f"Moved {filename} to {year_dir}")
 
 def processfiles():
-    directory_path = ac.get_config()['datafiles'] + "\\nsefiles\\2025\\"
+    directory_path = ac.data_dir + "\\nsefiles\\2025\\"
     for filename in os.listdir(directory_path):
         if filename.startswith('BhavCopy_NSE_CM'):
             importNseCashFile(directory_path, filename)
