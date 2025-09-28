@@ -17,6 +17,8 @@ downloads_folder = home_dir / "Downloads"
 temp_dir = "This is a shared variable"
 
 import platform
+from datetime import date
+import pandas as pd
 pc=platform.node().upper()
 #print(pc)
 config={}
@@ -89,6 +91,36 @@ def getTradeDates():
     prev_trade_date = get_prev_trade_date(trade_date)
 
     return trade_date, prev_trade_date
+
+def getTradnigRange():
+    # List of market holidays in 2025 (format: 'YYYY-MM-DD')
+    holidays_2025 = {
+        '2025-02-26', '2025-03-14', '2025-03-31', '2025-04-10',
+        '2025-04-14', '2025-04-18', '2025-05-01', '2025-08-15',
+        '2025-08-27', '2025-10-02', '2025-10-21', '2025-10-22',
+        '2025-11-05', '2025-12-25'
+    }
+
+    def is_trading_day(dt):
+        if dt.weekday() >= 5:
+            return False
+        if dt.strftime('%Y-%m-%d') in holidays_2025:
+            return False
+        return True
+
+    def getTradnigDays():
+        trading_days = []
+        start = date(2025, 1, 1)
+        today = datetime.now().date()
+        current = start
+        while current <= today:
+            if is_trading_day(current):
+                #print(current)
+                trading_days.append(current)
+            current += timedelta(days=1)
+        return trading_days
+    trading_days = getTradnigDays()
+    return trading_days
 def start_tracker(msg):
     start_time = datetime.now()
     print(msg, start_time)
@@ -122,5 +154,30 @@ header[data-testid="stHeader"] {
 if __name__ == "__main__":
     #get_config()
     #testmscon()
-    print(getTradeDates())
-    pass
+    t=getTradnigRange()
+    p=data_dir + "nseFiles/2025"
+    records = []
+    for d in t:
+        date_str = d.strftime("%Y%m%d")
+        files = [
+            f"BhavCopy_NSE_FO_0_0_0_{date_str}_F_0000.csv.zip",
+            f"BhavCopy_NSE_CM_0_0_0_{date_str}_F_0000.csv.zip",
+            f"BhavCopy_BSE_CM_0_0_0_{date_str}_F_0000.csv"
+        ]
+        exists = []
+        for fname in files:
+            fpath = Path(p) / fname
+            exists.append("Yes" if fpath.exists() else "No")
+        records.append({
+            "date": d,
+            "nse_fo": exists[0],
+            "nse_cm": exists[1],
+            "bse_cm": exists[2]
+        })
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.max_rows", None)
+    df = pd.DataFrame(records)
+    # Filter for August 2025 only
+    df_aug_2025 = df[(df['date'] >= date(2025, 9, 1)) & (df['date'] <= date(2025, 9, 30))]
+    print(df_aug_2025)
+    
