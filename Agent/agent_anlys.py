@@ -3,7 +3,9 @@ import sqlite3
 import agent_config as ac
 import pandas as pd
 
-dhan_db=ac.temp_dir + "dhan.db"
+dhan_db=ac.data_dir + "bhav\\" + ac.pc+"\\dhan_cash.db"
+print("Dhan DB:",dhan_db)
+#exit (1)
 import srv_db as sdb
 
 

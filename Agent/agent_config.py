@@ -1,5 +1,7 @@
 # You can define a module-level variable here
 
+
+
 import os
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -151,33 +153,9 @@ header[data-testid="stHeader"] {
 </style>
 """
 
+
+
 if __name__ == "__main__":
     #get_config()
     #testmscon()
-    t=getTradnigRange()
-    p=data_dir + "nseFiles/2025"
-    records = []
-    for d in t:
-        date_str = d.strftime("%Y%m%d")
-        files = [
-            f"BhavCopy_NSE_FO_0_0_0_{date_str}_F_0000.csv.zip",
-            f"BhavCopy_NSE_CM_0_0_0_{date_str}_F_0000.csv.zip",
-            f"BhavCopy_BSE_CM_0_0_0_{date_str}_F_0000.csv"
-        ]
-        exists = []
-        for fname in files:
-            fpath = Path(p) / fname
-            exists.append("Yes" if fpath.exists() else "No")
-        records.append({
-            "date": d,
-            "nse_fo": exists[0],
-            "nse_cm": exists[1],
-            "bse_cm": exists[2]
-        })
-    pd.set_option("display.max_columns", None)
-    pd.set_option("display.max_rows", None)
-    df = pd.DataFrame(records)
-    # Filter for August 2025 only
-    df_aug_2025 = df[(df['date'] >= date(2025, 9, 1)) & (df['date'] <= date(2025, 9, 30))]
-    print(df_aug_2025)
-    
+    pass

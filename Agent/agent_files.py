@@ -75,8 +75,8 @@ dfld=ac.download_folder
 files=os.listdir(dfld)
 print("Processing Files in download folder",)
 for f in files:
-    
-    if f.endswith('.csv'):
+
+    if f.lower().endswith('.csv'):
         if f.startswith ('8511223688_FNOTradeBook'):
             print("FNO Transaction Files",f)
             load_ic_files_fno_trade(f)
@@ -84,16 +84,20 @@ for f in files:
             file_path = os.path.join(dfld, f)
             os.rename(file_path, os.path.join(ac.data_dir + "\\download-copy\\", new_file))
 
-    if f.endswith('.csv') or f.endswith('csv.zip'):
+    if f.lower().endswith('.csv') or f.lower().endswith('csv.zip'):
         if f.startswith('BhavCopy'):
             print("Bhav Copy", f)
             # Move file from dfld to ac.data_dir + "\\nseFiles\\2025"
             src_path = os.path.join(dfld, f)
             dst_dir = ac.data_dir + "\\nseFiles\\2025"
             dst_path = os.path.join(dst_dir, f)
-            os.rename(src_path, dst_path)
-            print(f"Moved {f} to {dst_path}"    )
-    if f.endswith('.pdf'):
+            if os.path.exists(dst_path):
+                os.remove(src_path)
+                print(f"{f} already exists in destination. Source removed.")
+            else:
+                os.rename(src_path, dst_path)
+                print(f"Moved {f} to {dst_path}")
+    if f.lower().endswith('.pdf'):
         try:
             print("PDF File", f)
             src_path = os.path.join(dfld, f)
@@ -146,7 +150,8 @@ df_cur_last_month = df[
 ]
 # Show only if any of the columns (except 'date') has 'No'
 mask = (df_cur_last_month.drop(columns=['date']) == 'No').any(axis=1)
-df_cur_last_month['day'] = df_cur_last_month['date'].dt.day_name()
+df_cur_last_month = df_cur_last_month.copy()
+df_cur_last_month.loc[:, 'day'] = df_cur_last_month['date'].dt.day_name()
 filtered = df_cur_last_month[mask]
 if filtered.empty:
     print("All files are downloaded for the current and previous month")

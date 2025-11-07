@@ -1,4 +1,4 @@
-#find mutlbegget stock
+#back test script for 50 SMA with stop loss and stop profit
 import sqlite3
 import agent_config as ac
 import pandas as pd

@@ -1,337 +1,228 @@
+#initialize the database
+#check for config files
+
+nse_cm="""
+CREATE TABLE nsecm(
+    dt TEXT,
+    sym TEXT,
+    series TEXT,
+    opn REAL,
+    hgh REAL,
+    low REAL,
+    cls REAL,
+    lst REAL,
+    pclose REAL,
+    tqty INTEGER,
+    tval REAL,
+    ts TEXT,
+    trd INTEGER
+)"""
+
+nse_fo="""
+CREATE TABLE nsefo (
+    dt DATE,
+    sym TEXT,
+    expdt DATE,
+    typ TEXT,
+    stk REAL,
+    opn REAL,
+    hgh REAL,
+    low REAL,
+    cls REAL,
+    lst REAL,
+    pclose REAL,
+	cash REAL,
+    tqty INTEGER,
+    tval REAL,
+    ts TEXT,
+    trd INTEGER
+)"""
+
+
+exp_dates = {
+    'Aug2025': {'fromDate':'2025-08-01','toDate':'2025-08-31' },
+    'Sep2025': {'fromDate':'2025-09-01','toDate':'2025-09-30' },
+    'Oct2025': {'fromDate':'2025-10-01','toDate':'2025-10-28' } } 
+
+#['2025-09-25', '2025-10-30', '2025-11-27', '2025-12-25']
+
 import os
+print(os.environ['APPDEV'])
 
-import sys,shutil,pandas as pd
+import sys
 import agent_config as ac
+
+import json, socket,os,sys,sqlite3 , pandas as pd
 from datetime import datetime
-import srv_db as sdb
-import math
-import pandas as pd
-import numpy as np
 
 
-def importNseCashFile(p,f):
-    
-    # Establish a connection to the MySQL database
-    mydb = sdb.getMSCon()  # Assumes sdb.getMSCon() establishes the connection
-    con = mydb.cursor()
+local_db_dir=ac.data_dir + "\\bhav\\" + ac.pc + "\\"
+nse_conn=sqlite3.connect(local_db_dir+'nse_cash.db')
+nse_cur=nse_conn.cursor()
+nse_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='nsecm'")
+if not nse_cur.fetchone():
+    nse_cur.execute(nse_cm)
+    nse_conn.commit()
 
-    # Load the CSV file into a DataFrame
-    #p='C:\\Users\\Hp\\OneDrive\\nseZips\\2024'
-    #f='BhavCopy_NSE_CM_0_0_0_20240528_F_0000'
+print("NSE DB connected")
 
-    date_str = f.split('_')[6]
-    date_obj = datetime.strptime(date_str, '%Y%m%d')
-    file_date = date_obj.strftime('%Y-%m-%d')
+local_db_dir=ac.data_dir + "\\bhav\\" + ac.pc + "\\"
 
-    #print(file_date)
+fo_conn=sqlite3.connect(local_db_dir+'nse_fo.db')
+fo_cur=fo_conn.cursor()
+fo_cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='nsefo'")
+if not fo_cur.fetchone():
+    fo_cur.execute(nse_fo)
+    fo_conn.commit()
+
+print("FO DB connected")
 
 
-    #print(df.head())
-    #exit()
-    sql=f"select count(*) from tblfiles where fname='{f}'"
-    res,df1=sdb.getDF(sql)
-    if df1.iloc[0,0]>0:
-        #print(f"{f} File already imported")
-        return
+filepath=ac.data_dir + "\\nseFiles\\2025"
+print(filepath)
+#exit(1)
+
+os.chdir(filepath)
+print(os.getcwd())
+fl=os.listdir(filepath)
+#print(fl)
+file_count = 0
+for i in fl:    
+    fltype=""
+    if i.endswith('.zip'):
+        if i.startswith('BhavCopy_NSE_FO'):
+            fltype="fo"
+            #print("this is FO file ", i)
+        elif i.startswith('BhavCopy_NSE_CM'):
+            fltype="cm"
+            #print("this is CM file ", i)
+        elif i.startswith('fo') and i.endswith('bhav.csv.zip'):
+            fltype="fo-old"
+            print("this is old fo file ", i)
+        else:
+            fltype="other"
+            print("this is other file ", i)
+            if os.path.exists("other")==False:
+                os.mkdir("other")
+            os.replace(i, "other\\"+i)
+    if fltype in ['fo', 'cm']:
+       file_count = file_count + 1 
+       # Insert file metadata into the database
+       nse_cur.execute("select * from filesmaster where fname=?",(i,))
+       if not nse_cur.fetchone():
+           nse_cur.execute("INSERT INTO filesmaster (fname, ftype, fsize, ts, norec, uload) VALUES (?, ?, ?, ?, ?, ?)",
+                       (i, fltype, os.path.getsize(i), datetime.now(), 0, ''))
+           nse_conn.commit()
+           print(f"Inserted metadata for file: {i}")
+
+
+fdate = datetime.strptime("05-Sep-2025", "%d-%b-%Y")
+tdate = datetime.strptime("01-Oct-2025", "%d-%b-%Y")
+#print(fdate,tdate)
+
+#fdate="05-Sep-2025"
+
+def getDate(fname):
+    parts = fname.split('_')
+    if len(parts) > 6:
+        dt = parts[6]  # '20240715'
+        dt = datetime.strptime(dt, '%Y%m%d').date()
+        #print("Extracted date from filename:", dt)
+        return dt
     else:
-        print(f"{f} importing in database........the cash file")
-    pf = p  + f
-    df = pd.read_csv(pf, compression='zip')
-    print(df.head())
-    # Select all the rows and necessary columns from the DataFrame to insert into MySQL
-    data_to_insert = df[['TradDt', 'TckrSymb', 'SctySrs','OpnPric', 'HghPric', 'LwPric', 
-                        'ClsPric', 'LastPric', 'PrvsClsgPric',  'SttlmPric', 
-                         'TtlTradgVol', 'TtlTrfVal', 'TtlNbOfTxsExctd']]
+        return ''
+nse_cur.execute("SELECT * FROM filesmaster WHERE uload=''")
+f = nse_cur.fetchall()
+column_names = [description[0] for description in nse_cur.description]
+df = pd.DataFrame(f, columns=column_names)
+# print("Column names:", column_names)
+print(df)
 
-    # Step 3: Establish a MySQL connection and insert all rows from df
-    try:
+for index, row in df.iterrows():
+    #print(row['fname'], row['ftype'])
+    dt=getDate(row['fname'])
+    fl=row['fname']
+    if os.path.exists(fl)==False:
+        print(f"File {fl} does not exist, skipping.")
+        continue
+    ftype=row['ftype']
+    print("Processing file:", fl, "of type:", ftype)
+    print(dt)
+    # Update the database with the number of records and upload timestamp
+    df1 = pd.read_csv(row['fname'], compression='zip')
+    norec = df1.shape[0]
+    print(dt, f" Number of records in {row['ftype']} file:", norec)
+    #print(df1.head())
 
-        # --- sanitize your DataFrame BEFORE building tuples ---
-        # 1) Replace NaN with None (maps to SQL NULL)
-        data_sanitized = data_to_insert.where(pd.notna(data_to_insert), None)
+    if ftype == 'fo':
+        #df1.to_sql('nse_cm', conn, if_exists='append', index=False)
+        records = []
+        chunk_size = 100
+        for start in range(0, len(df1), chunk_size):
+            chunk = df1.iloc[start:start+chunk_size]
+            records = []
+            for _, r in chunk.iterrows():
+                records.append((
+                    r['TradDt'],
+                    r['TckrSymb'],
+                    r['XpryDt'],
+                    r['OptnTp'],
+                    r['StrkPric'],
+                    r['OpnPric'],
+                    r['HghPric'],
+                    r['LwPric'],
+                    r['ClsPric'],
+                    r['LastPric'],
+                    r['PrvsClsgPric'],
+                    r['UndrlygPric'],
+                    r['TtlTradgVol'],
+                    r['TtlTrfVal'],
+                    datetime.now(),
+                    r['TtlNbOfTxsExctd']
+                ))
+            fo_cur.executemany(
+                "INSERT INTO nsefo (dt, sym, expdt, typ, stk, opn, hgh, low, cls, lst, pclose, cash,tqty, tval, ts, trd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)",
+                records
+            )
+        fo_conn.commit()
+        nse_cur.execute("UPDATE filesmaster SET norec=?, uload=? WHERE fname=?", (norec, 'Y', row['fname']))
+        nse_conn.commit()
 
-        # 2) Ensure native Python types (avoid numpy.int64, numpy.float64)
-        #    to_numpy(object=True) gives Python objects instead of numpy scalars
-        rows = [tuple(row) for row in data_sanitized.to_numpy(dtype=object)]
-
-        sql_insert_query = """
-        INSERT INTO tblcm
-        (dt, sym, ss, opn, hgh, low, cls, lst, pcls, stlcls, tvol, tval, notrn)
-        VALUES
-        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """
-
-        # Use a dedicated cursor name (I'll assume `con` is your cursor)
-        con.executemany(sql_insert_query, rows)
-        mydb.commit()
-
-        # Insert/Upsert into tblfiles
-        dt = datetime.now().date()
-        con.execute(
-            """
-            INSERT INTO tblfiles (fname, idate, recs)
-            VALUES (%s, %s, %s)
-            ON DUPLICATE KEY UPDATE recs = VALUES(recs), idate = VALUES(idate)
-            """,
-            (f, dt, len(rows))
-        )
-        mydb.commit()
-
-        print(f"tblcm {len(rows)} record(s) inserted and tblfiles - {con.rowcount} row(s) affected")
-
-    except Exception as e:
-        print("Error while insert to MySQL:", e)
-
-    finally:
-        if mydb.is_connected():
-            con.close()  # Close the cursor
-            mydb.close()  # Close the connection
-            #print("MySQL connection is closed")
-    print(datetime.now())
-
-
-
-def importNseOptionFile(p, f):
-    """
-    Import NSE option CSV (zipped) into MySQL tblfo,
-    log file import in tblfiles.
-    Handles NaN/NaT conversion → NULL (None) for cross-platform consistency.
-    """
-
-    # --- Connect to DB ---
-    mydb = sdb.getMSCon()  # your function for connection
-    con = mydb.cursor()
-
-    # --- Parse file date ---
-    date_str = f.split('_')[6]
-    date_obj = datetime.strptime(date_str, '%Y%m%d')
-    file_date = date_obj.strftime('%Y-%m-%d')
-
-    # --- Check if file already imported ---
-    sql=f"select count(*) from tblfiles where fname='{f}'"
-    res,df1=sdb.getDF(sql)
-    if df1.iloc[0,0]>0:
-        #print(f"{f} File already imported")
-        return
-    else:
-        print(f"{f} importing in database........the option file")
-
-
-    # --- Read CSV from zip ---
-    pf = p + f
-    df = pd.read_csv(pf, compression='zip')
-
-    # --- Select relevant columns ---
-    data_to_insert = df[['TradDt', 'TckrSymb', 'FinInstrmNm', 'NewBrdLotQty',
-                         'XpryDt', 'StrkPric', 'OptnTp', 'OpnPric', 'HghPric',
-                         'LwPric', 'ClsPric', 'LastPric', 'PrvsClsgPric',
-                         'UndrlygPric', 'SttlmPric', 'OpnIntrst',
-                         'ChngInOpnIntrst', 'TtlTradgVol', 'TtlTrfVal',
-                         'TtlNbOfTxsExctd']]
-
-    try:
-        # --- Clean DataFrame ---
-        data_sanitized = data_to_insert.where(pd.notna(data_to_insert), None)
-        rows = [tuple(row) for row in data_sanitized.to_numpy(dtype=object)]
-
-
-        # --- Insert into tblfo ---
-        sql_insert_query = """
-            INSERT INTO tblfo
-            (dt, sym, cont, lot, expdt, stk, opt, opn, hgh, low,
-             cls, lst, pcls, cash, stlcls, oi,
-             chg_oi, tvol, tval, notrn)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s)
-        """
-        con.executemany(sql_insert_query, rows)
-        mydb.commit()
-
-        # --- Insert/update tblfiles ---
-        dt = datetime.now().date()
-        con.execute("""
-            INSERT INTO tblfiles (fname, idate, recs)
-            VALUES (%s, %s, %s)
-            ON DUPLICATE KEY UPDATE recs=%s, idate=%s
-            """,
-            (f, dt, len(rows),
-             len(rows), dt)
-        )
-        mydb.commit()
-
-        print(f"tblfo: {len(rows)} record(s) inserted")
-        print(f"tblfiles: {con.rowcount} row(s) affected")
-
-    except Exception as e:
-        print("❌ Error while inserting:", e)
-
-    finally:
-        if mydb.is_connected():
-            con.close()
-            mydb.close()
-    print(datetime.now())
-
-def doFOCalc():
-    
-    import os
-    from datetime import datetime
-    
-    
-    def focalc(lstDates):
-        mydb = sdb.getMSCon()
-        con = mydb.cursor()    
-        for dt in lstDates:
-            mydb=sdb.getMSCon()
-            con=mydb.cursor()
-            print("doing calculation for bhav date ",dt,"started at ",datetime.now())
-
-            #con.execute(f"update tblfo set dis=0,oprem=0,cprem=0,pl=0 where expdt='{dt}';")
-            con.execute(f"update tblfo set opt='XX', stk=0 where dt='{dt}' and opt is null ")
-            print(f"Opt  updated successfully {con.rowcount}")
-
-            sql=f"""
-                update tblfo set dis=
-                CASE
-                    WHEN opt ="CE"  THEN ((stk-cash)/cash) * 100
-                    WHEN opt ="PE"  THEN ((cash-stk)/cash) * 100
-                    ELSE 0
-                END,
-                oprem = lot * opn,
-                cprem = lot * cls,
-                pl = cprem-oprem,
-                calc='Y'
-                where dt='{dt}' and (calc is null or calc='N');
-            """
-
-            print(sql)
-            con.execute(sql)
-            print(f"pre,pl,dis  updated successfully {con.rowcount}")
-            print("doing calculation for bhav date ",dt,"ended at ",datetime.now())
-            mydb.commit()
-
-    def updateDates():
-        sql="delete from tblfodates;"
-        sdb.exeSQL(sql)
-        print("tblfodates update started",datetime.now())
-        sql="""
-        INSERT IGNORE INTO tblfodates (expdt, dt)
-        SELECT DISTINCT expdt, dt
-        FROM tblfo where sym='RELIANCE' #Only stock expiries are considered
-        ORDER BY expdt, dt;"""
-        sdb.exeSQL(sql)
-        print("tblfodates update completed",datetime.now())
-
-    
-    sql="select distinct dt from tblfo where calc is null or calc='N';"
-    #sql="select distinct dt from tblfo where pl=1 or pl=100;"
-    res,df=sdb.getDF(sql)
-    l=df['dt'].tolist()
-    if len(l)==0:
-        print("No data to calculate")
-    else:
-        l=[d.strftime('%Y-%m-%d') for d in l]
-        for dt in l:
-            focalc([dt])
-    updateDates() 
-
-
-
-def unZipNseFiles(directory_path):
-    import os
-    import zipfile
-    import shutil
-    #directory_path = 'C:\\Users\\Hp\\OneDrive\\nseZips\\2023\\'
-    zip_folder = os.path.join(directory_path, 'zips')
-
-    if not os.path.exists(zip_folder):
-        os.makedirs(zip_folder)
-    print(f"Processing {directory_path}")
-    i=0
-    for item in os.listdir(directory_path):
-        if item.endswith('.zip'):
-            i+=1
-            file_path = os.path.join(directory_path, item)
-            with zipfile.ZipFile(file_path, 'r') as zip_ref:
-                zip_ref.extractall(directory_path)
-            shutil.move(file_path, os.path.join(zip_folder, item))
-    print(f"Processed {i} files {directory_path}")
-    
-
-
-def ProcessFOFiles():
-    import pystock_conf as pc
-    import os
-    res,df=pc.getDF("select * from tblfiles")
-    #get the files in directory into a list
-    #print(df.head(10))
-    lst_db=df['fname'].tolist()
-    #print(lst_db[:10])
-    
-    directory_path = ac.get_config()['nsefiles']
-    lst_os=os.listdir(directory_path)
-    #print(lst_os[:10])
-    for file in lst_os:
-        if file not in lst_db:
-            print(file)
-            
-            if file.startswith("BhavCopy_NSE_FO"):
-                print("Importing FO")
-                importNseOptionFile(directory_path, file)
-                doFOCalc()
-            if file.startswith("BhavCopy_NSE_CM"):
-                print(file,"Importing CM")
-                importNseCashFile(directory_path, file)
-
-
-            #exit(1)
-def sortfiles():
-    
-    directory_path = ac.get_config()['nsefiles']
-    for filename in os.listdir(directory_path):
-        if filename.startswith('BhavCopy_NSE') :
-            parts = filename.split('_')
-            if len(parts) > 6:
-                date_str = parts[6]
-                if len(date_str) == 8 and date_str.isdigit():
-                    year = date_str[:4]
-                    year_dir = os.path.join(directory_path, year)
-                    if not os.path.exists(year_dir):
-                        os.makedirs(year_dir)
-                    src = os.path.join(directory_path, filename)
-                    dst = os.path.join(year_dir, filename)
-                    shutil.move(src, dst)
-                    print(f"Moved {filename} to {year_dir}")
-
-def processfiles():
-    directory_path = ac.data_dir + "\\nsefiles\\2025\\"
-    for filename in os.listdir(directory_path):
-        if filename.startswith('BhavCopy_NSE_CM'):
-            importNseCashFile(directory_path, filename)
-        if filename.startswith('BhavCopy_NSE_FO'):
-            importNseOptionFile(directory_path, filename)
-    #doFOCalc()
-
-if __name__ == "__main__":
-    processfiles()
-    doFOCalc()
-    #sortfiles()
-    #exit(1)
-    #print(sys.argv)
-    #if len(sys.argv)==1:
-    #    print("No arguments passed")
-    #    exit()  
-    #act=sys.argv[1]
-    #if act=="UZ":
-        #Step 1 - download the option files from NSE
-        #unZipNseFiles(directory_path = 'C:\\Users\\Hp\\OneDrive\\nseZips\\2024\\')        
-    #if act=="FO":
-    #    ProcessFOFiles()
-    #if act=="YH":
-        #step 2 - download the yahoo data
-        #import srv_yahoo as yoh
-        #yoh.getYahoo500Data()
-    #pass
-
-
-
+        print(f"upload file : {row['fname']} no of records: {norec}")
+    if ftype == 'cm':
+        print("enter in CM")
+        #df1.to_sql('nse_cm', conn, if_exists='append', index=False)
+        records = []
+        chunk_size = 100
+        for start in range(0, len(df1), chunk_size):
+            chunk = df1.iloc[start:start+chunk_size]
+            records = []
+            for _, r in chunk.iterrows():
+                records.append((
+                    r['TradDt'],
+                    r['TckrSymb'],
+                    r['SctySrs'],
+                    r['OpnPric'],
+                    r['HghPric'],
+                    r['LwPric'],
+                    r['ClsPric'],
+                    r['LastPric'],
+                    r['PrvsClsgPric'],
+                    r['TtlTradgVol'],
+                    r['TtlTrfVal'],
+                    datetime.now(),
+                    r['TtlNbOfTxsExctd']
+                ))
+            nse_cur.executemany(
+                "INSERT INTO nsecm (dt, sym, series, opn, hgh, low, cls, lst, pclose, tqty, tval, ts, trd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                records
+            )
+        nse_conn.commit()
+        nse_cur.execute("UPDATE filesmaster SET norec=?, uload=? WHERE fname=?", (norec, 'Y', row['fname']))
+        nse_conn.commit()
+        print(f"upload file : {row['fname']} no of records: {norec}")
+else:
+    print(f"Skipping file {row['fname']} of type {row['ftype']}")
+#closing the program
+nse_conn.close()
+fo_conn.close()
