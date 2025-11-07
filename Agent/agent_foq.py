@@ -1,30 +1,17 @@
 #-- this is market analysis
 import agent_config as ac
-import srv_db as sdb
-
-import sqlite3
+import srv_db_sql as sdb
 import pandas as pd
-fo_file=ac.data_dir + "bhav\\" +  ac.pc + "\\nse_fo.db"
 
-conn = sqlite3.connect(fo_file)
-cursor = conn.cursor()
-DEF = False
-if DEF:
-    #find out table name if you do not know
-    cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
-    tables = cursor.fetchall()
-    for t in tables:
-        print(t[0])
-    #find out columns in a table if you do not know
-    cursor.execute("PRAGMA table_info(" + t[0] + ");")
-    columns = cursor.fetchall()
-    print(columns)
-    for c in columns:
-        print(c[1], c[2])
-    #now time for query
+conn = sdb.getConn('nse_fo.db')
+cursor=conn.cursor()
+print("Connected to database nse_fo.db")
 
-    # create/replace nifty table with all rows where sym='NIFTY'
-#cursor.execute("DROP TABLE IF EXISTS nifty;")
+#tables=sdb.getTables(conn)
+#print(tables)
+#cols=sdb.getColumns(conn,'nsefo')
+#print(cols)
+
 
 # create nifty table only if it doesn't already exist
 cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='nifty';")
