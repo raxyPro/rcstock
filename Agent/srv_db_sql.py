@@ -17,3 +17,14 @@ def getColumns(conn, table_name):
     columns = cursor.fetchall()
     column_list = [c[1] for c in columns]
     return column_list
+
+
+
+#sample call
+"""
+    conn_fo=sdb.getConn('nse_fo.db')
+    tbl=sdb.getTables(conn_fo)
+    col=sdb.getColumns(conn_fo,"nsefo")
+    print(col)
+    exit(1)
+"""

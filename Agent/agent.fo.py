@@ -4,11 +4,10 @@ import agent_config as ac
 from datetime import date
 
 tdt, pdt = ac.getTradeDates()
-
 today = date.today()
 print("Today:", today, "Trade Date:", tdt, "Prev Trade Date:", pdt)
 
-UPDATE_DATA = False
+UPDATE_DATA = True
 fo_date=tdt.strftime('%Y-%m-%d')
 if UPDATE_DATA:
     def calc_dis(row):
@@ -54,6 +53,8 @@ if UPDATE_DATA:
 
     df.to_csv(ac.temp_dir+"nse_fo.csv", index=False)
     conn_fo.close()
+    print("data prepared successfully existinng now. restart program with update_data_flag as false")
+    exit(1)
 try:
     df= pd.read_csv(ac.temp_dir+"nse_fo.csv")
 except Exception as e:

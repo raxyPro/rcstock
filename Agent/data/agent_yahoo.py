@@ -10,7 +10,7 @@ cols=sdb.getColumns(conn,'tblyahoo')
 print(cols)
 
 
-ticker = '^NSEI'
+ticker = 'RELIANCE.NS'
 data = yf.download(ticker, period='max', progress=False)
 
 # Robustly flatten MultiIndex columns: prefer the metric name (Open/Close/Volume/Adj Close/etc.)
@@ -60,4 +60,5 @@ desired = ['dt', 'opn', 'hgh', 'low', 'cls', 'pcls', 'vol', 'Ticker']
 cols_order = [c for c in desired if c in data.columns] + [c for c in data.columns if c not in desired]
 data = data[cols_order]
 
-print(data.tail(100))
+print(data.head(10))
+print(data.tail(10))
