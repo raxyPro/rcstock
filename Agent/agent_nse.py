@@ -19,30 +19,42 @@ CREATE TABLE nsecm(
 )"""
 
 nse_fo="""
-CREATE TABLE nsefo (
-    dt DATE,
-    sym TEXT,
-    expdt DATE,
-    typ TEXT,
-    stk REAL,
-    opn REAL,
-    hgh REAL,
-    low REAL,
-    cls REAL,
-    lst REAL,
-    pclose REAL,
-	cash REAL,
-    tqty INTEGER,
-    tval REAL,
-    ts TEXT,
-    trd INTEGER
-)"""
+CREATE TABLE "nsefo" (
+	"dt"	DATE,
+	"sym"	TEXT,
+	"expdt"	DATE,
+	"typ"	TEXT,
+	"stk"	REAL,
+	"opn"	REAL,
+	"hgh"	REAL,
+	"low"	REAL,
+	"cls"	REAL,
+	"lst"	REAL,
+	"pclose"	REAL,
+	"cash"	REAL,
+	"tqty"	INTEGER,
+	"tval"	REAL,
+	"ts"	TEXT,
+	"trd"	INTEGER,
+	"stp"	REAL,
+	"oi"	REAL,
+	"chg_oi"	REAL,
+	"txn"	INTEGER,
+	"lot"	INTEGER
+)
+"""
 
 
 exp_dates = {
     'Aug2025': {'fromDate':'2025-08-01','toDate':'2025-08-31' },
     'Sep2025': {'fromDate':'2025-09-01','toDate':'2025-09-30' },
-    'Oct2025': {'fromDate':'2025-10-01','toDate':'2025-10-28' } } 
+    'Oct2025': {'fromDate':'2025-10-01','toDate':'2025-10-28' },
+    'Nov2025': {'fromDate':'2025-11-01','toDate':'2025-11-25' },
+    'Dec2025': {'fromDate':'2025-12-01','toDate':'2025-12-30' },
+    'Jan2026': {'fromDate':'2026-01-01','toDate':'2026-01-27' },
+    'Feb2026': {'fromDate':'2026-02-01','toDate':'2026-02-24' },
+    'Mar2026': {'fromDate':'2026-03-01','toDate':'2026-03-31' }
+    } 
 
 #['2025-09-25', '2025-10-30', '2025-11-27', '2025-12-25']
 
@@ -131,6 +143,7 @@ def getDate(fname):
         return dt
     else:
         return ''
+    
 nse_cur.execute("SELECT * FROM filesmaster WHERE uload=''")
 f = nse_cur.fetchall()
 column_names = [description[0] for description in nse_cur.description]
@@ -155,6 +168,7 @@ for index, row in df.iterrows():
     #print(df1.head())
 
     if ftype == 'fo':
+        print("enter in FO")
         #df1.to_sql('nse_cm', conn, if_exists='append', index=False)
         records = []
         chunk_size = 100
@@ -178,10 +192,16 @@ for index, row in df.iterrows():
                     r['TtlTradgVol'],
                     r['TtlTrfVal'],
                     datetime.now(),
-                    r['TtlNbOfTxsExctd']
+                    r['TtlNbOfTxsExctd'],
+                    r['SttlmPric'],
+                    r['OpnIntrst'],
+                    r['ChngInOpnIntrst'],
+                    r['TtlNbOfTxsExctd'],
+                    r['NewBrdLotQty']
+                    
                 ))
             fo_cur.executemany(
-                "INSERT INTO nsefo (dt, sym, expdt, typ, stk, opn, hgh, low, cls, lst, pclose, cash,tqty, tval, ts, trd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)",
+                "INSERT INTO nsefo (dt, sym, expdt, typ, stk, opn, hgh, low, cls, lst, pclose, cash,tqty, tval, ts, trd, stp, oi, chg_oi, txn, lot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?, ?,?, ?, ?, ?)",
                 records
             )
         fo_conn.commit()
