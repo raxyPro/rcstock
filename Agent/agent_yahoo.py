@@ -8,47 +8,11 @@ import srv_db_sql as sdb
 import yfinance as yf
 from datetime import datetime, timedelta
 
-nifty50_symbols = [
-    "RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS", "ICICIBANK.NS",
-    "LT.NS", "SBIN.NS", "HINDUNILVR.NS", "BHARTIARTL.NS", "ITC.NS",
-    "KOTAKBANK.NS", "HCLTECH.NS", "ASIANPAINT.NS", "MARUTI.NS",
-    "TITAN.NS", "SUNPHARMA.NS", "WIPRO.NS", "POWERGRID.NS", "ONGC.NS",
-    "AXISBANK.NS", "HDFCLIFE.NS", "JSWSTEEL.NS", "ADANIENT.NS",
-    "ADANIPORTS.NS", "COALINDIA.NS", "NTPC.NS", "TATAMOTORS.NS",
-    "ULTRACEMCO.NS", "BAJAJFINSV.NS", "BAJFINANCE.NS", "GRASIM.NS",
-    "NESTLEIND.NS", "HEROMOTOCO.NS", "DRREDDY.NS", "UPL.NS",
-    "CIPLA.NS", "HINDALCO.NS", "BRITANNIA.NS", "DIVISLAB.NS",
-    "SBILIFE.NS", "EICHERMOT.NS", "SHREECEM.NS", "INDUSINDBK.NS",
-    "TATACONSUM.NS", "BAJAJ-AUTO.NS", "TECHM.NS", "M&M.NS",
-    "APOLLOHOSP.NS", "BPCL.NS"
-]
 
-# Indices and FX
-index_symbols = {
-    "NIFTY50": "^NSEI",
-    "BANKNIFTY": "^NSEBANK",
-    "INDIAVIX": "^INDIAVIX",
-    "USDINR": "INR=X",
-    "DOLLAR_INDEX": "DX-Y.NYB",
-    "NIFTY_FINANCIAL_SERVICES": "^CNXFIN",
-    "NIFTY_IT": "^CNXIT",
-    "NIFTY_FMCG": "^CNXFMCG",
-    "NIFTY_PHARMA": "^CNXPHARMA",
-    "NIFTY_METAL": "^CNXMETAL",
-    "NIFTY_AUTO": "^CNXAUTO",
-    "NIFTY_REALTY": "^CNXREALTY",
-    "NIFTY_PSU_BANK": "^CNXPSUBANK",
-    "NIFTY_PRIVATE_BANK": "^NIFTYPRIVBK",
-    "NIFTY_ENERGY": "^CNXENERGY",
-    "NIFTY_CONSUMPTION": "^CNXCONSUM",
-    "NIFTY_INFRA": "^CNXINFRA",
-    "NIFTY_MEDIA": "^CNXMEDIA",
-    "NIFTY_MNC": "^CNXMNC",
-    "NIFTY_SERVICES": "^CNXSERVICE",
-    "NIFTY_MIDCAP_50": "^NSEMDCP50",
-    "NIFTY_MIDCAP_100": "^CNXMIDCAP",
-    "NIFTY_SMALLCAP_100": "^CNXSC",
-}
+df = pd.read_csv('data/yahoo_syms.csv')
+
+nifty50_symbols = df.query("Type=='Stock'")['Symbol'].tolist()
+index_symbols = df.query("Type=='Index'")['Symbol'].tolist()
 
 
 # -------------------------------------------------
@@ -211,8 +175,8 @@ def load_all_yahoo_data():
     # Load NIFTY Indices
     # --------------------------------------------
     print("\n========== LOADING INDICES & FX ==========")
-    for name, symbol in index_symbols.items():
-        insert_symbol(name, symbol)
+    for sym in index_symbols:
+        insert_symbol(sym.replace("^", ""), sym)
 
     conn.close()
     print("\nAll data loaded successfully (incremental).")

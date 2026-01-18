@@ -1,0 +1,40 @@
+TradDt	BizDt	Sgmt	Src	FinInstrmTp	FinInstrmId	ISIN	TckrSymb	SctySrs	XpryDt	FininstrmActlXpryDt	StrkPric	OptnTp	FinInstrmNm	OpnPric	HghPric	LwPric	ClsPric	LastPric	PrvsClsgPric	UndrlygPric	SttlmPric	OpnIntrst	ChngInOpnIntrst	TtlTradgVol	TtlTrfVal	TtlNbOfTxsExctd	SsnId	NewBrdLotQty	Rmks	Rsvd1	Rsvd2	Rsvd3	Rsvd4
+12/19/2025	12/19/2025	CM	BSE	STK	500002	INE117A01022	ABB	A					ABB INDIA LIMITED	5149.3	5190	5100.05	5175.8	5170	5087.9		5177			2389	12310987	319	F1	1					
+12/19/2025	12/19/2025	CM	BSE	STK	500003	INE208C01025	AEGISLOG	A					AEGIS LOGISTICS LTD.	729.8	738.15	727.95	735.85	737.1	729.75		736.25			10669	7815304	535	F1	1					
+
+CREATE TABLE bse_data (
+    TradDt TEXT,
+    BizDt TEXT,
+    Sgmt TEXT,
+    Src TEXT,
+    FinInstrmTp TEXT,
+    FinInstrmId INTEGER,
+    ISIN TEXT,
+    TckrSymb TEXT,
+    SctySrs TEXT,
+    XpryDt TEXT,
+    FininstrmActlXpryDt TEXT,
+    StrkPric REAL,
+    OptnTp TEXT,
+    FinInstrmNm TEXT,
+    OpnPric REAL,
+    HghPric REAL,
+    LwPric REAL,
+    ClsPric REAL,
+    LastPric REAL,
+    PrvsClsgPric REAL,
+    UndrlygPric REAL,
+    SttlmPric REAL,
+    OpnIntrst INTEGER,
+    ChngInOpnIntrst INTEGER,
+    TtlTradgVol INTEGER,
+    TtlTrfVal REAL,
+    TtlNbOfTxsExctd INTEGER,
+    SsnId TEXT,
+    NewBrdLotQty INTEGER,
+    Rmks TEXT,
+    Rsvd1 TEXT,
+    Rsvd2 TEXT,
+    Rsvd3 TEXT,
+    Rsvd4 TEXT
+);

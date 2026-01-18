@@ -116,5 +116,58 @@ def calcNiftyTable():
 
     conn_fo.commit()
 
+def verify_nifty_days_missing():
+    """
+    Verify NIFTY data exists for every trading day from 2025-08-01 to today's trading day.
+    Uses trading calendar from agent_config (ac.getTradnigRange()).
+
+    Prints missing dates and returns them as a list of strings (YYYY-MM-DD).
+    """
+    cur = conn_fo.cursor()
+
+    # 1) expected trading days from ac (already filters weekends/holidays)
+    tdays = ac.getTradnigRange()   # list[date] from 2025-01-01 to today (datetime.now().date())
+    first_available = date(2025, 8, 1)
+    tdays = [d for d in tdays if d >= first_available]
+    if not tdays:
+        print("No trading days returned by ac.getTradnigRange()")
+        return []
+
+    # 2) fetch distinct dates available in nifty table
+    # dt format in DB could be 'YYYY-MM-DD' or similar; normalize via date() in sqlite
+    rows = cur.execute("""
+        SELECT DISTINCT date(dt) as d
+        FROM nifty
+        ORDER BY d;
+    """).fetchall()
+
+    present = set()
+    for r in rows:
+        if r and r[0]:
+            present.add(r[0])  # 'YYYY-MM-DD'
+
+    # 3) compare
+    missing = []
+    for d in tdays:
+        ds = d.strftime("%Y-%m-%d")
+        if ds not in present:
+            missing.append(ds)
+
+    # 4) print report
+    if not missing:
+        print(f"OK: nifty has data for all trading days from {tdays[0]} to {tdays[-1]}")
+    else:
+        print(f"Missing nifty days: {len(missing)}")
+        # show last 30 missing (or all if less)
+        print("Last missing dates:", missing[-30:])
+
+    return missing
+
+
+# call it at end
+
+
 getNiftyTable()
 calcNiftyTable()
+missing_days = verify_nifty_days_missing()
+print("Missing NIFTY days:", missing_days)

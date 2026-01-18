@@ -94,35 +94,74 @@ def getTradeDates():
 
     return trade_date, prev_trade_date
 
+
 def getTradnigRange():
-    # List of market holidays in 2025 (format: 'YYYY-MM-DD')
+    from datetime import date, datetime, timedelta
+
+    # Market holidays with names (keep 2025 names blank as requested)
     holidays_2025 = {
-        '2025-02-26', '2025-03-14', '2025-03-31', '2025-04-10',
-        '2025-04-14', '2025-04-18', '2025-05-01', '2025-08-15',
-        '2025-08-27', '2025-10-02', '2025-10-21', '2025-10-22',
-        '2025-11-05', '2025-12-25'
+        '2025-02-26': '',
+        '2025-03-14': '',
+        '2025-03-31': '',
+        '2025-04-10': '',
+        '2025-04-14': '',
+        '2025-04-18': '',
+        '2025-05-01': '',
+        '2025-08-15': '',
+        '2025-08-27': '',
+        '2025-10-02': 'ahatma Gandhi Jayanti',
+        '2025-10-21': '',
+        '2025-10-22': '',
+        '2025-11-05': '',
+        '2025-12-25': 'Christmas',
     }
 
-    def is_trading_day(dt):
+    holidays_2026 = {
+        '2026-01-15': 'Municipal Corporation Election - Maharashtra',
+        '2026-01-26': 'Republic Day',
+        '2026-03-03': 'Holi',
+        '2026-03-26': 'Shri Ram Navami',
+        '2026-03-31': 'Shri Mahavir Jayanti',
+        '2026-04-03': 'Good Friday',
+        '2026-04-14': 'Dr. Baba Saheb Ambedkar Jayanti',
+        '2026-05-01': 'Maharashtra Day',
+        '2026-05-28': 'Bakri Id',
+        '2026-06-26': 'Muharram',
+        '2026-09-14': 'Ganesh Chaturthi',
+        '2026-10-02': 'Mahatma Gandhi Jayanti',
+        '2026-10-20': 'Dussehra',
+        '2026-11-10': 'Diwali-Balipratipada',
+        '2026-11-24': 'Prakash Gurpurb Sri Guru Nanak Dev',
+        '2026-12-25': 'Christmas',
+    }
+
+    # Merge both years into one lookup
+    holidays = {}
+    holidays.update(holidays_2025)
+    holidays.update(holidays_2026)
+
+    def is_trading_day(dt: date) -> bool:
+        # Saturday/Sunday
         if dt.weekday() >= 5:
             return False
-        if dt.strftime('%Y-%m-%d') in holidays_2025:
+        # Holiday (either 2025 or 2026)
+        if dt.strftime('%Y-%m-%d') in holidays:
             return False
         return True
 
-    def getTradnigDays():
+    def getTradnigDays() -> list[date]:
         trading_days = []
         start = date(2025, 1, 1)
         today = datetime.now().date()
         current = start
         while current <= today:
             if is_trading_day(current):
-                #print(current)
                 trading_days.append(current)
             current += timedelta(days=1)
         return trading_days
-    trading_days = getTradnigDays()
-    return trading_days
+
+    return getTradnigDays()
+
 def start_tracker(msg):
     start_time = datetime.now()
     print(msg, start_time)
