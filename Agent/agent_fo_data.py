@@ -1,173 +1,160 @@
-#-- this is market analysis
-import os,time,pandas as pd,io,sqlite3
-import agent_config as ac
+# -- this is market analysis (FAST)
+import pandas as pd
+import sqlite3
+import time
 from datetime import date
+import agent_config as ac
 import srv_db_sql as sdb
-tdt, pdt = ac.getTradeDates()
-today = date.today()
-print("Today:", today, "Trade Date:", tdt, "Prev Trade Date:", pdt)
 
 
-conn_fo=sdb.getConn('nse_fo.db')
-cursor=conn_fo.cursor()
-col=sdb.getColumns(conn_fo,"nsefo")
-print(col)
-def ShowBasicInfo():
-    df=pd.read_sql_query(f"SELECT count(*) FROM nsefo", conn_fo)
-    print(df)
-    exit(1)
-#ShowBasicInfo()
+def set_sqlite_fast_pragmas(conn: sqlite3.Connection):
+    cur = conn.cursor()
+    cur.execute("PRAGMA journal_mode=WAL;")
+    cur.execute("PRAGMA synchronous=NORMAL;")
+    cur.execute("PRAGMA temp_store=MEMORY;")
+    cur.execute("PRAGMA cache_size=-200000;")  # ~200MB if available (negative = KB)
+    cur.execute("PRAGMA foreign_keys=OFF;")
+    conn.commit()
 
 
-#Get Only Nifty Data 
-def getNifty_csv():
-    df=pd.read_sql_query(f"SELECT * FROM nsefo where sym='NIFTY'", conn_fo)
-    if df.empty:
-        print("No data in nsefo table")
-    else:
-        print(df.columns)
-    df.to_csv(ac.temp_dir+"nse_fo.csv", index=False)
-    conn_fo.close()
-    print("nifty data prepared successfully " , len(df) , "raw imported" )
-    exit(1)
+def create_symbol_table(conn, src_table: str, symbol: str, table_name: str):
+    cur = conn.cursor()
+    cur.execute(f"DROP TABLE IF EXISTS {table_name};")
+    cur.execute(f"""
+        CREATE TABLE {table_name} AS
+        SELECT * FROM {src_table} WHERE sym = ?;
+    """, (symbol,))
+    conn.commit()
 
-#getNifty_csv()
+    cnt = cur.execute(f"SELECT COUNT(*) FROM {table_name};").fetchone()[0]
+    print(f"Created table '{table_name}' with {cnt} rows for {symbol}")
 
-def getNiftyTable():
-    #cols = ['dt', 'sym', 'expdt', 'typ', 'stk', 'opn', 'hgh', 'low', 'cls', 'lst', 'pclose', 'cash', 'tqty', 'tval', 'ts', 'trd']
-    
-    cursor.execute("drop table nifty ")
-    # create nifty table only if it doesn't already exist
-    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='nifty';")
-    if cursor.fetchone() is None:
-        cursor.execute("CREATE TABLE nifty AS SELECT * FROM nsefo WHERE sym='NIFTY';")
-        conn_fo.commit()
-        cnt = cursor.execute("SELECT COUNT(*) FROM nifty;").fetchone()[0]
-        print(f"Created table 'nifty' with {cnt} rows")
-    else:
-        cnt = cursor.execute("SELECT COUNT(*) FROM nifty;").fetchone()[0]
-        print(f"Table 'nifty' already exists with {cnt} rows")
-
-    # ensure index exists for efficient queries on (sym, dt, expdt, stk)
-    idx_name = "idx_nifty_sym_dt_exp_stk"
-    cursor.execute("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='nifty' AND name=?;", (idx_name,))
-    if cursor.fetchone() is None:
-        cursor.execute(f"CREATE INDEX {idx_name} ON nifty(sym, dt, expdt, stk);")
-        conn_fo.commit()
-        print(f"Created index '{idx_name}' on nifty(sym, dt, expdt, stk)")
+    # index for typical queries
+    idx_name = f"idx_{table_name}_sym_dt_exp_stk_typ"
+    cur.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='index' AND name=?;",
+        (idx_name,)
+    )
+    if cur.fetchone() is None:
+        cur.execute(f"CREATE INDEX {idx_name} ON {table_name}(sym, dt, expdt, stk, typ);")
+        conn.commit()
+        print(f"Created index '{idx_name}'")
 
 
-
-def calcNiftyTable():
-    lot = 75
-    cursor = conn_fo.cursor()
-
-    # -----------------------------
-    # helper: check if column exists
-    # -----------------------------
-    def column_exists(table, column):
-        cursor.execute(f"PRAGMA table_info({table});")
-        return column in [row[1] for row in cursor.fetchall()]
-
-    # -----------------------------
-    # prem
-    # -----------------------------
-    if not column_exists("nifty", "prem"):
-        cursor.execute("ALTER TABLE nifty ADD COLUMN prem REAL;")
-        print("Added column: prem")
-
-    cursor.execute("""
-        UPDATE nifty
-        SET prem = lst * ?;
-    """, (lot,))
-    print("Updated prem")
-
-    # -----------------------------
-    # d_to_e
-    # -----------------------------
-    if not column_exists("nifty", "d_to_e"):
-        cursor.execute("ALTER TABLE nifty ADD COLUMN d_to_e INTEGER;")
-        print("Added column: d_to_e")
-
-    cursor.execute("""
-        UPDATE nifty
-        SET d_to_e = CAST(
-            julianday(expdt) - julianday(dt)
-            AS INTEGER
-        );
-    """)
-    print("Updated d_to_e")
-
-    # -----------------------------
-    # ppd = premium per day
-    # -----------------------------
-    if not column_exists("nifty", "ppd"):
-        cursor.execute("ALTER TABLE nifty ADD COLUMN ppd REAL;")
-        print("Added column: ppd")
-
-    cursor.execute("""
-        UPDATE nifty
-        SET ppd = CASE
-            WHEN d_to_e > 0 THEN prem * 1.0 / d_to_e
-            ELSE NULL
-        END;
-    """)
-    print("Updated ppd")
-
-    conn_fo.commit()
-
-def verify_nifty_days_missing():
+def ensure_columns(conn, table: str, col_defs: dict):
     """
-    Verify NIFTY data exists for every trading day from 2025-08-01 to today's trading day.
-    Uses trading calendar from agent_config (ac.getTradnigRange()).
-
-    Prints missing dates and returns them as a list of strings (YYYY-MM-DD).
+    col_defs: {"prem":"REAL", "d_to_e":"INTEGER", "ppd":"REAL"}
     """
-    cur = conn_fo.cursor()
+    cur = conn.cursor()
+    cur.execute(f"PRAGMA table_info({table});")
+    existing = {r[1] for r in cur.fetchall()}
 
-    # 1) expected trading days from ac (already filters weekends/holidays)
-    tdays = ac.getTradnigRange()   # list[date] from 2025-01-01 to today (datetime.now().date())
-    first_available = date(2025, 8, 1)
-    tdays = [d for d in tdays if d >= first_available]
+    for col, ctype in col_defs.items():
+        if col not in existing:
+            cur.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ctype};")
+            print(f"Added column: {col}")
+    conn.commit()
+
+
+def calc_prem_dtoe_ppd_fast(conn, table="nifty"):
+    """
+    Much faster than 3 full table UPDATEs:
+      - Uses ONE UPDATE statement to set prem, d_to_e, ppd
+      - Uses lot column if available; falls back to 75
+    """
+    ensure_columns(conn, table, {"prem": "REAL", "d_to_e": "INTEGER", "ppd": "REAL"})
+
+    cur = conn.cursor()
+
+    # detect if lot column exists
+    cur.execute(f"PRAGMA table_info({table});")
+    cols = {r[1] for r in cur.fetchall()}
+    lot_expr = "COALESCE(lot, 75)" if "lot" in cols else "75"
+
+    # single pass update
+    cur.execute(f"""
+        UPDATE {table}
+        SET
+            prem  = lst * {lot_expr},
+            d_to_e = CAST(julianday(expdt) - julianday(dt) AS INTEGER),
+            ppd   = CASE
+                        WHEN (julianday(expdt) - julianday(dt)) > 0
+                        THEN (lst * {lot_expr}) / (julianday(expdt) - julianday(dt))
+                        ELSE NULL
+                    END
+        ;
+    """)
+    conn.commit()
+    print("Updated prem, d_to_e, ppd (single pass)")
+
+
+def verify_missing_days_fast(conn, table="nifty", start_from=date(2025, 8, 1)):
+    """
+    Fast missing-day check:
+      - expected trading days from ac.getTradnigRange()
+      - present distinct date(dt) from table only for required range
+    """
+    cur = conn.cursor()
+
+    tdays = ac.getTradnigRange()  # list[date]
+    tdays = [d for d in tdays if d >= start_from]
     if not tdays:
-        print("No trading days returned by ac.getTradnigRange()")
+        print("No trading days returned by ac.getTradnigRange() for given start.")
         return []
 
-    # 2) fetch distinct dates available in nifty table
-    # dt format in DB could be 'YYYY-MM-DD' or similar; normalize via date() in sqlite
-    rows = cur.execute("""
-        SELECT DISTINCT date(dt) as d
-        FROM nifty
+    min_d = tdays[0].strftime("%Y-%m-%d")
+    max_d = tdays[-1].strftime("%Y-%m-%d")
+
+    rows = cur.execute(f"""
+        SELECT DISTINCT date(dt) AS d
+        FROM {table}
+        WHERE date(dt) BETWEEN date(?) AND date(?)
         ORDER BY d;
-    """).fetchall()
+    """, (min_d, max_d)).fetchall()
 
-    present = set()
-    for r in rows:
-        if r and r[0]:
-            present.add(r[0])  # 'YYYY-MM-DD'
+    present = {r[0] for r in rows if r and r[0]}
+    missing = [d.strftime("%Y-%m-%d") for d in tdays if d.strftime("%Y-%m-%d") not in present]
 
-    # 3) compare
-    missing = []
-    for d in tdays:
-        ds = d.strftime("%Y-%m-%d")
-        if ds not in present:
-            missing.append(ds)
-
-    # 4) print report
     if not missing:
-        print(f"OK: nifty has data for all trading days from {tdays[0]} to {tdays[-1]}")
+        print(f"OK: {table} has data for all trading days from {min_d} to {max_d}")
     else:
-        print(f"Missing nifty days: {len(missing)}")
-        # show last 30 missing (or all if less)
+        print(f"Missing {table} days: {len(missing)}")
         print("Last missing dates:", missing[-30:])
 
     return missing
 
 
-# call it at end
+if __name__ == "__main__":
+    start_time = time.time()
+    tdt, pdt = ac.getTradeDates()
+    print("Today:", date.today(), "Trade Date:", tdt, "Prev Trade Date:", pdt)
 
+    conn = sdb.getConn("nse_fo.db")
+    try:
+        set_sqlite_fast_pragmas(conn)
 
-getNiftyTable()
-calcNiftyTable()
-missing_days = verify_nifty_days_missing()
-print("Missing NIFTY days:", missing_days)
+        # build symbol tables
+        #create_symbol_table(conn, "nsefo", "NIFTY", "nifty")
+        #create_symbol_table(conn, "nsefo", "BANKNIFTY", "banknifty")
+        #create_symbol_table(conn, "nsefo", "RELIANCE", "reliance")
+        #create_symbol_table(conn, "nsefo", "TCS", "tcs")
+        #create_symbol_table(conn, "nsefo", "DIXON", "dixon")
+
+        create_symbol_table(conn, "nsefo", "HAL", "hal")
+
+        # calc only on nifty (fast single update)
+        calc_prem_dtoe_ppd_fast(conn, table="nifty")
+
+        # missing check (fast range query)
+        missing_days = verify_missing_days_fast(conn, table="nifty", start_from=date(2025, 8, 1))
+        print("Missing NIFTY days:", missing_days)
+
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        end_time = time.time()
+        print("Start time:", time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(start_time)))
+        print("End time  :", time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(end_time)))
+        print("Elapsed(s):", round(end_time - start_time, 3))

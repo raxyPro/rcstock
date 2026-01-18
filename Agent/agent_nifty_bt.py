@@ -1,7 +1,10 @@
 import time
 import math
+import os
 import pandas as pd
 import srv_db_sql as sdb
+import agent_config as ac
+temp_dir=ac.temp_dir
 
 pd.set_option('display.max_rows', None)
 pd.set_option('display.max_columns', None)
@@ -42,6 +45,9 @@ class NiftyStraddleBacktest:
         dir: str = "long",
         exp: str = "w1",
         hedge_strike: int = 0,
+        trade_strike: int = 0,
+        stk_distance: int = 50,
+        stock: str = "NIFTY",
         out_csv: str = "",
         db_name: str = "nse_fo.db",
         
@@ -56,6 +62,10 @@ class NiftyStraddleBacktest:
         self.dir = (dir or "long").strip().lower()
         self.exp = (exp or "w1").strip().lower()
         self.hedge_strike = int(hedge_strike or 0)
+        self.trade_strike = int(trade_strike or 0)
+        self.stk_distance = int(stk_distance or 0)
+        self.stock = (stock or "NIFTY").strip().upper()
+        self.table = self.stock.lower()
         self.out_csv = out_csv
         self.db_name = db_name
         self.buywhen = self._parse_timing(entry, side="entry")
@@ -72,15 +82,23 @@ class NiftyStraddleBacktest:
         self.exp_n = int(self.exp[1])
         if self.hedge_strike < 0:
             raise ValueError("hedge_strike must be >= 0")
+        if self.trade_strike < 0:
+            raise ValueError("trade_strike must be >= 0")
+        if self.stk_distance <= 0:
+            raise ValueError("stk_distance must be > 0")
+        self.trade_offset = self.trade_strike * self.stk_distance
+        self.hedge_offset = self.hedge_strike * self.stk_distance
 
         if not self.out_csv:
             def _tok(s: str) -> str:
                 return (s or "").strip().lower().replace(" ", "_")
             self.out_csv = (
-                f"nifty_straddle_{self.start_date}_{self.end_date}"
+                f"{self.table}_straddle_{self.start_date}_{self.end_date}"
                 f"_{_tok(self.entry)}_{_tok(self.exit)}_{self.dir}_{self.exp}"
                 f"_lot{self.lots}_step{self.strike_step}.csv"
             )
+        if temp_dir and not os.path.isabs(self.out_csv) and not os.path.dirname(self.out_csv):
+            self.out_csv = os.path.join(temp_dir, self.out_csv)
 
         self.buywhen = self._parse_timing(entry, side="buy")   # YO/YC/TO/TC
         self.sellwhen = self._parse_timing(exit, side="sell")  # YO/YC/TO/TC
@@ -150,7 +168,7 @@ class NiftyStraddleBacktest:
             return "SAME_DAY"
         return "SAME_DAY"
 
-    def run(self) -> pd.DataFrame:
+    def run(self):
         t0 = time.time()
         print("Start time:", time.strftime("%Y-%m-%d %H:%M:%S"))
 
@@ -168,12 +186,12 @@ class NiftyStraddleBacktest:
                     {self.spot_col} AS spot,
                     lot,
                     trd
-                FROM nifty
-                WHERE sym='NIFTY'
+                FROM {self.table}
+                WHERE sym=?
                   AND date(dt) BETWEEN date(?) AND date(date(?), '+10 day')
                 """,
                 conn,
-                params=(self.start_date, self.end_date),
+                params=(self.stock, self.start_date, self.end_date),
             )
 
             if df.empty:
@@ -244,11 +262,11 @@ class NiftyStraddleBacktest:
             )
 
             # ---- FIX HERE: choose trade rows depending on sell mode ----
-            mode = self._sell_day_mode()
+            sell_mode = self._sell_day_mode()
 
             trades = pd.DataFrame({"buy_dt": dts})
 
-            if mode == "SAME_DAY":
+            if sell_mode == "SAME_DAY":
                 # intraday: sell same day
                 trades["sell_dt"] = trades["buy_dt"]
             else:
@@ -263,28 +281,30 @@ class NiftyStraddleBacktest:
 
             trades["lot"] = trades["lot"].fillna(75).astype(int)
             trades["qty"] = trades["lot"] * self.lots
-            trades["atm"] = (trades["spot"] / self.strike_step).round() * self.strike_step
-            trades["hedge_atm"] = trades["atm"]
+            trades["sym"] = self.stock
+            trades["atm"] = (trades["spot"] / self.stk_distance).round() * self.stk_distance
+            trades["trade_ce_strike"] = trades["atm"] + self.trade_offset
+            trades["trade_pe_strike"] = trades["atm"] - self.trade_offset
             if self.hedge_strike > 0:
-                trades["hedge_ce_strike"] = trades["atm"] + self.hedge_strike
-                trades["hedge_pe_strike"] = trades["atm"] - self.hedge_strike
+                trades["hedge_ce_strike"] = trades["trade_ce_strike"] + self.hedge_offset
+                trades["hedge_pe_strike"] = trades["trade_pe_strike"] - self.hedge_offset
 
-            def add_leg(tr, typ):
-                b = buy_px[buy_px["typ"] == typ].copy().rename(columns={"stk": "atm"})
-                b = b[[buy_date_col, "expdt", "atm", "buy_px"]]
-                tr = tr.merge(b, on=[buy_date_col, "expdt", "atm"], how="left").rename(
+            def add_leg(tr, typ, strike_col):
+                b = buy_px[buy_px["typ"] == typ].copy().rename(columns={"stk": strike_col})
+                b = b[[buy_date_col, "expdt", strike_col, "buy_px"]]
+                tr = tr.merge(b, on=[buy_date_col, "expdt", strike_col], how="left").rename(
                     columns={"buy_px": f"{typ.lower()}_buy"}
                 )
 
-                s = sell_px[sell_px["typ"] == typ].copy().rename(columns={"stk": "atm"})
-                s = s[[sell_date_col, "expdt", "atm", "sell_px"]]
-                tr = tr.merge(s, on=[sell_date_col, "expdt", "atm"], how="left").rename(
+                s = sell_px[sell_px["typ"] == typ].copy().rename(columns={"stk": strike_col})
+                s = s[[sell_date_col, "expdt", strike_col, "sell_px"]]
+                tr = tr.merge(s, on=[sell_date_col, "expdt", strike_col], how="left").rename(
                     columns={"sell_px": f"{typ.lower()}_sell"}
                 )
                 return tr
 
-            trades = add_leg(trades, "CE")
-            trades = add_leg(trades, "PE")
+            trades = add_leg(trades, "CE", "trade_ce_strike")
+            trades = add_leg(trades, "PE", "trade_pe_strike")
 
             if self.hedge_strike > 0:
                 def add_hedge_leg(tr, typ, strike_col):
@@ -333,6 +353,12 @@ class NiftyStraddleBacktest:
                 trades["total_pl"] = trades[["total_pl", "h_ce_pl", "h_pe_pl"]].sum(axis=1, skipna=True)
             trades["cum_pl"] = trades["total_pl"].fillna(0).cumsum()
 
+            # brokerage: INR 10 per lot per side (buy/sell) per leg
+            leg_count = 2 + (2 if self.hedge_strike > 0 else 0)
+            trades["brokerate"] = 10 * 2 * leg_count * self.lots
+            trades["total_pl"] = trades["total_pl"] - trades["brokerate"]
+            trades["cum_pl"] = trades["total_pl"].fillna(0).cumsum()
+
             # max risk per leg
             if self.dir == "long":
                 trades["max_ce_risk"] = trades["ce_buy"] * trades["qty"]
@@ -340,10 +366,10 @@ class NiftyStraddleBacktest:
             else:
                 if self.hedge_strike > 0:
                     trades["max_ce_risk"] = (
-                        (trades["hedge_ce_strike"] - trades["atm"]) - (trades["ce_sell"] - trades["h_ce_buy"])
+                        (trades["hedge_ce_strike"] - trades["trade_ce_strike"]) - (trades["ce_sell"] - trades["h_ce_buy"])
                     ) * trades["qty"]
                     trades["max_pe_risk"] = (
-                        (trades["atm"] - trades["hedge_pe_strike"]) - (trades["pe_sell"] - trades["h_pe_buy"])
+                        (trades["trade_pe_strike"] - trades["hedge_pe_strike"]) - (trades["pe_sell"] - trades["h_pe_buy"])
                     ) * trades["qty"]
                 else:
                     trades["max_ce_risk"] = math.inf
@@ -368,7 +394,7 @@ class NiftyStraddleBacktest:
             out["expdt"] = out["expdt"].dt.strftime("%Y-%m-%d")
 
             base_cols = [
-                "buy_dt", "sell_dt", "expdt", "spot", "atm", "lot", "qty",
+                "sym", "buy_dt", "sell_dt", "expdt", "spot", "atm", "trade_ce_strike", "trade_pe_strike", "lot", "qty",
                 "ce_buy", "ce_sell", "ce_pl",
                 "pe_buy", "pe_sell", "pe_pl",
             ]
@@ -379,10 +405,41 @@ class NiftyStraddleBacktest:
             ]
 
             wanted = base_cols + (hedge_cols if self.hedge_strike > 0 else []) + [
-                "total_pl", "cum_pl", "note", "max_ce_risk", "max_pe_risk"
+                "brokerate", "total_pl", "cum_pl", "note", "max_ce_risk", "max_pe_risk"
             ]
             wanted = [c for c in wanted if c in out.columns]
             out = out[wanted]
+            out = out.rename(columns={
+                "buy_dt": "bd",
+                "sell_dt": "sd",
+                "expdt": "ex",
+                "spot": "sp",
+                "atm": "atm",
+                "trade_ce_strike": "tce",
+                "trade_pe_strike": "tpe",
+                "lot": "lot",
+                "qty": "qty",
+                "ce_buy": "ce_b",
+                "ce_sell": "ce_s",
+                "ce_pl": "ce_p",
+                "pe_buy": "pe_b",
+                "pe_sell": "pe_s",
+                "pe_pl": "pe_p",
+                "hedge_ce_strike": "hce",
+                "h_ce_buy": "hce_b",
+                "h_ce_sell": "hce_s",
+                "h_ce_pl": "hce_p",
+                "hedge_pe_strike": "hpe",
+                "h_pe_buy": "hpe_b",
+                "h_pe_sell": "hpe_s",
+                "h_pe_pl": "hpe_p",
+                "brokerate": "br",
+                "total_pl": "pl",
+                "cum_pl": "cpl",
+                "note": "nt",
+                "max_ce_risk": "mcr",
+                "max_pe_risk": "mpr",
+            })
 
 
 
@@ -391,9 +448,10 @@ class NiftyStraddleBacktest:
             except Exception:
                 pass
 
+            total_pl = out["pl"].sum(skipna=True)
             print(out)
-            print("\nTOTAL P/L:", out["total_pl"].sum(skipna=True))
-            return out
+            print("\nTOTAL P/L:", total_pl)
+            return out, total_pl
 
         finally:
             if conn is not None:
@@ -415,6 +473,11 @@ if __name__ == "__main__":
         entry="today open",
         exit="today close",
         exp="w",
-        hedge_strike=500
+        hedge_strike=0,
+        trade_strike=3,
+        stk_distance=100,
+        stock="BANKNIFTY"
     )
-    bt.run()
+    full_df, total_pl = bt.run()
+    print(full_df)
+    print(total_pl)
