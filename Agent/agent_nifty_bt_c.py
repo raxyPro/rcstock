@@ -28,9 +28,9 @@ def run_backtest_and_print_pl() -> None:
             exit="today close",
             exp="w",
             hedge_strike=0,
-            trade_strike=4,
-            stk_distance=100,
-            stock="BANKNIFTY",
+            trade_strike=2,
+            stk_distance=5,
+            stock="SBIN",
         )
 
         with contextlib.redirect_stdout(io.StringIO()):

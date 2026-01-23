@@ -12,7 +12,7 @@ pd.set_option('display.width', None)
 pd.set_option('display.max_colwidth', None)
 class NiftyStraddleBacktest:
     """
-    Backtest on nse_fo.db -> nifty table.
+    Backtest on nse_fo.db -> nsefo table.
 
     Entry/Exit strings supported (case-insensitive):
       Entry:
@@ -65,7 +65,7 @@ class NiftyStraddleBacktest:
         self.trade_strike = int(trade_strike or 0)
         self.stk_distance = int(stk_distance or 0)
         self.stock = (stock or "NIFTY").strip().upper()
-        self.table = self.stock.lower()
+        self.table = "nsefo"
         self.out_csv = out_csv
         self.db_name = db_name
         self.buywhen = self._parse_timing(entry, side="entry")
@@ -449,8 +449,8 @@ class NiftyStraddleBacktest:
                 pass
 
             total_pl = out["pl"].sum(skipna=True)
-            print(out)
-            print("\nTOTAL P/L:", total_pl)
+            #print(out)
+            #print("\nTOTAL P/L:", total_pl)
             return out, total_pl
 
         finally:
@@ -474,9 +474,9 @@ if __name__ == "__main__":
         exit="today close",
         exp="w",
         hedge_strike=0,
-        trade_strike=3,
-        stk_distance=100,
-        stock="BANKNIFTY"
+        trade_strike=2,
+        stk_distance=5,
+        stock="SBIN"
     )
     full_df, total_pl = bt.run()
     print(full_df)
