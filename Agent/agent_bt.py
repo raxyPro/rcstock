@@ -235,7 +235,7 @@ def runBT():
 
     price_ranges = [(0, 0)]
     safe_stk = [0, 1, 2, 3, 4, 5]
-    run_sym = "DIXON"
+    run_sym = "BANKNIFTY"
     btparams_list = generate_btparams_list(run_sym, start_month, end_month, price_ranges, safe_stk)
     print(f"Total backtests to run: {len(btparams_list)}")
 
