@@ -23,7 +23,7 @@ class foBackTest():
         self.price_range=self.bt_params["price range"]
         self.lots=self.bt_params["lots"]
         self.stk_dis=self.getStkDistance(self.stock)
-    def getStkDistance(self, sym):
+    def getStkDistance(self, sym): 
         if sym=="NIFTY":
             return 50
         if sym=="BANKNIFTY":
@@ -101,7 +101,7 @@ class foBackTest():
         dft['p_pl']=0.00
         dft['pl']=0.00
 
-        stk_d=50
+        stk_d=self.stk_dis
         for idx,row in dft.iterrows():
             dt=row['dt']
             #print(row)
@@ -181,7 +181,7 @@ def runBT():
         
         for price_range in price_ranges:
             bt_params = {
-                "stock": "NIFTY",
+                "stock": "BANKNIFTY",
                 "Strategy": "Sell Straddle",
                 "date range": (current_month.strftime("%Y-%m-%d"), month_end.strftime("%Y-%m-%d")),
                 "price range": price_range,
