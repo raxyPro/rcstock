@@ -554,6 +554,15 @@ class NseMysqlAgent:
         symbols = symbols or {
             "NIFTY": "^NSEI",
             "BANKNIFTY": "^NSEBANK",
+            "DIXON": "DIXON.NS",
+            "RELIANCE": "RELIANCE.NS",
+            "TCS": "TCS.NS",
+            "INFY": "INFY.NS",
+            "HDFCBANK": "HDFCBANK.NS",
+            "ICICIBANK": "ICICIBANK.NS",
+            "HINDUNILVR": "HINDUNILVR.NS",
+            "SBIN": "SBIN.NS"  
+
         }
         if not self.db.ensure_yahoo_table():
             return False

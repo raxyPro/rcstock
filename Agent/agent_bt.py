@@ -7,6 +7,7 @@ import os
 import pandas as pd
 import agent_sql as aq
 import agent_config as ac
+import json
 
 class foBackTest():
 
@@ -22,12 +23,9 @@ class foBackTest():
         self.end_date=self.bt_params["date range"][1]
         self.price_range=self.bt_params["price range"]
         self.lots=self.bt_params["lots"]
-        self.stk_dis=self.getStkDistance(self.stock)
-    def getStkDistance(self, sym): 
-        if sym=="NIFTY":
-            return 50
-        if sym=="BANKNIFTY":
-            return 100
+        self.stk_dis=0
+        self.safe_stk=self.bt_params.get("safe_stk")
+
         
     def getContractName(self,sym, dt,stk,opt):
         dt=dt.strftime("%d-%m-%y").upper()
@@ -65,6 +63,7 @@ class foBackTest():
         
         self.df_trade = self.df[['dt', 'sym']].drop_duplicates().copy()
         self.df_trade = self.df_trade.merge(self.df_cash[['dt', 'opn', 'cls']], on='dt', how='left').rename(columns={'opn': 'copn', 'cls': 'ccls'})
+        self.df_trade = self.df_trade.round(2)
         #print(self.df_trade.head())
         
 
@@ -103,10 +102,18 @@ class foBackTest():
 
         stk_d=self.stk_dis
         for idx,row in dft.iterrows():
-            dt=row['dt']
-            #print(row)
+            dt=row['dt']            
             copn=row['copn']
             ccls=row['ccls']
+            # calculate straddle strikes
+            df_temp = df[(df['dt'] == dt) & (df['opt'] == 'CE') & (df['stk'] > copn)].sort_values(by=['expdt', 'stk'])[0:2]
+            #print(df_temp)
+            self.stk_dis=df_temp['stk'].diff().values[1]
+            stk_d=self.stk_dis
+            #print(self.stk_dis)
+            #exit(1)
+            #
+
             c_stk = (copn // stk_d) * stk_d
             rem1 = copn % stk_d
             if rem1 >= (stk_d / 2):
@@ -115,12 +122,15 @@ class foBackTest():
             dif = copn - c_stk + stk_d
             #print(f"Date: {dt}, Cash Open: {copn}, Cash Close: {ccls},Call Strike: {c_stk}, Put Strike: {p_stk}")
 
-            safe_stk_ce = c_stk + 250
-            safe_stk_pe = p_stk - 250
+            safe_stk_ce = c_stk + (self.stk_dis * self.safe_stk )
+            safe_stk_pe = p_stk - (self.stk_dis * self.safe_stk)
             ent_rnage= self.price_range
-
             df_day_ce = df[(df['dt'] == dt) & (df['opt'] == 'CE') & (df['stk'] >= safe_stk_ce)].sort_values(by=['expdt', 'stk'])
-            df_day_ce = df_day_ce[(df_day_ce['opn'] >= ent_rnage[0]) & (df_day_ce['opn'] <= ent_rnage[1])].head(1)
+            if ent_rnage==(0,0):
+                df_day_ce = df_day_ce.head(1)
+            else:
+                df_day_ce = df_day_ce[(df_day_ce['opn'] >= ent_rnage[0]) & (df_day_ce['opn'] <= ent_rnage[1])].head(1)
+
             qty=750
             if not df_day_ce.empty:
                 cont=self.getContractName(df_day_ce.iloc[0]['sym'], df_day_ce.iloc[0]['expdt'],df_day_ce.iloc[0]['stk'],df_day_ce.iloc[0]['opt'])
@@ -138,7 +148,14 @@ class foBackTest():
                 dft['c_pl'].at[idx]=pl_*qty
                 #print(trade_desc)
             df_day_pe = df[(df['dt'] == dt) & (df['opt'] == 'PE') & (df['stk'] <= safe_stk_pe)].sort_values(by=['expdt', 'stk'], ascending=[True, False])
-            df_day_pe = df_day_pe[(df_day_pe['opn'] >= ent_rnage[0]) & (df_day_pe['opn'] <= ent_rnage[1])].head(1)
+            
+
+            if ent_rnage==(0,0):
+                df_day_pe = df_day_pe.head(1)
+            else:
+                df_day_pe = df_day_pe[(df_day_pe['opn'] >= ent_rnage[0]) & (df_day_pe['opn'] <= ent_rnage[1])].head(1)
+
+
             if not df_day_pe.empty:
                 cont=self.getContractName(df_day_pe.iloc[0]['sym'], df_day_pe.iloc[0]['expdt'],df_day_pe.iloc[0]['stk'],df_day_pe.iloc[0]['opt'])
                 edt = df_day_pe.iloc[0]['expdt']
@@ -168,65 +185,127 @@ class foBackTest():
         dft.to_csv("nifty_straddle_trades.csv", index=False)   
         self.logPrint("Backtest completed and saved to nifty_straddle_trades.csv")
 
+import datetime
+import json
+
+def generate_btparams_list(stock,start_month, end_month, price_ranges, safe_stk_list):
+    btparams_list = []
+    current_month = start_month
+
+    while current_month <= end_month:
+        month_end = (current_month.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
+
+        # clamp last month end to end_month
+        if month_end > end_month:
+            month_end = end_month
+
+        for price_range in price_ranges:
+            for safe_stk in safe_stk_list:
+                bt_params = {
+                    "stock": stock,
+                    "Strategy": "Sell Straddle",
+                    "date range": (
+                        current_month.strftime("%Y-%m-%d"),
+                        month_end.strftime("%Y-%m-%d"),
+                    ),
+                    "price range": price_range,
+                    "safe_stk": safe_stk,   # ✅ use loop value
+                    "lots": 10,
+                    "ent_exit_rule": "DO-DC",
+                }
+                btparams_list.append(bt_params)
+
+        current_month = month_end + datetime.timedelta(days=1)
+
+    return btparams_list
+
+
+
+import datetime
+import json
+from datetime import datetime as dt
+
+def make_runkey(sym: str) -> str:
+    return f"{sym}_{dt.now().strftime('%Y%m%d_%H%M%S')}"
+
 def runBT():
     conn = aq.conn
     start_month = datetime.datetime(2025, 8, 1)
-    end_month = datetime.datetime(2025, 12, 31)
-    
-    current_month = start_month
-    price_ranges = [(10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70), (70, 80), (80, 90), (90, 100), (100, 110)]
-    
-    while current_month <= end_month:
-        month_end = (current_month.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
-        
-        for price_range in price_ranges:
-            bt_params = {
-                "stock": "BANKNIFTY",
-                "Strategy": "Sell Straddle",
-                "date range": (current_month.strftime("%Y-%m-%d"), month_end.strftime("%Y-%m-%d")),
-                "price range": price_range,
-                "lots": 10,
-                "ent_exit_rule": "intraday"
-            }
-            
-            fo_bt = foBackTest(bt_params)
-            fo_bt.getMainData()
-            fo_bt.runTest()
-            
-            total_pl = fo_bt.total_pl
-            back_test_name = f"nifty_straddle_bt_{bt_params['date range'][0]}_to_{bt_params['date range'][1]}_price_range_{price_range[0]}_{price_range[1]}"
-            print(back_test_name, "Total P/L:", total_pl)
-            # Support both mysql.connector connections and SQLAlchemy engines.
-            if hasattr(conn, "cursor"):
-                db_conn = conn
-            elif hasattr(conn, "raw_connection"):
-                db_conn = conn.raw_connection()
-            else:
-                raise AttributeError("Unsupported connection type for cursor access.")
+    end_month = datetime.datetime(2026, 1, 23)
 
-            cursor = db_conn.cursor()
-            insert_query = """
-            INSERT INTO tblbt (backtest_name, start_date, end_date, price_range_low, price_range_high, profit)
-            VALUES (%s, %s, %s, %s, %s, %s)
+    price_ranges = [(0, 0)]
+    safe_stk = [0, 1, 2, 3, 4, 5]
+    run_sym = "DIXON"
+    btparams_list = generate_btparams_list(run_sym, start_month, end_month, price_ranges, safe_stk)
+    print(f"Total backtests to run: {len(btparams_list)}")
+
+    # db connection
+    if hasattr(conn, "cursor"):
+        db_conn = conn
+    elif hasattr(conn, "raw_connection"):
+        db_conn = conn.raw_connection()
+    else:
+        raise AttributeError("Unsupported connection type for cursor access.")
+
+    # ✅ one runkey for the whole run
+    
+    runkey = make_runkey(run_sym)
+    print("RunKey:", runkey)
+
+    for bt_params in btparams_list:
+        price_range = bt_params["price range"]
+
+        back_test_name = (
+            f"nifty_straddle_bt_{bt_params['stock']}_{bt_params['date range'][0]}_to_{bt_params['date range'][1]}"
+            f"_price_range_{price_range[0]}-{price_range[1]}_safe_stk_{bt_params['safe_stk']}"
+            f"_lots_{bt_params['lots']}_rule_{bt_params['ent_exit_rule']}"
+        )
+
+        # run the backtest
+        fo_bt = foBackTest(bt_params)
+        fo_bt.getMainData()
+        fo_bt.runTest()
+
+        total_pl = float((fo_bt.total_pl).round(2)) if fo_bt.total_pl is not None else None
+        trade_data_json = fo_bt.df_trade.to_json(orient="records")
+        params_json = json.dumps(bt_params)
+
+        # check existence
+        cursor = db_conn.cursor()
+        check_query = "SELECT COUNT(*) FROM tblbtrun WHERE backtest_name = %s"
+        cursor.execute(check_query, (back_test_name,))
+        exists = cursor.fetchone()[0] > 0
+        cursor.close()
+
+        if exists:
+            # ✅ Update runkey if exists (and I strongly recommend updating profit/data too)
+            update_query = """
+                UPDATE tblbtrun
+                SET runkey = %s,
+                    backtest_params = %s,
+                    profit = %s,
+                    data = %s
+                WHERE backtest_name = %s
             """
-            total_pl_val = float(total_pl) if total_pl is not None else None
-            cursor.execute(
-                insert_query,
-                (
-                    back_test_name,
-                    bt_params['date range'][0],
-                    bt_params['date range'][1],
-                    price_range[0],
-                    price_range[1],
-                    total_pl_val,
-                ),
-            )
-            #break  # Remove this break to run for all price ranges
-        current_month = month_end + datetime.timedelta(days=1)
+            cursor = db_conn.cursor()
+            cursor.execute(update_query, (runkey, params_json, total_pl, trade_data_json, back_test_name))
+            cursor.close()
+            print(f"Updated existing backtest: {back_test_name} | P/L: {total_pl}")
+        else:
+            insert_query = """
+                INSERT INTO tblbtrun (runkey, backtest_name, backtest_params, profit, data)
+                VALUES (%s, %s, %s, %s, %s)
+            """
+            cursor = db_conn.cursor()
+            cursor.execute(insert_query, (runkey, back_test_name, params_json, total_pl, trade_data_json))
+            cursor.close()
+            print(f"Inserted new backtest: {back_test_name} | P/L: {total_pl}")
+
     db_conn.commit()
-    cursor.close()
     if db_conn is not conn:
         db_conn.close()
 
+
 if __name__ == "__main__":
     runBT()
+

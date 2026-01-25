@@ -65,3 +65,18 @@ cnx = get_mysql_conn() if engine is None else None
 conn = engine if engine is not None else cnx
 
 
+#ignore below 
+
+SQL = [
+    """
+    CREATE TABLE tblbtrun (
+        ID INT PRIMARY KEY AUTO_INCREMENT,
+        backtest_name VARCHAR(200),
+        backtest_params TEXT,
+        run_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        profit FLOAT,
+        data TEXT
+    )
+    CREATE INDEX idx_backtest_name ON tblbtrun(backtest_name)
+    """
+]
