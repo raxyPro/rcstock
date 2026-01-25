@@ -172,25 +172,8 @@ def end_tracker(start_time,msg):
     print(msg, end_time - start_time)
     return end_time
 
-streamlit_custom_css = """
-<style>
-.block-container {
-    padding-top:1.8rem!important;
-}
-header[data-testid="stHeader"] {
-    height:2.5rem;
-    min-height:2.5rem;
-    padding:0 0.5rem;
-}
-.st-emotion-cache-18ni7ap {
-    padding-top:0.5rem;
-    padding-bottom:0.5rem;
-}
-.st-emotion-cache-10trblm { /* Streamlit h1 header */
-    font-size: 1.5rem !important;
-}
-</style>
-"""
+
+
 
 
 
