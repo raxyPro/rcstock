@@ -6,7 +6,7 @@
 import flask, pandas as pd,os, pickle,json , functools
 from datetime import  datetime,timedelta
 
-CACHE_TO_DISK_ENABLED = False
+CACHE_TO_DISK_ENABLED = True 
 
 
 def read_api_config(cache_filename):
@@ -38,7 +38,8 @@ def cache_to_disk(cache_filename):
             args_str = "_".join(map(str, args)) if args else ""
             kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
             extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
-            cache_file = os.path.join(cache_dir, f"{cache_filename}{extra}")
+            today = datetime.now().strftime("%Y-%m-%d")
+            cache_file = os.path.join(cache_dir, f"{cache_filename}_{today}{extra}")
             #print("cache file:", cache_file)
             try:
                 if data_mode == "cache":
@@ -188,6 +189,7 @@ def getCashQuotes(sym):
 @cache_to_disk("getOrder.json")
 def getAllOrders(from_date, to_date):
     isec = getBreezeKey("icRax")
+    print(from_date, to_date)
     nse_orders = isec.get_order_list(exchange_code="NSE",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
     # Fetch orders for NFO
     nfo_orders = isec.get_order_list(        exchange_code="NFO",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")

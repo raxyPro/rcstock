@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div>
+    <h5 class="fw-bold mb-1">Option Chain</h5>
+    <div class="text-muted small">Select expiry and refresh to load the chain</div>
+  </div>
+  <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
+    <select id="expirySelect" class="form-select form-select-sm" style="min-width: 180px;">
+      {% for d in exp_dates %}
+        <option value="{{ d }}" {% if d == exp_dt %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+    <button id="ocRefresh" class="btn btn-sm btn-outline-primary">Refresh</button>
+  </div>
+</div>
+
+<div id="ocMeta" class="d-flex flex-wrap gap-2 mb-3"></div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h6 class="mb-0">Option Chain</h6>
+      <div class="d-flex gap-2">
+        <span id="callsCount" class="badge bg-success-subtle text-success">0</span>
+        <span id="putsCount" class="badge bg-danger-subtle text-danger">0</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-0" id="chainTable">
+        <thead class="table-light"></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="ocEmpty" class="alert alert-warning mt-3 d-none">No option chain data found.</div>
+<div id="ocError" class="alert alert-danger mt-3 d-none">Failed to load option chain.</div>
+
+<script>
+  const expirySelect = document.getElementById("expirySelect");
+  const ocRefresh = document.getElementById("ocRefresh");
+  const ocMeta = document.getElementById("ocMeta");
+  const ocEmpty = document.getElementById("ocEmpty");
+  const ocError = document.getElementById("ocError");
+  const chainTable = document.getElementById("chainTable");
+  const callsCount = document.getElementById("callsCount");
+  const putsCount = document.getElementById("putsCount");
+
+  ocRefresh.addEventListener("click", () => loadOptionChain());
+  if (expirySelect.value) {
+    loadOptionChain();
+  }
+
+  function loadOptionChain() {
+    ocEmpty.classList.add("d-none");
+    ocError.classList.add("d-none");
+    ocMeta.innerHTML = "";
+    clearTable(chainTable);
+
+    const exp = expirySelect.value;
+    if (!exp) {
+      ocEmpty.classList.remove("d-none");
+      return;
+    }
+
+    fetch(`/option_chain/data?expiryDate=${encodeURIComponent(exp)}`)
+      .then(res => {
+        if (!res.ok) throw new Error("Network error");
+        return res.json();
+      })
+      .then(data => {
+        const rows = data.rows || [];
+        if (!rows.length) {
+          ocEmpty.classList.remove("d-none");
+          return;
+        }
+        renderMeta(data.meta || {});
+        renderChainTable(rows);
+        callsCount.textContent = (data.meta && data.meta.call_count != null) ? data.meta.call_count : countSide(rows, "call");
+        putsCount.textContent = (data.meta && data.meta.put_count != null) ? data.meta.put_count : countSide(rows, "put");
+      })
+      .catch(() => {
+        ocError.classList.remove("d-none");
+      });
+  }
+
+  function renderMeta(meta) {
+    if (!meta) return;
+    const items = [
+      ["Stock", meta.stock || "-"],
+      ["Expiry", meta.expiry || "-"],
+      ["Spot", meta.spot != null ? meta.spot : "-"],
+      ["Updated", meta.generated_at || "-"]
+    ];
+    items.forEach(([label, value]) => {
+      ocMeta.appendChild(metaChip(label, value));
+    });
+  }
+
+  function metaChip(label, value) {
+    const wrap = document.createElement("div");
+    wrap.className = "d-flex align-items-center gap-2 px-2 py-1 rounded-3 border bg-white";
+    const l = document.createElement("span");
+    l.className = "small text-muted";
+    l.textContent = label;
+    const v = document.createElement("span");
+    v.className = "fw-semibold";
+    v.textContent = value;
+    wrap.appendChild(l);
+    wrap.appendChild(v);
+    return wrap;
+  }
+
+  function clearTable(table) {
+    table.querySelector("thead").innerHTML = "";
+    table.querySelector("tbody").innerHTML = "";
+  }
+
+  function renderChainTable(rows) {
+    if (!rows || !rows.length) return;
+    const headers = [
+      "Call ltp",
+      "Call ltt",
+      "Call Bid",
+      "Call Ask",
+      "Call OI",
+      "Strike",
+      "Put OI",
+      "Put Bid",
+      "Put Ask",
+      "Put ltt",
+      "Put ltp"
+    ];
+
+    const headRow = document.createElement("tr");
+    headers.forEach(label => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    chainTable.querySelector("thead").appendChild(headRow);
+
+    const tbody = chainTable.querySelector("tbody");
+    rows.forEach(row => {
+      const call = row.call || {};
+      const put = row.put || {};
+      const callBid = Number(call.bid);
+      const callAsk = Number(call.ask);
+      if (!Number.isNaN(callBid) && !Number.isNaN(callAsk) && callBid === 0 && callAsk === 0) {
+        return;
+      }
+      const tr = document.createElement("tr");
+      const cells = [
+        call.ltp,
+        call.ltt,
+        call.bid,
+        call.ask,
+        call.oi,
+        row.strike,
+        put.oi,
+        put.bid,
+        put.ask,
+        put.ltt,
+        put.ltp
+      ];
+      cells.forEach((value, idx) => {
+        const td = document.createElement("td");
+        if (idx === 4) td.className = "fw-semibold";
+        td.textContent = formatCell(value);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function countSide(rows, side) {
+    let count = 0;
+    rows.forEach(row => {
+      if (row && row[side]) count += 1;
+    });
+    return count;
+  }
+
+  function formatCell(value) {
+    if (value == null) return "";
+    if (typeof value === "number") {
+      if (Number.isInteger(value)) return value.toString();
+      return value.toFixed(2);
+    }
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      const asNum = Number(trimmed);
+      if (!Number.isNaN(asNum) && trimmed !== "") {
+        if (Number.isInteger(asNum)) return asNum.toString();
+        return asNum.toFixed(2);
+      }
+      return value;
+    }
+    return String(value);
+  }
+</script>
+{% endblock %}

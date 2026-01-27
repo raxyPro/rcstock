@@ -20,6 +20,90 @@ class clsOptionChain:
         self.call_dict={}
         self.put_dict={}
 
+    def _safe_float(self, value):
+        try:
+            if value is None or value == "":
+                return None
+            return float(value)
+        except Exception:
+            return None
+
+    def _safe_int(self, value):
+        try:
+            if value is None or value == "":
+                return None
+            return int(float(value))
+        except Exception:
+            return None
+
+    def _map_breeze_row(self, row):
+        # Map Breeze option-chain row into generic shape
+        return {
+            "exchange": row.get("exchange_code"),
+            "product": row.get("product_type"),
+            "stock": row.get("stock_code"),
+            "expiry": row.get("expiry_date"),
+            "right": row.get("right"),
+            "strike": self._safe_float(row.get("strike_price")),
+            "ltp": self._safe_float(row.get("ltp")),
+            "ltt": row.get("ltt") or None,
+            "bid": self._safe_float(row.get("best_bid_price")),
+            "bid_qty": self._safe_int(row.get("best_bid_quantity")),
+            "ask": self._safe_float(row.get("best_offer_price")),
+            "ask_qty": self._safe_int(row.get("best_offer_quantity")),
+            "open": self._safe_float(row.get("open")),
+            "high": self._safe_float(row.get("high")),
+            "low": self._safe_float(row.get("low")),
+            "prev_close": self._safe_float(row.get("previous_close")),
+            "change_pct": self._safe_float(row.get("ltp_percent_change")),
+            "upper_circuit": self._safe_float(row.get("upper_circuit")),
+            "lower_circuit": self._safe_float(row.get("lower_circuit")),
+            "volume": self._safe_int(row.get("total_quantity_traded")),
+            "spot": self._safe_float(row.get("spot_price")),
+            "oi": self._safe_int(row.get("open_interest") or row.get("oi")),
+            "chg_oi": self._safe_int(row.get("change_in_open_interest") or row.get("chg_oi")),
+            "ltq": self._safe_int(row.get("ltq")),
+        }
+
+    def build_generic_option_chain(self, call_dict, put_dict, ic, expdt, source="breeze"):
+        calls = call_dict.get("Success", []) if isinstance(call_dict, dict) else []
+        puts = put_dict.get("Success", []) if isinstance(put_dict, dict) else []
+
+        chain = {}
+        for row in calls:
+            mapped = self._map_breeze_row(row)
+            strike = mapped.get("strike")
+            if strike is None:
+                continue
+            entry = chain.setdefault(strike, {"strike": strike, "call": None, "put": None})
+            entry["call"] = mapped
+
+        for row in puts:
+            mapped = self._map_breeze_row(row)
+            strike = mapped.get("strike")
+            if strike is None:
+                continue
+            entry = chain.setdefault(strike, {"strike": strike, "call": None, "put": None})
+            entry["put"] = mapped
+
+        rows = [chain[k] for k in sorted(chain.keys())]
+        spot = None
+        if calls:
+            spot = calls[0].get("spot_price")
+        elif puts:
+            spot = puts[0].get("spot_price")
+
+        return {
+            "meta": {
+                "source": source,
+                "stock": ic,
+                "expiry": expdt,
+                "spot": self._safe_float(spot),
+                "call_count": len(calls),
+                "put_count": len(puts),
+            },
+            "rows": rows,
+        }
         
     def fetchOptionChain(self, ic, exp_dt, zero_d=True):
         

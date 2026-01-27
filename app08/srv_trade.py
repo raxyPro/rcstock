@@ -12,7 +12,7 @@ def setBreezeKey(key):
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
-    exp_dates = ["2025-08-28", "2025-09-02", "2025-09-09"]  # Example static data
+    exp_dates = ["27-01-2026", "03-02-2027", "10-02-2027"]  # Example static data
     df = pd.DataFrame(exp_dates, columns=["expiry_date"])
     return df
 
@@ -22,26 +22,31 @@ def make_exp_date_select(df):
         options.append(f"<option value='{row['expiry_date']}'>{row['expiry_date']}</option>")
     return "<select id='expiryDate'>" + "".join(options) + "</select>"
 
-
-
 #Option Chain
 
 def get_option_chain(ic,expdt):
     import srv_optchn as srv_oc
-
     oc = srv_oc.get_option_chain_instance()
     oc.fetchOptionChain(ic, expdt )
-    print(oc.call_dict)
-    print
-    html=oc.getOChtml()
+    #print(oc.call_dict,oc.put_dict)
     
-    return html
+    print("Call Dict Structure:", json.dumps(oc.call_dict, indent=2, default=str)[:500])
+    print("Put Dict Structure:", json.dumps(oc.put_dict, indent=2, default=str)[:500])
+
+    #print
+    #html=oc.getOChtml()
+    
+    generic = oc.build_generic_option_chain(oc.call_dict, oc.put_dict, ic, expdt, source="breeze")
+    print("Generic Option Chain Structure:", json.dumps(generic, indent=2, default=str)[:500])
+    return generic
+
+
 
 #orders -----------------------------------------------
 def getOrders():
 
-    from_date = "2025-08-15"
-    to_date = "2025-08-22"
+    from_date = "2026-01-27"
+    to_date = "2026-01-27"
 
 
     data=sb.getAllOrders(from_date, to_date)
@@ -290,10 +295,11 @@ def setOrderKey(order_id, strategy_key):
     return ret
 
 if __name__=="__main__":
-    ltp=getContractLtp("nifty-27Jan2026-25000-Put")
-    print(ltp)
+    #print(getOrders())
+    #ltp=getContractLtp("nifty-27Jan2026-25000-Put")
+    #print(ltp)
     oc=get_option_chain("NIFTY","27-01-2026")
-    print(oc)
+    #print(oc)
 
     #df=getopdf()
     #print(df.head())
