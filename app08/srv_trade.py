@@ -31,6 +31,8 @@ def get_option_chain(ic,expdt):
 
     oc = srv_oc.get_option_chain_instance()
     oc.fetchOptionChain(ic, expdt )
+    print(oc.call_dict)
+    print
     html=oc.getOChtml()
     
     return html
@@ -178,9 +180,29 @@ def make_op_table(df):
     html += "</tbody></table></div>"
     return html
 
+def _normalize_contract(cnt):
+    # Supports: nifty-27Jan2026-24000-Put, nifty-27Jan26-24000-Put, nifty|27-01-2026|24000|Put
+    if "|" in cnt:
+        parts = cnt.split("|")
+        if len(parts) != 4:
+            return cnt
+        sym, exp, stk, r = parts
+        exp = exp.strip()
+        try:
+            expdt = pd.to_datetime(exp, format="%d-%m-%Y")
+        except Exception:
+            try:
+                expdt = pd.to_datetime(exp)
+            except Exception:
+                return cnt
+        exp_fmt = expdt.strftime("%d%b%y")
+        return f"{sym.strip()}-{exp_fmt}-{stk.strip()}-{r.strip()}"
+    return cnt
+
 def getContractLtp(cnt):
     #ltp=getContractLtp("nifty-02 Sep 2025-24000-Put")
     #{'Success': [{'exchange_code': 'NSE', 'product_type': '', 'stock_code': 'NIFTY', 'expiry_date': None, 'right': None, 'strike_price': 0.0, 'ltp': 24879.55, 'ltt': '22-Aug-2025 15:00:37', 'best_bid_price': 0.0, 'best_bid_quantity': '0', 'best_offer_price': 0.0, 'best_offer_quantity': '0', 'open': 25064.15, 'high': 25084.85, 'low': 24874.2, 'previous_close': 25083.75, 'ltp_percent_change': 0.814072855932626, 'upper_circuit': 0.0, 'lower_circuit': 0.0, 'total_quantity_traded': '0', 'spot_price': None}, {'exchange_code': 'NA', 'product_type': '', 'stock_code': 'NIFTY', 'expiry_date': None, 'right': None, 'strike_price': 0.0, 'ltp': 0.0, 'ltt': 'NA', 'best_bid_price': 0.0, 'best_bid_quantity': '0', 'best_offer_price': 0.0, 'best_offer_quantity': '0', 'open': 0.0, 'high': 0.0, 'low': 0.0, 'previous_close': 0.0, 'ltp_percent_change': 0.0, 'upper_circuit': 0.0, 'lower_circuit': 0.0, 'total_quantity_traded': '0', 'spot_price': None}], 'Status': 200, 'Error': None}
+    cnt = _normalize_contract(cnt)
     dd=sb.getContractQuotes(cnt)
     ltp=dd['Success'][0]['ltp']
     return ltp
@@ -268,8 +290,11 @@ def setOrderKey(order_id, strategy_key):
     return ret
 
 if __name__=="__main__":
-    ltp=getContractLtp("nifty-02 Sep 2025-24000-Put")
+    ltp=getContractLtp("nifty-27Jan2026-25000-Put")
     print(ltp)
+    oc=get_option_chain("NIFTY","27-01-2026")
+    print(oc)
+
     #df=getopdf()
     #print(df.head())
     pass

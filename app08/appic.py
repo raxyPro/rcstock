@@ -1,76 +1,45 @@
-import os
-from pydoc import html
-from flask import Flask, render_template, jsonify, request
-from flask_cors import CORS
+# appic.py
 from datetime import datetime
+from flask import render_template, request
 
-import importlib
-import srv_trade as st
-importlib.reload(st)
+STOCK_OPTIONS = ["NIFTY", "BANKNIFTY"]
 
-cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
+def get_stock() -> str:
+    return (request.args.get("stock") or "NIFTY").upper()
 
+def nav_items(stock: str):
+    stock = stock.upper()
+    # we keep stock in querystring for each nav URL
+    return [
+        {"label": "Chart",          "path": "/chart",          "url": f"/chart?stock={stock}"},
+        {"label": "Option Chain",   "path": "/option_chain",   "url": f"/option_chain?stock={stock}"},
+        {"label": "Orders",         "path": "/orders",         "url": f"/orders?stock={stock}"},
+        {"label": "Open Positions", "path": "/open_positions", "url": f"/open_positions?stock={stock}"},
+        {"label": "Trade",          "path": "/trade",          "url": f"/trade?stock={stock}"},
+        {"label": "Strategy",       "path": "/strategy",       "url": f"/strategy?stock={stock}"},
+    ]
 
-app = Flask(__name__)
-CORS(app)
+def base_context(title: str = "rax Auto Trading", stock: str = "NIFTY") -> dict:
+    return {
+        "title": title,
+        "now": datetime.today().strftime("%Y-%m-%d %H:%M:%S"),
+        "stock": stock.upper(),
+        "stock_options": STOCK_OPTIONS,
+        "nav_items": nav_items(stock),
+        "active_path": request.path,
+    }
 
-st.setBreezeKey('52737041') #26-Aug-25
+def render_page(template_name: str, title: str = None, **extra):
+    stock = extra.pop("stock", None) or get_stock()
+    ctx = base_context(title=title or "rax Auto Trading", stock=stock)
+    ctx.update(extra)
+    return render_template(template_name, **ctx)
 
-@app.route("/")
-def home():
-    now = datetime.today().strftime("%Y-%m-%d %H:%M:%S")
-    return f"rax stock api , the date and time is { now}"
-
-@app.route("/strategy")
-def strategy():
-    df = st.getStrategyOrders()
-    html = st.make_strg_table(df)
-    return html
-
-@app.route("/exp_dates")
-def exp_dates():
-    df = st.get_exp_dates()
-    html = st.make_exp_date_select(df)
-    html = html + " <button onclick='loadoc()' class='w3-button w3-indigo'>Go</button>"
-    html = html + " <span id='exp_dt_status' class='w3-text-grey'></span>"
-    write_html("exp_dates", html)
-    return html
-
-@app.route("/option_chain",methods=['GET'])
-def option_chain():
-    act=request.args.get('action', '')
-    if act == 'getoc':
-        exp_dt = request.args.get('expiryDate', '')
-        if not exp_dt:
-            return "Expiry date is required", 400
-    html= st.get_option_chain("NIFTY", exp_dt)
-    print(html)
-    write_html("option_chain", html)
-    return html
-
-@app.route("/open_positions")
-def open_positions():
-
-    df=st.getop()
-    df=st.format_op(df)
-    html=st.make_op_table(df)
-    print(html)
-    
-    return html
-
-@app.route("/orders")
-def orders():
-
-    df=st.getOrdersDB()
-    #df=st.format_orders(df)
-    html=st.make_order_table(df)
-    return html
-
-
-def write_html(fl, html):
-    with open(os.path.join(cache_dir, f"{fl}.html"), "w") as f:
-        f.write(html)
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
+def render_raw_html(content_html: str, title: str = None, **extra):
+    # Use base.html and inject content via a tiny inline template approach
+    # (if you prefer, create templates/raw.html)
+    return render_template(
+        "base.html",
+        **base_context(title=title or "rax Auto Trading", stock=extra.get("stock") or get_stock()),
+        _raw_content=content_html
+    )

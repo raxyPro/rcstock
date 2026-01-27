@@ -6,6 +6,7 @@
 import flask, pandas as pd,os, pickle,json , functools
 from datetime import  datetime,timedelta
 
+CACHE_TO_DISK_ENABLED = False
 
 
 def read_api_config(cache_filename):
@@ -26,6 +27,8 @@ def cache_to_disk(cache_filename):
     def decorator(fn):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
+            if not CACHE_TO_DISK_ENABLED:
+                return fn(*args, **kwargs)
             cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
             #print("enter cache_to_disk")
             data_mode = read_api_config(cache_filename)
@@ -68,7 +71,11 @@ def getContractQuotes(contract):
     exg = "NFO"
     if r == "Call" or r == "Put":        
         prd = "options"
-    exp = datetime.strptime(exp, "%d%b%y").strftime("%Y-%m-%d")
+    try:
+        exp_dt = datetime.strptime(exp, "%d%b%y")
+    except ValueError:
+        exp_dt = datetime.strptime(exp, "%d%b%Y")
+    exp = exp_dt.strftime("%Y-%m-%d")
     exp=f"{exp}T00:00:00.000Z"
     print(sym,exg,prd,exp,stk,r)
     

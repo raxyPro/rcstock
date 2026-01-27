@@ -17,6 +17,8 @@ class clsOptionChain:
     def __init__(self):
         self.cdf = pd.DataFrame()
         self.pdf = pd.DataFrame()
+        self.call_dict={}
+        self.put_dict={}
 
         
     def fetchOptionChain(self, ic, exp_dt, zero_d=True):
@@ -25,6 +27,12 @@ class clsOptionChain:
         lot = 75 #eventually read from database
     
         ic=ic.upper()  # Ensure the instrument code is uppercase
+        if isinstance(exp_dt, str):
+            exp_dt = exp_dt.strip()
+            if exp_dt and "T" not in exp_dt:
+                exp_parsed = pd.to_datetime(exp_dt, dayfirst=True, errors='coerce')
+                if not pd.isna(exp_parsed):
+                    exp_dt = exp_parsed.strftime("%Y-%m-%d")
         # Get cash quote
         d = sb.getCashQuotes(ic)
         #print(d)
@@ -33,18 +41,24 @@ class clsOptionChain:
         #print("Cash Price:", cash_price)
 
         # Get option chain
-        call_data = sb.getOptionChain(ic, exp_dt, "call")
-        cdf = pd.DataFrame(call_data['Success'])
-
-        put_data = sb.getOptionChain(ic, exp_dt, "put")
-        pdf = pd.DataFrame(put_data['Success'])
-
-        # Assign column names
         cols = [
             'exg', 'prd', 'stock', 'expiry', 'opt', 'strike', 'ltp', 'ltt', 'bbp', 'bbq',
             'bop', 'boq', 'opn', 'hgh', 'low', 'pcls', 'pchg', 'uc', 'lc', 'tqt', 'spot',
             'ltq', 'oi', 'chg_oi', 't_buy', 't_sel'
         ]
+
+        call_data = sb.getOptionChain(ic, exp_dt, "call")
+        self.call_dict=call_data
+        cdf = pd.DataFrame(call_data.get('Success', []))
+
+        put_data = sb.getOptionChain(ic, exp_dt, "put")
+        self.put_dict=put_data
+        pdf = pd.DataFrame(put_data.get('Success', []))
+
+        if cdf.empty:
+            cdf = pd.DataFrame(columns=cols)
+        if pdf.empty:
+            pdf = pd.DataFrame(columns=cols)
         cdf.columns = cols
         pdf.columns = cols
 

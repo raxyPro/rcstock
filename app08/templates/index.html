@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Live dashboard snapshot</h1>
+      <p class="text-muted mb-0">Use the navigation bar to open Chart / Option Chain / Orders / Positions / Trade.</p>
+    </div>
+  </div>
+
+  <hr class="my-3">
+
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="p-3 border rounded-3 h-100">
+        <div class="fw-semibold mb-1">Open Positions</div>
+        <div class="text-muted small mb-3">Track running trades and live P&L</div>
+        <a class="btn btn-outline-dark btn-sm" href="/open_positions?stock={{ stock }}">View Open Positions</a>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="p-3 border rounded-3 h-100">
+        <div class="fw-semibold mb-1">Orders</div>
+        <div class="text-muted small mb-3">Review placed, pending, and executed orders</div>
+        <a class="btn btn-outline-dark btn-sm" href="/orders?stock={{ stock }}">View Orders</a>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="p-3 border rounded-3 h-100">
+        <div class="fw-semibold mb-1">Option Chain</div>
+        <div class="text-muted small mb-3">Inspect option chain quickly</div>
+        <a class="btn btn-outline-dark btn-sm" href="/option_chain?stock={{ stock }}">View Option Chain</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
