@@ -1,3 +1,7 @@
+#
+#
+#
+
 from flask import Flask, render_template, request, jsonify
 from sqlalchemy import create_engine, text
 import pandas as pd
@@ -5,6 +9,16 @@ import os
 from datetime import date
 
 app = Flask(__name__)
+print("*-------------Flask app initialized")
+# ----------------------------
+# Debug logging helpers
+# ----------------------------
+def _debug_log(label, payload):
+    # Use Flask logger so it respects debug level/config.
+    try:
+        app.logger.debug("%s: %s", label, payload)
+    except Exception:
+        print(f"{label}: {payload}")
 
 # ----------------------------
 # DB CONFIG (edit these)
@@ -25,7 +39,7 @@ ENGINE = create_engine(
 # Helpers
 # ----------------------------
 PINNED = ["NIFTY", "BANKNIFTY"]  # show these on top if present
-
+OC_BASE_SYM = "NIFTY"   # option-chain date comes from this symbol in tblyahoo
 EXPIRY_CACHE = {}
 
 
@@ -68,6 +82,26 @@ def index():
     symbols = get_symbols()
     return render_template("index.html", symbols=symbols)
 
+@app.get("/api/oc_dates")
+def api_oc_dates():
+    sym = request.args.get("sym", "").strip()
+    expdt = request.args.get("expdt", "").strip()
+    if not sym or not expdt:
+        return jsonify({"ok": False, "error": "sym and expdt are required"}), 400
+    # Option-chain dates must come from tblfodates for the selected sym/expdt
+    # Only January 2026, latest first
+    q = text("""
+        SELECT dt
+        FROM tblfodates
+        WHERE sym = :sym AND expdt = :expdt
+        ORDER BY dt
+    """)
+    with ENGINE.connect() as conn:
+        rows = conn.execute(q, {"sym": sym, "expdt": expdt}).fetchall()
+    dates = [_fmt_expdt(r[0]) for r in rows]
+    _debug_log("api_oc_dates request", {"sym": sym, "expdt": expdt})
+    _debug_log("api_oc_dates response", {"count": len(dates)})
+    return jsonify({"ok": True, "sym": sym, "expdt": expdt, "dates": dates})
 
 @app.get("/api/eod")
 def api_eod():
@@ -91,26 +125,51 @@ def api_eod():
 @app.get("/api/cash")
 def api_cash():
     sym = request.args.get("sym", "").strip()
+    dt = request.args.get("dt", "").strip()  # required for option-chain mode
     if not sym:
         return jsonify({"ok": False, "error": "sym is required"}), 400
 
-    q = text("""
-        SELECT dt, opn, hgh, low, cls, vol
-        FROM tblyahoo
-        WHERE sym = :sym
-        ORDER BY dt DESC
-        LIMIT 2
-    """)
-    with ENGINE.connect() as conn:
-        rows = conn.execute(q, {"sym": sym}).fetchall()
+    if dt:
+        q = text("""
+            SELECT dt, opn, hgh, low, cls, vol
+            FROM tblyahoo
+            WHERE sym = :sym AND dt = :dt
+            LIMIT 1
+        """)
+        qprev = text("""
+            SELECT dt, cls
+            FROM tblyahoo
+            WHERE sym = :sym AND dt < :dt
+            ORDER BY dt DESC
+            LIMIT 1
+        """)
+        with ENGINE.connect() as conn:
+            latest = conn.execute(q, {"sym": sym, "dt": dt}).fetchone()
+            prev = conn.execute(qprev, {"sym": sym, "dt": dt}).fetchone()
 
-    if not rows:
-        return jsonify({"ok": True, "sym": sym, "data": None})
+        if not latest:
+            return jsonify({"ok": True, "sym": sym, "data": None})
 
-    latest = rows[0]
-    prev = rows[1] if len(rows) > 1 else None
-    latest_cls = latest[4] if latest[4] is not None else None
-    prev_cls = prev[4] if prev and prev[4] is not None else None
+        latest_cls = latest[4]
+        prev_cls = prev[1] if prev else None
+
+    else:
+        # your old behaviour (latest 2 rows) if dt not provided
+        q = text("""
+            SELECT dt, opn, hgh, low, cls, vol
+            FROM tblyahoo
+            WHERE sym = :sym
+            ORDER BY dt DESC
+            LIMIT 2
+        """)
+        with ENGINE.connect() as conn:
+            rows = conn.execute(q, {"sym": sym}).fetchall()
+        if not rows:
+            return jsonify({"ok": True, "sym": sym, "data": None})
+        latest = rows[0]
+        prev = rows[1] if len(rows) > 1 else None
+        latest_cls = latest[4]
+        prev_cls = prev[4] if prev else None
 
     chg = None
     chg_pct = None
@@ -127,8 +186,12 @@ def api_cash():
         "vol": latest[5],
         "chg": chg,
         "chg_pct": chg_pct,
+        "pcls": prev_cls
     }
+    _debug_log("api_cash request", {"sym": sym, "dt": dt})
+    _debug_log("api_cash response", {"sym": sym, "dt": data.get("dt"), "ok": True, "has_data": data is not None})
     return jsonify({"ok": True, "sym": sym, "data": data})
+
 
 @app.get("/api/expiries")
 def api_expiries():
@@ -141,8 +204,6 @@ def api_expiries():
         EXPIRY_CACHE = load_expiry_cache()
 
     expiries = EXPIRY_CACHE.get(sym, [])
-    today = date.today().strftime("%Y-%m-%d")
-    expiries = [d for d in expiries if d >= today]
     return jsonify({"ok": True, "sym": sym, "expiries": expiries})
 
 @app.get("/api/expiries/all")
@@ -150,43 +211,72 @@ def api_expiries_all():
     global EXPIRY_CACHE
     if not EXPIRY_CACHE:
         EXPIRY_CACHE = load_expiry_cache()
-    today = date.today().strftime("%Y-%m-%d")
-    data = {sym: [d for d in exps if d >= today] for sym, exps in EXPIRY_CACHE.items()}
+    data = {sym: exps for sym, exps in EXPIRY_CACHE.items()}
     return jsonify({"ok": True, "expiries": data})
 
 
 @app.get("/api/optionchain")
 def api_optionchain():
+    print("*--------------api_optionchain called")
     sym = request.args.get("sym", "").strip()
     expdt = request.args.get("expdt", "").strip()
     dt = request.args.get("dt", "").strip()
 
+    # filters
+    count = int(request.args.get("count", 10))          # strikes each side
+    min_price = float(request.args.get("min_price", 0)) # premium filter (lst)
+
     if not sym or not expdt or not dt:
         return jsonify({"ok": False, "error": "sym, expdt and dt are required"}), 400
+    _debug_log("api_optionchain request", {
+        "sym": sym, "expdt": expdt, "dt": dt,
+        "count": count, "min_price": min_price
+    })
 
-    # Most common option chain layout:
-    # group by strike (stk) and split by opt = 'CE'/'PE' (or 'CALL'/'PUT' depending your data)
+    # 1) cash open (for ATM reference) from NIFTY (or the same symbol if you prefer)
+    q_cash = text("""
+        SELECT opn
+        FROM tblyahoo
+        WHERE sym = :cash_sym AND dt = :dt
+        LIMIT 1
+    """)
+    with ENGINE.connect() as conn:
+        cash_open = conn.execute(q_cash, {"cash_sym": sym, "dt": dt}).scalar()
+
+    # 2) load FO for that sym/expdt/dt
     q = text("""
         SELECT
-            stk,
-            opt,
+            stk, opt,
             opn, hgh, low, cls, lst,
             oi, chg_oi,
             tvol, tval,
             notrn,
             dt
         FROM tblfo
-        WHERE sym = :sym AND expdt = :expdt AND dt = :dt
+        WHERE sym LIKE :sym AND expdt = :expdt AND dt = :dt
         ORDER BY stk, opt
     """)
+    
     with ENGINE.connect() as conn:
-        df = pd.read_sql(q, conn, params={"sym": sym, "expdt": expdt, "dt": dt})
+        # quick debug count to see if any raw rows exist for this selection
+        cnt = conn.execute(
+            text("SELECT COUNT(*) FROM tblfo WHERE sym LIKE :sym AND expdt = :expdt AND dt = :dt"),
+            {"sym": f"{sym}%", "expdt": expdt, "dt": dt}
+        ).scalar()
+        _debug_log("api_optionchain raw tblfo rows", {
+            "sym": sym, "expdt": expdt, "dt": dt, "count": int(cnt or 0)
+        })
+        print(q, {"sym": f"{sym}%", "expdt": expdt, "dt": dt})
+        df = pd.read_sql(q, conn, params={"sym": f"{sym}%", "expdt": expdt, "dt": dt})
 
+    print("*--------------optionchain raw rows loaded:", len(df))
     if df.empty:
-        return jsonify({"ok": True, "sym": sym, "expdt": expdt, "rows": []})
+        _debug_log("api_optionchain response", {"ok": True, "rows": 0, "sym": sym, "expdt": expdt, "dt": dt})
+        return jsonify({
+            "ok": True, "sym": sym, "expdt": expdt, "dt": dt,
+            "cash_open": cash_open, "atm_strike": None, "rows": []
+        })
 
-    # Normalize opt values (if your table uses different values, adjust here)
-    # We'll treat anything containing 'C' as CALL and 'P' as PUT as a fallback.
     def norm_opt(x):
         if not isinstance(x, str):
             return ""
@@ -195,7 +285,6 @@ def api_optionchain():
             return "CE"
         if "PE" in u or u == "P" or "PUT" in u:
             return "PE"
-        # fallback: first letter
         if u.startswith("C"):
             return "CE"
         if u.startswith("P"):
@@ -204,20 +293,69 @@ def api_optionchain():
 
     df["opt_n"] = df["opt"].apply(norm_opt)
 
-    # Pivot into chain: one row per strike with CE columns + PE columns
-    ce = df[df["opt_n"] == "CE"].copy()
-    pe = df[df["opt_n"] == "PE"].copy()
-
+    # Pivot chain: one row per strike with CE_ and PE_ cols
     ce_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn"]
     pe_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn"]
 
-    ce = ce[["stk"] + ce_cols].rename(columns={c: f"CE_{c}" for c in ce_cols})
-    pe = pe[["stk"] + pe_cols].rename(columns={c: f"PE_{c}" for c in pe_cols})
+    ce = df[df["opt_n"] == "CE"][["stk"] + ce_cols].rename(columns={c: f"CE_{c}" for c in ce_cols})
+    pe = df[df["opt_n"] == "PE"][["stk"] + pe_cols].rename(columns={c: f"PE_{c}" for c in pe_cols})
 
-    chain = pd.merge(ce, pe, on="stk", how="outer").sort_values("stk")
+    chain = pd.merge(ce, pe, on="stk", how="outer").sort_values("stk").reset_index(drop=True)
 
-    rows = chain.to_dict(orient="records")
-    return jsonify({"ok": True, "sym": sym, "expdt": expdt, "dt": dt, "rows": rows})
+    # 3) premium filter (lst)
+    if min_price > 0:
+        ce_ok = chain["CE_lst"].fillna(0) >= min_price
+        pe_ok = chain["PE_lst"].fillna(0) >= min_price
+        chain = chain[ce_ok | pe_ok].copy()
+
+    if chain.empty:
+        _debug_log("api_optionchain response", {"ok": True, "rows": 0, "sym": sym, "expdt": expdt, "dt": dt})
+        return jsonify({
+            "ok": True, "sym": sym, "expdt": expdt, "dt": dt,
+            "cash_open": cash_open, "atm_strike": None, "rows": []
+        })
+
+    # 4) find ATM strike (closest to cash open)
+    atm_strike = None
+    if cash_open is not None:
+        chain["dist"] = (chain["stk"] - float(cash_open)).abs()
+        atm_row = chain.loc[chain["dist"].idxmin()]
+        atm_strike = float(atm_row["stk"])
+
+        # 5) take ±count strikes around ATM
+        strikes = chain["stk"].dropna().unique()
+        strikes = sorted([float(s) for s in strikes])
+        atm_idx = min(range(len(strikes)), key=lambda i: abs(strikes[i] - float(cash_open)))
+
+        lo = max(0, atm_idx - count)
+        hi = min(len(strikes) - 1, atm_idx + count)
+        keep = set(strikes[lo:hi+1])
+
+        chain = chain[chain["stk"].astype(float).isin(keep)].copy()
+
+    # cleanup
+    if "dist" in chain.columns:
+        chain.drop(columns=["dist"], inplace=True)
+
+    rows = chain.sort_values("stk").to_dict(orient="records")
+
+    _debug_log("api_optionchain response", {
+        "ok": True,
+        "sym": sym,
+        "expdt": expdt,
+        "dt": dt,
+        "rows": len(rows),
+        "atm_strike": atm_strike
+    })
+    return jsonify({
+        "ok": True,
+        "sym": sym,
+        "expdt": expdt,
+        "dt": dt,
+        "cash_open": cash_open,
+        "atm_strike": atm_strike,
+        "rows": rows
+    })
 
 
 @app.get("/api/fo_dates")

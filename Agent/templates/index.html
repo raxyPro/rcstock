@@ -20,39 +20,60 @@
       background: #d1fae5;
       font-weight: 700;
     }
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    #chainTable thead th {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+    #chainTable.table {
+      font-size: 0.9rem;
+    }
+    #chainTable tbody tr:hover td {
+      background: #f8f9fa;
+    }
   </style>
+  <style>
+  .atm-row td { font-weight: 700; }
+</style>
 </head>
 <body class="bg-light">
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <span class="navbar-brand fw-semibold">rax Stock EOD</span>
+    <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 flex-md-nowrap w-100">
+      <span class="navbar-brand fw-semibold">rax Stock EOD</span>
 
-    <div class="d-flex gap-2 align-items-center">
-      <label class="text-white small mb-0">Stock</label>
-<label class="text-white small mb-0">Stock</label>
-<select id="sym" class="form-select form-select-sm" style="min-width: 220px;">
-  {% for s in symbols %}
-    <option value="{{s}}">{{s}}</option>
-  {% endfor %}
-</select>
+      <div class="d-flex align-items-center gap-2">
+        <label class="text-white-50 small mb-0">Stock</label>
+        <select id="sym" class="form-select form-select-sm w-100 w-md-auto" style="min-width: 160px;">
+          {% for s in symbols %}
+            <option value="{{s}}">{{s}}</option>
+          {% endfor %}
+        </select>
+      </div>
 
-<button id="btnChart" class="btn btn-sm btn-success ms-2">
-  Show Chart
-</button>
+      <button id="btnChart" class="btn btn-sm btn-success w-100 w-md-auto">Show Chart</button>
 
+      <div class="d-flex align-items-center gap-2">
+        <label class="text-white-50 small mb-0">Expiry</label>
+        <select id="expdt" class="form-select form-select-sm w-100 w-md-auto" style="min-width: 160px;">
+          <option value="">-- select --</option>
+        </select>
+      </div>
 
-      <label class="text-white small mb-0 ms-2">Expiry</label>
-      <select id="expdt" class="form-select form-select-sm" style="min-width: 160px;">
-        <option value="">-- select --</option>
-      </select>
+      <div class="d-flex align-items-center gap-2">
+        <label class="text-white-50 small mb-0">OC Date</label>
+        <select id="ocDt" class="form-select form-select-sm w-100 w-md-auto" style="min-width: 160px;">
+          <option value="">-- select --</option>
+        </select>
+      </div>
 
-      <label class="text-white small mb-0 ms-2">Date</label>
-      <select id="dt" class="form-select form-select-sm" style="min-width: 140px;">
-        <option value="">-- select --</option>
-      </select>
-
-      <button id="btnChain" class="btn btn-sm btn-warning">Option Chain</button>
+      <button id="btnChain" class="btn btn-sm btn-warning w-100 w-md-auto">Option Chain</button>
     </div>
   </div>
 </nav>
@@ -81,15 +102,25 @@
         <div class="card-header bg-white fw-semibold">Option Chain</div>
         <div class="card-body">
           <div id="cashMeta" class="d-flex flex-wrap gap-2 mb-2 small"></div>
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <label class="small text-muted mb-0">Strikes</label>
-            <select id="strikeFilter" class="form-select form-select-sm" style="min-width: 140px;">
-              <option value="10" selected>Center 10</option>
-              <option value="20">Center 20</option>
-              <option value="50">Center 50</option>
-              <option value="all">All</option>
-            </select>
-          </div>
+          <div id="ocFilters" class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none">
+  <label class="small text-muted mb-0">Strikes (each side)</label>
+  <select id="ocCount" class="form-select form-select-sm" style="width: 140px;">
+    <option value="5">5</option>
+    <option value="10" selected>10</option>
+    <option value="15">15</option>
+    <option value="20">20</option>
+  </select>
+
+  <label class="small text-muted mb-0 ms-2">Min Option Price</label>
+  <select id="minPrice" class="form-select form-select-sm" style="width: 160px;">
+    <option value="0" selected>All</option>
+    <option value="10">&gt;= 10</option>
+    <option value="20">&gt;= 20</option>
+    <option value="50">&gt;= 50</option>
+    <option value="100">&gt;= 100</option>
+  </select>
+</div>
+
           <div class="table-responsive">
             <table class="table table-sm table-striped align-middle" id="chainTable">
               <thead>
@@ -99,21 +130,21 @@
                   <th class="text-center" colspan="7">Put</th>
                 </tr>
                 <tr>
+                  <th class="text-end">OI</th>
+                  <th class="text-end">Chg OI</th>
+                  <th class="text-end">NoTrn</th>
                   <th class="text-end">Opn</th>
                   <th class="text-end">High</th>
                   <th class="text-end">Low</th>
                   <th class="text-end">Close</th>
-                  <th class="text-end">OI</th>
-                  <th class="text-end">Chg OI</th>
-                  <th class="text-end">NoTrn</th>
                   <th class="text-end">Strike</th>
-                  <th class="text-end">NoTrn</th>
-                  <th class="text-end">Chg OI</th>
-                  <th class="text-end">OI</th>
                   <th class="text-end">Close</th>
                   <th class="text-end">Low</th>
                   <th class="text-end">High</th>
                   <th class="text-end">Opn</th>
+                  <th class="text-end">NoTrn</th>
+                  <th class="text-end">Chg OI</th>
+                  <th class="text-end">OI</th>
                 </tr>
               </thead>
               <tbody>
