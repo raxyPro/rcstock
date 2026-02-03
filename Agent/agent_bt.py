@@ -38,8 +38,13 @@ class foBackTest():
     def getMainData(self):
 
         if 1:   
+            
             self.logPrint("fetching data from tblfo")
-            qry = "SELECT * from tblfo where sym=%s and dt between %s and %s and opn<>0 and cls<>0"
+            if self.stock=="NIFTY":
+                qry = "SELECT * from tblfonifty where sym=%s and dt between %s and %s and opn<>0 and cls<>0"
+            else:
+                qry = "SELECT * from tblfo where sym=%s and dt between %s and %s and opn<>0 and cls<>0"
+
             df = pd.read_sql(qry,self.conn,params=(self.bt_params["stock"], self.start_date, self.end_date),)
             df.to_csv("nifty_data.csv", index=False)
             self.logPrint(f"data feteched and saved to nifty_data.csv {len(df)}")
@@ -231,11 +236,11 @@ def make_runkey(sym: str) -> str:
 def runBT():
     conn = aq.conn
     start_month = datetime.datetime(2025, 8, 1)
-    end_month = datetime.datetime(2026, 1, 23)
+    end_month = datetime.datetime(2026, 1, 27)
 
-    price_ranges = [(0, 0)]
-    safe_stk = [0, 1, 2, 3, 4, 5]
-    run_sym = "BANKNIFTY"
+    price_ranges = [(1, 10), (11, 20), (21, 30)]  # including (0,0) for no range filter
+    safe_stk = [5]
+    run_sym = "NIFTY"
     btparams_list = generate_btparams_list(run_sym, start_month, end_month, price_ranges, safe_stk)
     print(f"Total backtests to run: {len(btparams_list)}")
 
@@ -309,3 +314,4 @@ def runBT():
 if __name__ == "__main__":
     runBT()
 
+sql="select * into tblfonifty from tblfo where sym='NIFTY'"

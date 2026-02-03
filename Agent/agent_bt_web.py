@@ -281,6 +281,18 @@ def fetch_backtests_by_runkey(runkey):
             try:
                 data_obj = json.loads(data_json)
                 df = pd.DataFrame(data_obj)
+                # Normalize epoch-ms timestamps (often show as 1767225600000) into ISO dates.
+                for col in df.columns:
+                    s = df[col]
+                    if pd.api.types.is_numeric_dtype(s):
+                        s_nonnull = s.dropna()
+                        if not s_nonnull.empty:
+                            min_v = s_nonnull.min()
+                            max_v = s_nonnull.max()
+                            if min_v > 0 and max_v >= 1e11:
+                                dt = pd.to_datetime(s, unit="ms", errors="coerce")
+                                if dt.notna().any():
+                                    df[col] = dt.dt.strftime("%Y-%m-%d")
                 table_html = df.to_html(index=False)
             except Exception:
                 table_html = "<pre>Invalid data</pre>"

@@ -59,6 +59,11 @@ def get_mysql_engine():
     url = f"mysql+mysqlconnector://{user}:{password}@{host}:{port}/{database}"
     return create_engine(url, pool_pre_ping=True)
 
+def getConn():
+    return get_mysql_conn()
+
+def getEngine():
+    return get_mysql_engine()
 
 engine = get_mysql_engine()
 cnx = get_mysql_conn() if engine is None else None

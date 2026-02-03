@@ -15,7 +15,7 @@ cache_dir = r"C:\Users\Hp\Dropbox\AppDev\data\cache\ic"
 app = Flask(__name__)
 CORS(app)
 
-st.setBreezeKey('54486854')  # 27-Jan-25
+st.setBreezeKey('54583683')  # 03-Feb-25
 
 
 def write_html(fl, html):

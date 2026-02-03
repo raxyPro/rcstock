@@ -20,6 +20,10 @@
       background: #d1fae5;
       font-weight: 700;
     }
+    .oi-top {
+      background: #e7f5ff;
+      font-weight: 700;
+    }
     .num {
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -99,7 +103,48 @@
 
     <div class="col-12">
       <div class="card shadow-sm">
-        <div class="card-header bg-white fw-semibold">Option Chain</div>
+        <div class="card-header bg-white">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="fw-semibold">Intraday Trades</div>
+            <button id="btnTradesClear" class="btn btn-sm btn-outline-danger">Clear All Trades</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle" id="tradesTable">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Side</th>
+                  <th>Opt</th>
+                  <th class="text-end">Strike</th>
+                  <th class="text-end">Qty (Lots)</th>
+                  <th class="text-end">Qty (Units)</th>
+                  <th class="text-end">Entry (opn)</th>
+                  <th class="text-end">Exit (cls)</th>
+                  <th class="text-end">P/L</th>
+                  <th class="text-end">P/L%</th>
+                  <th class="text-end">Del</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="11" class="text-muted">No trades yet.</td></tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="10" class="text-end fw-semibold">Total P/L</td>
+                  <td class="text-end fw-semibold" id="tradesTotal">-</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold" id="ocHeader">Option Chain</div>
         <div class="card-body">
           <div id="cashMeta" class="d-flex flex-wrap gap-2 mb-2 small"></div>
           <div id="ocFilters" class="d-flex flex-wrap gap-2 align-items-center mb-2 d-none">
@@ -125,9 +170,9 @@
             <table class="table table-sm table-striped align-middle" id="chainTable">
               <thead>
                 <tr>
-                  <th class="text-center" colspan="7">Call</th>
+                  <th class="text-center" colspan="8">Call</th>
                   <th class="text-center">Strike</th>
-                  <th class="text-center" colspan="7">Put</th>
+                  <th class="text-center" colspan="8">Put</th>
                 </tr>
                 <tr>
                   <th class="text-end">OI</th>
@@ -137,6 +182,7 @@
                   <th class="text-end">High</th>
                   <th class="text-end">Low</th>
                   <th class="text-end">Close</th>
+                  <th class="text-center">Trade</th>
                   <th class="text-end">Strike</th>
                   <th class="text-end">Close</th>
                   <th class="text-end">Low</th>
@@ -145,10 +191,11 @@
                   <th class="text-end">NoTrn</th>
                   <th class="text-end">Chg OI</th>
                   <th class="text-end">OI</th>
+                  <th class="text-center">Trade</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td colspan="15" class="text-muted">Select stock + expiry + date and click Option Chain.</td></tr>
+                <tr><td colspan="17" class="text-muted">Select stock + expiry + date and click Option Chain.</td></tr>
               </tbody>
             </table>
           </div>

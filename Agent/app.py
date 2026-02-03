@@ -1,7 +1,3 @@
-#
-#
-#
-
 from flask import Flask, render_template, request, jsonify
 from sqlalchemy import create_engine, text
 import pandas as pd
@@ -71,12 +67,42 @@ def load_expiry_cache():
     cache = {}
     with ENGINE.connect() as conn:
         rows = conn.execute(q).fetchall()
+    print("*-------------Expiry rows fetched:", len(rows))
     for sym, expdt in rows:
         if not sym or not expdt:
             continue
         cache.setdefault(sym, []).append(_fmt_expdt(expdt))
     return cache
 
+# eager load at startup
+EXPIRY_CACHE = load_expiry_cache()
+
+def _trade_row_dict(r):
+    qty_lots = int(r[7]) if r[7] is not None else 0
+    lot_size = int(r[8]) if r[8] is not None else 0
+    entry_price = float(r[9]) if r[9] is not None else None
+    pl = float(r[11]) if r[11] is not None else None
+    denom = None
+    if entry_price is not None and qty_lots and lot_size:
+        denom = entry_price * qty_lots * lot_size
+    pl_pct = (pl / denom) * 100 if denom else None
+    return {
+        "id": r[0],
+        "dt": _fmt_expdt(r[1]),
+        "sym": r[2],
+        "expdt": _fmt_expdt(r[3]),
+        "opt": r[4],
+        "stk": float(r[5]) if r[5] is not None else None,
+        "side": r[6],
+        "qty_lots": qty_lots,
+        "lot_size": lot_size,
+        "entry_price": entry_price,
+        "exit_price": float(r[10]) if r[10] is not None else None,
+        "pl": pl,
+        "pl_pct": pl_pct,
+        "created_at": str(r[12]) if r[12] is not None else None,
+    }
+print("*-------------Expiry cache loaded")
 @app.get("/")
 def index():
     symbols = get_symbols()
@@ -94,7 +120,7 @@ def api_oc_dates():
         SELECT dt
         FROM tblfodates
         WHERE sym = :sym AND expdt = :expdt
-        ORDER BY dt
+        ORDER BY dt desc
     """)
     with ENGINE.connect() as conn:
         rows = conn.execute(q, {"sym": sym, "expdt": expdt}).fetchall()
@@ -199,21 +225,159 @@ def api_expiries():
     if not sym:
         return jsonify({"ok": False, "error": "sym is required"}), 400
 
-    global EXPIRY_CACHE
-    if not EXPIRY_CACHE:
-        EXPIRY_CACHE = load_expiry_cache()
-
     expiries = EXPIRY_CACHE.get(sym, [])
     return jsonify({"ok": True, "sym": sym, "expiries": expiries})
 
 @app.get("/api/expiries/all")
 def api_expiries_all():
-    global EXPIRY_CACHE
-    if not EXPIRY_CACHE:
-        EXPIRY_CACHE = load_expiry_cache()
     data = {sym: exps for sym, exps in EXPIRY_CACHE.items()}
     return jsonify({"ok": True, "expiries": data})
 
+@app.post("/api/trades/intraday/create")
+def api_trades_intraday_create():
+    data = request.get_json(silent=True) or {}
+    dt = (data.get("dt") or "").strip()
+    sym = (data.get("sym") or "").strip()
+    expdt = (data.get("expdt") or "").strip()
+    opt = (data.get("opt") or "").strip().upper()
+    stk = data.get("stk")
+    side = (data.get("side") or "").strip().upper()
+    qty = data.get("qty")
+
+    if not dt or not sym or not expdt or not opt or stk is None or not side:
+        return jsonify({"ok": False, "error": "dt, sym, expdt, opt, stk, side are required"}), 400
+    if side not in ("BUY", "SELL"):
+        return jsonify({"ok": False, "error": "side must be BUY or SELL"}), 400
+    if opt not in ("CE", "PE"):
+        return jsonify({"ok": False, "error": "opt must be CE or PE"}), 400
+
+    try:
+        qty_lots = int(qty or 1)
+    except Exception:
+        return jsonify({"ok": False, "error": "qty must be an integer"}), 400
+    if qty_lots <= 0:
+        return jsonify({"ok": False, "error": "qty must be >= 1"}), 400
+
+    # lookup option prices
+    q = text("""
+        SELECT opn, cls, lot
+        FROM tblfo
+        WHERE sym LIKE :sym AND expdt = :expdt AND dt = :dt AND stk = :stk AND opt = :opt
+        LIMIT 1
+    """)
+    with ENGINE.connect() as conn:
+        row = conn.execute(q, {
+            "sym": f"{sym}%",
+            "expdt": expdt,
+            "dt": dt,
+            "stk": stk,
+            "opt": opt
+        }).fetchone()
+
+    if not row:
+        return jsonify({"ok": False, "error": "Option row not found for selection"}), 400
+
+    entry_price = row[0]
+    exit_price = row[1]
+    lot_size = row[2] if row[2] is not None else 1
+    if entry_price is None or exit_price is None:
+        return jsonify({"ok": False, "error": "Option prices missing for selection"}), 400
+
+    if side == "BUY":
+        pl = (exit_price - entry_price) * qty_lots * lot_size
+    else:
+        pl = (entry_price - exit_price) * qty_lots * lot_size
+
+    q_ins = text("""
+        INSERT INTO tbltrades_intraday
+            (dt, sym, expdt, opt, stk, side, qty, qty_lots, lot_size, entry_price, exit_price, pl)
+        VALUES
+            (:dt, :sym, :expdt, :opt, :stk, :side, :qty, :qty_lots, :lot_size, :entry_price, :exit_price, :pl)
+    """)
+    q_sel = text("""
+        SELECT id, dt, sym, expdt, opt, stk, side, qty_lots, lot_size, entry_price, exit_price, pl, created_at
+        FROM tbltrades_intraday
+        WHERE id = :id
+    """)
+
+    qty_units = qty_lots * lot_size
+    with ENGINE.begin() as conn:
+        res = conn.execute(q_ins, {
+            "dt": dt,
+            "sym": sym,
+            "expdt": expdt,
+            "opt": opt,
+            "stk": stk,
+            "side": side,
+            "qty": qty_units,
+            "qty_lots": qty_lots,
+            "lot_size": lot_size,
+            "entry_price": entry_price,
+            "exit_price": exit_price,
+            "pl": pl
+        })
+        trade_id = res.lastrowid
+        trade_row = conn.execute(q_sel, {"id": trade_id}).fetchone()
+
+    trade = _trade_row_dict(trade_row) if trade_row else None
+    return jsonify({"ok": True, "trade": trade})
+
+@app.post("/api/trades/intraday/delete")
+def api_trades_intraday_delete():
+    data = request.get_json(silent=True) or {}
+    trade_id = data.get("id")
+    try:
+        trade_id = int(trade_id)
+    except Exception:
+        return jsonify({"ok": False, "error": "id must be an integer"}), 400
+
+    q_del = text("DELETE FROM tbltrades_intraday WHERE id = :id")
+    with ENGINE.begin() as conn:
+        res = conn.execute(q_del, {"id": trade_id})
+        rows = res.rowcount or 0
+
+    if rows == 0:
+        return jsonify({"ok": False, "error": "Trade not found"}), 404
+    return jsonify({"ok": True, "deleted": trade_id})
+
+@app.post("/api/trades/intraday/clear")
+def api_trades_intraday_clear():
+    data = request.get_json(silent=True) or {}
+    dt = (data.get("dt") or "").strip()
+    sym = (data.get("sym") or "").strip()
+    expdt = (data.get("expdt") or "").strip()
+    if not dt or not sym or not expdt:
+        return jsonify({"ok": False, "error": "dt, sym, expdt are required"}), 400
+
+    q_del = text("""
+        DELETE FROM tbltrades_intraday
+        WHERE dt = :dt AND sym = :sym AND expdt = :expdt
+    """)
+    with ENGINE.begin() as conn:
+        res = conn.execute(q_del, {"dt": dt, "sym": sym, "expdt": expdt})
+        rows = res.rowcount or 0
+
+    return jsonify({"ok": True, "deleted": rows})
+
+@app.get("/api/trades/intraday")
+def api_trades_intraday_list():
+    dt = request.args.get("dt", "").strip()
+    sym = request.args.get("sym", "").strip()
+    expdt = request.args.get("expdt", "").strip()
+    if not dt or not sym or not expdt:
+        return jsonify({"ok": False, "error": "dt, sym, expdt are required"}), 400
+
+    q = text("""
+        SELECT id, dt, sym, expdt, opt, stk, side, qty_lots, lot_size, entry_price, exit_price, pl, created_at
+        FROM tbltrades_intraday
+        WHERE dt = :dt AND sym = :sym AND expdt = :expdt
+        ORDER BY created_at
+    """)
+    with ENGINE.connect() as conn:
+        rows = conn.execute(q, {"dt": dt, "sym": sym, "expdt": expdt}).fetchall()
+
+    trades = [_trade_row_dict(r) for r in rows]
+    return jsonify({"ok": True, "trades": trades})
 
 @app.get("/api/optionchain")
 def api_optionchain():
@@ -251,6 +415,7 @@ def api_optionchain():
             oi, chg_oi,
             tvol, tval,
             notrn,
+            lot,
             dt
         FROM tblfo
         WHERE sym LIKE :sym AND expdt = :expdt AND dt = :dt
@@ -294,13 +459,19 @@ def api_optionchain():
     df["opt_n"] = df["opt"].apply(norm_opt)
 
     # Pivot chain: one row per strike with CE_ and PE_ cols
-    ce_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn"]
-    pe_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn"]
+    ce_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn", "lot"]
+    pe_cols = ["opn", "hgh", "low", "cls", "lst", "oi", "chg_oi", "tvol", "tval", "notrn", "lot"]
 
     ce = df[df["opt_n"] == "CE"][["stk"] + ce_cols].rename(columns={c: f"CE_{c}" for c in ce_cols})
     pe = df[df["opt_n"] == "PE"][["stk"] + pe_cols].rename(columns={c: f"PE_{c}" for c in pe_cols})
 
     chain = pd.merge(ce, pe, on="stk", how="outer").sort_values("stk").reset_index(drop=True)
+    if "CE_lot" in chain.columns or "PE_lot" in chain.columns:
+        chain["lot"] = chain.get("CE_lot")
+        if "PE_lot" in chain.columns:
+            chain["lot"] = chain["lot"].fillna(chain["PE_lot"])
+    if "lot" in chain.columns:
+        chain["lot"] = chain["lot"].fillna(1)
 
     # 3) premium filter (lst)
     if min_price > 0:

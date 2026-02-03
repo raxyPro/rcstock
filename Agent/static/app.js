@@ -1,6 +1,23 @@
+async function parseJsonResponse(r) {
+  const contentType = r.headers.get("content-type") || "";
+  const text = await r.text();
+  if (!contentType.includes("application/json")) {
+    const preview = text ? text.slice(0, 200) : "";
+    const status = `HTTP ${r.status}`;
+    throw new Error(`Expected JSON but got ${contentType || "unknown"} (${status}). ${preview}`.trim());
+  }
+  let j;
+  try {
+    j = text ? JSON.parse(text) : {};
+  } catch (err) {
+    throw new Error(`Invalid JSON response (HTTP ${r.status}).`);
+  }
+  return j;
+}
+
 async function fetchJSON(url) {
   const r = await fetch(url);
-  const j = await r.json();
+  const j = await parseJsonResponse(r);
   if (!j.ok) throw new Error(j.error || "API error");
   return j;
 }
@@ -33,6 +50,7 @@ function renderCandle(sym, rows) {
 
 let lastCash = null;
 let lastOcRequest = null;
+let lastChainRows = [];
 
 function num(v) {
   const n = Number(v);
@@ -60,6 +78,18 @@ function fmtInt(v) {
   return new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: 0
   }).format(n);
+}
+
+function fmtOI(v) {
+  const n = num(v);
+  if (n == null) return "-";
+  return `${Math.round(n / 1000)}k`;
+}
+
+function fmtPct(v) {
+  const n = num(v);
+  if (n == null) return "-";
+  return `${n.toFixed(2)}%`;
 }
 
 function pickNearestDateIndex(dates) {
@@ -105,11 +135,24 @@ function populateExpirySelect(expSel, dates) {
 function setChainTable(rows, atm_strike) {
   const tbody = document.querySelector("#chainTable tbody");
   tbody.innerHTML = "";
+  lastChainRows = rows || [];
 
   if (!rows || rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="15" class="text-muted">No option chain data found for selection.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="17" class="text-muted">No option chain data found for selection.</td></tr>`;
     return;
   }
+
+  const maxOiFor = (key) => {
+    let best = null;
+    for (const r of rows) {
+      const v = num(r[key]);
+      if (v == null) continue;
+      if (best == null || v > best) best = v;
+    }
+    return best;
+  };
+  const maxCeOi = maxOiFor("CE_oi");
+  const maxPeOi = maxOiFor("PE_oi");
 
   for (const r of rows) {
     const ce_opn = r.CE_opn ?? "";
@@ -128,6 +171,9 @@ function setChainTable(rows, atm_strike) {
     const pe_hgh = r.PE_hgh ?? "";
     const pe_opn = r.PE_opn ?? "";
 
+    const ceOiClass = num(ce_oi) != null && num(ce_oi) === maxCeOi ? "oi-top" : "";
+    const peOiClass = num(pe_oi) != null && num(pe_oi) === maxPeOi ? "oi-top" : "";
+
     const tr = document.createElement("tr");
 
     // ✅ highlight ATM strike row
@@ -136,13 +182,19 @@ function setChainTable(rows, atm_strike) {
     }
 
     tr.innerHTML = `
-      <td class="text-end num">${fmtInt(ce_oi)}</td>
+      <td class="text-end num ${ceOiClass}">${fmtOI(ce_oi)}</td>
       <td class="text-end num">${fmtInt(ce_chg)}</td>
       <td class="text-end num">${fmtInt(ce_nt)}</td>
       <td class="text-end num">${fmtPrice(ce_opn)}</td>
       <td class="text-end num">${fmtPrice(ce_hgh)}</td>
       <td class="text-end num">${fmtPrice(ce_low)}</td>
       <td class="text-end num">${fmtPrice(ce_cls)}</td>
+      <td class="text-center">
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-sm btn-outline-success oc-trade-btn" data-side="BUY" data-opt="CE" data-stk="${stk}" title="Buy Open">+</button>
+          <button type="button" class="btn btn-sm btn-outline-danger oc-trade-btn" data-side="SELL" data-opt="CE" data-stk="${stk}" title="Sell Open">-</button>
+        </div>
+      </td>
       <td class="text-end fw-semibold num">${fmtPrice(stk)}</td>
       <td class="text-end num">${fmtPrice(pe_cls)}</td>
       <td class="text-end num">${fmtPrice(pe_low)}</td>
@@ -150,10 +202,35 @@ function setChainTable(rows, atm_strike) {
       <td class="text-end num">${fmtPrice(pe_opn)}</td>
       <td class="text-end num">${fmtInt(pe_nt)}</td>
       <td class="text-end num">${fmtInt(pe_chg)}</td>
-      <td class="text-end num">${fmtInt(pe_oi)}</td>
+      <td class="text-end num ${peOiClass}">${fmtOI(pe_oi)}</td>
+      <td class="text-center">
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-sm btn-outline-success oc-trade-btn" data-side="BUY" data-opt="PE" data-stk="${stk}" title="Buy Open">+</button>
+          <button type="button" class="btn btn-sm btn-outline-danger oc-trade-btn" data-side="SELL" data-opt="PE" data-stk="${stk}" title="Sell Open">-</button>
+        </div>
+      </td>
     `;
     tbody.appendChild(tr);
   }
+}
+
+function fmtDow(d) {
+  if (!d) return "";
+  const t = Date.parse(d);
+  if (Number.isNaN(t)) return "";
+  return new Date(t).toLocaleDateString("en-IN", { weekday: "short" });
+}
+
+function setOcHeader(expdt, dt) {
+  const h = document.getElementById("ocHeader");
+  if (!h) return;
+  if (!expdt && !dt) {
+    h.textContent = "Option Chain";
+    return;
+  }
+  const expLabel = expdt ? `Expiry: ${expdt} (${fmtDow(expdt)})` : "Expiry: -";
+  const dtLabel = dt ? `Date: ${dt} (${fmtDow(dt)})` : "Date: -";
+  h.textContent = `Option Chain | ${expLabel} | ${dtLabel}`;
 }
 
 async function loadOcDates(sym, expdt) {
@@ -199,9 +276,91 @@ async function loadOptionChain(sym, expdt, dt, count, minPrice) {
 
   // ✅ pass ATM strike to highlight
   setChainTable(j.rows, j.atm_strike);
+  await loadIntradayTrades(sym, expdt, dt);
 
   document.getElementById("chainMeta").textContent =
     `Sym: ${sym} | Expiry: ${expdt} | Date: ${dt} | Cash Open: ${j.cash_open ?? ""} | ATM: ${j.atm_strike ?? ""} | Rows: ${j.rows.length}`;
+}
+
+async function createIntradayTrade(payload) {
+  const r = await fetch("/api/trades/intraday/create", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  const j = await parseJsonResponse(r);
+  if (!j.ok) throw new Error(j.error || "API error");
+  return j;
+}
+
+async function deleteIntradayTrade(id) {
+  const r = await fetch("/api/trades/intraday/delete", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ id })
+  });
+  const j = await parseJsonResponse(r);
+  if (!j.ok) throw new Error(j.error || "API error");
+  return j;
+}
+
+async function clearIntradayTrades(payload) {
+  const r = await fetch("/api/trades/intraday/clear", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  const j = await parseJsonResponse(r);
+  if (!j.ok) throw new Error(j.error || "API error");
+  return j;
+}
+
+async function loadIntradayTrades(sym, expdt, dt) {
+  const tbody = document.querySelector("#tradesTable tbody");
+  const totalEl = document.getElementById("tradesTotal");
+  if (!sym || !expdt || !dt) {
+    tbody.innerHTML = `<tr><td colspan="11" class="text-muted">Select stock + expiry + date and click Option Chain.</td></tr>`;
+    totalEl.textContent = "-";
+    return;
+  }
+  const j = await fetchJSON(
+    `/api/trades/intraday?dt=${encodeURIComponent(dt)}&sym=${encodeURIComponent(sym)}&expdt=${encodeURIComponent(expdt)}`
+  );
+  const trades = j.trades || [];
+  tbody.innerHTML = "";
+  if (trades.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="text-muted">No trades yet.</td></tr>`;
+    totalEl.textContent = "-";
+    return;
+  }
+
+  let total = 0;
+  for (const t of trades) {
+    total += Number(t.pl || 0);
+    const tr = document.createElement("tr");
+    const pl = Number(t.pl || 0);
+    const plClass = pl >= 0 ? "text-success" : "text-danger";
+    const qtyUnits = Number(t.qty_lots || 0) * Number(t.lot_size || 0);
+    tr.innerHTML = `
+      <td>${t.dt || "-"}</td>
+      <td>${t.side}</td>
+      <td>${t.opt}</td>
+      <td class="text-end num">${fmtPrice(t.stk)}</td>
+      <td class="text-end num">${fmtInt(t.qty_lots)}</td>
+      <td class="text-end num">${fmtInt(qtyUnits)}</td>
+      <td class="text-end num">${fmtPrice(t.entry_price)}</td>
+      <td class="text-end num">${fmtPrice(t.exit_price)}</td>
+      <td class="text-end num ${plClass}">${fmtPrice(pl)}</td>
+      <td class="text-end num ${plClass}">${fmtPct(t.pl_pct)}</td>
+      <td class="text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger trade-del-btn" data-id="${t.id}" title="Delete trade">&times;</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  }
+  const totalClass = total >= 0 ? "text-success" : "text-danger";
+  totalEl.className = `text-end fw-semibold ${totalClass}`;
+  totalEl.textContent = fmtPrice(total);
 }
 
 function setCashMeta(data) {
@@ -237,6 +396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btn = document.getElementById("btnChain");
   const chartCard = document.getElementById("chartCard");
   const btnChartToggle = document.getElementById("btnChartToggle");
+  const btnTradesClear = document.getElementById("btnTradesClear");
   const expiryCache = new Map();
 
   // initial load
@@ -250,6 +410,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   const initial = expiryCache.get(symSel.value) || [];
   populateExpirySelect(expSel, initial);
+  // Fallback: if cache had no expiries for default sym, fetch directly
+  if (expSel.options.length <= 1 && symSel.value) {
+    await loadExpiries(symSel.value);
+  }
   setChainTable([], null);
   await loadOcDates(symSel.value, expSel.value);
 
@@ -272,6 +436,7 @@ btn.addEventListener("click", async () => {
     return;
   }
 
+  setOcHeader(expdt, dt);
   ocFilters.classList.remove("d-none");
 
   // 1) cash for same dt
@@ -296,10 +461,33 @@ btn.addEventListener("click", async () => {
     ocFilters.classList.add("d-none");
     lastOcRequest = null;
     await loadOcDates(sym, expSel.value);
+    if (ocDtSel.value && expSel.value) {
+      await loadIntradayTrades(symSel.value, expSel.value, ocDtSel.value);
+    } else {
+      await loadIntradayTrades(null, null, null);
+    }
   });
   expSel.addEventListener("change", async () => {
     document.getElementById("ocDt").value = "";
     await loadOcDates(symSel.value, expSel.value);
+    await loadIntradayTrades(null, null, null);
+  });
+  ocDtSel.addEventListener("change", async () => {
+    const sym = symSel.value;
+    const expdt = expSel.value;
+    const dt = ocDtSel.value;
+    if (!sym || !expdt || !dt) return;
+    const count = ocCountSel.value;
+    const minPrice = minPriceSel.value;
+
+    setOcHeader(expdt, dt);
+    ocFilters.classList.remove("d-none");
+
+    const cash = await fetchJSON(`/api/cash?sym=${encodeURIComponent(sym)}&dt=${encodeURIComponent(dt)}`);
+    setCashMeta(cash.data);
+
+    await loadOptionChain(sym, expdt, dt, count, minPrice);
+    lastOcRequest = { sym, expdt, dt };
   });
   const refetchIfReady = async () => {
     if (!lastOcRequest) return;
@@ -322,6 +510,69 @@ document.getElementById("btnChart").addEventListener("click", async () => {
 });
 btnChartToggle.addEventListener("click", () => {
   chartCard.classList.add("d-none");
+});
+
+btnTradesClear.addEventListener("click", async () => {
+  const sym = symSel.value;
+  const expdt = expSel.value;
+  const dt = ocDtSel.value;
+  if (!sym || !expdt || !dt) {
+    alert("Please select stock, expiry, and option chain date first.");
+    return;
+  }
+  if (!confirm("Clear all trades for selected date?")) return;
+  try {
+    await clearIntradayTrades({ sym, expdt, dt });
+    await loadIntradayTrades(sym, expdt, dt);
+  } catch (err) {
+    alert(err.message || "Failed to clear trades");
+  }
+});
+
+// intraday trade buttons (event delegation)
+document.querySelector("#chainTable tbody").addEventListener("click", async (e) => {
+  const btnTrade = e.target.closest(".oc-trade-btn");
+  if (!btnTrade) return;
+  const sym = symSel.value;
+  const expdt = expSel.value;
+  const dt = ocDtSel.value;
+  if (!expdt || !dt) {
+    alert("Please select expiry date and option chain date first.");
+    return;
+  }
+  const payload = {
+    dt,
+    sym,
+    expdt,
+    opt: btnTrade.getAttribute("data-opt"),
+    stk: btnTrade.getAttribute("data-stk"),
+    side: btnTrade.getAttribute("data-side"),
+    qty: 1
+  };
+  try {
+    await createIntradayTrade(payload);
+    await loadIntradayTrades(sym, expdt, dt);
+  } catch (err) {
+    alert(err.message || "Failed to create trade");
+  }
+});
+
+// intraday trade delete buttons
+document.querySelector("#tradesTable tbody").addEventListener("click", async (e) => {
+  const btnDel = e.target.closest(".trade-del-btn");
+  if (!btnDel) return;
+  const id = btnDel.getAttribute("data-id");
+  if (!id) return;
+  if (!confirm("Delete this trade?")) return;
+  const sym = symSel.value;
+  const expdt = expSel.value;
+  const dt = ocDtSel.value;
+  try {
+    await deleteIntradayTrade(id);
+    await loadIntradayTrades(sym, expdt, dt);
+  } catch (err) {
+    alert(err.message || "Failed to delete trade");
+  }
 });
 
 });

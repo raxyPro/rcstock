@@ -66,8 +66,14 @@ class clsOptionChain:
         }
 
     def build_generic_option_chain(self, call_dict, put_dict, ic, expdt, source="breeze"):
-        calls = call_dict.get("Success", []) if isinstance(call_dict, dict) else []
-        puts = put_dict.get("Success", []) if isinstance(put_dict, dict) else []
+        if isinstance(call_dict, dict):
+            calls = call_dict.get("Success") or []
+        else:
+            calls = []
+        if isinstance(put_dict, dict):
+            puts = put_dict.get("Success") or []
+        else:
+            puts = []
 
         chain = {}
         for row in calls:
