@@ -612,14 +612,19 @@ class NseMysqlAgent:
 if __name__ == "__main__":
     db = MySqlDb(MYSQL_CONFIG)
     agent = NseMysqlAgent(db)
-    agent.process_directory(NSE_FILES_DIR)
-    report = agent.verify_tblcm_tblfo_data(db, start_date_str="2025-08-01")
-    print(report)
+    n=True
+    if n:
+        print("Processing Nifty Files")
+        agent.process_directory(NSE_FILES_DIR)
+        report = agent.verify_tblcm_tblfo_data(db, start_date_str="2025-08-01")
+        print(report)
+    else:
+        print("Not Processing Nifty Files")
+    y=False
+    if y:
+        res= agent.refresh_yahoo_data()
+        print(res)
+    else:
+        print("not Processing Yahoo")
 
-    #res = agent.refresh_yahoo_data()
-    #print(res)
-    # If you want to force calc even if no new FO:
-    # agent.do_fo_calc()
-
-    # db = MySqlDb(MYSQL_CONFIG)
     

@@ -1,3 +1,4 @@
+#this is to get live data from ic_breesze
 import ast
 import os
 import mysql.connector
@@ -5,9 +6,9 @@ from datetime import datetime, timezone
 import srv_trade as st
 import pandas as pd
 
-agent_mode="EOD"
-
-st.setBreezeKey('54583683')  # 03-Feb-25
+agent_mode="Live" #Live or EOD , Live means during market hours where each to fetch data and eod data to fetch for the day and kept in offline files
+st.setBreezeKey('54600913')  # 04-Feb-25
+exit(1)
 sym = "NIFTY"
 expdt = ["2026-02-03","2026-02-10","2026-02-17","2026-02-24"]
 syms = sym if isinstance(sym, list) else [sym]
