@@ -208,7 +208,7 @@ def getHistQuotes(mode, d_param):
     stk= d_param['strike_price']
     right= d_param['right']
 
-    file_name = f"hist_data_{sym}_{exg}_{exp}_{prd}_{f_d}_{t_d}_{int}_{stk}_{right}.json"
+    file_name = f"hist_data {sym} {exg} {exp} {prd} {f_d}_{t_d}_{int} {stk} {right}.json"
     file_path = getFileDir() + file_name
 
     print(int, f_d, t_d, sym, exg, prd, right, stk, exp)
@@ -223,7 +223,7 @@ def getHistQuotes(mode, d_param):
                 print("Error reading from disk, fetching data from API instead.")
 
         isec = getBreezeKey("icRax")
-        data = isec.get_historical_data(interval=int,
+        data = isec.get_historical_data_v2(interval=int,
                                         from_date=f_d,
                                         to_date=t_d,
                                         stock_code=sym,

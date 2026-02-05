@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>NIFTY FO Daily Report</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 20px;
+      color: #222;
+      background: #fff;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    h1 { margin:0; font-size: 22px; }
+    .meta { color:#555; margin-top:6px; }
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+      border: 1px solid #ddd;
+      background: #f6f6f6;
+    }
+    .badge.ok { border-color: #bfe3bf; background: #eef9ee; }
+    .badge.bad { border-color: #f1b5b5; background: #fdecec; }
+    .block { margin: 16px 0; }
+    .card {
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafafa;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #d6d6d6;
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f1f1f1;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .muted { color:#777; }
+    details summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    .footer {
+      margin-top: 18px;
+      color: #888;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>NIFTY FO Daily Report</h1>
+        <div class="meta">
+          Requested Date: <b>2026-02-05</b> |
+          FO Date Used: <b>2026-02-05</b> |
+          Fallback: <b>NO</b>
+        </div>
+      </div>
+      <div class="badge ok">OK</div>
+    </div>
+
+    <div class="block">
+      <h3>Cash Summary</h3>
+      <div class="card"><pre class="mono">Nifty Open: flat open | Open 25755.90 vs Prev Close 25776.00 (-0.08%)
+Nifty Movement: range-bound session | Range 25579.50 to 25757.65 (0.69%)
+Final Movement: Close 25642.80 vs Open 25755.90 (-113.10, -0.44%) | Bias bearish</pre></div>
+    </div>
+
+    <div class="block">
+      <h3>OI Summary</h3>
+      <table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>exp</th>
+      <th>ce_top</th>
+      <th>ce_top_2</th>
+      <th>pe_top</th>
+      <th>pe_top_2</th>
+      <th>ce_gn</th>
+      <th>ce_ls</th>
+      <th>pe_gn</th>
+      <th>pe_ls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-02-10</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>25000.00</td>
+      <td>24000.00</td>
+      <td>27000.00</td>
+      <td>25100.00</td>
+      <td>24850.00</td>
+      <td>25800.00</td>
+    </tr>
+    <tr>
+      <td>2026-02-17</td>
+      <td>26000.00</td>
+      <td>25800.00</td>
+      <td>25000.00</td>
+      <td>24000.00</td>
+      <td>27000.00</td>
+      <td>26250.00</td>
+      <td>24000.00</td>
+      <td>25800.00</td>
+    </tr>
+    <tr>
+      <td>2026-02-24</td>
+      <td>26000.00</td>
+      <td>26500.00</td>
+      <td>25500.00</td>
+      <td>25000.00</td>
+      <td>25700.00</td>
+      <td>26500.00</td>
+      <td>24700.00</td>
+      <td>26000.00</td>
+    </tr>
+    <tr>
+      <td>2026-03-02</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>25000.00</td>
+      <td>24500.00</td>
+      <td>26000.00</td>
+      <td>26950.00</td>
+      <td>25000.00</td>
+      <td>25500.00</td>
+    </tr>
+    <tr>
+      <td>2026-03-30</td>
+      <td>26000.00</td>
+      <td>27000.00</td>
+      <td>25000.00</td>
+      <td>24000.00</td>
+      <td>26000.00</td>
+      <td>27500.00</td>
+      <td>23500.00</td>
+      <td>25000.00</td>
+    </tr>
+    <tr>
+      <td>2026-04-28</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>25000.00</td>
+      <td>25500.00</td>
+      <td>26000.00</td>
+      <td>25200.00</td>
+      <td>26000.00</td>
+      <td>24300.00</td>
+    </tr>
+    <tr>
+      <td>2026-06-30</td>
+      <td>27000.00</td>
+      <td>28000.00</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>28000.00</td>
+      <td>29000.00</td>
+      <td>24000.00</td>
+      <td>23000.00</td>
+    </tr>
+    <tr>
+      <td>2026-09-29</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>23000.00</td>
+      <td>24000.00</td>
+      <td>27000.00</td>
+      <td>30000.00</td>
+      <td>26000.00</td>
+      <td>24000.00</td>
+    </tr>
+    <tr>
+      <td>2026-12-29</td>
+      <td>28000.00</td>
+      <td>29000.00</td>
+      <td>26000.00</td>
+      <td>25000.00</td>
+      <td>28000.00</td>
+      <td>33000.00</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+    </tr>
+    <tr>
+      <td>2027-12-28</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>17000.00</td>
+      <td>18000.00</td>
+      <td>27000.00</td>
+      <td>26000.00</td>
+      <td>24000.00</td>
+      <td>27000.00</td>
+    </tr>
+    <tr>
+      <td>2028-12-26</td>
+      <td>30000.00</td>
+      <td>28000.00</td>
+      <td>22000.00</td>
+      <td>27000.00</td>
+      <td>30000.00</td>
+      <td>30000.00</td>
+      <td>22000.00</td>
+      <td>22000.00</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="block">
+      <h3>PL Performers</h3>
+      <div class="muted" style="margin-bottom:6px;">(Top/Bottom 3 OTM contracts per expiry)</div>
+      <table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>col_name</th>
+      <th>Expiry</th>
+      <th>Top 3 OTM CE</th>
+      <th>Bottom 3 OTM CE</th>
+      <th>Top 3 OTM PE</th>
+      <th>Bottom 3 OTM PE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th></th>
+      <td>2026-02-10</td>
+      <td>27700CE (+55.25)<br>27500CE (-6.5)<br>27600CE (-6.5)</td>
+      <td>25800CE (-4,566.25)<br>25850CE (-3,718)<br>25900CE (-3,659.5)</td>
+      <td>25750PE (+1,443)<br>25650PE (+1,293.5)<br>25700PE (+1,062.75)</td>
+      <td>25200PE (-1,137.5)<br>24950PE (-435.5)<br>25100PE (-399.75)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-02-17</td>
+      <td>27250CE (+87.75)<br>27450CE (+71.5)<br>27400CE (+58.5)</td>
+      <td>25950CE (-5,076.5)<br>26000CE (-3,835)<br>26050CE (-3,662.75)</td>
+      <td>25750PE (+1,907.75)<br>25700PE (+1,027)<br>25650PE (+526.5)</td>
+      <td>24950PE (-572)<br>25050PE (-552.5)<br>25150PE (-503.75)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-02-24</td>
+      <td>27800CE (+139.75)<br>27750CE (+55.25)<br>27700CE (+52)</td>
+      <td>25850CE (-4,442.75)<br>25800CE (-4,215.25)<br>25900CE (-4,098.25)</td>
+      <td>25750PE (+2,710.5)<br>25600PE (+1,384.5)<br>25500PE (+1,153.75)</td>
+      <td>24700PE (-1,134.25)<br>24600PE (-286)<br>23400PE (-191.75)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-03-02</td>
+      <td>26650CE (+12,626.25)<br>27250CE (+2,203.5)<br>27550CE (+1,257.75)</td>
+      <td>25800CE (-3,191.5)<br>25900CE (-3,090.75)<br>26100CE (-2,798.25)</td>
+      <td>25750PE (+3,506.75)<br>23650PE (+3,263)<br>25550PE (+1,634.75)</td>
+      <td>25150PE (-399.75)<br>23450PE (-380.25)<br>23800PE (-172.25)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-03-30</td>
+      <td>25850CE (+224.25)<br>28050CE (+0)<br>29000CE (-13)</td>
+      <td>25800CE (-4,319.25)<br>26500CE (-3,230.5)<br>25950CE (-3,139.5)</td>
+      <td>23250PE (+4,020.25)<br>23750PE (+2,463.5)<br>25750PE (+1,586)</td>
+      <td>23950PE (-315.25)<br>22000PE (-208)<br>25250PE (-198.25)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-04-28</td>
+      <td>26750CE (+12,041.25)<br>27200CE (+11,550.5)<br>27250CE (+11,004.5)</td>
+      <td>26000CE (-3,805.75)<br>25800CE (-3,077.75)<br>26200CE (-2,772.25)</td>
+      <td>24850PE (+10,991.5)<br>25750PE (+2,219.75)<br>25450PE (+1,556.75)</td>
+      <td>25600PE (-1,170)<br>25650PE (-471.25)<br>24200PE (-276.25)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-06-30</td>
+      <td>28500CE (+26,487.5)<br>31500CE (+1,205.75)<br>34500CE (+276.25)</td>
+      <td>26000CE (-2,333.5)<br>27000CE (-1,706.25)<br>28000CE (-871)</td>
+      <td>18000PE (+200,723.25)<br>22500PE (+5,980)<br>12000PE (+1,300)</td>
+      <td>21000PE (-29.25)<br>24000PE (-16.25)<br>20000PE (-3.25)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-09-29</td>
+      <td>28500CE (+47,274.5)<br>31500CE (+11,287.25)<br>34500CE (+1,959.75)</td>
+      <td>27000CE (-2,947.75)<br>26000CE (-2,811.25)<br>33000CE (-1,248)</td>
+      <td>21000PE (+7,319)<br>22500PE (+4,715.75)<br>25500PE (+2,323.75)</td>
+      <td>24000PE (-35.75)<br>23000PE (+45.5)<br>19500PE (+156)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2026-12-29</td>
+      <td>31500CE (+22,259.25)<br>34500CE (+5,798)<br>31000CE (-565.5)</td>
+      <td>26000CE (-3,279.25)<br>27000CE (-3,256.5)<br>28500CE (-3,103.75)</td>
+      <td>19000PE (+3,997.5)<br>18000PE (+3,347.5)<br>17000PE (+2,535)</td>
+      <td>20000PE (-396.5)<br>23000PE (-266.5)<br>15000PE (+0)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2027-12-28</td>
+      <td>30000CE (+122,050.5)<br>28500CE (+117,650)<br>31500CE (+81,870.75)</td>
+      <td>26000CE (+0)<br>27000CE (+0)<br>34500CE (+40,248)</td>
+      <td>25500PE (+43,943.25)<br>21000PE (+22,100)<br>23000PE (+20,471.75)</td>
+      <td>25000PE (+0)<br>24000PE (+136.5)<br>19500PE (+1,901.25)</td>
+    </tr>
+    <tr>
+      <th></th>
+      <td>2028-12-26</td>
+      <td>27000CE (+288,466.75)<br>28500CE (+234,562.25)<br>28000CE (+208,000)</td>
+      <td>34500CE (+93,132)<br>31500CE (+151,294)<br>30000CE (+152,100)</td>
+      <td>25000PE (+47,450)<br>25500PE (+42,133)<br>24000PE (+34,037.25)</td>
+      <td>19500PE (+3,185)<br>21000PE (+12,675)<br>22500PE (+14,222)</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="block">
+      <details>
+        <summary>Debug</summary>
+        <div class="card" style="margin-top:10px;"><pre class="mono">{
+  &quot;oi&quot;: {
+    &quot;oi_sql&quot;: &quot;SELECT expdt, stk, opt, SUM(oi) oi, SUM(chg_oi) chg_oi FROM tblfo WHERE dt=%s AND sym=&#x27;NIFTY&#x27; AND opt IN (&#x27;CE&#x27;,&#x27;PE&#x27;) GROUP BY expdt, stk, opt ORDER BY expdt ASC&quot;,
+    &quot;oi_rows_fetched&quot;: 1636,
+    &quot;oi_summary_rows_kept&quot;: 11,
+    &quot;kept_exps_count&quot;: 11
+  },
+  &quot;pl&quot;: {
+    &quot;pl_sql&quot;: &quot;SELECT expdt, cont, opt, stk, pl FROM tblfo WHERE dt=%s AND sym=&#x27;NIFTY&#x27; AND expdt IN (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)&quot;,
+    &quot;pl_rows_fetched&quot;: 1344,
+    &quot;kept_exps_count&quot;: 11
+  }
+}</pre></div>
+      </details>
+    </div>
+
+    <div class="footer">
+      Source: nifty_perf.json | Generated on 2026-02-05 20:00:45
+    </div>
+  </div>
+</body>
+</html>

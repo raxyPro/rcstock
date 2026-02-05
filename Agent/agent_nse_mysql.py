@@ -16,7 +16,7 @@ NOTE:
 
 import os
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta
 import pandas as pd
 import mysql.connector
 import yfinance as yf
@@ -109,6 +109,10 @@ class NseMysqlAgent:
     def _zip_path(directory_path: str, zip_name: str) -> str:
         return os.path.join(directory_path, zip_name)
 
+    @staticmethod
+    def _to_date_safe(s):
+        return pd.to_datetime(s, errors="coerce").dt.date
+
     # ---------- CM import ----------
     def import_cm_zip(self, directory_path: str, zip_name: str, chunksize: int = 100_000):
         """
@@ -166,6 +170,23 @@ class NseMysqlAgent:
                 # Ensure dt is DATE (python date)
                 # Incoming is usually "YYYY-MM-DD" already, but we normalize:
                 chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
+
+                # Coerce numeric columns safely
+                num_cols = [
+                    "OpnPric",
+                    "HghPric",
+                    "LwPric",
+                    "ClsPric",
+                    "LastPric",
+                    "PrvsClsgPric",
+                    "SttlmPric",
+                    "TtlTradgVol",
+                    "TtlTrfVal",
+                    "TtlNbOfTxsExctd",
+                ]
+                for c in num_cols:
+                    if c in chunk.columns:
+                        chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
 
                 # Build rows quickly
                 rows = list(
@@ -259,6 +280,28 @@ class NseMysqlAgent:
                 chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
                 chunk["XpryDt"] = pd.to_datetime(chunk["XpryDt"], errors="coerce").dt.date
 
+                # Coerce numeric columns safely
+                num_cols = [
+                    "NewBrdLotQty",
+                    "StrkPric",
+                    "OpnPric",
+                    "HghPric",
+                    "LwPric",
+                    "ClsPric",
+                    "LastPric",
+                    "PrvsClsgPric",
+                    "UndrlygPric",
+                    "SttlmPric",
+                    "OpnIntrst",
+                    "ChngInOpnIntrst",
+                    "TtlTradgVol",
+                    "TtlTrfVal",
+                    "TtlNbOfTxsExctd",
+                ]
+                for c in num_cols:
+                    if c in chunk.columns:
+                        chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
+
                 # Map your CSV columns -> tblfo columns:
                 # dt      = TradDt
                 # sym     = TckrSymb
@@ -319,7 +362,7 @@ class NseMysqlAgent:
                 cur.execute("""
                     UPDATE tblfo
                     SET opt='XX', stk=0
-                    WHERE opt IS NULL AND (calc IS NULL OR calc='N')
+                    WHERE (opt IS NULL OR opt='') AND (calc IS NULL OR calc='N')
                 """)
 
                 # Compute values
@@ -504,12 +547,12 @@ class NseMysqlAgent:
             "to": trading_days[-1].strftime("%Y-%m-%d"),
         }
 
-    def _fetch_yahoo_data(self, symbol, period="max", start=None):
+    def _fetch_yahoo_data(self, symbol, start_date=None):
         try:
-            if start:
-                df = yf.download(symbol, start=start, auto_adjust=False, progress=False)
+            if start_date:
+                df = yf.download(symbol, start=start_date, auto_adjust=False, progress=False)
             else:
-                df = yf.download(symbol, period=period, auto_adjust=False, progress=False)
+                df = yf.download(symbol, period="max", auto_adjust=False, progress=False)
         except Exception as e:
             print(f"Yahoo fetch failed for {symbol}: {e}")
             return pd.DataFrame()
@@ -546,65 +589,190 @@ class NseMysqlAgent:
                 df[required] = None
 
         df["dt"] = pd.to_datetime(df["dt"], errors="coerce").dt.date
+        for c in ["opn", "hgh", "low", "cls", "vol"]:
+            if c in df.columns:
+                df[c] = pd.to_numeric(df[c], errors="coerce")
         df = df.dropna(subset=["dt", "cls"], how="any")
         df = df[["dt", "opn", "hgh", "low", "cls", "vol"]]
         return df
 
-    def refresh_yahoo_data(self, symbols=None, period="max", start=None):
+    @staticmethod
+    def _get_last_yahoo_dt(cnx, sym: str):
+        with cnx.cursor() as cur:
+            cur.execute("SELECT MAX(dt) FROM tblyahoo WHERE sym=%s", (sym,))
+            row = cur.fetchone()
+            return row[0] if row and row[0] else None
+
+    @staticmethod
+    def _get_latest_yahoo_trade_dt(symbol: str):
+        try:
+            df = yf.download(symbol, period="7d", interval="1d", auto_adjust=False, progress=False)
+        except Exception as e:
+            print(f"Yahoo latest-date fetch failed for {symbol}: {e}")
+            return None
+        if df is None or df.empty:
+            return None
+        df = df.reset_index()
+        if "Date" in df.columns:
+            dt = pd.to_datetime(df["Date"], errors="coerce").dt.date.max()
+        else:
+            dt = pd.to_datetime(df.iloc[:, 0], errors="coerce").dt.date.max()
+        return dt
+
+    @staticmethod
+    def _upsert_yahoo(cnx, sym: str, df: pd.DataFrame):
+        if df.empty:
+            return 0
+        rows = list(
+            df.itertuples(index=False, name=None)
+        )
+        sql = """
+        INSERT INTO tblyahoo (dt, opn, hgh, low, cls, vol, sym)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+          opn=VALUES(opn),
+          hgh=VALUES(hgh),
+          low=VALUES(low),
+          cls=VALUES(cls),
+          vol=VALUES(vol)
+        """
+        with cnx.cursor() as cur:
+            cur.executemany(sql, [(r[0], r[1], r[2], r[3], r[4], r[5], sym) for r in rows])
+        cnx.commit()
+        return len(rows)
+
+    def refresh_yahoo_data(self, symbols=None):
         symbols = symbols or {
+
+            # =========================
+            # INDICES
+            # =========================
             "NIFTY": "^NSEI",
             "BANKNIFTY": "^NSEBANK",
-            "DIXON": "DIXON.NS",
-            "RELIANCE": "RELIANCE.NS",
-            "TCS": "TCS.NS",
-            "INFY": "INFY.NS",
-            "HDFCBANK": "HDFCBANK.NS",
-            "ICICIBANK": "ICICIBANK.NS",
-            "HINDUNILVR": "HINDUNILVR.NS",
-            "SBIN": "SBIN.NS"  
+            "NIFTY_AUTO": "^CNXAUTO",
+            "NIFTY_IT": "^CNXIT",
+            "NIFTY_FMCG": "^CNXFMCG",
+            "NIFTY_METAL": "^CNXMETAL",
+            "NIFTY_PHARMA": "^CNXPHARMA",
+            "NIFTY_PSU_BANK": "^CNXPSUBANK",
 
+            # =========================
+            # NIFTY 50 STOCKS
+            # =========================
+            "ADANIENT": "ADANIENT.NS",
+            "ADANIPORTS": "ADANIPORTS.NS",
+            "APOLLOHOSP": "APOLLOHOSP.NS",
+            "ASIANPAINT": "ASIANPAINT.NS",
+            "AXISBANK": "AXISBANK.NS",
+            "BAJAJ_AUTO": "BAJAJ-AUTO.NS",
+            "BAJFINANCE": "BAJFINANCE.NS",
+            "BAJAJFINSV": "BAJAJFINSV.NS",
+            "BPCL": "BPCL.NS",
+            "BHARTIARTL": "BHARTIARTL.NS",
+            "BRITANNIA": "BRITANNIA.NS",
+            "CIPLA": "CIPLA.NS",
+            "COALINDIA": "COALINDIA.NS",
+            "DIVISLAB": "DIVISLAB.NS",
+            "DRREDDY": "DRREDDY.NS",
+            "EICHERMOT": "EICHERMOT.NS",
+            "GRASIM": "GRASIM.NS",
+            "HCLTECH": "HCLTECH.NS",
+            "HDFCBANK": "HDFCBANK.NS",
+            "HDFCLIFE": "HDFCLIFE.NS",
+            "HEROMOTOCO": "HEROMOTOCO.NS",
+            "HINDALCO": "HINDALCO.NS",
+            "HINDUNILVR": "HINDUNILVR.NS",
+            "ICICIBANK": "ICICIBANK.NS",
+            "INDUSINDBK": "INDUSINDBK.NS",
+            "INFY": "INFY.NS",
+            "ITC": "ITC.NS",
+            "JSWSTEEL": "JSWSTEEL.NS",
+            "KOTAKBANK": "KOTAKBANK.NS",
+            "LT": "LT.NS",
+            "LTIM": "LTIM.NS",
+            "MARUTI": "MARUTI.NS",
+            "NESTLEIND": "NESTLEIND.NS",
+            "NTPC": "NTPC.NS",
+            "ONGC": "ONGC.NS",
+            "POWERGRID": "POWERGRID.NS",
+            "RELIANCE": "RELIANCE.NS",
+            "SBIN": "SBIN.NS",
+            "SUNPHARMA": "SUNPHARMA.NS",
+            "TATACONSUM": "TATACONSUM.NS",
+            "TATAMOTORS": "TMPV.NS",
+            "TATASTEEL": "TATASTEEL.NS",
+            "TCS": "TCS.NS",
+            "TECHM": "TECHM.NS",
+            "TITAN": "TITAN.NS",
+            "ULTRACEMCO": "ULTRACEMCO.NS",
+            "UPL": "UPL.NS",
+            "WIPRO": "WIPRO.NS",
+
+            # =========================
+            # YOUR EXISTING CUSTOM
+            # =========================
+            "DIXON": "DIXON.NS"
         }
         if not self.db.ensure_yahoo_table():
             return False
 
         with self.db.get_con() as cnx:
-            with cnx.cursor() as cur:
-                if isinstance(symbols, dict):
-                    items = symbols.items()
-                else:
-                    items = [(s.replace("^", ""), s) for s in symbols]
+            if isinstance(symbols, dict):
+                items = symbols.items()
+            else:
+                items = [(s.replace("^", ""), s) for s in symbols]
 
-                for clean_sym, symbol in items:
-                    print(f"Refreshing Yahoo data for {symbol} -> {clean_sym}")
-                    cur.execute("DELETE FROM tblyahoo WHERE sym=%s", (clean_sym,))
-                    cnx.commit()
+            for clean_sym, symbol in items:
+                last_dt = self._get_last_yahoo_dt(cnx, clean_sym)
+                latest_dt = self._get_latest_yahoo_trade_dt(symbol)
 
-                    df = self._fetch_yahoo_data(symbol, period=period, start=start)
-                    if df.empty:
-                        print(f"Skipped {symbol}: no data")
-                        continue
+                if latest_dt and last_dt and latest_dt <= last_dt:
+                    print(f"Yahoo {clean_sym}: up-to-date (last dt {last_dt})")
+                    continue
 
-                    rows = [
-                        (
-                            clean_sym,
-                            row.dt,
-                            row.opn,
-                            row.hgh,
-                            row.low,
-                            row.cls,
-                            int(row.vol) if row.vol is not None else 0,
-                        )
-                        for row in df.itertuples(index=False)
-                    ]
+                start_date = None
+                if last_dt:
+                    start_date = last_dt + timedelta(days=1)
 
-                    sql = """
-                    INSERT INTO tblyahoo (sym, dt, opn, hgh, low, cls, vol)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """
-                    cur.executemany(sql, rows)
-                    cnx.commit()
-                    print(f"Inserted {len(rows)} rows for {clean_sym}")
+                print(f"Yahoo {clean_sym}: fetching from {start_date or 'max'}")
+                df = self._fetch_yahoo_data(symbol, start_date=start_date)
+                if df.empty:
+                    print(f"Skipped {symbol}: no new data")
+                    continue
+
+                inserted = self._upsert_yahoo(cnx, clean_sym, df)
+                print(f"Upserted {inserted} rows for {clean_sym}")
         return True
+
+    def report_recent_counts(self):
+        with self.db.get_con() as cnx:
+            with cnx.cursor() as cur:
+                print("\n[VERIFY] Last 5 trading days counts - tblyahoo (NIFTY)")
+                cur.execute("""
+                    SELECT dt, COUNT(*) AS cnt
+                    FROM tblyahoo
+                    WHERE sym='NIFTY'
+                    GROUP BY dt
+                    ORDER BY dt DESC
+                    LIMIT 5
+                """)
+                for dt, cnt in cur.fetchall():
+                    print(f"{dt}  {cnt}")
+
+                print("\n[VERIFY] Last 5 trading days counts - tblfo (NIFTY futures)")
+                cur.execute("""
+                    SELECT dt, COUNT(*) AS cnt
+                    FROM tblfo
+                    WHERE cont LIKE '%%NIFTY%%'
+                      AND cont NOT LIKE '%%BANKNIFTY%%'
+                      AND cont NOT LIKE '%%FINNIFTY%%'
+                      AND (opt IS NULL OR opt='' OR opt='XX')
+                    GROUP BY dt
+                    ORDER BY dt DESC
+                    LIMIT 5
+                """)
+                for dt, cnt in cur.fetchall():
+                    print(f"{dt}  {cnt}")
 
 # -----------------------------
 # MAIN
@@ -620,10 +788,11 @@ if __name__ == "__main__":
         print(report)
     else:
         print("Not Processing Nifty Files")
-    y=False
+    y=True
     if y:
         res= agent.refresh_yahoo_data()
         print(res)
+        agent.report_recent_counts()
     else:
         print("not Processing Yahoo")
 
