@@ -180,7 +180,7 @@ def getStockPath():
 
 
 
-@cache_to_disk("cashQuotes.json")
+
 def getCashQuotes(sym):
     isec=getBreezeKey("icRax")
     pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
@@ -378,7 +378,7 @@ def read_isec_from_disk(file_name="portfolio_positions.json"):
         print("Disk Data file not found.")
         return False, pd.DataFrame()
     
-@cache_to_disk("openPositions.json")
+
 def getPFPos():
     isec = getBreezeKey("icRax")
     pp = isec.get_portfolio_positions()
