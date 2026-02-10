@@ -6,19 +6,21 @@ from datetime import datetime, timezone
 import srv_trade as st
 import pandas as pd
 import agent_config as ac
+import agent_sql as asql
+conn = asql.conn
 
 agent_mode="Live" #Live or EOD , Live means during market hours where each to fetch data and eod data to fetch for the day and kept in offline files
 SET_KEY = False
 if  SET_KEY:
-    st.setBreezeKey('54600913')  # 04-Feb-25
+    st.setBreezeKey('54660466')  # 09-Feb-25
 
 def get_live_cash_data(live_data: bool = False, perd: str="1d",intv: str = "1m"):
     import os
     import pandas as pd
-
+    save_to_csv  = False
     ticker = "^NSEI"
     csv_path = ac.temp_dir + f"nifty_{intv}.csv"
-    print(csv_path)
+    #print(csv_path)
 
     if live_data:
         import yfinance as yf
@@ -48,7 +50,9 @@ def get_live_cash_data(live_data: bool = False, perd: str="1d",intv: str = "1m")
                 data = data.rename(columns={"index": "Datetime"})
 
         # Save a clean CSV for offline use
-        data.to_csv(csv_path, index=False)
+        if save_to_csv:
+            print(csv_path)
+            data.to_csv(csv_path, index=False)
 
     else:
         if not os.path.exists(csv_path):
@@ -122,6 +126,161 @@ def get_live_cash_data(live_data: bool = False, perd: str="1d",intv: str = "1m")
     data = data[["sno", "dt", "intv", "opn", "hgh", "low", "cls", "vol"]]
     #print(data.head(20))
     return data
+
+
+def save_live_cash_to_db(df, sym="^NSEI", source="yahoo", table="live_cash"):
+    import pandas as pd
+
+    if df.empty:
+        print("save_live_cash_to_db: no rows to save")
+        return
+
+    d = df.copy()
+
+    # Ensure dt is datetime
+    if "dt" not in d.columns:
+        raise ValueError("save_live_cash_to_db: missing dt column")
+    if not pd.api.types.is_datetime64_any_dtype(d["dt"]):
+        d["dt"] = pd.to_datetime(d["dt"], errors="coerce")
+    d = d.dropna(subset=["dt"])
+
+    # Build DB frame
+    fetch_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    d["sym"] = sym
+    d["source"] = source
+    d["fetch_ts"] = fetch_ts
+    d["calc_data"] = None
+    d["tm"] = d["dt"].dt.time
+    d["dt"] = d["dt"].dt.date
+
+    cols = ["sym", "intv", "dt", "tm", "opn", "hgh", "low", "cls", "vol", "calc_data", "source", "fetch_ts"]
+    missing = [c for c in cols if c not in d.columns]
+    if missing:
+        raise ValueError(f"save_live_cash_to_db: missing columns {missing}. Got {list(d.columns)}")
+
+    d = d[cols].copy()
+    d = d.astype(object).where(pd.notna(d), None)
+
+    # Insert only delta rows using INSERT IGNORE (requires UNIQUE key on sym,intv,dt,tm)
+    if hasattr(conn, "dialect"):
+        raw = conn.raw_connection()
+        try:
+            cur = raw.cursor()
+            insert_sql = f"""
+                INSERT IGNORE INTO {table}
+                (sym, intv, dt, tm, opn, hgh, low, cls, vol, calc_data, source, fetch_ts)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """
+            cur.executemany(
+                insert_sql,
+                d[cols].itertuples(index=False, name=None),
+            )
+            raw.commit()
+            print(f"Saved {cur.rowcount} delta rows to MySQL table {table} (duplicates ignored)")
+        finally:
+            try:
+                cur.close()
+            except Exception:
+                pass
+            raw.close()
+        return
+
+    # mysql.connector path
+    cur = conn.cursor()
+    insert_sql = f"""
+        INSERT IGNORE INTO {table}
+        (sym, intv, dt, tm, opn, hgh, low, cls, vol, calc_data, source, fetch_ts)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """
+    cur.executemany(
+        insert_sql,
+        d[cols].itertuples(index=False, name=None),
+    )
+    conn.commit()
+    rowcount = cur.rowcount
+    cur.close()
+    print(f"Saved {rowcount} delta rows to MySQL table {table} (duplicates ignored)")
+
+
+def save_scan_calc_to_db(df_scan, sym="^NSEI", table="live_cash"):
+    import pandas as pd
+    import json
+    try:
+        from sqlalchemy import text
+    except Exception:
+        text = None
+
+    if df_scan.empty:
+        print("save_scan_calc_to_db: no rows to save")
+        return
+
+    d = df_scan.copy()
+
+    # Ensure dt is datetime
+    if "dt" not in d.columns:
+        raise ValueError("save_scan_calc_to_db: missing dt column")
+    if not pd.api.types.is_datetime64_any_dtype(d["dt"]):
+        d["dt"] = pd.to_datetime(d["dt"], errors="coerce")
+    d = d.dropna(subset=["dt"])
+
+    # Base columns to exclude from calc_data
+    base_cols = ["sno", "dt", "intv", "opn", "hgh", "low", "cls", "vol"]
+    calc_cols = [c for c in d.columns if c not in base_cols]
+
+    if not calc_cols:
+        print("save_scan_calc_to_db: no calc columns found")
+        return
+
+    def _row_to_json(r):
+        obj = {}
+        for k, v in r.items():
+            if pd.isna(v):
+                obj[k] = None
+            else:
+                obj[k] = v
+        # Ensure valid JSON (no NaN/Infinity)
+        return json.dumps(obj, default=str, allow_nan=False)
+
+    d["calc_data"] = d[calc_cols].apply(_row_to_json, axis=1)
+
+    d["tm"] = d["dt"].dt.time
+    d["dt"] = d["dt"].dt.date
+
+    update_cols = ["calc_data"]
+    key_cols = ["sym", "intv", "dt", "tm"]
+
+    d["sym"] = sym
+    d = d[key_cols + update_cols].copy()
+    d = d.astype(object).where(pd.notna(d), None)
+
+    # SQLAlchemy engine path
+    if hasattr(conn, "dialect"):
+        # Use executemany UPDATE for portability
+        sql = f"""
+            UPDATE {table}
+            SET calc_data = :calc_data
+            WHERE sym = :sym AND intv = :intv AND dt = :dt AND tm = :tm
+        """
+        with conn.begin() as cxn:
+            stmt = text(sql) if text is not None else sql
+            cxn.execute(stmt, d.to_dict(orient="records"))
+        print(f"Updated calc_data for {len(d)} rows in {table}")
+        return
+
+    # mysql.connector path
+    cur = conn.cursor()
+    update_sql = f"""
+        UPDATE {table}
+        SET calc_data = %s
+        WHERE sym = %s AND intv = %s AND dt = %s AND tm = %s
+    """
+    cur.executemany(
+        update_sql,
+        d[["calc_data", "sym", "intv", "dt", "tm"]].itertuples(index=False, name=None),
+    )
+    conn.commit()
+    cur.close()
+    print(f"Updated calc_data for {len(d)} rows in {table}")
 
 
 
@@ -516,10 +675,19 @@ def get_live_oc_chain():
     print(f"Saved {len(df2_db)} rows to MySQL at {lst_upd}")
 
 
-if __name__=="__main__":
-    df=get_live_cash_data(False,"30d","15m")
-    df1=scan_live_data(df)
-    df2 = make_round2_df(df1)
-
+"""
+    op = st.getop()
+    print(op)    
     with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-        print(df2.to_string(index=False))
+        print(op.to_string(index=False))
+
+"""
+if __name__=="__main__":
+    df=get_live_cash_data(True,"30d","15m")
+    save_live_cash_to_db(df, sym="^NSEI", source="yahoo", table="live_cash")
+    df1=scan_live_data(df)
+    save_scan_calc_to_db(df1, sym="^NSEI", table="live_cash")
+    #df2 = make_round2_df(df1)
+
+    #with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
+    #    print(df1.to_string(index=False))
