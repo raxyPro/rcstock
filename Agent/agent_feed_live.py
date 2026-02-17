@@ -6,13 +6,14 @@ from datetime import datetime, timezone
 import srv_trade as st
 import pandas as pd
 import agent_config as ac
+import srv_ic_breeze as ic
 import agent_sql as asql
 conn = asql.conn
 
 agent_mode="Live" #Live or EOD , Live means during market hours where each to fetch data and eod data to fetch for the day and kept in offline files
 SET_KEY = False
 if  SET_KEY:
-    st.setBreezeKey('54660466')  # 09-Feb-25
+    st.setBreezeKey('54742116')  # 09-Feb-25
 
 def get_live_cash_data(live_data: bool = False, perd: str="1d",intv: str = "1m"):
     import os
@@ -444,144 +445,6 @@ def scan_live_data(df):
     return d
 
 
-def make_round2_df(df):
-    import numpy as np
-    import pandas as pd
-
-    d = df.copy()
-
-    # =============================
-    # 1️⃣ BASIC VALIDATION
-    # =============================
-    needed = [
-        "sno","dt","intv","cls",
-        "ma20","ma50",
-        "bb_squeeze","rsi14","rsi_state",
-        "pat_bull_engulf","pat_bear_engulf",
-        "pat_hammer","pat_shooting_star",
-        "pat_marubozu_bull","pat_marubozu_bear"
-    ]
-    missing = [c for c in needed if c not in d.columns]
-    if missing:
-        raise ValueError(f"Round2 missing columns: {missing}")
-
-    d = d.sort_values("dt").reset_index(drop=True)
-
-    # =============================
-    # 2️⃣ EVENT DETECTION
-    # =============================
-
-    # --- MA20 / MA50 Cross ---
-    prev_ma20 = d["ma20"].shift(1)
-    prev_ma50 = d["ma50"].shift(1)
-
-    d["ma_cross"] = np.where(
-        (prev_ma20 < prev_ma50) & (d["ma20"] > d["ma50"]),
-        "BULL_CROSS",
-        np.where(
-            (prev_ma20 > prev_ma50) & (d["ma20"] < d["ma50"]),
-            "BEAR_CROSS",
-            "NONE"
-        )
-    )
-
-    # --- BB Squeeze Release ---
-    d["squeeze_release"] = np.where(
-        (d["bb_squeeze"].shift(1) == 1) & (d["bb_squeeze"] == 0),
-        1,
-        0
-    )
-
-    # =============================
-    # 3️⃣ CANDLE SIGNAL COMPRESSION
-    # =============================
-
-    d["candle_signal"] = "NONE"
-
-    d.loc[
-        (d["pat_bull_engulf"] == 1) | (d["pat_hammer"] == 1) | (d["pat_marubozu_bull"] == 1),
-        "candle_signal"
-    ] = "BULLISH"
-
-    d.loc[
-        (d["pat_bear_engulf"] == 1) | (d["pat_shooting_star"] == 1) | (d["pat_marubozu_bear"] == 1),
-        "candle_signal"
-    ] = "BEARISH"
-
-    # =============================
-    # 4️⃣ TREND LABEL
-    # =============================
-    d["trend"] = np.where(
-        d["ma20"] > d["ma50"], "UP",
-        np.where(d["ma20"] < d["ma50"], "DOWN", "SIDE")
-    )
-
-    # =============================
-    # 5️⃣ SCORING ENGINE (CORE)
-    # =============================
-    score = np.zeros(len(d))
-
-    # Trend
-    score += np.where(d["trend"] == "UP", 15, 0)
-    score += np.where(d["trend"] == "DOWN", 15, 0)
-
-    # MA Cross
-    score += np.where(d["ma_cross"] != "NONE", 20, 0)
-
-    # Squeeze release (big move coming)
-    score += np.where(d["squeeze_release"] == 1, 25, 0)
-
-    # RSI
-    score += np.where(d["rsi_state"] == "OS", 15, 0)
-    score += np.where(d["rsi_state"] == "OB", 15, 0)
-
-    # Candle confirmation
-    score += np.where(d["candle_signal"] != "NONE", 20, 0)
-
-    d["score"] = score.clip(0, 100)
-
-    # =============================
-    # 6️⃣ BIAS LOGIC
-    # =============================
-    d["bias"] = "NEUTRAL"
-
-    d.loc[
-        (d["trend"] == "UP") &
-        ((d["ma_cross"] == "BULL_CROSS") | (d["candle_signal"] == "BULLISH")),
-        "bias"
-    ] = "LONG"
-
-    d.loc[
-        (d["trend"] == "DOWN") &
-        ((d["ma_cross"] == "BEAR_CROSS") | (d["candle_signal"] == "BEARISH")),
-        "bias"
-    ] = "SHORT"
-
-    # =============================
-    # 7️⃣ CONFIDENCE BUCKET
-    # =============================
-    d["confidence"] = pd.cut(
-        d["score"],
-        bins=[0, 30, 60, 100],
-        labels=["LOW", "MEDIUM", "HIGH"]
-    )
-
-    # =============================
-    # 8️⃣ FINAL ROUND-2 DF
-    # =============================
-    round2_cols = [
-        "sno","dt","intv","cls",
-        "trend","rsi14","rsi_state",
-        "bb_squeeze","squeeze_release",
-        "ma_cross","candle_signal",
-        "bias","score","confidence"
-    ]
-
-    round2 = d[round2_cols].copy()
-
-    return round2
-
-
 def get_live_oc_chain():
     lot = 75
     sym = "NIFTY"
@@ -682,12 +545,21 @@ def get_live_oc_chain():
         print(op.to_string(index=False))
 
 """
+
+def getic_trade_book_from_api():
+    import srv_ic_breeze as ic
+    fdt,tdt,exg="2026-02-12","2026-02-17","NFO"
+    dd=ic.getTradeBook(fdt,tdt,exg)
+    df=pd.DataFrame(dd['Success'])
+    print(df)
+
+
+
 if __name__=="__main__":
+    getic_trade_book_from_api()
+    exit(1)
     df=get_live_cash_data(True,"30d","15m")
     save_live_cash_to_db(df, sym="^NSEI", source="yahoo", table="live_cash")
     df1=scan_live_data(df)
     save_scan_calc_to_db(df1, sym="^NSEI", table="live_cash")
-    #df2 = make_round2_df(df1)
-
-    #with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", None):
-    #    print(df1.to_string(index=False))
+    

@@ -6,9 +6,10 @@ import srv_ic_breeze as ibz
 import agent_config as ac
 import pandas as pd
 import agent_sql as asql
+import json
 
 
-st.setBreezeKey("54660466")
+st.setBreezeKey("54675747") # 11-Feb-26
 isec = ibz.getBreezeKey("icRax")
 
 conn = asql.conn
@@ -109,6 +110,65 @@ def _ensure_live_op_table(conn_):
             cx.execute(text(sql))
 
 
+def _ensure_api_calls_table(conn_):
+    sql = """
+    CREATE TABLE IF NOT EXISTS tbl_ic_api_calls (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        api_name VARCHAR(64),
+        fetch_dt DATE,
+        fetch_tm TIME,
+        json_data LONGTEXT
+    )
+    """
+    if hasattr(conn_, "cursor"):
+        cur = conn_.cursor()
+        cur.execute(sql)
+        conn_.commit()
+    else:
+        try:
+            from sqlalchemy import text
+        except Exception:
+            raise RuntimeError("SQLAlchemy not available to create table via engine.")
+        with conn_.begin() as cx:
+            cx.execute(text(sql))
+
+
+def _log_api_call(conn_, api_name, json_data):
+    if conn_ is None:
+        return
+    _ensure_api_calls_table(conn_)
+    now = datetime.now()
+    fetch_dt = now.date()
+    fetch_tm = now.time()
+    if hasattr(conn_, "cursor"):
+        sql = """
+        INSERT INTO tbl_ic_api_calls (api_name, fetch_dt, fetch_tm, json_data)
+        VALUES (%s, %s, %s, %s)
+        """
+        cur = conn_.cursor()
+        cur.execute(sql, (api_name, fetch_dt, fetch_tm, json_data))
+        conn_.commit()
+    else:
+        try:
+            from sqlalchemy import text
+        except Exception:
+            raise RuntimeError("SQLAlchemy not available to insert via engine.")
+        sql = """
+        INSERT INTO tbl_ic_api_calls (api_name, fetch_dt, fetch_tm, json_data)
+        VALUES (:api_name, :fetch_dt, :fetch_tm, :json_data)
+        """
+        with conn_.begin() as cx:
+            cx.execute(
+                text(sql),
+                {
+                    "api_name": api_name,
+                    "fetch_dt": fetch_dt,
+                    "fetch_tm": fetch_tm,
+                    "json_data": json_data,
+                },
+            )
+
+
 def _save_live_op_db(conn_, df1, inst, ac_code):
     if conn_ is None or df1 is None or df1.empty:
         return
@@ -190,11 +250,14 @@ def get_op_save(conn_=None, inst=None, ac_code=None, force_refresh=True, refresh
         sym_series = df1["symbol"].dropna().astype(str).str.strip().str.upper()
         for sym in sym_series.unique().tolist():
             try:
-                cash_map[sym] = st.getCashQuotes(sym)
+                val = st.getCashQuotes(sym)
+                cash_map[sym] = val
             except Exception as e:
                 print(f"cash quote failed for {sym}: {e}")
                 cash_map[sym] = None
         df1["cash_ltp"] = sym_series.map(cash_map)
+        api_name = f"{inst}{ac_code} op with cash"
+        _log_api_call(conn_, api_name, df1.to_json(orient="records"))
     _save_live_op_db(conn_, df1, inst, ac_code)
     return df1
 

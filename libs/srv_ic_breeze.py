@@ -3,59 +3,35 @@
 #Rax-ram https://api.icicidirect.com/apiuser/login?api_key=y6W095C7%3d29181%24pJ480750n6%60b1334z
 #Ray-rita https://api.icicidirect.com/apiuser/login?api_key=51%2B94N3MY669%40)!r)6we89a%5EK8064%3D90
 
-import flask, pandas as pd,os, pickle,json , functools
+import flask, pandas as pd,os, pickle,json , functools, uuid
 from datetime import  datetime,timedelta
 
 CACHE_TO_DISK_ENABLED = True 
-
-
-def read_api_config(cache_filename):
-    api_config_path = r"c:\Users\Hp\Dropbox\AppDev\rcPro.in\app08\config\ic-api.config"
-    data_mode="live"
-    try:
-        with open(api_config_path, 'r') as f:
-            config = json.load(f)
-            api_key = os.path.splitext(cache_filename)[0]
-            print(api_key)
-            data_mode = config["apis"][api_key]["dataSource"]
-    except Exception as e:
-        print(f"Error reading API config: {e}")
-        return data_mode
-    return data_mode
-
+# cache to dis each call
 def cache_to_disk(cache_filename):
     def decorator(fn):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             if not CACHE_TO_DISK_ENABLED:
                 return fn(*args, **kwargs)
-            cache_dir="C:\\Users\\Hp\\Dropbox\\AppDev\\data\\cache\\ic\\"
-            #print("enter cache_to_disk")
-            data_mode = read_api_config(cache_filename)
-            #print(data_mode)
-            #exit(1)
-            #making the cache file name by adding all the arguments
+            cache_dir="C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\cache\\ic73\\"
+            os.makedirs(cache_dir, exist_ok=True)
+            # making the cache file name by adding all the arguments
             args_str = "_".join(map(str, args)) if args else ""
             kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
             extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
-            today = datetime.now().strftime("%Y-%m-%d")
-            cache_file = os.path.join(cache_dir, f"{cache_filename}_{today}{extra}")
-            #print("cache file:", cache_file)
-            try:
-                if data_mode == "cache":
-                    if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
-                        with open(cache_file, "r") as f:
-                            data = json.load(f)
-                        #print("cache file read")
-                        return data
-            except (FileNotFoundError, json.JSONDecodeError):
-                pass  # proceed to call the function if cache read fails
+            now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+            unique_id = uuid.uuid4().hex
+            cache_file = os.path.join(cache_dir, f"{cache_filename}_{now}{extra}_{unique_id}")
 
             result = fn( *args, **kwargs)
             #print(*args, **kwargs)
-            print("file written to disk")
-            with open(cache_file, "w") as f:
-                json.dump(result, f)
+            try:
+                print("file written to disk")
+                with open(cache_file, "w") as f:
+                    json.dump(result, f)
+            except Exception:
+                print("file writing error")
             return result
         return wrapper
     return decorator
@@ -64,7 +40,6 @@ def cache_to_disk(cache_filename):
 def getContractQuotes(contract):
     #nifty-02Sep2025-24000-Put
     cnt=contract.split("-")
-
     sym=cnt[0].upper()
     exp=cnt[1]
     stk=cnt[2]
@@ -79,16 +54,23 @@ def getContractQuotes(contract):
     exp = exp_dt.strftime("%Y-%m-%d")
     exp=f"{exp}T00:00:00.000Z"
     print(sym,exg,prd,exp,stk,r)
-    
     isec=getBreezeKey("icRax")
-    pp = isec.get_quotes(stock_code=sym,exchange_code=exg,product_type=prd,right=r,strike_price=stk,expiry_date=exp)
+    try:
+        pp = isec.get_quotes(stock_code=sym,exchange_code=exg,product_type=prd,right=r,strike_price=stk,expiry_date=exp)
+    except Exception as e:
+        print(f"Error in get_quotes: {e}")
+        pp = {"Status": 0, "Error": f"Error in get_quotes: {e}", "Success": []}
     
     return pp
 
 @cache_to_disk("option_chain.json")
 def getOptionChain(ic,exp,otyp):
     isec = getBreezeKey("icRax")
-    pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code='NFO', product_type='options')            
+    try:
+        pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code='NFO', product_type='options')
+    except Exception as e:
+        print(f"Error in get_option_chain_quotes: {e}")
+        pp = {"Status": 0, "Error": f"Error in get_option_chain_quotes: {e}", "Success": []}
     return pp
 
 def startProc(msg):
@@ -183,7 +165,11 @@ def getStockPath():
 
 def getCashQuotes(sym):
     isec=getBreezeKey("icRax")
-    pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
+    try:
+        pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
+    except Exception as e:
+        print(f"Error in get_quotes: {e}")
+        pp = {"Status": 0, "Error": f"Error in get_quotes: {e}", "Success": []}
     return pp            
 
 @cache_to_disk("getOrder.json")
@@ -353,36 +339,43 @@ def getDematHolding(isec):
 
 
 
-def getFileDir():
-    file_dir="C:\\Users\\Hp\\Dropbox\\data\\cache\\ic\\"
-    return file_dir
 
-def read_isec_from_disk(file_name="portfolio_positions.json"):
-    """
-    Reads portfolio data from a JSON file and returns a success flag and DataFrame.
-    """
     
-    file_path = getFileDir()+file_name
-    print(file_name)
-    if os.path.exists(file_path):
-        try:
-            #print("read_isec_from_disk entry",datetime.now())   
-            with open(file_path, "r") as f:
-                pp = json.load(f)
-            #print("read_isec_from_disk exit",datetime.now())   
-            return True, pp
-        except Exception as e:
-            print(f"Error reading from disk: {e}")
-            return False, pd.DataFrame()
-    else:
-        print("Disk Data file not found.")
-        return False, pd.DataFrame()
-    
-
+@cache_to_disk("ic_pf_pos")
 def getPFPos():
     isec = getBreezeKey("icRax")
     pp = isec.get_portfolio_positions()
     return pp
+
+def getPFPos_df(dd):    
+    df=pd.DataFrame(dd['Success'])
+    df.columns=getShortColName(df.columns)
+    cols_to_drop=['price','order_segment_code','underlying','pledge_status','order_id','cover_order_executed_quantity','cover_order_flow','settlement_id','margin_amount','stoploss_trigger','cover_quantity','stock_index_indicator','mtf_expiry_date','take_profit','stoploss','available_margin','mtf_net_amount_payable','mtf_sell_quantity','squareoff_mode']
+    df.drop(columns=cols_to_drop,inplace=True)
+    df.rename(columns={'pnl':'pl'})
+    df['cont'] = df['ic_sym'] + "|" +df['expdt'] + "|"+df['stk']+"|"+df['right']+"|"+df['qty']
+    cols_to_num=['stk','qty','avg','ltp']
+    df[cols_to_num] = df[cols_to_num].apply(pd.to_numeric,errors="coerce")
+    # The standard, vectorized way
+    df['pl'] = (df['ltp'] - df['avg']) * df['qty']
+    return df
+
+@cache_to_disk("ic_trade_book")
+def getTradeBook(fdt,tdt,exg):    
+    isec = getBreezeKey("icRax")
+    dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
+                        to_date=f"{tdt}T06:00:00.000Z",
+                        exchange_code=f"{exg}",
+                        product_type="",
+                        action="",
+                        stock_code="")
+
+    return dd
+def getTradeBookdf(dd):    
+    df=pd.DataFrame(dd['Success'])
+    df.columns=getShortColName(df.columns)
+    df.drop(columns=['dp_id','client_id','eatm_withheld_amount','settlement_code','cash_withheld_amount'],inplace=True)
+    return df
 
 def mapCols(cols):
     col_map = {
@@ -419,6 +412,40 @@ def mapCols(cols):
         "order_segment_code": "Order Segment Code"
     }
     return [col_map.get(col, col) for col in cols]   
+
+def getShortColName(col):
+    rcol=[]
+    new_col_map = {'segment':'seg',
+                   'product_type':'prd',
+                   'exchange_code':'exg',
+                   'stock_code':'ic_sym',
+                   'expiry_date':'expdt',
+                   'average_price':'avg',
+                   'strike_price':'stk',
+                   'open_interest':'oi',
+                   'quantity':'qty',
+                   'action':'act',
+                   'best_bid_price':'bbp',
+                   'best_offer_price':'bop',
+                   'best_bid_quantity':'bbq',
+                   'best_offer_quantity':'boq',
+                   'ltp_percent_change':'lptc',
+                   'upper_circuit':'uc',
+                   'lower_circuit':'lc',
+                   'total_quantity_traded':'tqt',
+                   'total_buy_qty':'totbq',
+                   'total_sell_qty':'totsq',
+                   'previous_close':'pcls',
+                   'average_cost':'avg',
+                   'brokerage_amount':'brk'
+                   }
+    for c in col:
+        if c in new_col_map:
+           new = new_col_map[c]
+           rcol.append(new)
+        else:
+           rcol.append(c)
+    return rcol
 
 if __name__ == "__main__":
     contract="nifty-02 Sep 2025-24000-Put"
