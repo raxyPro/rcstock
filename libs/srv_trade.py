@@ -16,6 +16,10 @@ def get_exp_dates():
     df = pd.DataFrame(exp_dates, columns=["expiry_date"])
     return df
 
+def getTradeBooks(fdt,tdt,exg):
+    dd=sb.getTradeBook(fdt,tdt,exg)
+    return dd
+
 def make_exp_date_select(df):
     options = []
     for _, row in df.iterrows():

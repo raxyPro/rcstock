@@ -548,9 +548,11 @@ def get_live_oc_chain():
 
 def getic_trade_book_from_api():
     import srv_ic_breeze as ic
+    
     fdt,tdt,exg="2026-02-12","2026-02-17","NFO"
-    dd=ic.getTradeBook(fdt,tdt,exg)
+    dd=ic.getTradeBook(fdt,tdt,exg)  
     df=pd.DataFrame(dd['Success'])
+    df.to_csv(ac.temp_dir + "ic_trade_book.csv", index=False)
     print(df)
 
 
