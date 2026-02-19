@@ -551,8 +551,9 @@ def getic_trade_book_from_api():
     
     fdt,tdt,exg="2026-02-12","2026-02-17","NFO"
     dd=ic.getTradeBook(fdt,tdt,exg)  
-    df=pd.DataFrame(dd['Success'])
-    df.to_csv(ac.temp_dir + "ic_trade_book.csv", index=False)
+    #df=pd.DataFrame(dd['Success'])
+    #df.to_csv(ac.temp_dir + "ic_trade_book.csv", index=False)
+    df=pd.read_csv(ac.temp_dir + "ic_trade_book.csv")
     print(df)
 
 
