@@ -183,50 +183,34 @@ def getAllOrders(from_date, to_date):
     data_to_save = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
     return  data_to_save
 
-def getHistQuotes(mode, d_param):
-    sym = d_param['stock_code']
-    exg = d_param['exchange_code']
-    exp = d_param['expiry_date']
-    prd = d_param['product_type']
-    f_d = d_param['from_date']
-    t_d = d_param['to_date']
-    int = d_param['interval']
-    stk= d_param['strike_price']
+@cache_to_disk("gethist.json")
+def getHistQuotes(d_param):
+    sym = d_param['sym']
+    exg = d_param['exg']
+    exp = d_param['exp']
+    prd = d_param['prd']
+    f_d = d_param['fdt']
+    t_d = d_param['tdt']
+    intv = d_param['intv']
+    stk= d_param['stk']
     right= d_param['right']
 
-    file_name = f"hist_data {sym} {exg} {exp} {prd} {f_d}_{t_d}_{int} {stk} {right}.json"
-    file_path = getFileDir() + file_name
 
-    print(int, f_d, t_d, sym, exg, prd, right, stk, exp)
+    print(intv, f_d, t_d, sym, exg, prd, right, stk, exp)
     #exit(0)
 
-    try:
-        if mode == "Disk":
-            success, data = read_isec_from_disk(file_name)
-            if success:
-                return success, data
-            else:
-                print("Error reading from disk, fetching data from API instead.")
-
-        isec = getBreezeKey("icRax")
-        data = isec.get_historical_data_v2(interval=int,
-                                        from_date=f_d,
-                                        to_date=t_d,
-                                        stock_code=sym,
-                                        exchange_code=exg,
-                                        product_type=prd,
-                                        right=right,
-                                        strike_price=stk,
-                                        expiry_date=exp)
-        
-        
-        if "Success" in data:
-            with open(file_path, "w") as f:
-                json.dump(data, f, indent=2)
-        return True, data
-    except Exception as e:
-        print(f"Error in getHistData: {e}")
-        return False, {"Fail": f"Error in getHistData: {e}"}
+    isec = getBreezeKey("icRax")
+    data = isec.get_historical_data_v2(interval=intv,
+                                    from_date=f_d,
+                                    to_date=t_d,
+                                    stock_code=sym,
+                                    exchange_code=exg,
+                                    product_type=prd,
+                                    right=right,
+                                    strike_price=stk,
+                                    expiry_date=exp)
+    
+    return data    
 
 def getTrend(isec, sym):
     import pandas as pd
@@ -446,6 +430,90 @@ def getShortColName(col):
         else:
            rcol.append(c)
     return rcol
+def getShortColName(col):
+    rcol=[]
+    new_col_map = {'segment':'seg',
+                   'product_type':'prd',
+                   'exchange_code':'exg',
+                   'stock_code':'ic_sym',
+                   'expiry_date':'expdt',
+                   'average_price':'avg',
+                   'strike_price':'stk',
+                   'open_interest':'oi',
+                   'quantity':'qty',
+                   'action':'act',
+                   'best_bid_price':'bbp',
+                   'best_offer_price':'bop',
+                   'best_bid_quantity':'bbq',
+                   'best_offer_quantity':'boq',
+                   'ltp_percent_change':'lptc',
+                   'upper_circuit':'uc',
+                   'lower_circuit':'lc',
+                   'total_quantity_traded':'tqt',
+                   'total_buy_qty':'totbq',
+                   'total_sell_qty':'totsq',
+                   'previous_close':'pcls',
+                   'average_cost':'avg',
+                   'brokerage_amount':'brk',
+                   'total_taxes':'taxtot',
+                   'order_type':'otype'
+                   }
+    for c in col:
+        if c in new_col_map:
+           new = new_col_map[c]
+           rcol.append(new)
+        else:
+           rcol.append(c)
+    return rcol
+
+def AddIndicator(df,param):
+    num_cols = ['open', 'high', 'low', 'close', 'volume']
+    df.loc[:, num_cols] = df.loc[:, num_cols].apply(pd.to_numeric, errors='coerce')
+        
+    #Convert to 4 hour
+    
+    
+    
+    # Ensure 'close' column is numeric for calculations
+    df['open'] = pd.to_numeric(df['open'], errors='coerce')
+    df['high'] = pd.to_numeric(df['high'], errors='coerce')
+    df['low'] = pd.to_numeric(df['low'], errors='coerce')
+    df['close'] = pd.to_numeric(df['close'], errors='coerce')
+    df['volume'] = pd.to_numeric(df['volume'], errors='coerce')
+    df['open'] = df['open'].round(2)
+    df['high'] = df['high'].round(2)
+    df['low'] = df['low'].round(2)
+    df['close'] = df['close'].round(2)
+
+    # Calculate Moving Averages
+    if param.get('ma20'):
+        df['ma20'] = df['close'].rolling(window=20).mean() # Changed to lowercase
+    if param.get('ma50'):
+        df['ma50'] = df['close'].rolling(window=50).mean() # Changed to lowercase
+    if param.get('ma100'):
+        df['ma100'] = df['close'].rolling(window=100).mean() # Calculate 100-period SMA
+    if param.get('ma200'):
+        df['ma200'] = df['close'].rolling(window=200).mean() # Calculate 200-period SMA
+
+    if param.get('rsi'):
+        import pandas_ta as ta
+        df['rsi'] = df.ta.rsi(close=df['close'], length=14) # Changed to lowercase
+    
+    # Round numerical columns to 2 decimal places
+
+    if param.get('ma20'):
+        df['ma20'] = df['ma20'].round(2) # Changed to lowercase
+    if param.get('ma50'):
+        df['ma50'] = df['ma50'].round(2) # Changed to lowercase
+    if param.get('ma100'):
+        df['ma100'] = df['ma100'].round(2) # Round ma100
+    if param.get('ma200'):
+        df['ma200'] = df['ma200'].round(2) # Round ma200
+    if param.get('rsi'):
+        df['rsi'] = df['rsi'].round(2)   # Changed to lowercase
+    
+    return df
+
 
 if __name__ == "__main__":
     contract="nifty-02 Sep 2025-24000-Put"

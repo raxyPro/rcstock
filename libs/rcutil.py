@@ -14,41 +14,7 @@ def breezeInit(todayKey): #' 25-Feb-26'
       return False, print(e),isec
   finally:
       return True, f"Init Success {dt_ist}",isec
-def getShortColName(col):
-    rcol=[]
-    new_col_map = {'segment':'seg',
-                   'product_type':'prd',
-                   'exchange_code':'exg',
-                   'stock_code':'ic_sym',
-                   'expiry_date':'expdt',
-                   'average_price':'avg',
-                   'strike_price':'stk',
-                   'open_interest':'oi',
-                   'quantity':'qty',
-                   'action':'act',
-                   'best_bid_price':'bbp',
-                   'best_offer_price':'bop',
-                   'best_bid_quantity':'bbq',
-                   'best_offer_quantity':'boq',
-                   'ltp_percent_change':'lptc',
-                   'upper_circuit':'uc',
-                   'lower_circuit':'lc',
-                   'total_quantity_traded':'tqt',
-                   'total_buy_qty':'totbq',
-                   'total_sell_qty':'totsq',
-                   'previous_close':'pcls',
-                   'average_cost':'avg',
-                   'brokerage_amount':'brk',
-                   'total_taxes':'taxtot',
-                   'order_type':'otype'
-                   }
-    for c in col:
-        if c in new_col_map:
-           new = new_col_map[c]
-           rcol.append(new)
-        else:
-           rcol.append(c)
-    return rcol
+
 
 def getQuotes(isec,sym,exg,prd,exp,right,stk):
    dd=isec.get_quotes(stock_code=f'{sym}',exchange_code=f'{exg}',expiry_date=f'{exp}',strike_price=stk,right=f"{right}",product_type=f'{prd}')
