@@ -5,6 +5,7 @@
 
 import flask, pandas as pd,os, pickle,json , functools, uuid
 from datetime import  datetime,timedelta
+import numpy as np
 
 CACHE_TO_DISK_ENABLED = True 
 # cache to dis each call
@@ -27,7 +28,7 @@ def cache_to_disk(cache_filename):
             result = fn( *args, **kwargs)
             #print(*args, **kwargs)
             try:
-                print("file written to disk")
+                #print("file written to disk")
                 with open(cache_file, "w") as f:
                     json.dump(result, f)
             except Exception:
@@ -72,6 +73,23 @@ def getOptionChain(ic,exp,otyp):
         print(f"Error in get_option_chain_quotes: {e}")
         pp = {"Status": 0, "Error": f"Error in get_option_chain_quotes: {e}", "Success": []}
     return pp
+def getOptionChainDF(oc_dict):
+    df=pd.DataFrame(oc_dict['Success'])
+    df.columns=getShortColName(df.columns)
+    col_type_map = {
+        'stk': 'float',
+        'spot_price': 'float'
+    }
+    for col, dtype in col_type_map.items():
+        if col in df.columns:
+            series = pd.to_numeric(df[col], errors='coerce')
+            if dtype == 'int':
+                df[col] = series.astype('Int64')
+            else:
+                df[col] = series.astype(dtype)    
+    #df.drop(columns=['bbp',	'bbq',	'bop',	'boq','uc','lc','tqt'],inplace=True)
+    return df
+
 
 def startProc(msg):
     print(f'{msg} started at {datetime.now()}')
@@ -270,6 +288,7 @@ def BuyOption(isec,s,e,r,st,q,ot,op,vd):
     q=str(q)
     op=str(op)
     print(s, e, r, st, q, ot, op, vd)
+    isec=getBreezeKey("icRax")
     d=isec.place_order(stock_code=s, exchange_code="NFO", product="options",
                        action="buy", order_type=ot, stoploss="0",quantity=q,
                        price=op,validity="day",validity_date=f"{vd}T06:00:00.000Z",
@@ -331,17 +350,53 @@ def getPFPos():
     pp = isec.get_portfolio_positions()
     return pp
 
-def getPFPos_df(dd):    
-    df=pd.DataFrame(dd['Success'])
-    df.columns=getShortColName(df.columns)
-    cols_to_drop=['price','order_segment_code','underlying','pledge_status','order_id','cover_order_executed_quantity','cover_order_flow','settlement_id','margin_amount','stoploss_trigger','cover_quantity','stock_index_indicator','mtf_expiry_date','take_profit','stoploss','available_margin','mtf_net_amount_payable','mtf_sell_quantity','squareoff_mode']
-    df.drop(columns=cols_to_drop,inplace=True)
-    df.rename(columns={'pnl':'pl'})
-    df['cont'] = df['ic_sym'] + "|" +df['expdt'] + "|"+df['stk']+"|"+df['right']+"|"+df['qty']
-    cols_to_num=['stk','qty','avg','ltp']
-    df[cols_to_num] = df[cols_to_num].apply(pd.to_numeric,errors="coerce")
-    # The standard, vectorized way
-    df['pl'] = (df['ltp'] - df['avg']) * df['qty']
+def getPFPos_df(dd):
+    df = pd.DataFrame(dd['Success'])
+    df.columns = getShortColName(df.columns)
+
+    cols_to_drop = [
+        'price', 'order_segment_code', 'underlying', 'pledge_status', 'order_id',
+        'cover_order_executed_quantity', 'cover_order_flow', 'settlement_id',
+        'margin_amount', 'stoploss_trigger', 'cover_quantity',
+        'stock_index_indicator', 'mtf_expiry_date', 'take_profit', 'stoploss',
+        'available_margin', 'mtf_net_amount_payable', 'mtf_sell_quantity',
+        'squareoff_mode'
+    ]
+
+    df.drop(columns=[c for c in cols_to_drop if c in df.columns], inplace=True)
+
+    # rename properly
+    df.rename(columns={'pnl': 'pl'}, inplace=True)
+
+    # numeric conversion first
+    cols_to_num = ['stk', 'qty', 'avg', 'ltp']
+    for c in cols_to_num:
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors='coerce')
+
+    # normalize action
+    df['act'] = df['act'].astype(str).str.strip().str.lower()
+
+    # contract text
+    df['cont'] = (
+        df['ic_sym'].astype(str) + "|" +
+        df['expdt'].astype(str) + "|" +
+        df['stk'].astype(str) + "|" +
+        df['right'].astype(str) + "|" +
+        df['qty'].astype(str)
+    )
+
+    # force qty positive for PL calculation
+    q = df['qty'].abs()
+
+    # long/buy position => (ltp - avg) * qty
+    # short/sell position => (avg - ltp) * qty
+    df['pl_calc'] = np.where(
+        df['act'].eq('buy'),
+        (df['ltp'] - df['avg']) * q,
+        (df['avg'] - df['ltp']) * q
+    )
+
     return df
 
 @cache_to_disk("ic_trade_book")

@@ -18,75 +18,25 @@ import os
 import shutil
 from datetime import datetime, timedelta
 import pandas as pd
-import mysql.connector
+import agent_sql as asql
 import yfinance as yf
 
-
-# -----------------------------
-# CONFIG (EDIT THESE)
-# -----------------------------
-MYSQL_CONFIG = {
-    "host": "localhost",
-    "user": "rax",
-    "password": "512",
-    "database": "stockdata",
-    "port": 3306,
-}
+conn = asql.getConn()  # MySQL connection (adjust as needed)
 
 # Folder containing your BhavCopy_NSE_*.zip files
 NSE_FILES_DIR = r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles\2025"   # <-- CHANGE THIS
 
+STAGE_FO_TABLE = "rctemp.tblfo"
+TARGET_FO_TABLE = "stockdata.tblfo"
 
-# -----------------------------
-# DB CLIENT
-# -----------------------------
-class MySqlDb:
-    def __init__(self, config=None):
-        self.config = config or MYSQL_CONFIG
+
+class NseMysqlAgent:
+    def __init__(self):
+        # Keep legacy call-sites using `self.db.get_con()` working.
+        self.db = self
 
     def get_con(self):
-        return mysql.connector.connect(
-            host=self.config["host"],
-            user=self.config["user"],
-            password=self.config["password"],
-            database=self.config["database"],
-            port=int(self.config["port"]),
-            autocommit=False,
-        )
-
-    @staticmethod
-    def yahoo_table_ddl():
-        return """
-        CREATE TABLE IF NOT EXISTS tblyahoo (
-            sym VARCHAR(32) NOT NULL,
-            dt DATE NOT NULL,
-            opn DOUBLE NULL,
-            hgh DOUBLE NULL,
-            low DOUBLE NULL,
-            cls DOUBLE NULL,
-            vol BIGINT NULL,
-            PRIMARY KEY (sym, dt)
-        )
-        """
-
-    def ensure_yahoo_table(self):
-        try:
-            with self.get_con() as cnx:
-                with cnx.cursor() as cur:
-                    cur.execute(self.yahoo_table_ddl())
-                cnx.commit()
-            return True
-        except Exception as e:
-            print("Error ensure_yahoo_table", str(e))
-            return False
-
-
-# -----------------------------
-# AGENT
-# -----------------------------
-class NseMysqlAgent:
-    def __init__(self, db_client: MySqlDb):
-        self.db = db_client
+        return asql.getConn()
 
     # ---------- helpers ----------
     def _is_imported(self, cnx, fname: str) -> bool:
@@ -112,6 +62,25 @@ class NseMysqlAgent:
     @staticmethod
     def _to_date_safe(s):
         return pd.to_datetime(s, errors="coerce").dt.date
+
+    def ensure_yahoo_table(self):
+        create_sql = """
+            CREATE TABLE IF NOT EXISTS tblyahoo (
+                dt DATE NOT NULL,
+                opn DECIMAL(18,4) NULL,
+                hgh DECIMAL(18,4) NULL,
+                low DECIMAL(18,4) NULL,
+                cls DECIMAL(18,4) NULL,
+                vol BIGINT NULL,
+                sym VARCHAR(64) NOT NULL,
+                UNIQUE KEY uq_tblyahoo_dt_sym (dt, sym)
+            ) ENGINE=InnoDB
+        """
+        with self.db.get_con() as cnx:
+            with cnx.cursor() as cur:
+                cur.execute(create_sql)
+            cnx.commit()
+        return True
 
     # ---------- CM import ----------
     def import_cm_zip(self, directory_path: str, zip_name: str, chunksize: int = 100_000):
@@ -157,60 +126,60 @@ class NseMysqlAgent:
         """
 
         total = 0
-        with self.db.get_con() as cnx:
-            if self._is_imported(cnx, zip_name):
-                return
+        if self._is_imported(conn, zip_name):
+            #print(f"[CM] Already imported: {zip_name}")
+            return
 
-            print(f"[CM] Importing: {zip_name}")
+        print(f"[CM] Importing: {zip_name}")
 
-            for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
-                # clean NaN -> None
-                chunk = chunk.where(pd.notna(chunk), None)
+        for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
+            # clean NaN -> None
+            chunk = chunk.where(pd.notna(chunk), None)
 
-                # Ensure dt is DATE (python date)
-                # Incoming is usually "YYYY-MM-DD" already, but we normalize:
-                chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
+            # Ensure dt is DATE (python date)
+            # Incoming is usually "YYYY-MM-DD" already, but we normalize:
+            chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
 
-                # Coerce numeric columns safely
-                num_cols = [
-                    "OpnPric",
-                    "HghPric",
-                    "LwPric",
-                    "ClsPric",
-                    "LastPric",
-                    "PrvsClsgPric",
-                    "SttlmPric",
-                    "TtlTradgVol",
-                    "TtlTrfVal",
-                    "TtlNbOfTxsExctd",
-                ]
-                for c in num_cols:
-                    if c in chunk.columns:
-                        chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
+            # Coerce numeric columns safely
+            num_cols = [
+                "OpnPric",
+                "HghPric",
+                "LwPric",
+                "ClsPric",
+                "LastPric",
+                "PrvsClsgPric",
+                "SttlmPric",
+                "TtlTradgVol",
+                "TtlTrfVal",
+                "TtlNbOfTxsExctd",
+            ]
+            for c in num_cols:
+                if c in chunk.columns:
+                    chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
 
-                # Build rows quickly
-                rows = list(
-                    chunk.itertuples(index=False, name=None)
-                )
-                # rows currently are in order of usecols; map to insert order
-                # (TradDt, TckrSymb, SctySrs, OpnPric, ...)
+            # Build rows quickly
+            rows = list(
+                chunk.itertuples(index=False, name=None)
+            )
+            # rows currently are in order of usecols; map to insert order
+            # (TradDt, TckrSymb, SctySrs, OpnPric, ...)
 
-                with cnx.cursor() as cur:
-                    cur.executemany(upsert_sql, rows)
-                cnx.commit()
+            with conn.cursor() as cur:
+                cur.executemany(upsert_sql, rows)
+            conn.commit()
 
-                total += len(rows)
-                print(f"  inserted/updated {total}")
+            total += len(rows)
+            print(f"  inserted/updated {total}")
 
-            self._log_file(cnx, zip_name, total)
-            cnx.commit()
-            print(f"[CM] Done: {zip_name} records={total}")
+        self._log_file(conn, zip_name, total)
+        conn.commit()
+        print(f"[CM] Done: {zip_name} records={total}")
 
     # ---------- FO import ----------
     def import_fo_zip(self, directory_path: str, zip_name: str, chunksize: int = 100_000):
         """
-        Import FO (derivatives) bhavcopy zip into tblfo using chunked UPSERT.
-        Uses UNIQUE KEY (dt, cont) on tblfo (your pkey is INVISIBLE but still enforces uniqueness).
+        Import FO bhavcopy zip into staging table (rctemp.tblfo), then merge into stockdata.tblfo.
+        Staging is truncated before every import.
         """
         zip_path = self._zip_path(directory_path, zip_name)
 
@@ -238,8 +207,10 @@ class NseMysqlAgent:
         ]
 
         # dt + cont unique: ON DUPLICATE KEY UPDATE keeps latest values
-        upsert_sql = """
-            INSERT INTO tblfo
+        truncate_sql = f"TRUNCATE TABLE {STAGE_FO_TABLE}"
+
+        upsert_sql = f"""
+            INSERT INTO {STAGE_FO_TABLE}
               (dt, sym, cont, lot, expdt, stk, opt, opn, hgh, low, cls, lst, pcls,
                cash, stlcls, oi, chg_oi, tvol, tval, notrn, calc)
             VALUES
@@ -273,6 +244,8 @@ class NseMysqlAgent:
                 return
 
             print(f"[FO] Importing: {zip_name}")
+            with cnx.cursor() as cur:
+                cur.execute(truncate_sql)
 
             for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
                 chunk = chunk.where(pd.notna(chunk), None)
@@ -345,29 +318,30 @@ class NseMysqlAgent:
                 total += len(rows)
                 print(f"  inserted/updated {total}")
 
+            self.do_fo_calc(STAGE_FO_TABLE, cnx, update_fodates=False)
+            inserted = self._insert_stage_fo_to_stock(cnx)
             self._log_file(cnx, zip_name, total)
             cnx.commit()
-            print(f"[FO] Done: {zip_name} records={total}")
+            print(f"[FO] Done: {zip_name} staged_records={total} inserted_to_stock={inserted}")
 
     # ---------- FO calculations (set-based, fast) ----------
-    def do_fo_calc(self):
+    def do_fo_calc(self, table_name: str = TARGET_FO_TABLE, cnx=None, update_fodates: bool = True):
         """
         Fast set-based calculation for ALL rows where calc is NULL or 'N'.
         Computes: dis, oprem, cprem, pl and sets calc='Y'
         Also normalizes opt where opt is NULL.
         """
-        with self.db.get_con() as cnx:
-            with cnx.cursor() as cur:
-                # Normalize opt/stk where missing
-                cur.execute("""
-                    UPDATE tblfo
+        def _run(conn):
+            with conn.cursor() as cursor:
+                cursor.execute(f"""
+                    UPDATE {table_name}
                     SET opt='XX', stk=0
                     WHERE (opt IS NULL OR opt='') AND (calc IS NULL OR calc='N')
                 """)
 
                 # Compute values
-                cur.execute("""
-                    UPDATE tblfo
+                cursor.execute(f"""
+                    UPDATE {table_name}
                     SET
                       dis = CASE
                         WHEN opt='CE' THEN ((stk - cash) / NULLIF(cash, 0)) * 100
@@ -381,7 +355,17 @@ class NseMysqlAgent:
                     WHERE (calc IS NULL OR calc='N')
                 """)
 
+        if cnx is not None:
+            _run(cnx)
             cnx.commit()
+            if not update_fodates:
+                print("[FO] Calculation done")
+                return
+            return
+
+        with self.db.get_con() as conn:
+            _run(conn)
+            conn.commit()
 
         # Optional: rebuild tblfodates (kept from your logic)
         # NOTE: tblfodates must exist; if not, comment this section.
@@ -404,14 +388,34 @@ class NseMysqlAgent:
 
         print("[FO] Calculation done")
 
+    def _insert_stage_fo_to_stock(self, cnx):
+
+        print(f"{datetime.now()} [FO] Merging staged  FO data into {TARGET_FO_TABLE} using INSERT IGNORE on unique(dt, cont)")
+
+        insert_sql = f"""
+            INSERT IGNORE INTO {TARGET_FO_TABLE}
+            (dt, sym, cont, lot, expdt, stk, opt, opn, hgh, low, cls, lst, pcls,
+            cash, stlcls, oi, chg_oi, tvol, tval, notrn, calc, dis, oprem, cprem, pl)
+            SELECT
+            s.dt, s.sym, s.cont, s.lot, s.expdt, s.stk, s.opt, s.opn, s.hgh, s.low, s.cls, s.lst, s.pcls,
+            s.cash, s.stlcls, s.oi, s.chg_oi, s.tvol, s.tval, s.notrn, s.calc, s.dis, s.oprem, s.cprem, s.pl
+            FROM {STAGE_FO_TABLE} s
+        """
+
+        with cnx.cursor() as cursor:
+            cursor.execute(insert_sql)
+            inserted = cursor.rowcount or 0
+
+        print(f"{datetime.now()} [FO] Merged {inserted} new rows into {TARGET_FO_TABLE}")
+        return inserted
+
     # ---------- Process directory ----------
     def process_directory(self, directory_path: str):
         """
         Imports all BhavCopy_NSE_CM*.zip and BhavCopy_NSE_FO*.zip not present in tblfiles.
-        Then runs FO calc once at end (fast).
+        FO files are loaded via staging and deduplicated into stockdata.tblfo.
         """
         files = sorted(os.listdir(directory_path))
-        imported_any_fo = False
 
         for fname in files:
             if not fname.lower().endswith(".zip"):
@@ -422,131 +426,10 @@ class NseMysqlAgent:
 
             elif fname.startswith("BhavCopy_NSE_FO"):
                 self.import_fo_zip(directory_path, fname)
-                imported_any_fo = True
+                pass
 
-        # run calc once after all FO imports
-        if imported_any_fo:
-            self.do_fo_calc()
-
-    def verify_tblcm_tblfo_data(self,db, start_date_str="2025-08-01"):
-        """
-        Verifies data day-by-day for ALL trading days from start_date_str till today:
-        1) tblcm: RELIANCE row exists for that dt
-        2) tblfo: NIFTY future row exists for that dt for the *next expiry* (nearest expdt >= dt)
-
-        Assumptions:
-        - db is your MySqlDb instance with db.get_con()
-        - You have ac.getTradnigRange() exactly as provided (returns list[date])
-        - tblfo.cont contains futures instrument name, and we detect NIFTY futures using:
-            cont LIKE '%NIFTY%' AND cont NOT LIKE '%BANKNIFTY%' AND cont NOT LIKE '%FINNIFTY%'
-            and opt is NULL or '' or 'XX' (since futures typically have OptnTp blank)
-        - expiry is stored in tblfo.expdt
-        """
-        import agent_config as ac
-        from datetime import datetime, date
-
-        def _to_date(s: str) -> date:
-            return datetime.strptime(s, "%Y-%m-%d").date()
-
-        start_dt = _to_date(start_date_str)
-        trading_days = [d for d in ac.getTradnigRange() if d >= start_dt]
-        if not trading_days:
-            print("No trading days found from", start_date_str)
-            return
-
-        print(f"Checking {len(trading_days)} trading days from {trading_days[0]} to {trading_days[-1]}")
-
-        missing_cm = []   # list of (dt, reason)
-        missing_fo = []   # list of (dt, next_exp, reason)
-
-        with db.get_con() as cnx:
-            with cnx.cursor() as cur:
-                for dt in trading_days:
-                    dt_str = dt.strftime("%Y-%m-%d")
-
-                    # -------------------------
-                    # 1) CM check: RELIANCE exists
-                    # -------------------------
-                    cur.execute(
-                        """
-                        SELECT 1
-                        FROM tblcm
-                        WHERE dt=%s AND sym='RELIANCE'
-                        LIMIT 1
-                        """,
-                        (dt_str,),
-                    )
-                    if cur.fetchone() is None:
-                        missing_cm.append((dt_str, "RELIANCE missing in tblcm"))
-
-                    # -------------------------
-                    # 2) FO check: NIFTY FUT exists for NEXT expiry
-                    #    next expiry = MIN(expdt) where expdt >= dt and it is a NIFTY futures row
-                    # -------------------------
-                    cur.execute(
-                        """
-                        SELECT MIN(expdt)
-                        FROM tblfo
-                        WHERE dt=%s
-                        AND expdt IS NOT NULL
-                        AND cont LIKE '%%NIFTY%%'
-                        AND cont NOT LIKE '%%BANKNIFTY%%'
-                        AND cont NOT LIKE '%%FINNIFTY%%'
-                        AND (opt IS NULL OR opt='' OR opt='XX')
-                        """,
-                        (dt_str,),
-                    )
-                    row = cur.fetchone()
-                    next_exp = row[0] if row else None
-
-                    if next_exp is None:
-                        missing_fo.append((dt_str, None, "No NIFTY FUT rows found (cannot determine next expiry)"))
-                        continue
-
-                    # confirm that at least one NIFTY FUT price row exists for that exact next_exp
-                    cur.execute(
-                        """
-                        SELECT 1
-                        FROM tblfo
-                        WHERE dt=%s
-                        AND expdt=%s
-                        AND cont LIKE '%%NIFTY%%'
-                        AND cont NOT LIKE '%%BANKNIFTY%%'
-                        AND cont NOT LIKE '%%FINNIFTY%%'
-                        AND (opt IS NULL OR opt='' OR opt='XX')
-                        AND cls IS NOT NULL
-                        LIMIT 1
-                        """,
-                        (dt_str, next_exp),
-                    )
-                    if cur.fetchone() is None:
-                        missing_fo.append((dt_str, next_exp.strftime("%Y-%m-%d"), "NIFTY FUT for next expiry missing/cls NULL"))
-
-        # -------------------------
-        # Print summary
-        # -------------------------
-        print("\n========= SUMMARY =========")
-        print("Missing tblcm (RELIANCE):", len(missing_cm))
-        print("Missing tblfo (NIFTY FUT next expiry):", len(missing_fo))
-
-        if missing_cm:
-            print("\n--- Missing tblcm (first 50) ---")
-            for r in missing_cm[:50]:
-                print(r)
-
-        if missing_fo:
-            print("\n--- Missing tblfo (first 50) ---")
-            for r in missing_fo[:50]:
-                print(r)
-
-        return {
-            "missing_cm": missing_cm,
-            "missing_fo": missing_fo,
-            "checked_days": len(trading_days),
-            "from": trading_days[0].strftime("%Y-%m-%d"),
-            "to": trading_days[-1].strftime("%Y-%m-%d"),
-        }
-
+    
+        
     def _fetch_yahoo_data(self, symbol, start_date=None):
         try:
             if start_date:
@@ -777,15 +660,43 @@ class NseMysqlAgent:
 # -----------------------------
 # MAIN
 # -----------------------------
+def validate_data():
+    import agent_config as ac
+    tdays = ac.getTradnigRange()
+    df1 = pd.DataFrame(tdays, columns=["dt"])
+    df1["dt"] = pd.to_datetime(df1["dt"], errors="coerce")
+    cutoff = pd.Timestamp("2025-08-01")
+    df1 = df1.loc[df1["dt"] >= cutoff].copy()
+
+    sql = "select distinct dt from tblcm where dt >= '2025-08-01' order by dt desc;"
+    df2=pd.read_sql(sql, conn)
+    #print(df2.head(20))
+    print("missing CM Days")
+    missing_days = df1[~df1['dt'].isin(df2['dt'])]
+    if missing_days.empty:
+        print("No missing CM days")
+    else:
+        print(missing_days)
+
+    sql = "select distinct dt from tblfo where dt >= '2025-08-01' order by dt desc;"
+    df2=pd.read_sql(sql, conn)
+    #print(df2.head(20))
+    print("missing FO Days")
+    missing_days = df1[~df1['dt'].isin(df2['dt'])]
+    if missing_days.empty:
+        print("No missing FO days")
+    else:
+        print(missing_days)
+ 
 if __name__ == "__main__":
-    db = MySqlDb(MYSQL_CONFIG)
-    agent = NseMysqlAgent(db)
+    
+    agent = NseMysqlAgent()
     n=True
     if n:
         print("Processing Nifty Files")
         agent.process_directory(NSE_FILES_DIR)
-        report = agent.verify_tblcm_tblfo_data(db, start_date_str="2025-08-01")
-        print(report)
+        validate_data()
+
     else:
         print("Not Processing Nifty Files")
     y=True

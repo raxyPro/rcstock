@@ -1,4 +1,4 @@
-import srv_ic_breeze as sb
+import srv_ic_breeze as ic
 import pandas as pd
 import importlib
 import json 
@@ -20,13 +20,121 @@ def getTradeBooks(fdt,tdt,exg):
     dd=sb.getTradeBook(fdt,tdt,exg)
     return dd
 
-def make_exp_date_select(df):
-    options = []
-    for _, row in df.iterrows():
-        options.append(f"<option value='{row['expiry_date']}'>{row['expiry_date']}</option>")
-    return "<select id='expiryDate'>" + "".join(options) + "</select>"
+def getOCLive(sym, expdt):
 
-#Option Chain
+
+    expiries = expdt if isinstance(expdt, list) else [expdt]
+
+    call_list = []
+    put_list = []
+
+    for exp in expiries:
+        
+        cdd = ic.getOptionChain("NIFTY", exp, "Call")
+        pdd = ic.getOptionChain("NIFTY", exp, "Put")
+
+        dfc = ic.getOptionChainDF(cdd)
+        dfp = ic.getOptionChainDF(pdd)
+
+        call_list.append(dfc)
+        put_list.append(dfp)
+
+    # combine all expiries
+    dfcall = pd.concat(call_list, ignore_index=True)
+    dfput  = pd.concat(put_list, ignore_index=True)
+
+
+    cols = ['ic_sym', 'expdt', 'stk', 'ltp', 'ltt', 'spot_price']
+
+    dfc = dfcall[cols].copy()
+    dfp = dfput[cols].copy()
+
+    # remove spot_price from put side so it stays single after merge
+    dfp = dfp.drop(columns=['spot_price'])
+
+    # merge all calls and puts for all expiries
+    oc = (
+        dfc.merge(
+            dfp,
+            on=['ic_sym', 'expdt', 'stk'],
+            how='outer',
+            suffixes=('_call', '_put')
+        )
+    ).copy()
+
+    # sort properly
+    oc = oc.sort_values(['ic_sym', 'expdt', 'stk']).reset_index(drop=True)
+
+    out = []
+
+    for (sym, expdt), g in oc.groupby(['ic_sym', 'expdt'], dropna=False):
+        g = g.sort_values('stk').copy()
+
+        # infer strike step for this expiry
+        step = g['stk'].diff().dropna().abs().median()
+
+        # fallback if median cannot be found
+        if pd.isna(step) or step == 0:
+            step = 50
+
+        # take +/- 10 strikes around spot for this expiry
+        spot = g['spot_price'].dropna().iloc[0] if g['spot_price'].notna().any() else None
+
+        if spot is not None:
+            lower = spot - 10 * step
+            upper = spot + 10 * step
+            g = g[(g['stk'] >= lower) & (g['stk'] <= upper)].copy()
+
+            # mark nearest strike as anchor
+            g['dist_from_spot'] = (g['stk'] - spot).abs()
+            g['remark'] = ''
+            idx = g['dist_from_spot'].idxmin()
+            g.loc[idx, 'remark'] = 'anchor'
+        else:
+            g['dist_from_spot'] = pd.NA
+            g['remark'] = ''
+
+        out.append(g)
+
+    # final option chain for all expiries in one dataframe
+    oc_all = pd.concat(out, ignore_index=True)
+
+    col1 = [
+        'ic_sym', 'expdt', 'ltt_call', 'ltp_call',
+        'stk', 'ltp_put', 'ltt_put', 'spot_price', 'remark'
+    ]
+
+    oc_all = oc_all[col1].sort_values(['ic_sym', 'expdt', 'stk']).reset_index(drop=True)
+    return oc_all
+
+def placeICOrder(act, sym, exp, right, strike, qty, remark, exch, typ,prc):
+    isec=ic.getBreezeKey("icRax")
+    from datetime import datetime, timedelta, timezone
+    def alnum20(s):
+        return "".join(ch for ch in str(s) if ch.isalnum())[:20] or "trade"
+
+    def iso_z(dt):
+        return dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+    print(f"PLACE: {act.upper()} {qty} {sym} {right} {strike} exp={exp} exch={exch} remark={remark}")
+    resp = isec.place_order(
+        stock_code=sym,
+        exchange_code=exch,
+        product="options",
+        action=act,
+        order_type=f"{typ}",
+        stoploss="0",
+        quantity=str(qty),
+        price=f"{prc}",
+        validity="day",
+        validity_date=iso_z(datetime.now(timezone.utc)),
+        disclosed_quantity="0",
+        expiry_date=datetime.strptime(exp, "%d-%b-%Y").replace(tzinfo=timezone.utc).isoformat(),
+        right=right,
+        strike_price=str(strike),
+        user_remark=remark,
+    )
+    return resp
 
 def get_option_chain(ic,expdt):
     import srv_optchn as srv_oc
@@ -127,11 +235,13 @@ def getOrdersDB():
     return df
 
 #open Positions -----------------------------------------------
-def getop():
-    pp = sb.getPFPos()
-    df = pd.DataFrame(pp['Success'])
-    return df
-
+def getOpenPos():
+    dd=ic.getCashQuotes("NIFTY")
+    cash=dd['Success'][0]['ltp']
+    dd=ic.getPFPos()
+    dfp=ic.getPFPos_df(dd)
+    dfp['cash']=cash
+    return dfp
 
 def format_op(df):
         new_rows = []
