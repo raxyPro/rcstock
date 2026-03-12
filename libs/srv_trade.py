@@ -3,12 +3,12 @@ import pandas as pd
 import importlib
 import json 
 import pystock_conf as pc
-importlib.reload(sb)
+importlib.reload(ic)
 
 #general functions
 def setBreezeKey(key):
 
-    sb.genSaveBreezeKey("icRax",key)
+    ic.genSaveBreezeKey("icRax",key)
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
