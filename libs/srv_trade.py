@@ -30,8 +30,8 @@ def getOCLive(sym, expdt):
 
     for exp in expiries:
         
-        cdd = ic.getOptionChain("NIFTY", exp, "Call")
-        pdd = ic.getOptionChain("NIFTY", exp, "Put")
+        cdd = ic.getOptionChain(f"{sym}", exp, "Call")
+        pdd = ic.getOptionChain(f"{sym}", exp, "Put")
 
         dfc = ic.getOptionChainDF(cdd)
         dfp = ic.getOptionChainDF(pdd)
