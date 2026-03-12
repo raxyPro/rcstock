@@ -1,19 +1,3 @@
-"""
-NSE Bhavcopy Importer (CM + FO) -> MySQL
-Optimized for speed + stability:
-- Fast import using pandas chunks (works directly on zip)
-- UPSERT into tblcm / tblfo using UNIQUE keys
-- Set-based FO calculations (no per-date loops)
-- Minimal connections (one per import)
-
-Requirements:
-  pip install mysql-connector-python pandas numpy
-
-NOTE:
-- Your zip files must contain a single CSV, OR be directly readable by pandas with compression="zip".
-- File names expected like: BhavCopy_NSE_CM_..._YYYYMMDD_...zip and BhavCopy_NSE_FO_..._YYYYMMDD_...zip
-"""
-
 import os
 import shutil
 from datetime import datetime, timedelta
