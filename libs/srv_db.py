@@ -1,61 +1,86 @@
-def postGress():
+import mysql.connector
+import Agent.srv_config as ac
+import pandas as pd
+def getMSCon():
 
-    import psycopg2
-    import yfinance as yf
-    import pandas as pd
+    con_str = ac.config['mysqlcon']
+    #print(con_str)
+    h = con_str['host']
+    u = con_str['user']
+    p = con_str['password']
+    d = con_str['database']
+    pt = con_str['port']
+    con=mysql.connector.connect(  host=h,  user=u,  password=p,  database = d,port=pt)
+    return con
 
-    # Database connection details (replace with your actual credentials)
-    dbname = "raxStock24"
-    dbuser = "rax"
-    dbpassword = "512"
-    dbhost = "localhost"
-    dbport = "5432 "  # Usually 5432 for PostgreSQL
 
-    # Connect to PostgreSQL database
+def getDF(sql):
     try:
-        conn = psycopg2.connect(dbname=dbname, user=dbuser, password=dbpassword, host=dbhost, port=dbport)
-        cur = conn.cursor()
-        print("data connected successfully")
-        sym='ITC'
-        fetchSaveYahooData(sym)
-
-        # Read data into a DataFrame
-        df = pd.read_sql(sql, conn)
-        df.head()
-
+        #example, l = pc.getDF("select ncode from tblgroup where grp='Nifty50' limit 5")[1]['ncode'].tolist()
+        #example, res,df-getDF("select * from tblgroup where grp='Nifty50' limit 5") in df you get dataset
+        mydb = getMSCon()
+        con = mydb.cursor()
+        con.execute(sql)
+        rows = con.fetchall()
+        cols=[desc[0] for desc in con.description]
+        df = pd.DataFrame(rows, columns=cols)
+        #print(df.head(10))
+        con.close()
+        mydb.close()
+        return True, df
     except Exception as e:
-        print("Error :", e)
-        exit(1)
+        print("Error getDF", str(e))
+        return False, pd.DataFrame()
 
-    finally:
-        if conn:
-            cur.close()
-            conn.close()
-            print("Database connection closed")
+def getDFNew(con, sql):
+    try:
+        #example, l = pc.getDF("select ncode from tblgroup where grp='Nifty50' limit 5")[1]['ncode'].tolist()
+        #example, res,df-getDF("select * from tblgroup where grp='Nifty50' limit 5") in df you get dataset
+        cursor = con.cursor()
+        cursor.execute(sql)
+        rows = cursor.fetchall()
+        cols=[desc[0] for desc in cursor.description]
+        df = pd.DataFrame(rows, columns=cols)
+        #print(df.head(10))
+        return True, df
+    except Exception as e:
+        print("Error getDF", str(e))
+        return False, pd.DataFrame()
+    
+def exeSQL(sql):
+    try:
+        con = getMSCon()
+        c = con.cursor()
+        c.execute(sql)
+        con.commit()
+        return True
+    except Exception as e:
+        print("Error exeSQL" , str(e))
+        return False
 
-def postGress_sqlAlchemy():
-    import pandas as pd
-    from sqlalchemy import create_engine
+def fetchone(con,sql, params):
+    try:
+        c = con.cursor()
+        c.execute(sql, params)
+        row = c.fetchone()
+        return row
+    except Exception as e:
+        print("Error fetchone", str(e))
+        return None    
 
-    # Database connection details (replace with your actual credentials)
-    dbname = "raxStock24"
-    dbuser = "rax"
-    dbpassword = "512"
-    dbhost = "localhost"
-    dbport = "5432 "  # Usually 5432 for PostgreSQL
+def execute(con, sql, params):
+    try:
+        c = con.cursor()
+        c.execute(sql, params)
+        con.commit()
+        return True
+    except Exception as e:
+        print("Error execute", str(e))
+        return False
 
-    # Create a SQLAlchemy engine
-    engine = create_engine(f"postgresql://{dbuser}:{dbpassword}@{dbhost}/{dbname}")
-
-    # SQL query to read data
-    sql = f"""
-    SELECT * FROM public.tblstockbhav where symbol='ITC'
-    """
-
-
-    # Read data into a DataFrame
-    df = pd.read_sql(sql, engine)
-
-    # Print the DataFrame (optional)
-    display(HTML(df.to_html()))
-    # Close the connection (engine connection is automatically managed)
+if __name__ == "__main__":
+    con=getMSCon()
+    if con.is_connected():
+        print("Connected to MySQL database")
+    else:
+        print("Connection to MySQL database failed")    

@@ -1,7 +1,7 @@
 #begin load configurations
 import os,time
 
-import agent_config as ac
+import Agent.srv_config as ac
 from datetime import date
 
 cfg = ac.get_config()

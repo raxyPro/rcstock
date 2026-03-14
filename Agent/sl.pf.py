@@ -1,6 +1,6 @@
 import streamlit as st
 import Agent.agent_pf_op as apf
-import agent_config as ac
+import Agent.srv_config as ac
 
 st.set_page_config(page_title="Portfolio Review", layout="wide")
 st.markdown(ac.streamlit_custom_css, unsafe_allow_html=True)

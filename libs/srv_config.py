@@ -25,8 +25,7 @@ if pc=="AMD5JC":
     config={
         'datafiles': 'C:\\Users\\rcpro\\OneDrive\\Data\\',
         'mysqlcon':{'host':'localhost','user':'rax','password':'512','database':'stockdata','port':3306},
-    }        
-    temp_dir=config['datafiles'] + "\\temp\\"
+    }            
 if pc=="I5HP-LP":
     config={
         'datafiles': 'C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\',
@@ -39,7 +38,6 @@ elif pc=="SERVER270.WEB-HOSTING.COM":
         'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':'rcPro2025$','database':'rcprhkdi_rcpro','port':3306}
     }
     #these lines for pandas to load properly in web hosting server
-
 data_dir=config['datafiles']
 temp_dir=config['datafiles'] + "temp\\"
 
