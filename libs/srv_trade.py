@@ -1,14 +1,28 @@
 import srv_ic_breeze as ic
 import pandas as pd
 import importlib
-import json 
+import json
 import pystock_conf as pc
+import os
+from datetime import datetime
 importlib.reload(ic)
+
+# Symbol-type registry — "I" = Index, "S" = Stock
+# Add new symbols here as needed
+SYM_TYPE = {
+    "NIFTY"  : "I",
+    "CNXBAN" : "I",
+    "NIFFIN" : "I",
+    "BSENSE" : "I",
+}
 
 #general functions
 def setBreezeKey(key):
 
     ic.genSaveBreezeKey("icRax",key)
+
+def getBreezeObject():
+    return ic.getBreezeKey("icRax")
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
@@ -17,7 +31,7 @@ def get_exp_dates():
     return df
 
 def getTradeBooks(fdt,tdt,exg):
-    dd=sb.getTradeBook(fdt,tdt,exg)
+    dd=ic.getTradeList(fdt,tdt,exg)
     return dd
 
 def getOCLive(sym, expdt):
@@ -34,6 +48,8 @@ def getOCLive(sym, expdt):
         pdd = ic.getOptionChain(f"{sym}", exp, "Put")
 
         dfc = ic.getOptionChainDF(cdd)
+        
+        #exit(1)
         dfp = ic.getOptionChainDF(pdd)
 
         call_list.append(dfc)
@@ -44,10 +60,10 @@ def getOCLive(sym, expdt):
     dfput  = pd.concat(put_list, ignore_index=True)
 
 
-    cols = ['ic_sym', 'expdt', 'stk', 'ltp', 'ltt', 'spot_price']
+    #cols = ['ic_sym', 'expdt', 'stk', 'ltp', 'ltt', 'spot_price']
 
-    dfc = dfcall[cols].copy()
-    dfp = dfput[cols].copy()
+    dfc = dfcall.copy()
+    dfp = dfput.copy()
 
     # remove spot_price from put side so it stays single after merge
     dfp = dfp.drop(columns=['spot_price'])
@@ -98,10 +114,13 @@ def getOCLive(sym, expdt):
 
     # final option chain for all expiries in one dataframe
     oc_all = pd.concat(out, ignore_index=True)
+    #aprint(oc_all.columns)
+    
 
     col1 = [
         'ic_sym', 'expdt', 'ltt_call', 'ltp_call',
-        'stk', 'ltp_put', 'ltt_put', 'spot_price', 'remark'
+        'stk', 'ltp_put', 'ltt_put', 'oi_call', 'chnge_oi_call', 'totbq_call', 'totsq_call',
+        'oi_put', 'chnge_oi_put', 'totbq_put', 'totsq_put','spot_price', 'remark'
     ]
 
     oc_all = oc_all[col1].sort_values(['ic_sym', 'expdt', 'stk']).reset_index(drop=True)
@@ -236,12 +255,61 @@ def getOrdersDB():
 
 #open Positions -----------------------------------------------
 def getOpenPos():
-    dd=ic.getCashQuotes("NIFTY")
-    cash=dd['Success'][0]['ltp']
     dd=ic.getPFPos()
     dfp=ic.getPFPos_df(dd)
-    dfp['cash']=cash
+    # build standardised cont key so all callers can use it directly
+    dfp = dfp.drop(columns=["cont"], errors="ignore")
+    dfp["right"] = dfp["right"].astype(str).str[0].str.upper()
+    dfp["_sym_sfx"] = dfp["ic_sym"].astype(str).str.upper().map(
+        lambda s: SYM_TYPE.get(s, "S")   # default to Stock if not in registry
+    )
+
+    def _build_cont(row):
+        prd = str(row.get("prd", "")).strip().lower()
+        sym = str(row["ic_sym"])
+        exp = str(row["expdt"])
+        sfx = row["_sym_sfx"]
+        if prd == "futures":
+            return f"FUT-{sym}-{exp}-{sfx}"
+        # options
+        rgt = row["right"]
+        stk = int(row["stk"])
+        return f"OPT-{sym}-{exp}-{stk}-{rgt}-E-{sfx}"
+
+    dfp["cont"] = dfp.apply(_build_cont, axis=1)
+    dfp = dfp.drop(columns=["_sym_sfx"])
     return dfp
+
+def getOpenPosCSV(base_dir):
+    t0 = datetime.now()
+
+    print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Fetching...")
+
+    # Reload open positions only during market hours (09:15–15:30).
+    # After 15:30, if the file already exists and was saved today, skip the live fetch.
+    _now        = datetime.now()
+    _market_open  = _now.replace(hour=9,  minute=15, second=0, microsecond=0)
+    _market_close = _now.replace(hour=15, minute=30, second=0, microsecond=0)
+    _op_file_tmp  = base_dir + r'\open_pos.csv'
+    _file_today   = (
+        os.path.exists(_op_file_tmp) and
+        datetime.fromtimestamp(os.path.getmtime(_op_file_tmp)).date() == _now.date()
+    )
+
+    if _file_today and _now > _market_close:
+        print(f"[{(datetime.now()-t0).total_seconds():.1f}s] "
+            f"Market closed — using cached open_pos.csv (last saved today at "
+            f"{datetime.fromtimestamp(os.path.getmtime(_op_file_tmp)):%H:%M:%S})")
+    elif _now < _market_open:
+        print(f"[{(datetime.now()-t0).total_seconds():.1f}s] "
+            f"Before market open — {'using cached open_pos.csv' if _file_today else 'fetching (no cached file)'}")
+        if not _file_today:           
+            df = getOpenPos()
+            df.to_csv(_op_file_tmp)
+    else:
+        importlib.reload(st)
+        df = getOpenPos()
+        df.to_csv(_op_file_tmp)
 
 def format_op(df):
         new_rows = []

@@ -89,7 +89,21 @@ def getOptionChainDF(oc_dict):
                 df[col] = series.astype(dtype)    
     #df.drop(columns=['bbp',	'bbq',	'bop',	'boq','uc','lc','tqt'],inplace=True)
     return df
-
+@cache_to_disk("trade_list.json")
+def getTradeList(fdt,tdt,exg):
+    isec = getBreezeKey("icRax")
+    dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
+                        to_date=f"{tdt}T06:00:00.000Z",
+                        exchange_code=exg,
+                        product_type="",
+                        action="",
+                        stock_code="")
+    return dd
+def getTradeListDF(dd):
+    df=pd.DataFrame(dd['Success'])
+    df.columns=getShortColName(df.columns)
+    #df.drop(columns=['dp_id','client_id','eatm_withheld_amount','settlement_code','cash_withheld_amount'],inplace=True)
+    return df
 
 def startProc(msg):
     print(f'{msg} started at {datetime.now()}')
@@ -476,42 +490,11 @@ def getShortColName(col):
                    'total_sell_qty':'totsq',
                    'previous_close':'pcls',
                    'average_cost':'avg',
-                   'brokerage_amount':'brk'
-                   }
-    for c in col:
-        if c in new_col_map:
-           new = new_col_map[c]
-           rcol.append(new)
-        else:
-           rcol.append(c)
-    return rcol
-def getShortColName(col):
-    rcol=[]
-    new_col_map = {'segment':'seg',
-                   'product_type':'prd',
-                   'exchange_code':'exg',
-                   'stock_code':'ic_sym',
-                   'expiry_date':'expdt',
-                   'average_price':'avg',
-                   'strike_price':'stk',
-                   'open_interest':'oi',
-                   'quantity':'qty',
-                   'action':'act',
-                   'best_bid_price':'bbp',
-                   'best_offer_price':'bop',
-                   'best_bid_quantity':'bbq',
-                   'best_offer_quantity':'boq',
-                   'ltp_percent_change':'lptc',
-                   'upper_circuit':'uc',
-                   'lower_circuit':'lc',
-                   'total_quantity_traded':'tqt',
-                   'total_buy_qty':'totbq',
-                   'total_sell_qty':'totsq',
-                   'previous_close':'pcls',
-                   'average_cost':'avg',
                    'brokerage_amount':'brk',
-                   'total_taxes':'taxtot',
-                   'order_type':'otype'
+                   'book_type':'bktype',
+                   'settlement_code':'stlcode',
+                   'eatm_withheld_amount':'ew_amt',
+                   'cash_withheld_amount':'cw_amt'
                    }
     for c in col:
         if c in new_col_map:
@@ -520,6 +503,7 @@ def getShortColName(col):
         else:
            rcol.append(c)
     return rcol
+
 
 def AddIndicator(df,param):
     num_cols = ['open', 'high', 'low', 'close', 'volume']

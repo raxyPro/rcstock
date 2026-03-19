@@ -15,8 +15,8 @@ def readAccessCode():
 
 
 def setKite():
-    api_key = "ntjirikhzleu7v2u"
-    api_secret = "j7qxsxv8hd5p9zerqfpagivztmvazcxh"
+    api_key = "eoc1404nfih7u12l"
+    api_secret = "hntrvwfsqcfmem7pm42zs1fhled6q8m3"
     kite = KiteConnect(api_key=api_key)
     access_token = readAccessCode()
     # access_token="B8NDDIREhJ8W6cDkt7m8jGpTC2B6B1iG"
