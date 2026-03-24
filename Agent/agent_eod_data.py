@@ -1,14 +1,24 @@
 import os
 import shutil
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,date
 import pandas as pd
-import agent_sql as asql
+import srv_mysql as sdata
 import yfinance as yf
 
-conn = asql.getConn()  # MySQL connection (adjust as needed)
+import srv_config as cfg
+tr=cfg.getTradnigRange()
+start_date="2025-08-01" # Start date for 
+end_date = tr[-1]
+print(start_date,end_date)
+
 
 # Folder containing your BhavCopy_NSE_*.zip files
-NSE_FILES_DIR = r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles\2025"   # <-- CHANGE THIS
+DOWNLOAD_DIR = r"C:\Users\Hp\Downloads"
+NSE_FILES_DIR = r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles"   # <-- CHANGE THIS
+
+conn = sdata.getConn()
+
+
 
 STAGE_FO_TABLE = "rctemp.tblfo"
 TARGET_FO_TABLE = "stockdata.tblfo"
@@ -20,7 +30,7 @@ class NseMysqlAgent:
         self.db = self
 
     def get_con(self):
-        return asql.getConn()
+        return sdata.getConn()
 
     # ---------- helpers ----------
     def _is_imported(self, cnx, fname: str) -> bool:
@@ -111,7 +121,7 @@ class NseMysqlAgent:
 
         total = 0
         if self._is_imported(conn, zip_name):
-            #print(f"[CM] Already imported: {zip_name}")
+            print(f"[CM] Already imported: {zip_name}")
             return
 
         print(f"[CM] Importing: {zip_name}")
@@ -645,8 +655,8 @@ class NseMysqlAgent:
 # MAIN
 # -----------------------------
 def validate_data():
-    import agent_config as ac
-    tdays = ac.getTradnigRange()
+    import srv_config as cfg
+    tdays = cfg.getTradnigRange()
     df1 = pd.DataFrame(tdays, columns=["dt"])
     df1["dt"] = pd.to_datetime(df1["dt"], errors="coerce")
     cutoff = pd.Timestamp("2025-08-01")
@@ -671,20 +681,98 @@ def validate_data():
         print("No missing FO days")
     else:
         print(missing_days)
- 
-if __name__ == "__main__":
+
+def processNSEFiles(ftype):
+
+    load_live_count=True
+    if load_live_count:
+        if ftype=="CM":
+            sql = "select dt,count(*) as recs from tblcm group by dt"
+        elif ftype=="FO":
+            sql = "select dt,count(*) as recs from tblfo group by dt"
+        else:
+            print("Invalid file type {ftype} should be CM or FO..exiting.")
+            return 
+        conn = sdata.getConn()
+        dfdt=pd.read_sql(sql,conn)
+        dfdt.to_csv(f'{ftype}.csv')
+
     
+    df=pd.read_csv(f'{ftype}.csv')
+    d_cm = dict(zip(df['dt'], df['recs']))
+
+    print(f"Checking {ftype} Files")
+    nsefiles=[]
+    for t in tr:
+        fmt = '%Y-%m-%d'
+        #d=datetime.strptime(t, format_string)
+        #print(type(t),type(datetime(2025,7,31)))
+        if t > date(2025,7,31):
+            
+            d=t.strftime(fmt)
+            if d in d_cm:
+                rec=d_cm[d]
+                #print(f"data for {t} exists {rec} ")
+            else:
+                fmt1 = '%Y%m%d'
+                d1=t.strftime(fmt1)
+                f=f"BhavCopy_NSE_{ftype}_0_0_0_{d1}_F_0000.csv.zip"
+                print(f"data for {t} missing {f}")
+                nsefiles.append(f)
+            #exit(1)
+
+
+    import shutil
+
+    for f in nsefiles:
+        #BhavCopy_NSE_CM_0_0_0_20260320_F_0000.csv
+        #BhavCopy_NSE_FO_0_0_0_20250918_F_0000.csv
+        p1=DOWNLOAD_DIR+"\\"+f
+        exists_in_download_dir=os.path.exists(p1)
+        y1=f[22:26]
+        nse_dir=NSE_FILES_DIR + "\\" + y1 + "\\"
+        p2=nse_dir+"\\"+f
+        
+        exists_in_nse_dir=os.path.exists(p2)
+        if exists_in_download_dir:
+            shutil.move (p1,nse_dir)
+            print(f"Found {f} in {DOWNLOAD_DIR} moved to {NSE_FILES_DIR}") 
+        elif exists_in_nse_dir:
+            print(f"Found {f} in {NSE_FILES_DIR}") 
+        else:
+            print(f"{f} not found anywhere")
+
     agent = NseMysqlAgent()
+    for f in nsefiles:
+        #BhavCopy_NSE_CM_0_0_0_20260320_F_0000.csv
+        
+        y1=f[22:26]
+        nse_dir=NSE_FILES_DIR + "\\" + y1 + "\\"
+        p2=nse_dir+"\\"+f
+        
+        exists_in_nse_dir=os.path.exists(p2)
+        if exists_in_nse_dir:
+            #print(f"Loading CM Data for {f}")
+            
+            if ftype=="CM":
+                agent.import_cm_zip(nse_dir,f)
+            if ftype=="FO":
+                agent.import_fo_zip(nse_dir,f)
+            
+            
+
+if __name__ == "__main__":
+
     n=True
     if n:
-        print("Processing Nifty Files")
-        agent.process_directory(NSE_FILES_DIR)
+        processNSEFiles("CM")
+        processNSEFiles("FO")
         validate_data()
-
-    else:
-        print("Not Processing Nifty Files")
+    
+    
     y=True
     if y:
+        agent = NseMysqlAgent()
         res= agent.refresh_yahoo_data()
         print(res)
         agent.report_recent_counts()
