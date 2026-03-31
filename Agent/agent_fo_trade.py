@@ -144,6 +144,11 @@ for i, row in dfcont.query("status=='Open'").iterrows():
             dfcont.loc[i, 'buy_value'] = ltp_value
             dfcont.loc[i, 'pl'] = sval-ltp_value 
 #Creating Strategy DataFrame            
+
+
+# ensure datetime
+dfcont['tdate'] = pd.to_datetime(dfcont['tdate'], format='%d-%b-%y')
+
 dfstrg = (
     dfcont.assign(
         booked_pl = np.where(dfcont["net_qty"] == 0, dfcont["pl"], 0),
@@ -158,13 +163,21 @@ dfstrg = (
         close_count=("is_closed", "sum"),
         booked_pl=("booked_pl", "sum"),
         unrel_pl=("unrel_pl", "sum"),
+        opendt=("tdate", "min"),
+        closedt=("tdate", "max"),
     )
     .reset_index()
 )
 
+# optional formatting
+dfstrg["opendt"]  = dfstrg["opendt"].dt.strftime('%d-%b-%y')
+dfstrg["closedt"] = dfstrg["closedt"].dt.strftime('%d-%b-%y')
+
+dfstrg_more=df.gropuby("tcode").agg
+
+
 dfstrg["total_pl"] = dfstrg["booked_pl"] + dfstrg["unrel_pl"]
 dfstrg["status"] = np.where(dfstrg['open_count']>0,'Open','Closed')
-
 
 
 def WriteAnalysisFile(stat):
