@@ -1,32 +1,47 @@
 from datetime import datetime
 import os,numpy as np, pandas as pd
+import srv_mysql as sdata
+
+cn = sdata.getEngine()
 
 base_dir = r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading"
 t0 = datetime.now()
 
-icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':False}
+icici_data={'OpenPos':0,'NiftyOC':0,'BankNiftyOC':0}
+#icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
+
+for k in icici_data:
+    if icici_data[k]:
+        print("Start icici breeze engine...")
+        import srv_trade as st
+        st.setBreezeKey("55163173i") #31-Mar-26
+
 if icici_data['OpenPos']:
-    print("Loading ICICI Data..........",datetime.now())
-    import srv_trade as st
-    st.setBreezeKey("55095458") #23-Mar-26
-    #https://www.rcpro.in/app/ic.php?apisession=55095458
+
+    print("Loading ICICI Data..........",datetime.now())    
     st.getOpenPosCSV(base_dir)
     print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
 
 if icici_data['NiftyOC']:    
     print("Loading Option Chain for Nifty")
     sym="NIFTY" #CNXBAN NIFTY
-    #expdt=['30-Mar-2026','28-Apr-2026','26-May-2026']
-    expdt=['30-Mar-2026','28-Apr-2026','26-May-2026','30-Jun-2026','29-Sep-2026','29-Dec-2026']
+    
+    expdt=['07-Apr-2026','13-Apr-2026','21-Apr-2026']
     df=st.getOCLive(sym,expdt)    
-    df.to_csv(f"{base_dir}\{sym}_march_all_week.csv", index=False)
+    df.to_csv(f"{base_dir}\{sym}_nifty_weeks.csv", index=False)
+
+    expdt=['28-Apr-2026','26-May-2026','30-Jun-2026','29-Sep-2026','29-Dec-2026']
+    df=st.getOCLive(sym,expdt)    
+    df.to_csv(f"{base_dir}\{sym}_apr-to-dec-option-chain.csv", index=False)
+
+
 if icici_data['BankNiftyOC']:
     print("Loading Option Chain for Bank Nifty")
     sym="CNXBAN"
-    expdt=['30-Mar-2026','28-Apr-2026','26-May-2026']
+    expdt=['30-Mar-2026','28-Apr-2026','26-May-2026','30-Jun-2026']
     df=st.getOCLive(sym,expdt)    
-    df.to_csv(f"{base_dir}\{sym}_march_all_week.csv", index=False)
-    print("Loading Option Chain for Nifty")
+    df.to_csv(f"{base_dir}\{sym}_mar-to-jun-option-chain.csv", index=False)
+    print("Loading Option Chain for Bank Nifty")
     print("Loading ICICI Data Completed....",datetime.now())
 
 trade_file = os.path.join(base_dir, "ictrade_logs_for_analysis.csv")
@@ -40,9 +55,16 @@ def _file_age_str(fpath):
 
 print(_file_age_str(trade_file))
 
-df=pd.read_csv(trade_file)
+
+#df=pd.read_csv(trade_file)
+df = pd.read_sql("SELECT * FROM stockdata.tbltrades", cn)
+df_s = pd.read_sql("SELECT * FROM stockdata.tradestrg", cn)
+df_p = pd.read_sql("select * from param where param_type='tradedef'", cn)
+#print(df.head().to_string())
+#exit(1)
+
 df=df.query("tcode!='Skip'").copy()
-df.drop(columns=['flow','remark','status', 'val1'],inplace=True)
+#df.drop(columns=['strg','desc','remark','status', 'val1'],inplace=True)
 df['qty'] = df['qty'].astype(int)
 df['entp'] = df['entp'].astype(float)
 df['value'] = df['entp'] * df['qty']
@@ -76,8 +98,9 @@ dfcont["flow"] = dfcont["net_qty"].apply(lambda x: "Long" if x > 0 else ("Short"
 dfcont['status']=dfcont['net_qty'].apply(lambda x:"Open" if x!=0 else "Closed")
 dfcont['ltp']=0.00
 
-dfcont.head()
-
+#dfcont.head()
+#print(dfcont.query("cont=='OPT-CNXBAN-26-May-2026-54000-P-E-I'").to_string())
+#exit(1)
 #update open pos
 #getting ltp from Open Pos
 
@@ -97,7 +120,7 @@ for i, row in dfcont.iterrows():
 
 #calculate PL for open Position with help of ltp
 
-for i, row in dfcont.iterrows():
+for i, row in dfcont.query("status=='Open'").iterrows():
     bqty = row['buy_qty']
     sqty = row['sell_qty']
     bval = row['buy_value']
@@ -142,8 +165,13 @@ dfstrg = (
 dfstrg["total_pl"] = dfstrg["booked_pl"] + dfstrg["unrel_pl"]
 dfstrg["status"] = np.where(dfstrg['open_count']>0,'Open','Closed')
 
+
+
 def WriteAnalysisFile(stat):
+    tcode_list=dfstrg.query(f"status=='{stat}'")['tcode'].to_list()
+    #print(tcode_list)
     op_file=f"{base_dir}\{stat} Position Analysis.txt"
+    cont_to_print=dfcont[dfcont['tcode'].isin(tcode_list)]
     f=open(op_file,"w")
     f.writelines(f"Trade Analysis as on  {datetime.now()}")
     f.write("\n")
@@ -157,7 +185,7 @@ def WriteAnalysisFile(stat):
     f.write("\n")
     f.writelines("Details of Open Positions")
     f.write("\n")
-    f.writelines(dfcont.query(f"status=='{stat}'").to_string())
+    f.writelines(cont_to_print.to_string())
     f.write("\n")
     f.writelines("-" * 80)
     f.write("\n")
@@ -167,8 +195,12 @@ def WriteAnalysisFile(stat):
     f.close()
     print(f"{stat} Analysis File Created for Review '{op_file}'") 
 
+#cont_to_print="nifty-02Mar26-02"
+#print(dfstrg.to_string())
+#print(dfstrg.query(f'tcode=="{cont_to_print}"'))
+#print(dfcont.query(f'tcode=="{cont_to_print}"'))
+#print(df.query(f'tcode=="{cont_to_print}"').groupby(['cont','act'])[['qty','value']].sum().to_string())
+
+
 WriteAnalysisFile('Open')
 WriteAnalysisFile('Closed')
-
-
-
