@@ -1,8 +1,13 @@
+#backtest a simple strategy based on 100 ma and rsi
+#buy when price is below 100 ma - 100 point, close position when price is crosses back 100 sma
+#Sell when price is above 100 ma + 100 point, close position when price is crosses back 100 sma
+
+#
 import srv_ic_breeze as ic
 import srv_trade as st
-import agent_config as ac
+import srv_config as ac
 import pandas as pd
-import agent_sql as aq
+import srv_mysql as aq
 
 pd.set_option("display.max_rows", None)
 pd.set_option("display.max_columns", None)

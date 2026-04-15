@@ -13,8 +13,9 @@ SYM_TYPE = {
     "NIFTY"  : "I",
     "CNXBAN" : "I",
     "NIFFIN" : "I",
-    "BSENSE" : "I",
+    "BSESEN" : "I",
 }
+
 
 #general functions
 def setBreezeKey(key):
@@ -32,7 +33,8 @@ def get_exp_dates():
 
 def getTradeBooks(fdt,tdt,exg):
     dd=ic.getTradeList(fdt,tdt,exg)
-    return dd
+    df=ic.getTradeBookdf(dd)
+    return df
 
 def getOCLive(sym, expdt):
 
@@ -171,7 +173,10 @@ def get_option_chain(ic,expdt):
     print("Generic Option Chain Structure:", json.dumps(generic, indent=2, default=str)[:500])
     return generic
 
-
+def getHistQuotes(sym, from_date, to_date):
+    dd=ic.getHistQuotes(sym, from_date, to_date)
+    df=ic.getHistQuotesDF(dd)
+    return df
 
 #orders -----------------------------------------------
 def getOrders():
@@ -248,6 +253,7 @@ def UpdateOrderDB(df):
         except Exception as e:
             print(f"Error executing SQL: {e}")
     return True
+
 def getOrdersDB():
     sql = "SELECT * FROM stockdata.tblorder order by oid desc"
     res, df = pc.getDF(sql)
@@ -285,31 +291,43 @@ def getOpenPosCSV(base_dir):
 
     print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Fetching...")
 
-    # Reload open positions only during market hours (09:15–15:30).
-    # After 15:30, if the file already exists and was saved today, skip the live fetch.
-    _now        = datetime.now()
+    _now = datetime.now()
+
     _market_open  = _now.replace(hour=9,  minute=15, second=0, microsecond=0)
     _market_close = _now.replace(hour=15, minute=30, second=0, microsecond=0)
-    _op_file_tmp  = base_dir + r'\open_pos.csv'
-    _file_today   = (
-        os.path.exists(_op_file_tmp) and
-        datetime.fromtimestamp(os.path.getmtime(_op_file_tmp)).date() == _now.date()
+    _after_4pm    = _now.replace(hour=16, minute=0, second=0, microsecond=0)
+
+    _op_file_tmp = base_dir + r'\open_pos.csv'
+
+    _file_exists = os.path.exists(_op_file_tmp)
+
+    _file_time = (
+        datetime.fromtimestamp(os.path.getmtime(_op_file_tmp))
+        if _file_exists else None
     )
 
-    if _file_today and _now > _market_close:
+    # Condition: file must be from today AND saved after 4 PM
+    _file_valid = (
+        _file_exists and
+        _file_time.date() == _now.date() and
+        _file_time > _after_4pm
+    )
+
+    if _file_valid:
         print(f"[{(datetime.now()-t0).total_seconds():.1f}s] "
-            f"Market closed — using cached open_pos.csv (last saved today at "
-            f"{datetime.fromtimestamp(os.path.getmtime(_op_file_tmp)):%H:%M:%S})")
+              f"Using cached open_pos.csv (saved at {_file_time:%H:%M:%S})")
+
     elif _now < _market_open:
         print(f"[{(datetime.now()-t0).total_seconds():.1f}s] "
-            f"Before market open — {'using cached open_pos.csv' if _file_today else 'fetching (no cached file)'}")
-        if not _file_today:           
+              f"Before market open — {'using cached file' if _file_exists else 'fetching'}")
+
+        if not _file_exists:
             df = getOpenPos()
-            df.to_csv(_op_file_tmp)
+            df.to_csv(_op_file_tmp, index=False)
+
     else:
-        importlib.reload(st)
         df = getOpenPos()
-        df.to_csv(_op_file_tmp)
+        df.to_csv(_op_file_tmp, index=False)
 
 def format_op(df):
         new_rows = []
@@ -475,6 +493,8 @@ def setOrderKey(order_id, strategy_key):
     ret = pc.exeSQL(sql)
     print(ret)
     return ret
+
+
 
 if __name__=="__main__":
     #print(getOrders())

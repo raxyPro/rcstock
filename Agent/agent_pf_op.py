@@ -1,4 +1,4 @@
-import agent_config as ac
+import srv_config as ac
 
 tdt,pdt=ac.getTradeDates()
 print("Trade Date is " , tdt)

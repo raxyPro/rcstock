@@ -1,5 +1,5 @@
 import mysql.connector
-import Agent.srv_config as ac
+import srv_config as ac
 import pandas as pd
 def getMSCon():
 

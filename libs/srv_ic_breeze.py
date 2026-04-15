@@ -67,12 +67,18 @@ def getContractQuotes(contract):
 @cache_to_disk("option_chain.json")
 def getOptionChain(ic,exp,otyp):
     isec = getBreezeKey("icRax")
+    if ic=="BSESEN":
+        exg="BSE"
+    else:
+        exg="NFO"
+    #print(exg)
     try:
-        pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code='NFO', product_type='options')
+        pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code=exg, product_type='options')
     except Exception as e:
         print(f"Error in get_option_chain_quotes: {e}")
         pp = {"Status": 0, "Error": f"Error in get_option_chain_quotes: {e}", "Success": []}
     return pp
+
 def getOptionChainDF(oc_dict):
     df=pd.DataFrame(oc_dict['Success'])
     df.columns=getShortColName(df.columns)
@@ -89,6 +95,7 @@ def getOptionChainDF(oc_dict):
                 df[col] = series.astype(dtype)    
     #df.drop(columns=['bbp',	'bbq',	'bop',	'boq','uc','lc','tqt'],inplace=True)
     return df
+
 @cache_to_disk("trade_list.json")
 def getTradeList(fdt,tdt,exg):
     isec = getBreezeKey("icRax")
@@ -193,8 +200,6 @@ def getStockPath():
     return p2
 
 
-
-
 def getCashQuotes(sym):
     isec=getBreezeKey("icRax")
     try:
@@ -232,7 +237,7 @@ def getHistQuotes(d_param):
     #exit(0)
 
     isec = getBreezeKey("icRax")
-    data = isec.get_historical_data_v2(interval=intv,
+    data = isec.get_historical_data(interval=intv,
                                     from_date=f_d,
                                     to_date=t_d,
                                     stock_code=sym,
@@ -243,6 +248,10 @@ def getHistQuotes(d_param):
                                     expiry_date=exp)
     
     return data    
+def getHistDataDF(dd):
+    df=pd.DataFrame(dd["Success"])
+    df.columns=getShortColName(df.columns)
+    return df
 
 def getTrend(isec, sym):
     import pandas as pd
@@ -427,8 +436,23 @@ def getTradeBook(fdt,tdt,exg):
 def getTradeBookdf(dd):    
     df=pd.DataFrame(dd['Success'])
     df.columns=getShortColName(df.columns)
-    df.drop(columns=['dp_id','client_id','eatm_withheld_amount','settlement_code','cash_withheld_amount'],inplace=True)
+    df.drop(columns=['dp_id','client_id','ew_amt','stlcode','cw_amt'],inplace=True)
     return df
+
+@cache_to_disk("ic_order_book")
+def getOrderBook(fdt,tdt,exg):    
+    isec = getBreezeKey("icRax")
+    dd=isec.get_order_list(exchange_code=f"{exg}",from_date=f"{fdt}T00:00:00.000Z",
+                        to_date=f"{tdt}T23:59:59.000Z"
+                        )
+
+    return dd
+def getOrderBookdf(dd):    
+    df=pd.DataFrame(dd['Success'])
+    df.columns=getShortColName(df.columns)
+    return df
+
+
 
 def mapCols(cols):
     col_map = {

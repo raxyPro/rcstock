@@ -1,19 +1,20 @@
-#this i am building backtest for nifty straddle strategy
+#use this scrip to analze and backtest a trade
+
 
 import time
 import math
 import os
 import pandas as pd
-import agent_sql as aq
-import agent_config as ac
+import srv_mysql as aq
+import srv_config as ac
 
 
 temp_dir = ac.temp_dir
-conn=aq.conn
-print(conn)
+conn=aq.get_mysql_conn()
+print(temp_dir,conn)
 
 def get_ltp(sym,strike,typ,exp):
-    query = "select cls from tblfo where sym=%s and strike=%s and typ=%s and exp=%s order by dt desc limit 1"
+    query = "select cls from tblfo where sym=%s and stk=%s and opt=%s and expdt=%s order by dt desc limit 1"
     cursor = conn.cursor()
     cursor.execute(query, (sym, strike, typ, exp))
     result = cursor.fetchone()
