@@ -1,6 +1,6 @@
 # gets and saves icici direct data into database
 import pandas as pd
-import agent_sql as aq
+import srv_mysql as aq
 
 import srv_ic_breeze as ic
 

@@ -23,7 +23,7 @@ def get_ltp(sym,strike,typ,exp):
     else:
         return None
 
-leg1="Sell-Nifty-03.Feb.26-26100-CE-650-50.29-30.79"
+leg1="Sell|Nifty|03.Feb.26|26100|CE|650|50.29|30.79"
 leg2="Sell-Nifty-03.Feb.26-24500-PE-650-48.92-79.48"
 trades=[leg1,leg2]
 

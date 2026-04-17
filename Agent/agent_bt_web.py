@@ -1,3 +1,5 @@
+# A simple Flask app to view backtest runs stored in the database.
+# Shows list of runkeys on the left, and backtests for selected runkey on the
 from flask import Flask, render_template_string, request
 import json
 import pandas as pd

@@ -263,6 +263,10 @@ def getOrdersDB():
 def getOpenPos():
     dd=ic.getPFPos()
     dfp=ic.getPFPos_df(dd)
+    dfp['expdt'] = dfp['expdt'].fillna('01-01-1900')
+    dfp['right'] = dfp['right'].fillna('cash')
+    dfp['stk'] = dfp['stk'].fillna(0)
+    
     # build standardised cont key so all callers can use it directly
     dfp = dfp.drop(columns=["cont"], errors="ignore")
     dfp["right"] = dfp["right"].astype(str).str[0].str.upper()

@@ -1,357 +1,431 @@
+"""
+Trade and option position analysis report.
+
+Changes made:
+1. Trade cost is included in P&L.
+2. Closed trade P&L is corrected by subtracting total trade cost at contract level.
+3. Open/Closed position reports are formatted with aligned columns.
+4. Added option_prem_flow_report.txt with daily / weekly / monthly net credit.
+5. Code cleaned up and vectorized where practical.
+"""
+
 from datetime import datetime
-import os,numpy as np, pandas as pd
+from pathlib import Path
+import os
+
+import numpy as np
+import pandas as pd
+
 import srv_mysql as sdata
+import agent_tools as atools
 
+
+# ---------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------
 cn = sdata.getEngine()
+BASE_DIR = Path(r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading")
+TRADE_FILE = BASE_DIR / "ictrade_logs_for_analysis.csv"
+OPEN_POS_FILE = BASE_DIR / "open_pos.csv"
+ANALYSIS_START_DATE = "2026-04-01"
 
-base_dir = r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading"
+TCODES_TO_SKIP = {
+    "Nifty28Apr22k225k",
+    "niftydec22k21k",
+    "niftyjun20k19k",
+    "sen74k",
+}
+
+REPORT_TS = datetime.now()
+
+import srv_trade as st
 t0 = datetime.now()
-
-icici_data={'OpenPos':0,'NiftyOC':0,'BankNiftyOC':0,'stockOC':0}
-#icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
-
-for k in icici_data:
-    if icici_data[k]:
-        print("Start icici breeze engine...")
-        import srv_trade as st
-        st.setBreezeKey("55295023") #13-Apr-26
-        #https://www.rcpro.in/app/ic.php?apisession=55295023
-        break
-
-if icici_data['OpenPos']:
-
-    print("Loading ICICI Data..........",datetime.now())    
-    st.getOpenPosCSV(base_dir)
-    print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
-
-if icici_data['NiftyOC']:    
-    print("Loading Option Chain for Nifty")
-    sym="NIFTY" #CNXBAN NIFTY
-    
-    expdt=['13-Apr-2026','21-Apr-2026']
-    df=st.getOCLive(sym,expdt)    
-    df.to_csv(f"{base_dir}\{sym}_nifty_weeks.csv", index=False)
-
-    expdt=['28-Apr-2026','26-May-2026','30-Jun-2026','29-Sep-2026','29-Dec-2026']
-    df=st.getOCLive(sym,expdt)    
-    df.to_csv(f"{base_dir}\{sym}_apr-to-dec-option-chain.csv", index=False)
+base_dir = r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading"
+print("Loading Open Position Data..........",datetime.now())    
+st.getOpenPosCSV(base_dir)
+print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
 
 
-if icici_data['BankNiftyOC']:
-    print("Loading Option Chain for Bank Nifty")
-    sym="CNXBAN"
-    expdt=['30-Mar-2026','28-Apr-2026','26-May-2026','30-Jun-2026']
-    df=st.getOCLive(sym,expdt)    
-    df.to_csv(f"{base_dir}\{sym}_mar-to-jun-option-chain.csv", index=False)
-    print("Loading Option Chain for Bank Nifty")
-
-if icici_data['stockOC']:
-    syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC"]
-    for sym in syms:
-        print(f"Loading Option Chain for {sym}")    
-        expdt=['28-Apr-2026','26-May-2026','30-Jun-2026']
-        
-        # if there is file exists after today 15:30 then ignore fetching oc from live and use existing file for analysis
-        oc_file=f"{base_dir}\{sym}_mar-to-jun-option-chain.csv"        
-        if os.path.exists(oc_file):
-            df_existing = pd.read_csv(oc_file)
-            df = df_existing
-        else:
-            df=st.getOCLive(sym,expdt)    
-        df.to_csv(f"{base_dir}\{sym}_mar-to-jun-option-chain.csv", index=False)
-        print(f"Loading Option Chain for {sym} Completed....",datetime.now())
-
-for k in icici_data:
-    if icici_data[k]:
-        print("Loading ICICI Data Completed....",datetime.now())
-        break
-
-
-
-
-trade_file = os.path.join(base_dir, "ictrade_logs_for_analysis.csv")
-
-def _file_age_str(fpath):
-    mt = os.path.getmtime(fpath)
+# ---------------------------------------------------------------------
+# Utilities
+# ---------------------------------------------------------------------
+def file_age_str(fpath: Path) -> str:
+    mt = fpath.stat().st_mtime
     age = datetime.now() - datetime.fromtimestamp(mt)
-    return (f"{os.path.basename(fpath)}: "
-            f"{age.days}d {age.seconds//3600}h {(age.seconds%3600)//60}m old  "
-            f"(modified: {datetime.fromtimestamp(mt):%Y-%m-%d %H:%M:%S})")
-
-print(_file_age_str(trade_file))
-
-
-#df=pd.read_csv(trade_file)
-df = pd.read_sql("SELECT * FROM stockdata.tbltrades", cn)
-df_s = pd.read_sql("SELECT * FROM stockdata.tradestrg", cn)
-df_p = pd.read_sql("select * from param where param_type='tradedef'", cn)
-#print(df.head().to_string())
-#exit(1)
-
-def calculate_cost(row):
-    cont = str(row['cont'])
-    act = str(row['act']).strip().lower()
-    qty = float(row['qty'])
-    entp = float(row['entp'])
-
-    cont_l = cont.lower()
-
-    # value / premium turnover
-    value = qty * entp
-
-    # exchange detection
-    is_bse = "bsesen" in cont_l and "nse" not in cont_l
-    is_nse = not is_bse
-
-    # lot size
-    if "nifty" in cont_l:
-        lot1 = 65
-    elif "cnxban" in cont_l:
-        lot1 = 30
-    elif "hdfban" in cont_l:
-        lot1 = 550
-    elif "bsesen" in cont_l:
-        lot1 = 20
-
-    lots = qty / lot1
-
-    # N: brokerage
-    brokerage = lots * 9.0
-
-    # J: STT
-    stt = 0.0
-    if act == "sell":
-        if is_nse:
-            # options sell premium STT from 1-Apr-2026
-            stt = value * 0.0015      # 0.15%
-        else:
-            # keep same unless you have a broker-specific BSE rule
-            stt = value * 0.0015
-
-    # K: transaction charges
-    if is_nse:
-        # NSE equity options = Rs 3553 per crore premium from 1-Mar-2026
-        txn = value * (3553 / 10000000.0)   # 0.0003553
-    else:
-        # keep your earlier BSE assumption unless you have exact broker note
-        txn = value * 0.000325
-
-    # L: stamp duty (buy only)
-    stamp = 0.0
-    if act == "buy":
-        stamp = value * 0.00003      # 0.003%
-
-    # M: SEBI turnover charges
-    sebi = value * 0.000001          # Rs 10 per crore
-
-    # O: GST
-    # Your contract note matches GST on brokerage + txn + sebi
-    gst = 0.18 * (brokerage + txn + sebi)
-
-    # P: total
-    total = stt + txn + stamp + sebi + brokerage + gst
-
-    retd= {
-        "stt": round(stt, 2),
-        "txn": round(txn, 2),
-        "stamp": round(stamp, 2),
-        "sebi": round(sebi, 2),
-        "brokerage": round(brokerage, 2),
-        "gst": round(gst, 2),
-        "total": round(total, 2),
-    }
-    #if "bsesen" in cont_l:
-        #print( qty , entp,value,is_bse,is_nse,cont,retd)
-    return total
-
-tode_to_skip=['Nifty28Apr22k225k','niftydec22k21k','niftyjun20k19k','sen74k']
-df=df.query("tcode!='Skip'").copy()
-df['tdate'] = pd.to_datetime(df['tdate'])
-df = df[df['tdate'] >= "2026-04-01"].copy()
-df = df[~df['tcode'].isin(tode_to_skip)].copy()
-#df.drop(columns=['strg','desc','remark','status', 'val1'],inplace=True)
-df['qty'] = df['qty'].astype(int)
-df['entp'] = df['entp'].astype(float)
-df['value'] = df['entp'] * df['qty']
-df["cont"] = df["cont"].astype(str).str.strip()
-df["act"] = df["act"].astype(str).str.strip()
-df['cost']=df.apply(calculate_cost, axis=1)
-
-#print(df[['cont','act','qty','entp','cost']].tail(20).to_string() )
-#print("not analyzing trade and exiting now...")
-#exit(1)
-
-
-df.sort_values(['tcode','tdate'],inplace=True)
-dfagg=df.groupby(['tcode','cont'])
-all_cont=[]
-for cont in dfagg:
-    all_cont.append(cont[0])
-dfcont=pd.DataFrame(all_cont,columns=['tcode','cont'],index=None)
-
-dfcont["buy_value"] = 0.00
-dfcont["sell_value"] = 0.00
-dfcont[["buy_qty"]] = 0
-dfcont["sell_qty"] = 0
-for i, row in dfcont.iterrows():
-    cont = row["cont"]
-    tcode = row["tcode"]
-    buy_mask = ((df["cont"] == cont) &(df["tcode"] == tcode) &  (df["act"] == "Buy")  )
-    sell_mask = ( (df["cont"] == cont) & (df["tcode"] == tcode) &   (df["act"] == "Sell")    )
-    dfcont.loc[i, "buy_value"] = df.loc[buy_mask, "value"].sum()
-    dfcont.loc[i, "sell_value"] = df.loc[sell_mask, "value"].sum()
-    dfcont.loc[i, "buy_qty"] = df.loc[buy_mask, "qty"].sum()
-    dfcont.loc[i, "sell_qty"] = df.loc[sell_mask, "qty"].sum()
-
-dfcont["pl"] = dfcont["sell_value"] - dfcont["buy_value"]
-dfcont["net_qty"] = dfcont["buy_qty"] - dfcont["sell_qty"]
-
-dfcont["flow"] = dfcont["net_qty"].apply(lambda x: "Long" if x > 0 else ("Short" if x < 0 else ""))
-dfcont['status']=dfcont['net_qty'].apply(lambda x:"Open" if x!=0 else "Closed")
-dfcont['ltp']=0.00
-
-#dfcont.head()
-#print(dfcont.query("cont=='OPT-CNXBAN-26-May-2026-54000-P-E-I'").to_string())
-#exit(1)
-#update open pos
-#getting ltp from Open Pos
-
-df_op = pd.read_csv(base_dir + r"\open_pos.csv")
-df_op["cont"] = df_op["cont"].astype(str).str.strip()
-#print(df_op['cont'])
-#print(df_op['cont'].str.len())
-for i, row in dfcont.iterrows():
-    cont = row["cont"]
-    #print(cont,len(cont))
-    tcode = row["tcode"]
-    mask=df_op['cont']==cont
-    resdf=df_op.query(f"cont=='{cont}'")
-    #print(resdf)
-    if len(resdf)>0:
-       dfcont.loc[i,"ltp"]=resdf.iloc[0]['ltp']
-
-#calculate PL for open Position with help of ltp
-
-for i, row in dfcont.query("status=='Open'").iterrows():
-    bqty = row['buy_qty']
-    sqty = row['sell_qty']
-    bval = row['buy_value']
-    sval = row['sell_value']
-    ltp = row['ltp']
-    status = row['status']
-
-    if status == 'Open':
-        if bqty > sqty:
-            #print("buy side open")
-            qty_2_sel = bqty - sqty
-            ltp_value = qty_2_sel * ltp
-            ltp_value = sval + ltp_value
-            dfcont.loc[i, 'sell_value'] = ltp_value
-            dfcont.loc[i, 'pl'] = ltp_value - bval
-        else:
-            #print("sell side open")
-            qty_2_buy = sqty - bqty
-            ltp_value = qty_2_buy * ltp
-            ltp_value = bval + ltp_value
-            dfcont.loc[i, 'buy_value'] = ltp_value
-            dfcont.loc[i, 'pl'] = sval-ltp_value 
-#Creating Strategy DataFrame            
-df_strg1 = (
-    dfcont.assign(
-        booked_pl = np.where(dfcont["net_qty"] == 0, dfcont["pl"], 0),
-        unrel_pl  = np.where(dfcont["net_qty"] != 0, dfcont["pl"], 0),
-        is_open   = dfcont["net_qty"] != 0,
-        is_closed = dfcont["net_qty"] == 0
+    return (
+        f"{fpath.name}: {age.days}d {age.seconds // 3600}h "
+        f"{(age.seconds % 3600) // 60}m old  "
+        f"(modified: {datetime.fromtimestamp(mt):%Y-%m-%d %H:%M:%S})"
     )
-    .groupby("tcode")
+
+
+def safe_float_series(series: pd.Series) -> pd.Series:
+    return pd.to_numeric(series, errors="coerce").fillna(0.0).astype(float)
+
+
+def safe_int_series(series: pd.Series) -> pd.Series:
+    return pd.to_numeric(series, errors="coerce").fillna(0).astype(int)
+
+
+def fmt_date(series: pd.Series) -> pd.Series:
+    return pd.to_datetime(series, errors="coerce").dt.strftime("%d-%b-%Y").fillna("")
+
+
+def format_report_df(df: pd.DataFrame, float_cols=None, date_cols=None) -> str:
+    """Pretty aligned dataframe text for reports."""
+    if df.empty:
+        return "No records found."
+
+    out = df.copy()
+
+    if date_cols:
+        for col in date_cols:
+            if col in out.columns:
+                out[col] = fmt_date(out[col])
+
+    if float_cols:
+        for col in float_cols:
+            if col in out.columns:
+                out[col] = pd.to_numeric(out[col], errors="coerce").fillna(0.0).map(lambda x: f"{x:,.2f}")
+
+    return out.to_string(index=False, justify="left")
+
+
+def write_text_report(file_path: Path, title: str, sections: list[tuple[str, str]]) -> None:
+    dash_line = "-" * 150
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(f"{title}\n")
+        f.write(f"Generated on: {REPORT_TS:%d-%b-%Y %H:%M:%S}\n")
+        f.write(f"{dash_line}\n")
+        for header, content in sections:
+            f.write(f"{header}\n")
+            f.write(f"{dash_line}\n")
+            f.write(content.rstrip())
+            f.write("\n\n")
+        f.write(f"{dash_line}\n")
+        f.write("End of Report.\n")
+    print(f"Report created: {file_path}")
+
+
+# ---------------------------------------------------------------------
+# Load data
+# ---------------------------------------------------------------------
+print(file_age_str(TRADE_FILE))
+
+trades = pd.read_sql("SELECT * FROM stockdata.tbltrades", cn)
+
+# kept only if you still need these tables later
+# df_s = pd.read_sql("SELECT * FROM stockdata.tradestrg", cn)
+# df_p = pd.read_sql("SELECT * FROM param WHERE param_type='tradedef'", cn)
+
+trades = trades.query("tcode != 'Skip'").copy()
+trades["tdate"] = pd.to_datetime(trades["tdate"], errors="coerce")
+trades = trades[trades["tdate"] >= ANALYSIS_START_DATE].copy()
+trades = trades[~trades["tcode"].isin(TCODES_TO_SKIP)].copy()
+
+trades["qty"] = safe_int_series(trades["qty"])
+trades["entp"] = safe_float_series(trades["entp"])
+trades["value"] = trades["entp"] * trades["qty"]
+trades["cont"] = trades["cont"].astype(str).str.strip()
+trades["act"] = trades["act"].astype(str).str.strip().str.title()
+trades["cost"] = safe_float_series(trades.apply(atools.calculate_ic_fo_trade_cost, axis=1))
+
+# signed cash-flow from premium only (before charges)
+# Sell => credit, Buy => debit
+trades["cash_flow"] = np.where(trades["act"].eq("Sell"), trades["value"], -trades["value"])
+
+# signed cash-flow net of charges
+trades["net_cash_flow"] = trades["cash_flow"] - trades["cost"]
+
+trades.sort_values(["tcode", "cont", "tdate"], inplace=True)
+
+
+# ---------------------------------------------------------------------
+# Contract-level position summary
+# ---------------------------------------------------------------------
+buy_mask = trades["act"].eq("Buy")
+sell_mask = trades["act"].eq("Sell")
+
+contract_summary = (
+    trades.groupby(["tcode", "cont"], as_index=False)
+    .agg(
+        buy_value=("value", lambda s: s[buy_mask.loc[s.index]].sum()),
+        sell_value=("value", lambda s: s[sell_mask.loc[s.index]].sum()),
+        buy_qty=("qty", lambda s: s[buy_mask.loc[s.index]].sum()),
+        sell_qty=("qty", lambda s: s[sell_mask.loc[s.index]].sum()),
+        trade_cost=("cost", "sum"),
+        first_trade_dt=("tdate", "min"),
+        last_trade_dt=("tdate", "max"),
+    )
+)
+
+contract_summary["net_qty"] = contract_summary["buy_qty"] - contract_summary["sell_qty"]
+contract_summary["flow"] = np.select(
+    [contract_summary["net_qty"] > 0, contract_summary["net_qty"] < 0],
+    ["Long", "Short"],
+    default="Flat",
+)
+contract_summary["status"] = np.where(contract_summary["net_qty"] != 0, "Open", "Closed")
+contract_summary["ltp"] = 0.0
+
+# gross realized/unrealized value based P&L before cost
+contract_summary["gross_pl"] = contract_summary["sell_value"] - contract_summary["buy_value"]
+
+# pull LTP for open positions
+if OPEN_POS_FILE.exists():
+    open_pos = pd.read_csv(OPEN_POS_FILE)
+    open_pos["cont"] = open_pos["cont"].astype(str).str.strip()
+    if "ltp" in open_pos.columns:
+        open_pos["ltp"] = safe_float_series(open_pos["ltp"])
+        ltp_map = open_pos.drop_duplicates(subset=["cont"]).set_index("cont")["ltp"]
+        contract_summary["ltp"] = contract_summary["cont"].map(ltp_map).fillna(0.0)
+else:
+    open_pos = pd.DataFrame(columns=["cont", "ltp"])
+    print(f"Warning: open position file not found: {OPEN_POS_FILE}")
+
+# gross MTM by replacing open leg with LTP
+long_open_mask = contract_summary["buy_qty"] > contract_summary["sell_qty"]
+short_open_mask = contract_summary["sell_qty"] > contract_summary["buy_qty"]
+
+contract_summary.loc[long_open_mask, "gross_pl"] = (
+    contract_summary.loc[long_open_mask, "sell_value"]
+    + (contract_summary.loc[long_open_mask, "buy_qty"] - contract_summary.loc[long_open_mask, "sell_qty"])
+    * contract_summary.loc[long_open_mask, "ltp"]
+    - contract_summary.loc[long_open_mask, "buy_value"]
+)
+
+contract_summary.loc[short_open_mask, "gross_pl"] = (
+    contract_summary.loc[short_open_mask, "sell_value"]
+    - (
+        contract_summary.loc[short_open_mask, "buy_value"]
+        + (contract_summary.loc[short_open_mask, "sell_qty"] - contract_summary.loc[short_open_mask, "buy_qty"])
+        * contract_summary.loc[short_open_mask, "ltp"]
+    )
+)
+
+# final P&L includes total trade cost
+contract_summary["pl"] = contract_summary["gross_pl"] - contract_summary["trade_cost"]
+
+contract_summary["booked_pl"] = np.where(contract_summary["status"].eq("Closed"), contract_summary["pl"], 0.0)
+contract_summary["unrel_pl"] = np.where(contract_summary["status"].eq("Open"), contract_summary["pl"], 0.0)
+
+
+# ---------------------------------------------------------------------
+# Strategy-level summary
+# ---------------------------------------------------------------------
+strategy_dates = (
+    trades.groupby("tcode", as_index=False)
+    .agg(
+        opendt=("tdate", "min"),
+        last_trade_dt=("tdate", "max"),
+    )
+)
+
+strategy_summary = (
+    contract_summary.groupby("tcode", as_index=False)
     .agg(
         no_of_cont=("cont", "count"),
-        open_count=("is_open", "sum"),
-        close_count=("is_closed", "sum"),
+        open_count=("status", lambda s: (s == "Open").sum()),
+        close_count=("status", lambda s: (s == "Closed").sum()),
         booked_pl=("booked_pl", "sum"),
         unrel_pl=("unrel_pl", "sum"),
+        trade_cost=("trade_cost", "sum"),
     )
-    .reset_index()
+    .merge(strategy_dates, on="tcode", how="left")
 )
 
-#print(df.head())
-# group and aggregate
-df_strg2 = (
-    df.assign(tdate=pd.to_datetime(df['tdate']))
-      .groupby('tcode')['tdate']
-      .agg(opendt='min', closedt='max')
-      .reset_index()
+strategy_summary["total_pl"] = strategy_summary["booked_pl"] + strategy_summary["unrel_pl"]
+strategy_summary["status"] = np.where(strategy_summary["open_count"] > 0, "Open", "Closed")
+strategy_summary["closedt"] = np.where(
+    strategy_summary["status"].eq("Closed"),
+    strategy_summary["last_trade_dt"],
+    pd.NaT,
 )
+strategy_summary["closedt"] = pd.to_datetime(strategy_summary["closedt"], errors="coerce")
 
 
+# ---------------------------------------------------------------------
+# Reporting
+# ---------------------------------------------------------------------
+def write_analysis_file(stat: str) -> None:
+    stat = stat.title()
+    tcode_list = strategy_summary.loc[strategy_summary["status"].eq(stat), "tcode"].tolist()
 
-dfstrg = pd.merge(
-    df_strg1,
-    df_strg2,
-    on="tcode",
-    how="left"   # keeps all strategies from dfstrg
-)
+    strategy_rows = strategy_summary[strategy_summary["status"].eq(stat)].copy()
+    contract_rows = contract_summary[contract_summary["tcode"].isin(tcode_list)].copy()
+
+    if stat == "Open":
+        report_file = BASE_DIR / "Open Position Analysis.txt"
+        strategy_cols = [
+            "opendt",
+            "tcode",
+            "no_of_cont",
+            "open_count",
+            "close_count",
+            "trade_cost",
+            "booked_pl",
+            "unrel_pl",
+            "total_pl",
+            "status",
+        ]
+        strategy_rows = strategy_rows[strategy_cols].sort_values(["opendt", "tcode"])
+        contract_cols = [
+            "tcode",
+            "cont",
+            "buy_qty",
+            "sell_qty",
+            "net_qty",
+            "flow",
+            "ltp",
+            "buy_value",
+            "sell_value",
+            "trade_cost",
+            "pl",
+            "status",
+        ]
+        contract_rows = contract_rows[contract_cols].sort_values(["tcode", "cont"])
+        title = "Trade Analysis - Open Positions"
+        sections = [
+            (
+                "Summary of Open Positions",
+                format_report_df(
+                    strategy_rows,
+                    float_cols=["trade_cost", "booked_pl", "unrel_pl", "total_pl"],
+                    date_cols=["opendt"],
+                ),
+            ),
+            (
+                "Details of Open Positions",
+                format_report_df(
+                    contract_rows,
+                    float_cols=["ltp", "buy_value", "sell_value", "trade_cost", "pl"],
+                ),
+            ),
+        ]
+    else:
+        report_file = BASE_DIR / "Closed Position Analysis.txt"
+        strategy_cols = [
+            "closedt",
+            "opendt",
+            "tcode",
+            "no_of_cont",
+            "trade_cost",
+            "booked_pl",
+            "total_pl",
+            "status",
+        ]
+        strategy_rows = strategy_rows[strategy_cols].sort_values(["closedt", "tcode"])
+        contract_cols = [
+            "tcode",
+            "cont",
+            "buy_qty",
+            "sell_qty",
+            "trade_cost",
+            "buy_value",
+            "sell_value",
+            "pl",
+            "status",
+        ]
+        contract_rows = contract_rows[contract_cols].sort_values(["tcode", "cont"])
+        title = "Trade Analysis - Closed Positions"
+        sections = [
+            (
+                "Summary of Closed Positions",
+                format_report_df(
+                    strategy_rows,
+                    float_cols=["trade_cost", "booked_pl", "total_pl"],
+                    date_cols=["closedt", "opendt"],
+                ),
+            ),
+            (
+                "Details of Closed Positions",
+                format_report_df(
+                    contract_rows,
+                    float_cols=["trade_cost", "buy_value", "sell_value", "pl"],
+                ),
+            ),
+        ]
+
+    write_text_report(report_file, title, sections)
 
 
-dfstrg["total_pl"] = dfstrg["booked_pl"] + dfstrg["unrel_pl"]
-dfstrg["status"] = np.where(dfstrg['open_count']>0,'Open','Closed')
+# ---------------------------------------------------------------------
+# Option premium flow report
+# ---------------------------------------------------------------------
+def write_option_premium_flow_report() -> None:
+    option_trades = trades[trades["cont"].astype(str).str.contains("OPT", case=False, na=False)].copy()
+
+    if option_trades.empty:
+        content = "No option trades found for the selected period."
+        write_text_report(
+            BASE_DIR / "option_prem_flow_report.txt",
+            "Option Premium Flow Report",
+            [("Option Premium Flow", content)],
+        )
+        return
+
+    option_trades["trade_day"] = option_trades["tdate"].dt.normalize()
+    option_trades["trade_week"] = option_trades["tdate"].dt.to_period("W").astype(str)
+    option_trades["trade_month"] = option_trades["tdate"].dt.to_period("M").astype(str)
+
+    daily = (
+        option_trades.groupby("trade_day", as_index=False)
+        .agg(
+            gross_credit=("cash_flow", "sum"),
+            trade_cost=("cost", "sum"),
+            net_credit=("net_cash_flow", "sum"),
+        )
+        .sort_values("trade_day")
+    )
+
+    weekly = (
+        option_trades.groupby("trade_week", as_index=False)
+        .agg(
+            gross_credit=("cash_flow", "sum"),
+            trade_cost=("cost", "sum"),
+            net_credit=("net_cash_flow", "sum"),
+        )
+        .sort_values("trade_week")
+    )
+
+    monthly = (
+        option_trades.groupby("trade_month", as_index=False)
+        .agg(
+            gross_credit=("cash_flow", "sum"),
+            trade_cost=("cost", "sum"),
+            net_credit=("net_cash_flow", "sum"),
+        )
+        .sort_values("trade_month")
+    )
+
+    sections = [
+        (
+            "Daily Wise Net Credit",
+            format_report_df(daily, float_cols=["gross_credit", "trade_cost", "net_credit"], date_cols=["trade_day"]),
+        ),
+        (
+            "Week Wise Net Credit",
+            format_report_df(weekly, float_cols=["gross_credit", "trade_cost", "net_credit"]),
+        ),
+        (
+            "Monthly Wise Net Credit",
+            format_report_df(monthly, float_cols=["gross_credit", "trade_cost", "net_credit"]),
+        ),
+    ]
+
+    write_text_report(
+        BASE_DIR / "option_prem_flow_report.txt",
+        "Option Premium Flow Report",
+        sections,
+    )
 
 
-def WriteAnalysisFile(stat):
-    tcode_list=dfstrg.query(f"status=='{stat}'")['tcode'].to_list()
-    #print(tcode_list)
-    op_file=f"{base_dir}\{stat} Position Analysis.txt"
-    cont_to_print=dfcont[dfcont['tcode'].isin(tcode_list)]
-    trade_to_print=df[df['tcode'].isin(tcode_list)]
-    if stat=='Open':
-        cols_to_print=['opendt','tcode','no_of_cont','open_count','close_count','booked_pl','unrel_pl','total_pl','status']
-        order_col='opendt'
-    if stat=='Closed':
-        cols_to_print=['closedt','tcode','no_of_cont','total_pl','status','opendt']
-        order_col='closedt'
+# ---------------------------------------------------------------------
+# Execute
+# ---------------------------------------------------------------------
+write_analysis_file("Open")
+write_analysis_file("Closed")
+write_option_premium_flow_report()
 
-    dfstrg_print=dfstrg.query(f"status=='{stat}'")[cols_to_print].sort_values(order_col)
-
-    #dfstrg_print['opendt'] = dfstrg_print['opendt'].dt.strftime('%d-%b-%y')
-    #dfstrg_print['closedt']  = dfstrg_print['closedt'].dt.strftime('%d-%b-%y')
-
-
-    DASH_LINE = "-" * 120
-    f=open(op_file,"w")
-    f.writelines(f"Trade Analysis as on  {datetime.now()}")
-    f.write("\n")
-    f.writelines("Summary of Open Positions")
-    f.write("\n")
-    f.writelines(DASH_LINE)
-    f.write("\n")
-    f.writelines(dfstrg_print.to_string())
-    f.write("\n")
-    f.writelines(DASH_LINE)
-    f.write("\n")
-    f.writelines("Details of Open Positions")
-    f.write("\n")
-    f.writelines(cont_to_print.to_string())
-    f.write("\n")
-    f.writelines(DASH_LINE)
-    #f.write("\n")
-    #f.writelines(f"Trade Logs")
-    #f.write("\n")
-    #f.writelines("-" * 80)
-    #f.write("\n")
-    #f.writelines(trade_to_print.to_string())
-    f.write("\n")
-    f.write("end of Report.")
-    f.write("\n")
-    f.writelines(DASH_LINE)
-    f.close()
-    print(f"{stat} Analysis File Created for Review '{op_file}'") 
-
-#cont_to_print="nifty-02Mar26-02"
-#print(dfstrg.to_string())
-#print(dfstrg.query(f'tcode=="{cont_to_print}"'))
-#print(dfcont.query(f'tcode=="{cont_to_print}"'))
-#print(df.query(f'tcode=="{cont_to_print}"').groupby(['cont','act'])[['qty','value']].sum().to_string())
-
-
-WriteAnalysisFile('Open')
-WriteAnalysisFile('Closed')
+elapsed = datetime.now() - REPORT_TS
+print(f"Completed in {elapsed.total_seconds():.2f} seconds.")

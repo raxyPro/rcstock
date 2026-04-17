@@ -1,13 +1,61 @@
 # @title Dhan Trade API
 #https://dhanhq.co/docs/v2/annexure/
+from datetime import datetime
 
+
+import srv_config as ac
 from dhanhq import dhanhq
 import pandas as pd
 import os
 import json
 import functools
+import pandas as pd
 
 
+def getcolname(columns):
+    col_map = {
+        'dhanClientId': 'cid',
+        'orderId': 'oid',
+        'exchangeOrderId': 'eoid',
+        'correlationId': 'corr_id',
+        'orderStatus': 'status',
+        'transactionType': 'side',
+        'exchangeSegment': 'seg',
+        'productType': 'prd',
+        'orderType': 'otype',
+        'validity': 'vadt',
+        'tradingSymbol': 'sym',
+        'securityId': 'sec_id',
+        'quantity': 'qty',
+        'disclosedQuantity': 'disc_qty',
+        'price': 'price',
+        'triggerPrice': 'trigger',
+        'afterMarketOrder': 'amo',
+        'boProfitValue': 'target',
+        'boStopLossValue': 'sl',
+        'legName': 'leg',
+        'createTime': 'created_at',
+        'updateTime': 'updated_at',
+        'exchangeTime': 'exch_time',
+        'drvExpiryDate': 'expiry',
+        'drvOptionType': 'opt_type',
+        'drvStrikePrice': 'strike',
+        'omsErrorCode': 'err_code',
+        'omsErrorDescription': 'err_msg',
+        'algoId': 'algo_id',
+        'remainingQuantity': 'rem_qty',
+        'averageTradedPrice': 'avg_price',
+        'filledQty': 'filled_qty',
+        'unrealizedProfit':'unrelpl',
+        'positionType':'postype',
+        'crossCurrency':'cross_ccy',
+        'realizedProfit':'realpl',
+        'filled_qty':'fill_qty',
+        'avg_price':'avgp',
+    }
+
+    # return renamed columns, fallback = original if not mapped
+    return [col_map.get(col, col) for col in columns]
 
 def cache_to_disk(cache_filename):
     def decorator(fn):
@@ -18,7 +66,10 @@ def cache_to_disk(cache_filename):
             kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
             extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
             cache_file = os.path.join(self.cache_dir, f"{cache_filename}{extra}")
-            print("cache file:", cache_file)
+            #print("cache file:", cache_file)
+            """
+            #15-Apr-26
+            #commented this code means all files will be saved
             try:
                 if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
                     with open(cache_file, "r") as f:
@@ -27,10 +78,10 @@ def cache_to_disk(cache_filename):
                     return data
             except (FileNotFoundError, json.JSONDecodeError):
                 pass  # proceed to call the function if cache read fails
-
+            """
             result = fn(self, *args, **kwargs)
             print(*args, **kwargs)
-            print("file written to disk")
+            #print("file written to disk")
             with open(cache_file, "w") as f:
                 json.dump(result, f)
             return result
@@ -39,23 +90,83 @@ def cache_to_disk(cache_filename):
 
 class DhanTradeAPI:
     def __init__(self):
-        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzU4MTgxOTI1LCJ0b2tlbkNvbnN1bWVyVHlwZSI6IlNFTEYiLCJ3ZWJob29rVXJsIjoiIiwiZGhhbkNsaWVudElkIjoiMTEwNTYzNjE3NCJ9.zIMjJzw9xCCKfwONkpqn7-lJxdfmoQ16rcXHfcz4UnoLMtHAI9lLCOlnqKcmuGUDYRtAYRwKBcbrduU4mnLkkw"
+        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzc2NDM0OTYzLCJpYXQiOjE3NzYzNDg1NjMsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.jQ_kQEKOXXHHrZJXyRCDeeA5s3c2sAxNBTpaD2Q1HKYoSeIGAsVDHqNVfeuCa3Ks5BHuf1Pg9jjsLFQ2b3UyWg"
         client_id = "1105636174"
         self.client_id = client_id
         self.access_token = access_token
         self.dhan = dhanhq(client_id, access_token)
-        self.cache_dir = "C:\\Users\\Hp\\Dropbox\\raxData\\dhan\\cache\\"
+        self.cache_dir = ac.data_dir  +"api-data\\dhan" # Directory to store cache files
+        print(self.cache_dir)
+
+        PrintHelp=False
+        if PrintHelp:
+            from contextlib import redirect_stdout
+            with open("dhan_help.txt", "w") as f:
+                with redirect_stdout(f):
+                    help(self.dhan)
 
     def test(self):
         return "test 123"
 
+    def dict2df(self,dd):
+        # Safety check
+        if not dd or 'data' not in dd or not dd['data']:
+            print("No order data found")
+            return pd.DataFrame()
+
+        df = pd.DataFrame(dd['data'])
+        df.columns = getcolname(df.columns)
+        
+        # Optional: print nicely
+        
+        return df
+    
+    
+
+    @cache_to_disk("dhan_trades.json")
+    def get_trades(self):        
+        #self.dhan.get_trade_book()
+        return self.dhan.get_trade_history("2026-04-01", "2026-04-16",5)
+    
+    @cache_to_disk("dhan_ledgers.json")
+    def get_ledgers(self):        
+        return self.dhan.ledger_report("2026-04-01", "2026-04-30")
     @cache_to_disk("positions_cache.json")
     def get_positions(self):
         return self.dhan.get_positions()
+    def get_positions_df(self,dd):
+        
+        df=self.dict2df(dd)
+        """
+        cols=['cid', 'sym', 'sec_id', 'postype', 'seg', 'prd', 'buyAvg', 'costPrice',
+       'buyQty', 'sellAvg', 'sellQty', 'netQty', 'realizedProfit', 'unrelpl',
+       'rbiReferenceRate', 'multiplier', 'carryForwardBuyQty',
+       'carryForwardSellQty', 'carryForwardBuyValue', 'carryForwardSellValue',
+       'dayBuyQty', 'daySellQty', 'dayBuyValue', 'daySellValue', 'expiry',
+       'opt_type', 'strike', 'cross_ccy']
+       """
+        pos_cols=['cid', 'sym', 'sec_id', 'postype', 'seg', 'prd','netQty','costPrice','unrelpl','costPrice']
+        
+        return df[pos_cols]
 
     @cache_to_disk("order_cache.json")
     def get_order_list(self):
-        return self.dhan.get_order_list()
+        dd = self.dhan.get_order_list()
+        return dd
+    def get_order_list_df(self,dd):
+        
+        df=self.dict2df(dd)
+        """
+        Index(['cid', 'oid', 'eoid', 'corr_id', 'status', 'side', 'seg', 'prd',
+       'otype', 'vadt', 'sym', 'sec_id', 'qty', 'disc_qty', 'price', 'trigger',
+       'amo', 'target', 'sl', 'leg', 'created_at', 'updated_at', 'exch_time',
+       'expiry', 'opt_type', 'strike', 'err_code', 'err_msg', 'algo_id',
+       'rem_qty', 'avg_price', 'filled_qty'],
+        dtype='object')
+        """
+        order_cols=['oid',  'status', 'side',  'prd','otype', 'vadt', 'sym', 'sec_id', 'qty',  'price', 'target', 'sl', 'leg', 'created_at', 'avg_price', 'filled_qty']
+        
+        return df[order_cols]
 
     @cache_to_disk("holdings_cache.json")
     def get_holdings(self):
@@ -67,8 +178,31 @@ class DhanTradeAPI:
         exp_list=self.dhan.expiry_list(int(under_security_id), under_exchange_segment)
         #print(dd)
         return exp_list
+# Placing Order
+    def placeOrderCashEquity(self, order_params):
+        """
+        {
+            "dhanClientId":"1000000003",
+            "correlationId":"123abc678",
+            "transactionType":"BUY",
+            "exchangeSegment":"NSE_EQ",
+            "productType":"INTRADAY",
+            "orderType":"MARKET",
+            "validity":"DAY",
+            "securityId":"11536",
+            "quantity":"5",
+            "disclosedQuantity":"",
+            "price":"",
+            "triggerPrice":"",
+            "afterMarketOrder":false,
+            "amoTime":""
+        }
+        """
+        return self.dhan.place_order(order_params)
 
-    
+#----------Data API
+# 
+#     
     def option_chain(self, under_security_id, under_exchange_segment, expiry):
         return self.dhan.option_chain(under_security_id, under_exchange_segment, expiry)
 
@@ -113,9 +247,43 @@ class DhanTradeAPI:
 """
 def test():
     return "test"
-if __name__ == "__main__":
+print(__name__)
+if __name__ == "__main__" or __name__=="srv_dhan":
     # Example usage
+
     dhan1 = DhanTradeAPI()
+
+    print("Open Positions at Dhan:", datetime.now())
+    dd=dhan1.get_positions()
+    df=dhan1.get_positions_df(dd)
+    print(df)
+
+    print("Holdings at Dhan:", datetime.now())
+    dd=dhan1.get_holdings()
+    df=dhan1.dict2df(dd)
+    print(df)
+
+    """
+    print("Trades at Dhan:", datetime.now())
+    trades = dhan1.get_trades()
+    print(trades)
+    df=dhan1.dict2df(trades)
+    #print(df.iloc[0].to_string())
+    print(df)
+    """    
+
+    
+    print("Orders at Dhan:", datetime.now())
+    dd=dhan1.get_order_list()
+    df=dhan1.get_order_list_df(dd)
+    #print(df.columns)
+    #print(df.iloc[0].to_string())        
+    print(df.query("status=='TRADED'"))
+
+    print("Ledgers at Dhan:", datetime.now())
+    ledgers = dhan1.get_ledgers()
+    df=dhan1.dict2df(ledgers)
+    print(df.sort_values(by='voucherdate', ascending=True))
 
     #pp=dhan1.get_order_list()
     #print(pp)
@@ -133,9 +301,9 @@ if __name__ == "__main__":
     #df_sym=dhan1.fetch_security_list("compact")
     #print(df_sym.head())
 
-    id=dhan1.getEquityID("RELIANCE")
-    print(id)
-    exp=dhan1.get_expiry_dates(id, "NSE_EQ")
-    print(exp)
-    exp=dhan1.get_expiry_dates(13, "IDX_I")
-    print(exp)
+    #id=dhan1.getEquityID("RELIANCE")
+    #print(id)
+    #exp=dhan1.get_expiry_dates(id, "NSE_EQ")
+    #print(exp)
+    #exp=dhan1.get_expiry_dates(13, "IDX_I")
+    #print(exp)

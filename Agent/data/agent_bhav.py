@@ -1,14 +1,12 @@
+#this is agent bhav gets data from multiple sources and saves to disk and also updates the database
+from datetime import datetime, timedelta, date
+import os
+import time
+import srv_config as sy
+
 def SaveBhavData2Disk(dataSource,from_date, to_date, interval, overwrite, calc_ind, bd_flag, sym_pairs):
     #to get data from Yahoo and Save to Disk
     
-
-    from datetime import datetime, timedelta, date
-    import os
-    import time
-    import srv_config as sy
-
-
-
 
     sdt = from_date
     edt = to_date

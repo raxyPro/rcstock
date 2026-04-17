@@ -1,5 +1,4 @@
 #this i am building backtest for nifty straddle strategy
-
 import datetime
 import time
 import math

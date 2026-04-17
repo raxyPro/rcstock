@@ -1,3 +1,4 @@
+#sort the files in download folder into subfolders based on file type and also load the fno trade files into mysql database
 from datetime import date
 from pathlib import Path
 import pandas as pd

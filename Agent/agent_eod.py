@@ -1,7 +1,9 @@
 #end of the day analysis of stocks
 #combine all files and then run the analysis
+#identify all time high stocks
+
 import sqlite3
-import agent_config as ac
+import srv_config as ac
 import pandas as pd
 import os
 from datetime import datetime, date
