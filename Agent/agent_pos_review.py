@@ -1,1 +1,0 @@
-pos={'name': 'pos_review', 'type': 'text', 'description': 'A positive review of a product or service.'}

@@ -364,6 +364,59 @@ def write_option_premium_flow_report() -> None:
         )
         return
 
+    # -----------------------------------------------------------------
+    # Close-out cash required/received for all OPEN option positions
+    # (based on current LTP from open_pos.csv)
+    # -----------------------------------------------------------------
+    opt_contracts = contract_summary[
+        contract_summary["cont"].astype(str).str.contains("OPT", case=False, na=False)
+    ].copy()
+    open_opt = opt_contracts[opt_contracts["status"].eq("Open")].copy()
+
+    if open_opt.empty:
+        close_summary_txt = "No open option positions found."
+        close_detail_txt = "No open option positions found."
+    else:
+        open_opt["close_action"] = np.where(open_opt["net_qty"] > 0, "Sell", "Buy")
+        open_opt["close_qty"] = open_opt["net_qty"].abs().astype(int)
+
+        # Cash impact if we close now at LTP:
+        # net_qty > 0 => Sell => receive cash (+)
+        # net_qty < 0 => Buy  => pay cash (-)
+        open_opt["close_cash"] = open_opt["net_qty"] * open_opt["ltp"]
+
+        missing_ltp_count = int((pd.to_numeric(open_opt["ltp"], errors="coerce").fillna(0.0) <= 0.0).sum())
+        receive_cash = float(open_opt.loc[open_opt["close_cash"] > 0, "close_cash"].sum())
+        pay_cash = float(-open_opt.loc[open_opt["close_cash"] < 0, "close_cash"].sum())
+        net_cash = float(open_opt["close_cash"].sum())
+
+        close_summary = pd.DataFrame(
+            [
+                {
+                    "open_option_contracts": int(len(open_opt)),
+                    "missing_or_zero_ltp": missing_ltp_count,
+                    "cash_to_pay": pay_cash,
+                    "cash_to_receive": receive_cash,
+                    "net_cash_(receive+_pay-)": net_cash,
+                }
+            ]
+        )
+
+        close_details = open_opt[
+            ["tcode", "cont", "flow", "net_qty", "ltp", "close_action", "close_qty", "close_cash"]
+        ].copy()
+        close_details["abs_close_cash"] = close_details["close_cash"].abs()
+        close_details = close_details.sort_values(["abs_close_cash"], ascending=False).drop(columns=["abs_close_cash"])
+
+        close_summary_txt = format_report_df(
+            close_summary,
+            float_cols=["cash_to_pay", "cash_to_receive", "net_cash_(receive+_pay-)"],
+        )
+        close_detail_txt = format_report_df(
+            close_details,
+            float_cols=["ltp", "close_cash"],
+        )
+
     option_trades["trade_day"] = option_trades["tdate"].dt.normalize()
     option_trades["trade_week"] = option_trades["tdate"].dt.to_period("W").astype(str)
     option_trades["trade_month"] = option_trades["tdate"].dt.to_period("M").astype(str)
@@ -399,6 +452,8 @@ def write_option_premium_flow_report() -> None:
     )
 
     sections = [
+        ("Cash Needed/Received To Close All Open Options", close_summary_txt),
+        ("Open Options Close-Out Details (Using LTP)", close_detail_txt),
         (
             "Daily Wise Net Credit",
             format_report_df(daily, float_cols=["gross_credit", "trade_cost", "net_credit"], date_cols=["trade_day"]),

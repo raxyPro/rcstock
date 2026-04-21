@@ -90,7 +90,7 @@ def cache_to_disk(cache_filename):
 
 class DhanTradeAPI:
     def __init__(self):
-        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzc2NDM0OTYzLCJpYXQiOjE3NzYzNDg1NjMsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.jQ_kQEKOXXHHrZJXyRCDeeA5s3c2sAxNBTpaD2Q1HKYoSeIGAsVDHqNVfeuCa3Ks5BHuf1Pg9jjsLFQ2b3UyWg"
+        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzc2NTc4ODU3LCJpYXQiOjE3NzY0OTI0NTcsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.06nJBb-B7E012LZqKu5XjR-Ew5zcVPoxUt-1SEnSJqP1a0aioGgYp8VsxC4LYYqi--AhR81SAjaZ8vFArTF0Dw"
         client_id = "1105636174"
         self.client_id = client_id
         self.access_token = access_token
@@ -124,9 +124,9 @@ class DhanTradeAPI:
     
 
     @cache_to_disk("dhan_trades.json")
-    def get_trades(self):        
+    def get_trades(self,fdt,tdt,page):        
         #self.dhan.get_trade_book()
-        return self.dhan.get_trade_history("2026-04-01", "2026-04-16",5)
+        return self.dhan.get_trade_history(fdt, tdt,page)
     
     @cache_to_disk("dhan_ledgers.json")
     def get_ledgers(self):        
@@ -262,23 +262,25 @@ if __name__ == "__main__" or __name__=="srv_dhan":
     dd=dhan1.get_holdings()
     df=dhan1.dict2df(dd)
     print(df)
-
-    """
-    print("Trades at Dhan:", datetime.now())
-    trades = dhan1.get_trades()
-    print(trades)
-    df=dhan1.dict2df(trades)
-    #print(df.iloc[0].to_string())
-    print(df)
-    """    
-
     
     print("Orders at Dhan:", datetime.now())
     dd=dhan1.get_order_list()
-    df=dhan1.get_order_list_df(dd)
+    if (dd['data']):
+        df=dhan1.get_order_list_df(dd)
+        print(df)
+    else:
+        print("No order data found")
+    #df=dhan1.get_order_list_df(dd)
     #print(df.columns)
     #print(df.iloc[0].to_string())        
-    print(df.query("status=='TRADED'"))
+    #print(df.query("status=='TRADED'"))
+
+    print("Trades at Dhan:", datetime.now())
+    trades = dhan1.get_trades("2026-04-17", "2026-04-17", 0)
+    #print(trades)
+    df=dhan1.dict2df(trades)
+    #print(df.iloc[0].to_string())
+    print(df)
 
     print("Ledgers at Dhan:", datetime.now())
     ledgers = dhan1.get_ledgers()

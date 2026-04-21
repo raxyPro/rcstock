@@ -15,8 +15,8 @@ for k in icici_data:
     if icici_data[k]:
         print("Start icici breeze engine...")
         
-        st.setBreezeKey("55331349") #17-Apr-26
-        #https://www.rcpro.in/app/ic.php?apisession=55331349
+        st.setBreezeKey("55367119") #21-Apr-26
+        #https://www.rcpro.in/app/ic.php?apisession=55367119
         break
 
 if icici_data['OpenPos']:

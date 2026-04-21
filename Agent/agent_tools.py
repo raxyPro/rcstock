@@ -110,6 +110,8 @@ def calculate_ic_fo_trade_cost(row):
         lot1 = 20
     elif "orafin" in cont_l:
         lot1 = 75
+    elif "dixtec" in cont_l:
+        lot1 = 50
 
     lots = qty / lot1
 
