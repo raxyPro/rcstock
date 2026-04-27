@@ -3,6 +3,8 @@
 #Rax-ram https://api.icicidirect.com/apiuser/login?api_key=y6W095C7%3d29181%24pJ480750n6%60b1334z
 #Ray-rita https://api.icicidirect.com/apiuser/login?api_key=51%2B94N3MY669%40)!r)6we89a%5EK8064%3D90
 
+from sys import path
+
 import flask, pandas as pd,os, pickle,json , functools, uuid
 from datetime import  datetime,timedelta
 import numpy as np
@@ -68,7 +70,7 @@ def getContractQuotes(contract):
 def getOptionChain(ic,exp,otyp):
     isec = getBreezeKey("icRax")
     if ic=="BSESEN":
-        exg="BSE"
+        exg="BSE" #does not work yet
     else:
         exg="NFO"
     #print(exg)
@@ -165,9 +167,9 @@ def genSaveBreezeKey(ac,key1):
         pass
 
     #Save the session to Pickle
-    import pickle
-    p2 = getStockPath()
-    p2 = p2 + ac + 'breeze.key'
+    import pickle    
+    path=os.path.dirname(__file__)
+    p2 = rf'{path}\config\breeze.key'
     with open(p2, 'wb') as file:
         # A new file will be created
         pickle.dump(isec, file)
@@ -179,8 +181,8 @@ def genSaveBreezeKey(ac,key1):
     #dfpf=ss.readpf()
 def getBreezeKey(ac):
     import pickle
-    p2=getStockPath()
-    p2 =p2+ac+'breeze.key'
+    path=os.path.dirname(__file__)
+    p2 = rf'{path}/config\breeze.key'
     file=open(p2, 'rb')
     # Call load method to deserialze
     isec = pickle.load(file)

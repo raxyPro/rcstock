@@ -90,8 +90,12 @@ def cache_to_disk(cache_filename):
 
 class DhanTradeAPI:
     def __init__(self):
-        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzc2NTc4ODU3LCJpYXQiOjE3NzY0OTI0NTcsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.06nJBb-B7E012LZqKu5XjR-Ew5zcVPoxUt-1SEnSJqP1a0aioGgYp8VsxC4LYYqi--AhR81SAjaZ8vFArTF0Dw"
-        client_id = "1105636174"
+        import os
+        __file___dir = os.path.dirname(os.path.abspath(__file__))
+        fl=open(os.path.join(__file___dir, "libs.config"), "r")
+        config=json.load(fl)
+        access_token=config['dhan_access_token']
+        client_id = config['dhan_client_id']
         self.client_id = client_id
         self.access_token = access_token
         self.dhan = dhanhq(client_id, access_token)
@@ -254,7 +258,7 @@ if __name__ == "__main__" or __name__=="srv_dhan":
     dhan1 = DhanTradeAPI()
 
     print("Open Positions at Dhan:", datetime.now())
-    dd=dhan1.get_positions()
+    dd=dhan1.get_positions()    
     df=dhan1.get_positions_df(dd)
     print(df)
 
@@ -276,7 +280,7 @@ if __name__ == "__main__" or __name__=="srv_dhan":
     #print(df.query("status=='TRADED'"))
 
     print("Trades at Dhan:", datetime.now())
-    trades = dhan1.get_trades("2026-04-17", "2026-04-17", 0)
+    trades = dhan1.get_trades("2026-04-17", "2026-04-21", 0)
     #print(trades)
     df=dhan1.dict2df(trades)
     #print(df.iloc[0].to_string())

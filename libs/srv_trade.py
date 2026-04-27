@@ -5,6 +5,7 @@ import json
 import pystock_conf as pc
 import os
 from datetime import datetime
+import srv_config as ac
 importlib.reload(ic)
 
 # Symbol-type registry — "I" = Index, "S" = Stock
@@ -17,13 +18,31 @@ SYM_TYPE = {
 }
 
 
+
 #general functions
 def setBreezeKey(key):
-
+    if key is None:
+        path=os.path.dirname(__file__)
+        fl=open(rf"{path}/config/libs.config","r")
+        jskey=json.load(fl)
+        ky=jskey['rax_breeze_id']['key']
+        dt=jskey['rax_breeze_id']['date']
+        if ky=="" or dt=="":
+            print("Breeze Key is missing. Please update the key in confing\\libs.config with today's date.")
+            return False
+        key=ky if dt==datetime.now().strftime("%d-%b-%Y") else None 
+    if key is None:
+        print("Breeze Key is missing or expired. Please update the key in confing\\libs.config with today's date.")
+        return False
     ic.genSaveBreezeKey("icRax",key)
 
 def getBreezeObject():
+    #get the onject to interact with breeze API
     return ic.getBreezeKey("icRax")
+
+def getBreezeIC():
+    
+    return ic #return breeze lib
 
 def get_exp_dates():
     # This function retrieves the available expiry dates from the database or any other source
@@ -290,7 +309,8 @@ def getOpenPos():
     dfp = dfp.drop(columns=["_sym_sfx"])
     return dfp
 
-def getOpenPosCSV(base_dir):
+def getOpenPosCSV():
+
     t0 = datetime.now()
 
     print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Fetching...")
@@ -301,7 +321,7 @@ def getOpenPosCSV(base_dir):
     _market_close = _now.replace(hour=15, minute=30, second=0, microsecond=0)
     _after_4pm    = _now.replace(hour=16, minute=0, second=0, microsecond=0)
 
-    _op_file_tmp = base_dir + r'\open_pos.csv'
+    _op_file_tmp = ac.temp_dir + r'\ic\ic_open_pos.csv'
 
     _file_exists = os.path.exists(_op_file_tmp)
 

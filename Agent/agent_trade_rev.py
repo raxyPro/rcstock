@@ -12,13 +12,14 @@ Changes made:
 from datetime import datetime
 from pathlib import Path
 import os
+from typing import Optional
 
 import numpy as np
 import pandas as pd
 
 import srv_mysql as sdata
 import agent_tools as atools
-
+import srv_config as ac
 
 # ---------------------------------------------------------------------
 # Configuration
@@ -26,7 +27,7 @@ import agent_tools as atools
 cn = sdata.getEngine()
 BASE_DIR = Path(r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading")
 TRADE_FILE = BASE_DIR / "ictrade_logs_for_analysis.csv"
-OPEN_POS_FILE = BASE_DIR / "open_pos.csv"
+OPEN_POS_FILE = ac.temp_dir + "\\ic\\ic_open_pos.csv"
 ANALYSIS_START_DATE = "2026-04-01"
 
 TCODES_TO_SKIP = {
@@ -40,9 +41,8 @@ REPORT_TS = datetime.now()
 
 import srv_trade as st
 t0 = datetime.now()
-base_dir = r"C:\Users\Hp\ramsc-od\OneDrive\ADocs\Trading"
 print("Loading Open Position Data..........",datetime.now())    
-st.getOpenPosCSV(base_dir)
+st.getOpenPosCSV()
 print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
 
 
@@ -105,6 +105,59 @@ def write_text_report(file_path: Path, title: str, sections: list[tuple[str, str
         f.write(f"{dash_line}\n")
         f.write("End of Report.\n")
     print(f"Report created: {file_path}")
+
+
+def open_txt_reports(base_dir: Path, report_ts: datetime, explicit_files: Optional[list[Path]] = None) -> None:
+    """
+    Open text reports using the OS-associated editor/viewer.
+
+    By default, opens explicitly provided files plus any *.txt files in base_dir
+    modified on/after report_ts. Disable by setting env var RC_OPEN_TXT_REPORTS=0.
+    """
+    env_flag = os.environ.get("RC_OPEN_TXT_REPORTS", "1").strip().lower()
+    if env_flag in {"0", "false", "no", "off"}:
+        return
+
+    files: list[Path] = []
+    seen: set[str] = set()
+
+    def _add(p: Path) -> None:
+        key = str(p.resolve()).lower()
+        if key in seen:
+            return
+        if p.exists() and p.is_file():
+            files.append(p)
+            seen.add(key)
+
+    if explicit_files:
+        for p in explicit_files:
+            _add(p)
+
+    try:
+        for p in base_dir.glob("*.txt"):
+            try:
+                if datetime.fromtimestamp(p.stat().st_mtime) >= report_ts:
+                    _add(p)
+            except OSError:
+                continue
+    except OSError:
+        pass
+
+    if not files:
+        print("No .txt files found to open.")
+        return
+
+    if os.name != "nt":
+        print("Auto-open is only supported on Windows via file association.")
+        for p in files:
+            print(f"Report: {p}")
+        return
+
+    for p in files:
+        try:
+            os.startfile(str(p))  # type: ignore[attr-defined]  # Windows only
+        except OSError as e:
+            print(f"Could not open {p}: {e}")
 
 
 # ---------------------------------------------------------------------
@@ -172,7 +225,7 @@ contract_summary["ltp"] = 0.0
 contract_summary["gross_pl"] = contract_summary["sell_value"] - contract_summary["buy_value"]
 
 # pull LTP for open positions
-if OPEN_POS_FILE.exists():
+if 1:  # OPEN_POS_FILE.exists():
     open_pos = pd.read_csv(OPEN_POS_FILE)
     open_pos["cont"] = open_pos["cont"].astype(str).str.strip()
     if "ltp" in open_pos.columns:
@@ -255,7 +308,7 @@ def write_analysis_file(stat: str) -> None:
     contract_rows = contract_summary[contract_summary["tcode"].isin(tcode_list)].copy()
 
     if stat == "Open":
-        report_file = BASE_DIR / "Open Position Analysis.txt"
+        report_file = BASE_DIR / "op.txt"
         strategy_cols = [
             "opendt",
             "tcode",
@@ -303,7 +356,7 @@ def write_analysis_file(stat: str) -> None:
             ),
         ]
     else:
-        report_file = BASE_DIR / "Closed Position Analysis.txt"
+        report_file = BASE_DIR / "cp.txt"
         strategy_cols = [
             "closedt",
             "opendt",
@@ -358,7 +411,7 @@ def write_option_premium_flow_report() -> None:
     if option_trades.empty:
         content = "No option trades found for the selected period."
         write_text_report(
-            BASE_DIR / "option_prem_flow_report.txt",
+            BASE_DIR / "prem.txt",
             "Option Premium Flow Report",
             [("Option Premium Flow", content)],
         )
@@ -469,7 +522,7 @@ def write_option_premium_flow_report() -> None:
     ]
 
     write_text_report(
-        BASE_DIR / "option_prem_flow_report.txt",
+        BASE_DIR / "prem.txt",
         "Option Premium Flow Report",
         sections,
     )
@@ -481,6 +534,11 @@ def write_option_premium_flow_report() -> None:
 write_analysis_file("Open")
 write_analysis_file("Closed")
 write_option_premium_flow_report()
+open_txt_reports(
+    BASE_DIR,
+    REPORT_TS,
+    explicit_files=[BASE_DIR / "op.txt", BASE_DIR / "cp.txt", BASE_DIR / "prem.txt"],
+)
 
 elapsed = datetime.now() - REPORT_TS
 print(f"Completed in {elapsed.total_seconds():.2f} seconds.")

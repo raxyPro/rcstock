@@ -112,6 +112,8 @@ def calculate_ic_fo_trade_cost(row):
         lot1 = 75
     elif "dixtec" in cont_l:
         lot1 = 50
+    elif "raivik" in cont_l:
+        lot1 = 1525
 
     lots = qty / lot1
 

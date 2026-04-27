@@ -1,65 +1,78 @@
-# gets and saves icici direct data into database
-import pandas as pd
-import srv_mysql as aq
-
-import srv_ic_breeze as ic
-
-# 54837194
-setickey = False
-if setickey:
-    ic.genSaveBreezeKey("icRax", "54837194")
+#this Program review the trade and option Position
+#It reads the trade logs from database and open position from csv file and then analyze the trade and position and create a report for review
+#
+from datetime import datetime
+import srv_trade as st
+import srv_config as ac
+import os, pandas as pd
 
 
-def _to_none(value):
-    return None if pd.isna(value) else value
+t0 = datetime.now()
+
+icici_data={'OpenPos':1,'NiftyOC':1,'BankNiftyOC':1,'stockOC':1}
+#icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
+
+for k in icici_data:
+    if icici_data[k]:
+        print("Start icici breeze engine...")
+        
+        st.setBreezeKey("55433517") #27-Apr-26
+        
+        break
+
+if icici_data['OpenPos']:
+
+    print("Loading ICICI Data..........",datetime.now())    
+    st.getOpenPosCSV()
+    print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
 
 
-def updatepf2Table():
-    table_name = "stockdata.tblpfmaster"
-    file_name = r"C:\Users\Hp\ramsc-od\OneDrive\Data\master\pf_equity_master.csv"
 
-    conn = aq.getConn()
-    cur = conn.cursor()
+if icici_data['NiftyOC']:    
+    print("Loading Option Chain for Nifty")
+    sym="NIFTY" #CNXBAN NIFTY
+    
+    expdt=['28-Apr-2026','05-May-2026','12-May-2026','19-May-2026']
+    df=st.getOCLive(sym,expdt)    
+    df.to_csv(f"{base_dir}\{sym}_nifty_weeks.csv", index=False)
 
-    df = pd.read_csv(file_name)
-    df.columns = df.columns.str.strip()
-
-    cols_to_fix = ["avg", "qty", "inv"]
-    df[cols_to_fix] = df[cols_to_fix].replace({",": ""}, regex=True).astype(float)
-
-    print(df.columns)
-
-    dbcols = "(ac,brk,ncode,bcode,exg,icode,qty,avgp,inva,remark)"
-    sql = f"insert into {table_name} {dbcols} values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"
-
-    for i, row in df.iterrows():
-        values = (
-            _to_none(row["ac"]),
-            _to_none(row["brk"]),
-            _to_none(row["nsecode"]),
-            _to_none(row["bsecode"]),
-            _to_none(row["exg"]),
-            _to_none(row["ic"]),
-            _to_none(row["qty"]),
-            _to_none(row["avg"]),
-            _to_none(row["inv"]),
-            _to_none(row["pf_remark"]),
-        )
-        try:
-            cur.execute(sql, values)
-            print(f"Inserted row {i} successfully.")
-        except Exception as e:
-            print(f"Error executing SQL at row {i}: {e}")
-
-    conn.commit()
-
-    cur.execute(f"select * from {table_name}")
-    result_df = pd.DataFrame(cur.fetchall(), columns=[desc[0] for desc in cur.description])
-    print(result_df.head())
-
-    cur.close()
-    conn.close()
+    expdt=['28-Apr-2026','26-May-2026','30-Jun-2026','29-Sep-2026','29-Dec-2026']
+    df=st.getOCLive(sym,expdt)    
+    df.to_csv(f"{base_dir}\{sym}_apr-to-dec-option-chain.csv", index=False)
 
 
-if __name__ == "__main__":
-    updatepf2Table()
+if icici_data['BankNiftyOC']:
+    print("Loading Option Chain for Bank Nifty")
+    sym="CNXBAN"
+    expdt=['30-Mar-2026','28-Apr-2026','26-May-2026','30-Jun-2026']
+    df=st.getOCLive(sym,expdt)    
+    df.to_csv(f"{base_dir}\{sym}_mar-to-jun-option-chain.csv", index=False)
+    print("Loading Option Chain for Bank Nifty")
+
+if icici_data['stockOC']:
+    syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC"]
+    for sym in syms:
+        print(f"Loading Option Chain for {sym}")    
+        expdt=['28-Apr-2026','26-May-2026','30-Jun-2026']
+        
+        # if there is file exists after today 15:30 then ignore fetching oc from live and use existing file for analysis
+        """
+        oc_file=f"{base_dir}\{sym}_mar-to-jun-option-chain.csv"        
+        if os.path.exists(oc_file):
+            df_existing = pd.read_csv(oc_file)
+            df = df_existing
+        else:        
+            df=st.getOCLive(sym,expdt)    
+        """
+        df=st.getOCLive(sym,expdt)    
+        df.to_csv(f"{base_dir}\{sym}_mar-to-jun-option-chain.csv", index=False)
+        print(f"Loading Option Chain for {sym} Completed....",datetime.now())
+
+for k in icici_data:
+    if icici_data[k]:
+        print("Loading ICICI Data Completed....",datetime.now())
+        break
+
+
+
+
