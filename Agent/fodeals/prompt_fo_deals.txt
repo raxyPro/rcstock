@@ -1,0 +1,32 @@
+Option Explicit
+Sub viewDeals()
+    Set conn = CreateObject("ADODB.Connection")
+    On Error GoTo ErrHandler
+    Set conn = GetConn()
+    Dim st As Worksheet
+    
+    Set st = Sheets("deal")
+    
+End Sub
+
+
+Function GetConn() As Object
+    Dim conn As Object
+    Set conn = CreateObject("ADODB.Connection")
+    
+    Const CONN_STR As String = _
+        "Driver={MySQL ODBC 9.6 Unicode Driver};" & _
+        "Server=localhost;" & _
+        "Port=3306;" & _
+        "Database=stockdata;" & _
+        "Uid=rax;" & _
+        "Pwd=512;" & _
+        "Option=3;"
+    
+    conn.Open CONN_STR
+    Set GetConn = conn
+End Function
+
+
+enhance the viewDeals() proc and popuate teh deals data in sheet (st var) 
+i will excel as front end

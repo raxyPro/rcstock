@@ -1,0 +1,433 @@
+============================================================
+NIFTY DEEP OPTION CHAIN SMART MONEY REPORT
+============================================================
+Generated at : 2026-05-09 18:15:51
+Input file   : nifty_oc.csv
+Symbol       : NIFTY
+============================================================
+
+
+------------------------------------------------------------
+EXPIRY: 2026-05-12
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 0.78
+Change OI PCR                : -0.04
+Major Resistance Call OI     : 25500.0
+Major Support Put OI         : 23500.0
+Fresh Call OI Added Strike   : 24200.0
+Fresh Put OI Added Strike    : 24200.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25500.0. Major support by put OI is near 23500.0. Fresh call OI addition is strongest near 24200.0. Fresh put OI addition is strongest near 24200.0. OI PCR is 0.78. Change-in-OI PCR is -0.04. Call writing OI: 30808375. Put writing OI: 4482140. Call buying OI: 650. Put buying OI: 3994315.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24200.0 | 4675905 | 1433640 | -57.50 | 14.55 | STRONG_BEARISH
+24250.0 | 2285725 | 526500 | -82.40 | 10.75 | STRONG_BEARISH
+24500.0 | 1569880 | -515255 | -26.25 | 16.95 | BEARISH_CALL_WRITING
+25200.0 | 1769430 | -2730 | -0.65 | -14.15 | BEARISH_CALL_WRITING
+25500.0 | 4303000 | -6825 | -0.10 | 3.80 | BEARISH_CALL_WRITING
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+23000.0 | -21580 | 686335 | -7.60 | -0.10 | BULLISH_PUT_WRITING
+23200.0 | -3120 | 649025 | -6.60 | -0.30 | BULLISH_PUT_WRITING
+23250.0 | 0 | 313625 | -60.00 | -0.75 | BULLISH_PUT_WRITING
+23450.0 | 910 | 513500 | -17.20 | -0.75 | BULLISH_PUT_WRITING
+24150.0 | 1326325 | 857220 | -26.50 | -0.65 | BEARISH_CALL_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+23000.0 | -21580 | 686335 | -7.60 | -0.10 | BULLISH_PUT_WRITING
+23200.0 | -3120 | 649025 | -6.60 | -0.30 | BULLISH_PUT_WRITING
+23250.0 | 0 | 313625 | -60.00 | -0.75 | BULLISH_PUT_WRITING
+23450.0 | 910 | 513500 | -17.20 | -0.75 | BULLISH_PUT_WRITING
+23600.0 | -15925 | 327925 | 27.80 | 1.00 | BULLISH_CALL_SHORT_COVERING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24200.0 | 4675905 | 1433640 | -57.50 | 14.55 | STRONG_BEARISH
+24300.0 | 1464255 | -1695460 | -56.40 | 14.00 | BEARISH_PUT_SHORT_COVERING
+24400.0 | 1172145 | -1682460 | -53.60 | 21.85 | BEARISH_PUT_SHORT_COVERING
+24500.0 | 1569880 | -515255 | -26.25 | 16.95 | BEARISH_CALL_WRITING
+25500.0 | 4303000 | -6825 | -0.10 | 3.80 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-05-19
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 0.96
+Change OI PCR                : 0.79
+Major Resistance Call OI     : 25000.0
+Major Support Put OI         : 22500.0
+Fresh Call OI Added Strike   : 25000.0
+Fresh Put OI Added Strike    : 24200.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25000.0. Major support by put OI is near 22500.0. Fresh call OI addition is strongest near 25000.0. Fresh put OI addition is strongest near 24200.0. OI PCR is 0.96. Change-in-OI PCR is 0.79. Call writing OI: 5559515. Put writing OI: 943150. Call buying OI: 299455. Put buying OI: 3236155.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24200.0 | 689780 | 535275 | -23.25 | 15.05 | STRONG_BEARISH
+24500.0 | 316420 | 61360 | -52.65 | -9.50 | BEARISH_CALL_WRITING
+24700.0 | 284765 | 5590 | -5.00 | -7.35 | BEARISH_CALL_WRITING
+25000.0 | 1053325 | 26000 | -11.00 | -2.25 | BEARISH_CALL_WRITING
+26000.0 | 467285 | 2990 | -0.85 | 9.70 | STRONG_BEARISH
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22000.0 | 14430 | 425165 | 20.10 | -0.20 | STRONG_BULLISH
+23550.0 | 1950 | 48490 | -78.60 | -0.65 | BULLISH_PUT_WRITING
+23600.0 | 4810 | 128960 | -13.65 | -2.30 | BULLISH_PUT_WRITING
+24300.0 | 180960 | 82940 | -28.45 | -0.30 | BEARISH_CALL_WRITING
+24500.0 | 316420 | 61360 | -52.65 | -9.50 | BEARISH_CALL_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22000.0 | 14430 | 425165 | 20.10 | -0.20 | STRONG_BULLISH
+23250.0 | 260 | 34645 | 0.00 | -0.85 | BULLISH_PUT_WRITING
+23350.0 | 130 | 29965 | 31.55 | -0.85 | STRONG_BULLISH
+23550.0 | 1950 | 48490 | -78.60 | -0.65 | BULLISH_PUT_WRITING
+23600.0 | 4810 | 128960 | -13.65 | -2.30 | BULLISH_PUT_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24500.0 | 316420 | 61360 | -52.65 | -9.50 | BEARISH_CALL_WRITING
+24700.0 | 284765 | 5590 | -5.00 | -7.35 | BEARISH_CALL_WRITING
+24800.0 | 283855 | -3055 | -32.25 | 17.70 | BEARISH_CALL_WRITING
+25000.0 | 1053325 | 26000 | -11.00 | -2.25 | BEARISH_CALL_WRITING
+26000.0 | 467285 | 2990 | -0.85 | 9.70 | STRONG_BEARISH
+
+
+------------------------------------------------------------
+EXPIRY: 2026-05-26
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.10
+Change OI PCR                : 0.91
+Major Resistance Call OI     : 25000.0
+Major Support Put OI         : 24000.0
+Fresh Call OI Added Strike   : 24200.0
+Fresh Put OI Added Strike    : 24200.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25000.0. Major support by put OI is near 24000.0. Fresh call OI addition is strongest near 24200.0. Fresh put OI addition is strongest near 24200.0. OI PCR is 1.10. Change-in-OI PCR is 0.91. Call writing OI: 2237625. Put writing OI: 550290. Call buying OI: 250315. Put buying OI: 1735435.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24000.0 | 97695 | 37180 | -67.25 | 31.20 | STRONG_BEARISH
+24200.0 | 555685 | 572065 | -72.20 | 26.55 | STRONG_BEARISH
+24300.0 | 283270 | 94835 | -35.25 | 42.00 | STRONG_BEARISH
+24500.0 | 286715 | 25610 | -48.90 | 19.05 | STRONG_BEARISH
+25000.0 | 403520 | 35165 | -13.35 | 64.85 | STRONG_BEARISH
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+21000.0 | 1170 | 61230 | 0.40 | -1.00 | STRONG_BULLISH
+23200.0 | 0 | 43810 | 9.55 | -2.15 | BULLISH_PUT_WRITING
+23400.0 | -260 | 92950 | -45.85 | -0.80 | BULLISH_PUT_WRITING
+23500.0 | -16445 | 285610 | -33.40 | -20.00 | BULLISH_PUT_WRITING
+24550.0 | 91585 | 16640 | 3.50 | -10.05 | STRONG_BULLISH
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+21000.0 | 1170 | 61230 | 0.40 | -1.00 | STRONG_BULLISH
+23400.0 | -260 | 92950 | -45.85 | -0.80 | BULLISH_PUT_WRITING
+23500.0 | -16445 | 285610 | -33.40 | -20.00 | BULLISH_PUT_WRITING
+25800.0 | -83265 | 65 | 0.30 | -7.00 | BULLISH_CALL_SHORT_COVERING
+25900.0 | -51155 | 65 | 0.50 | 25.00 | BULLISH_CALL_SHORT_COVERING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24300.0 | 283270 | 94835 | -35.25 | 42.00 | STRONG_BEARISH
+24500.0 | 286715 | 25610 | -48.90 | 19.05 | STRONG_BEARISH
+24600.0 | 84110 | -34125 | -18.05 | 94.50 | BEARISH_CALL_WRITING
+25000.0 | 403520 | 35165 | -13.35 | 64.85 | STRONG_BEARISH
+25100.0 | 80665 | -2015 | -0.60 | 8.85 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-06-02
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.02
+Change OI PCR                : 0.67
+Major Resistance Call OI     : 25000.0
+Major Support Put OI         : 23000.0
+Fresh Call OI Added Strike   : 24500.0
+Fresh Put OI Added Strike    : 23000.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25000.0. Major support by put OI is near 23000.0. Fresh call OI addition is strongest near 24500.0. Fresh put OI addition is strongest near 23000.0. OI PCR is 1.02. Change-in-OI PCR is 0.67. Call writing OI: 59215. Put writing OI: 45630. Call buying OI: 29250. Put buying OI: 22620.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24100.0 | 2470 | -1885 | -11.90 | -10.30 | BEARISH_CALL_WRITING
+24200.0 | 17745 | 1430 | -1.75 | 7.30 | STRONG_BEARISH
+24250.0 | 2795 | 2925 | -0.60 | -17.10 | BULLISH_PUT_WRITING
+24500.0 | 21970 | 975 | -32.65 | -3.75 | BEARISH_CALL_WRITING
+25000.0 | 10010 | 1690 | -9.20 | -11.10 | BEARISH_CALL_WRITING
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22900.0 | 65 | 7280 | 0.00 | -5.25 | BULLISH_PUT_WRITING
+23100.0 | 65 | 4420 | 0.00 | -9.60 | BULLISH_PUT_WRITING
+23200.0 | 0 | 11635 | 26.40 | -8.35 | BULLISH_PUT_WRITING
+23900.0 | 715 | 6240 | -5.55 | -3.15 | BULLISH_PUT_WRITING
+24250.0 | 2795 | 2925 | -0.60 | -17.10 | BULLISH_PUT_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22900.0 | 65 | 7280 | 0.00 | -5.25 | BULLISH_PUT_WRITING
+23100.0 | 65 | 4420 | 0.00 | -9.60 | BULLISH_PUT_WRITING
+23200.0 | 0 | 11635 | 26.40 | -8.35 | BULLISH_PUT_WRITING
+23600.0 | 65 | 2210 | 9.20 | -8.15 | STRONG_BULLISH
+23900.0 | 715 | 6240 | -5.55 | -3.15 | BULLISH_PUT_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24100.0 | 2470 | -1885 | -11.90 | -10.30 | BEARISH_CALL_WRITING
+24200.0 | 17745 | 1430 | -1.75 | 7.30 | STRONG_BEARISH
+24500.0 | 21970 | 975 | -32.65 | -3.75 | BEARISH_CALL_WRITING
+24600.0 | 1950 | -3055 | 0.00 | 76.55 | BEARISH_PUT_SHORT_COVERING
+25000.0 | 10010 | 1690 | -9.20 | -11.10 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-06-09
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 0.88
+Change OI PCR                : 0.30
+Major Resistance Call OI     : 24200.0
+Major Support Put OI         : 23500.0
+Fresh Call OI Added Strike   : 24200.0
+Fresh Put OI Added Strike    : 23500.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 24200.0. Major support by put OI is near 23500.0. Fresh call OI addition is strongest near 24200.0. Fresh put OI addition is strongest near 23500.0. OI PCR is 0.88. Change-in-OI PCR is 0.30. Call writing OI: 13780. Put writing OI: 3640. Call buying OI: 4290. Put buying OI: 2405.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24200.0 | 8190 | -520 | -0.90 | -10.50 | BEARISH_CALL_WRITING
+24300.0 | 3250 | -195 | -1.00 | -16.35 | BEARISH_CALL_WRITING
+24400.0 | 325 | 585 | -4.45 | -3.60 | BULLISH_PUT_WRITING
+24500.0 | 585 | 910 | -3.30 | 14.90 | STRONG_BEARISH
+24600.0 | 1430 | 1040 | -15.65 | 38.00 | STRONG_BEARISH
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+23500.0 | 0 | 2860 | -63.45 | -1.45 | BULLISH_PUT_WRITING
+24150.0 | 65 | 130 | 0.00 | -26.35 | BULLISH_PUT_WRITING
+24350.0 | 845 | 65 | 7.20 | -22.10 | STRONG_BULLISH
+24400.0 | 325 | 585 | -4.45 | -3.60 | BULLISH_PUT_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+23500.0 | 0 | 2860 | -63.45 | -1.45 | BULLISH_PUT_WRITING
+24150.0 | 65 | 130 | 0.00 | -26.35 | BULLISH_PUT_WRITING
+24350.0 | 845 | 65 | 7.20 | -22.10 | STRONG_BULLISH
+24400.0 | 325 | 585 | -4.45 | -3.60 | BULLISH_PUT_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24200.0 | 8190 | -520 | -0.90 | -10.50 | BEARISH_CALL_WRITING
+24300.0 | 3250 | -195 | -1.00 | -16.35 | BEARISH_CALL_WRITING
+24500.0 | 585 | 910 | -3.30 | 14.90 | STRONG_BEARISH
+24600.0 | 1430 | 1040 | -15.65 | 38.00 | STRONG_BEARISH
+
+
+------------------------------------------------------------
+EXPIRY: 2026-06-30
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.22
+Change OI PCR                : 1.08
+Major Resistance Call OI     : 25000.0
+Major Support Put OI         : 25000.0
+Fresh Call OI Added Strike   : 25500.0
+Fresh Put OI Added Strike    : 21000.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25000.0. Major support by put OI is near 25000.0. Fresh call OI addition is strongest near 25500.0. Fresh put OI addition is strongest near 21000.0. OI PCR is 1.22. Change-in-OI PCR is 1.08. Call writing OI: 618385. Put writing OI: 461355. Call buying OI: 36610. Put buying OI: 238995.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24500.0 | 74165 | 31395 | -24.90 | 33.65 | STRONG_BEARISH
+25000.0 | 81175 | 16885 | -1.70 | 0.10 | STRONG_BEARISH
+25500.0 | 150605 | 975 | -14.95 | 43.85 | STRONG_BEARISH
+26000.0 | 130585 | 27525 | -6.00 | 42.10 | STRONG_BEARISH
+26500.0 | 40170 | 2145 | -2.65 | -8.95 | BEARISH_CALL_WRITING
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+19000.0 | -3900 | 28535 | -70.75 | -0.60 | BULLISH_PUT_WRITING
+20500.0 | -65 | 5135 | 0.00 | -1.15 | BULLISH_PUT_WRITING
+21000.0 | 2600 | 269865 | -20.80 | -2.45 | BULLISH_PUT_WRITING
+22000.0 | 910 | 5380 | 19.15 | -2.75 | STRONG_BULLISH
+22500.0 | -1560 | 135135 | -38.80 | -0.30 | BULLISH_PUT_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+19000.0 | -3900 | 28535 | -70.75 | -0.60 | BULLISH_PUT_WRITING
+20500.0 | -65 | 5135 | 0.00 | -1.15 | BULLISH_PUT_WRITING
+21000.0 | 2600 | 269865 | -20.80 | -2.45 | BULLISH_PUT_WRITING
+22000.0 | 910 | 5380 | 19.15 | -2.75 | STRONG_BULLISH
+22500.0 | -1560 | 135135 | -38.80 | -0.30 | BULLISH_PUT_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24500.0 | 74165 | 31395 | -24.90 | 33.65 | STRONG_BEARISH
+25000.0 | 81175 | 16885 | -1.70 | 0.10 | STRONG_BEARISH
+25500.0 | 150605 | 975 | -14.95 | 43.85 | STRONG_BEARISH
+26000.0 | 130585 | 27525 | -6.00 | 42.10 | STRONG_BEARISH
+26500.0 | 40170 | 2145 | -2.65 | -8.95 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-07-28
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.37
+Change OI PCR                : 1.19
+Major Resistance Call OI     : 25000.0
+Major Support Put OI         : 24000.0
+Fresh Call OI Added Strike   : 25500.0
+Fresh Put OI Added Strike    : 22500.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 25000.0. Major support by put OI is near 24000.0. Fresh call OI addition is strongest near 25500.0. Fresh put OI addition is strongest near 22500.0. OI PCR is 1.37. Change-in-OI PCR is 1.19. Call writing OI: 122265. Put writing OI: 76310. Call buying OI: 2145. Put buying OI: 80600.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24500.0 | 36530 | 17680 | -3.90 | -10.40 | BEARISH_CALL_WRITING
+24600.0 | 4160 | 130 | -32.25 | -4.45 | BEARISH_CALL_WRITING
+25000.0 | 11245 | 3445 | -27.20 | -17.15 | BEARISH_CALL_WRITING
+25500.0 | 45890 | 1040 | -0.50 | 28.60 | STRONG_BEARISH
+26000.0 | 11440 | 65 | -4.90 | 0.00 | BEARISH_CALL_WRITING
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22500.0 | 130 | 51610 | 0.00 | -4.85 | BULLISH_PUT_WRITING
+23600.0 | 0 | 845 | 0.00 | -7.40 | BULLISH_PUT_WRITING
+24300.0 | 715 | 845 | -18.00 | -10.95 | BULLISH_PUT_WRITING
+24500.0 | 36530 | 17680 | -3.90 | -10.40 | BEARISH_CALL_WRITING
+25000.0 | 11245 | 3445 | -27.20 | -17.15 | BEARISH_CALL_WRITING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22500.0 | 130 | 51610 | 0.00 | -4.85 | BULLISH_PUT_WRITING
+23600.0 | 0 | 845 | 0.00 | -7.40 | BULLISH_PUT_WRITING
+23700.0 | 65 | 585 | 0.00 | -7.85 | BULLISH_PUT_WRITING
+23800.0 | 260 | 390 | -9.30 | -3.20 | BULLISH_PUT_WRITING
+24750.0 | 65 | 520 | 0.00 | -20.25 | BULLISH_PUT_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+23500.0 | 260 | -7605 | -12.55 | 4.85 | BEARISH_PUT_SHORT_COVERING
+24500.0 | 36530 | 17680 | -3.90 | -10.40 | BEARISH_CALL_WRITING
+25000.0 | 11245 | 3445 | -27.20 | -17.15 | BEARISH_CALL_WRITING
+25500.0 | 45890 | 1040 | -0.50 | 28.60 | STRONG_BEARISH
+26000.0 | 11440 | 65 | -4.90 | 0.00 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-09-29
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 0.54
+Change OI PCR                : -0.03
+Major Resistance Call OI     : 26000.0
+Major Support Put OI         : 24000.0
+Fresh Call OI Added Strike   : 26000.0
+Fresh Put OI Added Strike    : 25500.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 26000.0. Major support by put OI is near 24000.0. Fresh call OI addition is strongest near 26000.0. Fresh put OI addition is strongest near 25500.0. OI PCR is 0.54. Change-in-OI PCR is -0.03. Call writing OI: 87945. Put writing OI: 0. Call buying OI: 0. Put buying OI: 1040.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24000.0 | 2405 | -3445 | -5.90 | 5.15 | BEARISH_PUT_SHORT_COVERING
+25500.0 | 8190 | 650 | -6.90 | 48.40 | STRONG_BEARISH
+26000.0 | 55575 | 390 | -11.40 | 47.80 | STRONG_BEARISH
+27000.0 | 21775 | 0 | -5.90 | -27.55 | BEARISH_CALL_WRITING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24000.0 | 2405 | -3445 | -5.90 | 5.15 | BEARISH_PUT_SHORT_COVERING
+25500.0 | 8190 | 650 | -6.90 | 48.40 | STRONG_BEARISH
+26000.0 | 55575 | 390 | -11.40 | 47.80 | STRONG_BEARISH
+27000.0 | 21775 | 0 | -5.90 | -27.55 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2026-12-29
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.32
+Change OI PCR                : 1.20
+Major Resistance Call OI     : 26000.0
+Major Support Put OI         : 23000.0
+Fresh Call OI Added Strike   : 27000.0
+Fresh Put OI Added Strike    : 25000.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 26000.0. Major support by put OI is near 23000.0. Fresh call OI addition is strongest near 27000.0. Fresh put OI addition is strongest near 25000.0. OI PCR is 1.32. Change-in-OI PCR is 1.20. Call writing OI: 37790. Put writing OI: 1430. Call buying OI: 10530. Put buying OI: 113125.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+21000.0 | 6435 | 26255 | -33.05 | 11.05 | STRONG_BEARISH
+24000.0 | 4355 | 10810 | -34.10 | 15.00 | STRONG_BEARISH
+25000.0 | 7865 | 40655 | -4.80 | 24.10 | STRONG_BEARISH
+27000.0 | 10910 | 1170 | -4.80 | -16.10 | BEARISH_CALL_WRITING
+28000.0 | 5690 | -325 | -0.55 | 50.85 | BEARISH_CALL_WRITING
+
+TOP_PUT_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+27000.0 | 10910 | 1170 | -4.80 | -16.10 | BEARISH_CALL_WRITING
+30000.0 | -9420 | 260 | 0.55 | -25.05 | BULLISH_CALL_SHORT_COVERING
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+30000.0 | -9420 | 260 | 0.55 | -25.05 | BULLISH_CALL_SHORT_COVERING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+22000.0 | 455 | -73255 | -25.00 | 12.05 | BEARISH_PUT_SHORT_COVERING
+24000.0 | 4355 | 10810 | -34.10 | 15.00 | STRONG_BEARISH
+25500.0 | 2080 | 260 | -5.65 | 11.40 | STRONG_BEARISH
+27000.0 | 10910 | 1170 | -4.80 | -16.10 | BEARISH_CALL_WRITING
+28000.0 | 5690 | -325 | -0.55 | 50.85 | BEARISH_CALL_WRITING
+
+
+------------------------------------------------------------
+EXPIRY: 2027-12-28
+------------------------------------------------------------
+Expiry Bias                  : BEARISH
+OI PCR                       : 1.54
+Change OI PCR                : 0.47
+Major Resistance Call OI     : 24000.0
+Major Support Put OI         : 27000.0
+Fresh Call OI Added Strike   : 24000.0
+Fresh Put OI Added Strike    : 27000.0
+
+Smart Money View:
+Smart money appears bearish. Call writers are more active than put writers, suggesting upside resistance or selling pressure. Major resistance by call OI is near 24000.0. Major support by put OI is near 27000.0. Fresh call OI addition is strongest near 24000.0. Fresh put OI addition is strongest near 27000.0. OI PCR is 1.54. Change-in-OI PCR is 0.47. Call writing OI: 1105. Put writing OI: 0. Call buying OI: 130. Put buying OI: 780.
+
+TOP_CALL_WRITING
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24000.0 | 1105 | 325 | -34.05 | 9.50 | STRONG_BEARISH
+
+TOP_BULLISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+25000.0 | -260 | 65 | 20.90 | 35.05 | BULLISH_CALL_SHORT_COVERING
+
+TOP_BEARISH_STRIKES
+Strike | Call OI Chg | Put OI Chg | Call Move | Put Move | Bias
+24000.0 | 1105 | 325 | -34.05 | 9.50 | STRONG_BEARISH
+
+============================================================
+END OF REPORT
+============================================================

@@ -1,9 +1,0 @@
-Features othe application
-left side notes list
-right side notes editor
-
-next
-1. improve teh editor , give option for h1,h2,h3 and quotes and otehr Features
-2. on the left side display note name, note id and date updated (format is dd-MMM hh:mm:ss)
-3. on the editor display make the title little small and next to tile display note id, no of words, lines 
-4. ctrl s save, ctrl z undo
