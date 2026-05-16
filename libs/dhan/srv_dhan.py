@@ -10,52 +10,7 @@ import os
 import json
 import functools
 import pandas as pd
-
-
-def getcolname(columns):
-    col_map = {
-        'dhanClientId': 'cid',
-        'orderId': 'oid',
-        'exchangeOrderId': 'eoid',
-        'correlationId': 'corr_id',
-        'orderStatus': 'status',
-        'transactionType': 'side',
-        'exchangeSegment': 'seg',
-        'productType': 'prd',
-        'orderType': 'otype',
-        'validity': 'vadt',
-        'tradingSymbol': 'sym',
-        'securityId': 'sec_id',
-        'quantity': 'qty',
-        'disclosedQuantity': 'disc_qty',
-        'price': 'price',
-        'triggerPrice': 'trigger',
-        'afterMarketOrder': 'amo',
-        'boProfitValue': 'target',
-        'boStopLossValue': 'sl',
-        'legName': 'leg',
-        'createTime': 'created_at',
-        'updateTime': 'updated_at',
-        'exchangeTime': 'exch_time',
-        'drvExpiryDate': 'expiry',
-        'drvOptionType': 'opt_type',
-        'drvStrikePrice': 'strike',
-        'omsErrorCode': 'err_code',
-        'omsErrorDescription': 'err_msg',
-        'algoId': 'algo_id',
-        'remainingQuantity': 'rem_qty',
-        'averageTradedPrice': 'avg_price',
-        'filledQty': 'filled_qty',
-        'unrealizedProfit':'unrelpl',
-        'positionType':'postype',
-        'crossCurrency':'cross_ccy',
-        'realizedProfit':'realpl',
-        'filled_qty':'fill_qty',
-        'avg_price':'avgp',
-    }
-
-    # return renamed columns, fallback = original if not mapped
-    return [col_map.get(col, col) for col in columns]
+from dhan_col_map import getcolname
 
 def cache_to_disk(cache_filename):
     def decorator(fn):
@@ -90,10 +45,8 @@ def cache_to_disk(cache_filename):
 
 class DhanTradeAPI:
     def __init__(self):
-        access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzc2NTc4ODU3LCJpYXQiOjE3NzY0OTI0NTcsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.06nJBb-B7E012LZqKu5XjR-Ew5zcVPoxUt-1SEnSJqP1a0aioGgYp8VsxC4LYYqi--AhR81SAjaZ8vFArTF0Dw"
         client_id = "1105636174"
-        self.client_id = client_id
-        self.access_token = access_token
+        access_token=ac.getDhanAccessToken()        
         self.dhan = dhanhq(client_id, access_token)
         self.cache_dir = ac.data_dir  +"api-data\\dhan" # Directory to store cache files
         print(self.cache_dir)
@@ -121,13 +74,104 @@ class DhanTradeAPI:
         
         return df
     
-    
-
     @cache_to_disk("dhan_trades.json")
     def get_trades(self,fdt,tdt,page):        
         #self.dhan.get_trade_book()
         return self.dhan.get_trade_history(fdt, tdt,page)
-    
+
+    def get_all_trades(self, fdt, tdt, start_page=0, max_pages=500):
+        """
+        Fetch and consolidate paginated trade history.
+
+        Continues from `start_page` until the API returns an empty/missing `data`
+        field (or until `max_pages` is reached).
+
+        Returns a single response dict with `data` consolidated across pages.
+        """
+        page = int(start_page)
+        max_pages = int(max_pages)
+        if max_pages <= 0:
+            raise ValueError("max_pages must be > 0")
+
+        consolidated = None
+        all_rows = []
+
+        for _ in range(max_pages):
+            resp = self.get_trades(fdt, tdt, page)
+            if not isinstance(resp, dict):
+                break
+
+            if consolidated is None:
+                consolidated = dict(resp)
+
+            status = resp.get("status")
+            if status and status != "success":
+                return {
+                    "status": status,
+                    "remarks": resp.get("remarks", ""),
+                    "data": all_rows,
+                    "failed_page": page,
+                }
+
+            rows = resp.get("data")
+            if not rows:
+                break
+
+            all_rows.extend(rows)
+            page += 1
+
+        if consolidated is None:
+            return {"status": "error", "remarks": "No response", "data": []}
+
+        consolidated["data"] = all_rows
+        consolidated["page_from"] = start_page
+        consolidated["pages_fetched"] = page - int(start_page)
+        return consolidated
+    def updateTrades2DB(self, fdt, tdt):
+        import srv_mysql as aq
+        conn = aq.getConn()
+        csv_to_db_map={
+            'cid': 'cid',
+            'oid': 'oid',
+            'eoid': 'oref',
+            'exchangeTradeId': 'exgtrdid',            
+            'side': 'side',
+            'seg': 'seg',
+            'prd': 'prd',
+            'otype': 'otype',
+            'customSymbol': 'customSymbol',
+            'sec_id': 'sec_id',
+            'tradeQuantity': 'trdqty',
+            'tradedPrice': 'trdprc',
+            'isin': 'isin',
+            'instrument': 'instrument',
+            'sebiTax': 'sebitax',
+            'stt': 'stt',
+            'brokerageCharges': 'brokerageCharges',
+            'serviceTax': 'serviceTax',
+            'exchangeTransactionCharges': 'exchangeTransactionCharges',
+            'stampDuty': 'stampDuty',
+            'created_at': 'created_at',
+            'updated_at': 'updated_at',
+            'exch_time': 'exch_time',
+            'expiry': 'expiry',
+            'opt_type': 'opt_type',
+            'strike': 'strike',
+        }
+        #fetching trades
+        trades = self.get_all_trades(fdt, tdt, start_page=0)
+        df = self.dict2df(trades)
+        #saving to csv
+        for index, row in df.iterrows():
+            oref=row['oid']
+            act=row['side']
+            seg=""
+            
+
+
+
+
+
     @cache_to_disk("dhan_ledgers.json")
     def get_ledgers(self):        
         return self.dhan.ledger_report("2026-04-01", "2026-04-30")
@@ -248,7 +292,8 @@ class DhanTradeAPI:
 def test():
     return "test"
 print(__name__)
-if __name__ == "__main__" or __name__=="srv_dhan":
+
+if __name__ == "__main__":
     # Example usage
 
     dhan1 = DhanTradeAPI()
@@ -276,7 +321,7 @@ if __name__ == "__main__" or __name__=="srv_dhan":
     #print(df.query("status=='TRADED'"))
 
     print("Trades at Dhan:", datetime.now())
-    trades = dhan1.get_trades("2026-04-17", "2026-04-17", 0)
+    trades = dhan1.get_all_trades("2026-04-17", "2026-04-17", start_page=0)
     #print(trades)
     df=dhan1.dict2df(trades)
     #print(df.iloc[0].to_string())

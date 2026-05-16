@@ -50,11 +50,16 @@ def getContractQuotes(contract):
     exg = "NFO"
     if r == "Call" or r == "Put":        
         prd = "options"
+    if r == "Fut" :
+        prd = "futures"
+        r = "others"
+
     try:
         exp_dt = datetime.strptime(exp, "%d%b%y")
     except ValueError:
         exp_dt = datetime.strptime(exp, "%d%b%Y")
     exp = exp_dt.strftime("%Y-%m-%d")
+    
     exp=f"{exp}T00:00:00.000Z"
     print(sym,exg,prd,exp,stk,r)
     isec=getBreezeKey("icRax")
@@ -216,11 +221,13 @@ def getAllOrders(from_date, to_date):
     isec = getBreezeKey("icRax")
     print(from_date, to_date)
     nse_orders = isec.get_order_list(exchange_code="NSE",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
+    print(nse_orders)
     # Fetch orders for NFO
     nfo_orders = isec.get_order_list(        exchange_code="NFO",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
+    print(nfo_orders)
     # Save both orders to file
-    data_to_save = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
-    return  data_to_save
+    data_to_send = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
+    return  data_to_send
 
 @cache_to_disk("gethist.json")
 def getHistQuotes(d_param):
@@ -364,10 +371,6 @@ def getDematHolding(isec):
     h = isec.get_demat_holdings()
     return h
 
-
-
-
-
     
 @cache_to_disk("ic_pf_pos")
 def getPFPos():
@@ -442,7 +445,7 @@ def getTradeBookdf(dd):
     return df
 
 @cache_to_disk("ic_order_book")
-def getOrderBook(fdt,tdt,exg):    
+def getOrderBook(exg, fdt, tdt):    
     isec = getBreezeKey("icRax")
     dd=isec.get_order_list(exchange_code=f"{exg}",from_date=f"{fdt}T00:00:00.000Z",
                         to_date=f"{tdt}T23:59:59.000Z"

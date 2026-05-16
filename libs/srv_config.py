@@ -1,5 +1,5 @@
 # You can define a module-level variable here
-import os
+import os, json
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 from datetime import datetime, timedelta
@@ -40,6 +40,7 @@ elif pc=="SERVER270.WEB-HOSTING.COM":
     #these lines for pandas to load properly in web hosting server
 data_dir=config['datafiles']
 temp_dir=config['datafiles'] + "temp\\"
+libs_path=os.path.dirname(__file__)
 
 def getTradeDates():
 
@@ -167,10 +168,11 @@ def end_tracker(start_time,msg):
     print(msg, end_time - start_time)
     return end_time
 
-
-
-
-
+def getDhanAccessToken():    
+    path=__file__.replace("srv_config.py","config\\libs.config")
+    with open(path, 'r') as f:
+        data = json.load(f)
+    return data['dhan_access_token']
 
 if __name__ == "__main__":
     #get_config()

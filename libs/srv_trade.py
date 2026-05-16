@@ -17,8 +17,6 @@ SYM_TYPE = {
     "BSESEN" : "I",
 }
 
-
-
 #general functions
 def setBreezeKey(key):
     if key is None:
@@ -35,6 +33,7 @@ def setBreezeKey(key):
         print("Breeze Key is missing or expired. Please update the key in confing\\libs.config with today's date.")
         return False
     ic.genSaveBreezeKey("icRax",key)
+setBreezeKey(None) # set the key from config file or environment variable
 
 def getBreezeObject():
     #get the onject to interact with breeze API
@@ -55,10 +54,43 @@ def getTradeBooks(fdt,tdt,exg):
     df=ic.getTradeBookdf(dd)
     return df
 
+def getFutLive(sym, expdt):
+    import time
+    expiries = expdt if isinstance(expdt, list) else [expdt]
+    expiries = [datetime.strptime(e, "%d-%b-%Y").strftime("%d%b%y") for e in expiries]
+    fut_lines=[]
+    fut_dict = {}
+    for exp in expiries:
+        cont = f"{sym}-{exp}-0-Fut"
+        #print(cont)
+        pp=ic.getContractQuotes(cont)
+        time.sleep(.1)
+        
+        opn = pp['Success'][0]['open']
+        
+        hgh = pp['Success'][0]['high']
+        low = pp['Success'][0]['low']
+        cls = pp['Success'][0]['ltp']
+        spt = pp['Success'][0]['spot_price']
+        fut_dict = {
+            'symbol': sym,
+            'expiry': exp,
+            'open': opn,    
+            'high': hgh,
+            'low': low,
+            'close': cls,
+            'spot': spt}
+            
+        fut_lines.append(fut_dict)
+        
+    df = pd.DataFrame(fut_lines)
+    return df
+
 def getOCLive(sym, expdt):
 
 
     expiries = expdt if isinstance(expdt, list) else [expdt]
+
 
     call_list = []
     put_list = []
@@ -198,14 +230,17 @@ def getHistQuotes(sym, from_date, to_date):
     return df
 
 #orders -----------------------------------------------
-def getOrders():
+def getOrdersNFO(fdt, tdt):
+    dd=ic.getOrders("nfo", fdt, tdt)
+    df=ic.getOrdersDF(dd)
+    return df
+def getOrders(exg, fdt, tdt):
+    from_date = fdt.strftime("%Y-%m-%d")    
+    to_date = tdt.strftime("%Y-%m-%d")
 
-    from_date = "2026-01-27"
-    to_date = "2026-01-27"
 
-
-    data=sb.getAllOrders(from_date, to_date)
-    print(data)
+    data=ic.getAllOrders(from_date, to_date)
+    #print(data)
     if not data:
         return pd.DataFrame()
 
