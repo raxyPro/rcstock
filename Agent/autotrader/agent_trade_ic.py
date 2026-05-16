@@ -23,22 +23,27 @@ if ddp['Success'] == None:
     pos_exists=False
 else:
     pos_exists=True
-    df_pos=ic.getPFPos_df(ddp)
+    df_pos=ic.getPFPosDF(ddp)
     print(df_pos)
 
 
-
-order_exits=Nonedf_order=None
+order_exits=None
+df_order=None
 fdt = "2026-05-15"
 tdt = "2026-05-16"
-ddo=ic.getOrderBook("NFO", fdt, tdt)
-print(ddo)
-exit(1)
-if ddo['Success'] != None:
-   df=ic.getOrderBook_df(ddo)
-   print(df.columns)
+#ddo=ic.getOrderBook("NFO", fdt, tdt)
+ddo={'Success': [{'order_id': '202605151400018734', 'exchange_order_id': '1300000134804371', 'exchange_code': 'NFO', 'stock_code': 'NIFTY', 'product_type': 'Options', 'action': 'Buy', 'order_type': 'Market', 'stoploss': '0', 'quantity': '65', 'price': '33.15', 'validity': 'Day', 'disclosed_quantity': '0', 'expiry_date': '29-Sep-2026', 'right': 'Call', 'strike_price': 28500.0, 'average_price': '33.15', 'cancelled_quantity': '0', 'pending_quantity': '0', 'status': 'Executed', 'user_remark': '', 'order_datetime': '15-May-2026 12:29:48', 'parent_order_id': '', 'modification_number': None, 'exchange_acknowledgement_date': None, 'SLTP_price': None, 'exchange_acknowledge_number': None, 'initial_limit': None, 'intial_sltp': None, 'LTP': None, 'limit_offset': None, 'mbc_flag': None, 'cutoff_price': None, 'validity_date': None}, {'order_id': '202605151400011383', 'exchange_order_id': '1200000069582548', 'exchange_code': 'NFO', 'stock_code': 'NIFTY', 'product_type': 'Options', 'action': 'Sell', 'order_type': 'Market', 'stoploss': '0', 'quantity': '845', 'price': '1.95', 'validity': 'IoC', 'disclosed_quantity': '0', 'expiry_date': '26-May-2026', 'right': 'Call', 'strike_price': 26000.0, 'average_price': '1.9', 'cancelled_quantity': '0', 'pending_quantity': '0', 'status': 'Executed', 'user_remark': '', 'order_datetime': '15-May-2026 10:42:37', 'parent_order_id': '', 'modification_number': None, 'exchange_acknowledgement_date': None, 'SLTP_price': None, 'exchange_acknowledge_number': None, 'initial_limit': None, 'intial_sltp': None, 'LTP': None, 'limit_offset': None, 'mbc_flag': None, 'cutoff_price': None, 'validity_date': None}, {'order_id': '202605151400011378', 'exchange_order_id': '1200000069505070', 'exchange_code': 'NFO', 'stock_code': 'NIFTY', 'product_type': 'Options', 'action': 'Sell', 'order_type': 'Market', 'stoploss': '0', 'quantity': '1755', 'price': '1.95', 'validity': 'IoC', 'disclosed_quantity': '0', 'expiry_date': '26-May-2026', 'right': 'Call', 'strike_price': 26000.0, 'average_price': '1.9', 'cancelled_quantity': '0', 'pending_quantity': '0', 'status': 'Executed', 'user_remark': '', 'order_datetime': '15-May-2026 10:42:29', 'parent_order_id': '', 'modification_number': None, 'exchange_acknowledgement_date': None, 'SLTP_price': None, 'exchange_acknowledge_number': None, 'initial_limit': None, 'intial_sltp': None, 'LTP': None, 'limit_offset': None, 'mbc_flag': None, 'cutoff_price': None, 'validity_date': None}], 'Status': 200, 'Error': None}
+#print(ddo)
+if ddo['Success'] == None:
+    order_exists=False
+else:
+    order_exists=True
+    df_order=ic.getOrderBookDF(ddo)
+    print(df_order)
+    print(df_order.iloc[0])
 
-print(df_pos)
+print(f"Position exists: {pos_exists}, Order exists: {order_exists}")
+exit(1)
 legs = trade_def["legs"]
 for i in range(1, legs+1):
     trade_str = trade_def[f"trade {i}"]

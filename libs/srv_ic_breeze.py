@@ -378,7 +378,7 @@ def getPFPos():
     pp = isec.get_portfolio_positions()
     return pp
 
-def getPFPos_df(dd):
+def getPFPosDF(dd):
     df = pd.DataFrame(dd['Success'])
     df.columns = getShortColName(df.columns)
 
@@ -438,7 +438,7 @@ def getTradeBook(fdt,tdt,exg):
                         stock_code="")
 
     return dd
-def getTradeBookdf(dd):    
+def getTradeBookDF(dd):    
     df=pd.DataFrame(dd['Success'])
     df.columns=getShortColName(df.columns)
     df.drop(columns=['dp_id','client_id','ew_amt','stlcode','cw_amt'],inplace=True)
@@ -452,8 +452,10 @@ def getOrderBook(exg, fdt, tdt):
                         )
 
     return dd
-def getOrderBookdf(dd):    
+def getOrderBookDF(dd):    
     df=pd.DataFrame(dd['Success'])
+    cols_to_keep = ['order_id', 'exchange_acknowledgement_date', 'parent_order_id', 'cover_quantity']
+    df = df[cols_to_keep]
     df.columns=getShortColName(df.columns)
     return df
 
@@ -491,7 +493,9 @@ def mapCols(cols):
         "pledge_status": "Pledge Status",
         "pnl": "P&L",
         "underlying": "Underlying",
-        "order_segment_code": "Order Segment Code"
+        "order_segment_code": "Order Segment Code",
+        "exchange_order_id": "oid_exg",
+        "order_id": "oid",
     }
     return [col_map.get(col, col) for col in cols]   
 
