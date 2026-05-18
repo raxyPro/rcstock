@@ -1,3 +1,6 @@
+# This script checks for existing positions and orders for a defined Iron Condor trade, and places new orders if no existing positions or orders are found. It uses the srv_ic_breeze library to interact with the trading platform.
+# the IP Address needs to be checked and updated in the website
+# the market order is not allowed to limit is the way forward
 
 from time import time
 import pandas as pd

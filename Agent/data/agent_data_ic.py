@@ -13,12 +13,6 @@ base_dir=ac.temp_dir + "\\ic"
 icici_data={'OpenPos':0,'NiftyOC':0,'BankNiftyOC':1,'stockOC':1}
 #icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
 
-for k in icici_data:
-    if icici_data[k]:
-        print("Start icici breeze engine...")        
-        st.setBreezeKey("55636047") #15-May-26        
-        #https://www.rcpro.in/app/ic.php?apisession=55636047
-        break
 
 if icici_data['OpenPos']:
 
@@ -69,7 +63,7 @@ if icici_data['BankNiftyOC']:
 
 if icici_data['stockOC']:
     syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC"]
-    syms=["SAIL"]
+    
     for sym in syms:
         print(f"Loading Option Chain for {sym}")    
         expdt=next_3_months_expiry.copy()
