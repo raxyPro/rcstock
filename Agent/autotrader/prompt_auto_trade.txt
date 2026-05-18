@@ -1,3 +1,5 @@
+auto trade 30
+
 i want to build a auto trading agent that will sell every day INR 30 option of current week or next week, the condition is that it should be 500 point above or below.
 the icicidirect api will be used for doing this automation
 
@@ -8,5 +10,19 @@ and following methods will be available to use
 open position
 
 
+
+
+auto trade table
+
+create a mysql table to hold trades to be execuded and monitored
+the columns are 
+
+id,
+tname,
+valid_from
+valid_to
+status  = "ready" , "ordered","in force","closed"
+
+trade_def = hold json as trade trade_def but the field will be text
 
 

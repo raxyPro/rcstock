@@ -1,8 +1,11 @@
-import srv_trade as st
+
+from time import time
+import json 
 import pandas as pd
 import srv_ic_breeze as ic
-import json 
-isec=ic.getBreezeKey("icRax")
+
+isec=ic.isec
+
 
 
 trade_file="trade_iron_condor_may26.json"
@@ -25,6 +28,7 @@ else:
     pos_exists=True
     df_pos=ic.getPFPosDF(ddp)
     print(df_pos)
+    print(df_pos.iloc[1])
 
 
 order_exits=None
@@ -43,27 +47,39 @@ else:
     print(df_order.iloc[0])
 
 print(f"Position exists: {pos_exists}, Order exists: {order_exists}")
-exit(1)
+
 legs = trade_def["legs"]
 for i in range(1, legs+1):
-    trade_str = trade_def[f"trade {i}"]
-    act=trade_str.split()[0]
-    cont=trade_str.split()[1]
-    price=trade_str.split()[2]
+    current_trade=trade_def[f"trade {i}"]
+    act=trade_def[f"trade {i}"]['action']
+    prd=trade_def[f"trade {i}"]['product_type']
+    cont=trade_def[f"trade {i}"]['contract']
+    qty=trade_def[f"trade {i}"]['quantity']
+    price=trade_def[f"trade {i}"]['price']
     if price=="market":
         price=None
     else:
         price=float(price)
     print(cont)
-    result = df_pos.query(f"cont==@cont")
-    if result.empty:
-        import datetime
-        print(f"Placing order for {cont} at price {price} with action {act}")
-        if ddo['Success'] == None:
-            print(f"Failed to fetch order book for {cont}. Skipping order placement.")
-            continue
+    pos_find = df_pos.query(f"cont==@cont")
+    if pos_find.empty:
+        order_find=df_order.query(f"cont==@cont")
+        if order_find.empty:
+            print(f"No existing position or order found for {cont}. Placing new order.")              
+            oid=ic.placeAutoTradeOrder(current_trade)
+            if oid=="":
+                print(f"Failed to place order for {cont}. exiting...")
+                exit()
+            else:
+                while True:
+                    ost=ic.getOrderStatus(oid)
+                    if ost in ["Executed", "Cancelled", "Rejected"]:
+                        print(f"Order for {cont} is {ost}.")
+                        break
+                    else:
+                        print(f"Order for {cont} is still pending. Status: {ost}. Checking again in 5 seconds...")
+                        time.sleep(1)
         else:
-            pass
-            
+            print(f"Existing order found for {cont}. Skipping order placement.")            
     else:
         print(f"Position already exists for {cont}. Skipping order placement.")

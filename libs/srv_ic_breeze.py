@@ -4,10 +4,15 @@
 #Ray-rita https://api.icicidirect.com/apiuser/login?api_key=51%2B94N3MY669%40)!r)6we89a%5EK8064%3D90
 
 from sys import path
-
-import flask, pandas as pd,os, pickle,json , functools, uuid
-from datetime import  datetime,timedelta
+import flask, pandas as pd, os, pickle, json, functools, uuid
+from datetime import datetime, timedelta
 import numpy as np
+
+from ic import orders, positions
+from ic import ic_key
+
+ic_key.genSaveBreezeKey("icRax","55655334")
+isec=ic_key.getBreezeKey("icRax")
 
 CACHE_TO_DISK_ENABLED = True 
 # cache to dis each call
@@ -39,6 +44,33 @@ def cache_to_disk(cache_filename):
         return wrapper
     return decorator
 
+@cache_to_disk("ic_pf_pos")
+def getPFPos():
+    isec = ic_key.getBreezeKey("icRax")
+    pp = isec.get_portfolio_positions()
+    return pp
+
+def getPFPosDF(dd):
+    import ic.positions 
+    return positions.getPFPosDF(dd)
+
+@cache_to_disk("ic_order_book")
+def getOrderBook(exg, fdt, tdt):    
+    isec = ic_key.getBreezeKey("icRax")
+    dd=isec.get_order_list(exchange_code=f"{exg}",from_date=f"{fdt}T00:00:00.000Z",
+                        to_date=f"{tdt}T23:59:59.000Z"
+                        )
+
+    return dd
+def getOrderBookDF(dd):    
+    import ic.orders
+    return orders.getOrderBookDF(dd)
+
+
+def placeAutoTradeOrder(current_trade):    
+    import ic.ic_trade
+    return ic.ic_trade.placeAutoTradeOrder(current_trade)
+
 @cache_to_disk("contractQuotes.json")
 def getContractQuotes(contract):
     #nifty-02Sep2025-24000-Put
@@ -62,7 +94,7 @@ def getContractQuotes(contract):
     
     exp=f"{exp}T00:00:00.000Z"
     print(sym,exg,prd,exp,stk,r)
-    isec=getBreezeKey("icRax")
+    isec=ic_key.getBreezeKey("icRax")
     try:
         pp = isec.get_quotes(stock_code=sym,exchange_code=exg,product_type=prd,right=r,strike_price=stk,expiry_date=exp)
     except Exception as e:
@@ -73,7 +105,7 @@ def getContractQuotes(contract):
 
 @cache_to_disk("option_chain.json")
 def getOptionChain(ic,exp,otyp):
-    isec = getBreezeKey("icRax")
+    isec = ic_key.getBreezeKey("icRax")
     if ic=="BSESEN":
         exg="BSE" #does not work yet
     else:
@@ -105,7 +137,7 @@ def getOptionChainDF(oc_dict):
 
 @cache_to_disk("trade_list.json")
 def getTradeList(fdt,tdt,exg):
-    isec = getBreezeKey("icRax")
+    isec = ic_key.getBreezeKey("icRax")
     dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
                         to_date=f"{tdt}T06:00:00.000Z",
                         exchange_code=exg,
@@ -125,90 +157,11 @@ def startProc(msg):
 def endProc(msg):
     print(f'{msg} ends at {datetime.now()}')
 
-def init_breeze(ac,key1):
-    from breeze_connect import BreezeConnect
-    if ac=="icRax":
-        isec = BreezeConnect(api_key="y6W095C7=29181$pJ480750n6`b1334z")
-    if ac=="icRay":
-        isec = BreezeConnect(api_key="51+94N3MY669@)!r)6we89a^K8064=90")
-    try:
-        if ac=="icRax":
-            isec.generate_session(api_secret="820E21)x636e422~9261L30e0~0s1kMB",session_token=key1)
-        if ac=="icRay":
-            isec.generate_session(api_secret="90692553s53#13144lkIy63A36213`37",session_token=key1)
 
-        return isec
-    except Exception as e: 
-        return(f'error {e}')
-    finally:
-        pass
-
-def genSaveBreezeKey(ac,key1):
-    #this procedure generate and save the object to file
-    token_file = getStockPath()+ ac + 'breeze.token'
-    with open(token_file, 'r') as file:
-        saved_token=file.read()
-        print(saved_token)
-        if saved_token==key1:
-            print("Token is same, no need to update")
-            return
-    from breeze_connect import BreezeConnect
-    print(ac)
-    if ac=="icRax":
-        isec = BreezeConnect(api_key="y6W095C7=29181$pJ480750n6`b1334z")
-    if ac=="icRay":
-        isec = BreezeConnect(api_key="51+94N3MY669@)!r)6we89a^K8064=90")
-    try:
-        if ac=="icRax":
-            isec.generate_session(api_secret="820E21)x636e422~9261L30e0~0s1kMB",session_token=key1)
-        if ac=="icRay":
-            isec.generate_session(api_secret="90692553s53#13144lkIy63A36213`37",session_token=key1)
-        print(isec)
-        print("Success")
-    except Exception as e:
-        print("error1")
-        print(e)
-    finally:
-        pass
-
-    #Save the session to Pickle
-    import pickle    
-    path=os.path.dirname(__file__)
-    p2 = rf'{path}\config\breeze.key'
-    with open(p2, 'wb') as file:
-        # A new file will be created
-        pickle.dump(isec, file)
-
-    
-    with open(token_file, 'w') as file:
-        file.write(key1)
-
-    #dfpf=ss.readpf()
-def getBreezeKey(ac):
-    import pickle
-    path=os.path.dirname(__file__)
-    p2 = rf'{path}/config\breeze.key'
-    file=open(p2, 'rb')
-    # Call load method to deserialze
-    isec = pickle.load(file)
-    return isec
-
-
-def getStockPath():
-    import os
-    p = os.environ
-    p1 = ""
-    # print(p)
-    if 'APPDEV' in p:
-        p1 = os.environ['APPDEV'] + '\\'
-    #print(p1)
-    if len(p1) > 0:
-        p2 = p1 + "\\pystock\\"
-    return p2
 
 
 def getCashQuotes(sym):
-    isec=getBreezeKey("icRax")
+    
     try:
         pp = isec.get_quotes(stock_code=sym,exchange_code="NSE",product_type="cash")
     except Exception as e:
@@ -218,16 +171,9 @@ def getCashQuotes(sym):
 
 @cache_to_disk("getOrder.json")
 def getAllOrders(from_date, to_date):
-    isec = getBreezeKey("icRax")
-    print(from_date, to_date)
-    nse_orders = isec.get_order_list(exchange_code="NSE",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
-    print(nse_orders)
-    # Fetch orders for NFO
-    nfo_orders = isec.get_order_list(        exchange_code="NFO",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
-    print(nfo_orders)
-    # Save both orders to file
-    data_to_send = {"nse_orders": nse_orders, "nfo_orders": nfo_orders}
-    return  data_to_send
+    import ic.orders
+    return ic.orders.getAllOrders(from_date, to_date)
+
 
 @cache_to_disk("gethist.json")
 def getHistQuotes(d_param):
@@ -320,7 +266,6 @@ def BuyOption(isec,s,e,r,st,q,ot,op,vd):
     q=str(q)
     op=str(op)
     print(s, e, r, st, q, ot, op, vd)
-    isec=getBreezeKey("icRax")
     d=isec.place_order(stock_code=s, exchange_code="NFO", product="options",
                        action="buy", order_type=ot, stoploss="0",quantity=q,
                        price=op,validity="day",validity_date=f"{vd}T06:00:00.000Z",
@@ -372,64 +317,9 @@ def getDematHolding(isec):
     return h
 
     
-@cache_to_disk("ic_pf_pos")
-def getPFPos():
-    isec = getBreezeKey("icRax")
-    pp = isec.get_portfolio_positions()
-    return pp
-
-def getPFPosDF(dd):
-    df = pd.DataFrame(dd['Success'])
-    df.columns = getShortColName(df.columns)
-
-    cols_to_drop = [
-        'price', 'order_segment_code', 'underlying', 'pledge_status', 'order_id',
-        'cover_order_executed_quantity', 'cover_order_flow', 'settlement_id',
-        'margin_amount', 'stoploss_trigger', 'cover_quantity',
-        'stock_index_indicator', 'mtf_expiry_date', 'take_profit', 'stoploss',
-        'available_margin', 'mtf_net_amount_payable', 'mtf_sell_quantity',
-        'squareoff_mode'
-    ]
-
-    df.drop(columns=[c for c in cols_to_drop if c in df.columns], inplace=True)
-
-    # rename properly
-    df.rename(columns={'pnl': 'pl'}, inplace=True)
-
-    # numeric conversion first
-    cols_to_num = ['stk', 'qty', 'avg', 'ltp']
-    for c in cols_to_num:
-        if c in df.columns:
-            df[c] = pd.to_numeric(df[c], errors='coerce')
-
-    # normalize action
-    df['act'] = df['act'].astype(str).str.strip().str.lower()
-
-    # contract text
-    df['cont'] = (
-        df['ic_sym'].astype(str) + "|" +
-        df['expdt'].astype(str) + "|" +
-        df['stk'].astype(str) + "|" +
-        df['right'].astype(str) + "|" +
-        df['qty'].astype(str)
-    )
-
-    # force qty positive for PL calculation
-    q = df['qty'].abs()
-
-    # long/buy position => (ltp - avg) * qty
-    # short/sell position => (avg - ltp) * qty
-    df['pl_calc'] = np.where(
-        df['act'].eq('buy'),
-        (df['ltp'] - df['avg']) * q,
-        (df['avg'] - df['ltp']) * q
-    )
-
-    return df
-
 @cache_to_disk("ic_trade_book")
 def getTradeBook(fdt,tdt,exg):    
-    isec = getBreezeKey("icRax")
+    isec = ic_key.getBreezeKey("icRax")
     dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
                         to_date=f"{tdt}T06:00:00.000Z",
                         exchange_code=f"{exg}",
@@ -444,98 +334,10 @@ def getTradeBookDF(dd):
     df.drop(columns=['dp_id','client_id','ew_amt','stlcode','cw_amt'],inplace=True)
     return df
 
-@cache_to_disk("ic_order_book")
-def getOrderBook(exg, fdt, tdt):    
-    isec = getBreezeKey("icRax")
-    dd=isec.get_order_list(exchange_code=f"{exg}",from_date=f"{fdt}T00:00:00.000Z",
-                        to_date=f"{tdt}T23:59:59.000Z"
-                        )
-
-    return dd
-def getOrderBookDF(dd):    
-    df=pd.DataFrame(dd['Success'])
-    cols_to_keep = ['order_id', 'exchange_acknowledgement_date', 'parent_order_id', 'cover_quantity']
-    df = df[cols_to_keep]
-    df.columns=getShortColName(df.columns)
-    return df
 
 
 
-def mapCols(cols):
-    col_map = {
-        "segment": "seg",
-        "product_type": "prd",
-        "exchange_code": "exg",
-        "stock_code": "sym",
-        "expiry_date": "exp",
-        "strike_price": "stk",
-        "right": "opt",
-        "action": "act",
-        "quantity": "qty",
-        "average_price": "avg",
-        "settlement_id": "sid",
-        "margin_amount": "mrgamt",
-        "ltp": "ltp",
-        "price": "prc",
-        "stock_index_indicator": "si_ind",
-        "cover_quantity": "Cover Quantity",
-        "stoploss_trigger": "Stoploss Trigger",
-        "stoploss": "Stoploss",
-        "take_profit": "Take Profit",
-        "available_margin": "Available Margin",
-        "squareoff_mode": "Squareoff Mode",
-        "mtf_sell_quantity": "MTF Sell Quantity",
-        "mtf_net_amount_payable": "MTF Net Amount Payable",
-        "mtf_expiry_date": "MTF Expiry Date",
-        "order_id": "Order ID",
-        "cover_order_flow": "Cover Order Flow",
-        "cover_order_executed_quantity": "Cover Order Executed Qty",
-        "pledge_status": "Pledge Status",
-        "pnl": "P&L",
-        "underlying": "Underlying",
-        "order_segment_code": "Order Segment Code",
-        "exchange_order_id": "oid_exg",
-        "order_id": "oid",
-    }
-    return [col_map.get(col, col) for col in cols]   
 
-def getShortColName(col):
-    rcol=[]
-    new_col_map = {'segment':'seg',
-                   'product_type':'prd',
-                   'exchange_code':'exg',
-                   'stock_code':'ic_sym',
-                   'expiry_date':'expdt',
-                   'average_price':'avg',
-                   'strike_price':'stk',
-                   'open_interest':'oi',
-                   'quantity':'qty',
-                   'action':'act',
-                   'best_bid_price':'bbp',
-                   'best_offer_price':'bop',
-                   'best_bid_quantity':'bbq',
-                   'best_offer_quantity':'boq',
-                   'ltp_percent_change':'lptc',
-                   'upper_circuit':'uc',
-                   'lower_circuit':'lc',
-                   'total_quantity_traded':'tqt',
-                   'total_buy_qty':'totbq',
-                   'total_sell_qty':'totsq',
-                   'previous_close':'pcls',
-                   'average_cost':'avg',
-                   'brokerage_amount':'brk',
-                   'book_type':'bktype',
-                   'settlement_code':'stlcode',
-                   'eatm_withheld_amount':'ew_amt',
-                   'cash_withheld_amount':'cw_amt'
-                   }
-    for c in col:
-        if c in new_col_map:
-           new = new_col_map[c]
-           rcol.append(new)
-        else:
-           rcol.append(c)
-    return rcol
 
 
 def AddIndicator(df,param):

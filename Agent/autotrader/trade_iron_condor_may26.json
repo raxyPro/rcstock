@@ -5,18 +5,21 @@
 "init_trade_window": {"from": "09:30", "to": "10:00"},
 "stop_loss_points": 100,
 "legs": 4,
-"trade 1": {"action": "Buy", "instrument": "OPT-NIFTY-26-May-2026-23200-P-E-I", "quantity": 650, "price": "market" },
-"trade 2": {"action": "Sell", "instrument": "OPT-NIFTY-26-May-2026-23500-P-E-I", "quantity": 650, "price": "market"},
-"trade 3": {"action": "Sell", "instrument": "OPT-NIFTY-26-May-2026-23800-C-E-I", "quantity": 650, "price": "market"},
-"trade 4": {"action": "Buy", "instrument": "OPT-NIFTY-26-May-2026-24100-C-E-I", "quantity": 650, "price": "market"},
+"trade 1": {"action": "Buy", "product_type": "Options", "contract": "NIFTY|2026-05-26|23200|Put", "quantity": 650, "price": "market" },
+"trade 2": {"action": "Sell", "product_type": "Options", "contract": "NIFTY|2026-05-26|23500|Put", "quantity": 650, "price": "market"},
+"trade 3": {"action": "Sell", "product_type": "Options", "contract": "NIFTY|2026-05-26|23800|Call", "quantity": 650, "price": "market"},
+"trade 4": {"action": "Buy", "product_type": "Options", "contract": "NIFTY|2026-05-26|24100|Call", "quantity": 650, "price": "market"},
 "order_log": [
-    {"orderID": "", "cont": "OPT", "status": ""}
+    {"orderID": "", "cont": "NIFTY|2026-05-26|23500-P-E-I", "status": ""},
+    {"orderID": "", "cont": "NIFTY|2026-05-26|23800-C-E-I", "status": ""},
+    {"orderID": "", "cont": "NIFTY|2026-05-26|24100-C-E-I", "status": ""},
+    {"orderID": "", "cont": "NIFTY|2026-05-26|23200-P-E-I", "status": ""}
   ],
 "open_positions": [
-    {"contract": "OPT-NIFTY-26-May-2026-23200-P-E-I", "quantity": 650, "entry_price": "10","current_price": "12", "unrealized_pnl": "1300"},
-    {"contract": "OPT-NIFTY-26-May-2026-23500-P-E-I", "quantity": -650, "entry_price": "20", "current_price": "18", "unrealized_pnl": "-1300"},
-    {"contract": "OPT-NIFTY-26-May-2026-23800-C-E-I", "quantity": -650, "entry_price": "30", "current_price": "28", "unrealized_pnl": "-1300"},
-    {"contract": "OPT-NIFTY-26-May-2026-24100-C-E-I", "quantity": 650, "entry_price": "40", "current_price": "38", "unrealized_pnl": "-1300"}
+    {"contract": "NIFTY|2026-05-26|23200-P-E-I", "quantity": 650, "entry_price": "10","current_price": "12", "unrealized_pnl": "1300"},
+    {"contract": "NIFTY|2026-05-26|23500-P-E-I", "quantity": -650, "entry_price": "20", "current_price": "18", "unrealized_pnl": "-1300"},
+    {"contract": "NIFTY|2026-05-26|23800-C-E-I", "quantity": -650, "entry_price": "30", "current_price": "28", "unrealized_pnl": "-1300"},
+    {"contract": "NIFTY|2026-05-26|24100-C-E-I", "quantity": 650, "entry_price": "40", "current_price": "38", "unrealized_pnl": "-1300"}
   ],
 "action_log": [
     {"date": "2026-05-16", "time": "09:00", "description": "trade is ready to execute"}
