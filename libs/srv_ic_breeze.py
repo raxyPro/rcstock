@@ -11,7 +11,7 @@ import numpy as np
 from ic import orders, positions
 from ic import ic_key
 
-ic_key.genSaveBreezeKey("icRax","55655334")
+ic_key.genSaveBreezeKey("icRax","55713786")
 isec=ic_key.getBreezeKey("icRax")
 
 CACHE_TO_DISK_ENABLED = True 
@@ -71,7 +71,7 @@ def placeAutoTradeOrder(current_trade):
     import ic.ic_trade
     return ic.ic_trade.placeAutoTradeOrder(current_trade)
 
-@cache_to_disk("contractQuotes.json")
+
 def getContractQuotes(contract):
     #nifty-02Sep2025-24000-Put
     cnt=contract.split("-")
@@ -388,6 +388,43 @@ def AddIndicator(df,param):
     
     return df
 
+def getShortColName(col):
+    rcol=[]
+    new_col_map = {'segment':'seg',
+                   'product_type':'prd',
+                   'exchange_code':'exg',
+                   'stock_code':'ic_sym',
+                   'expiry_date':'expdt',
+                   'average_price':'avg',
+                   'strike_price':'stk',
+                   'open_interest':'oi',
+                   'quantity':'qty',
+                   'action':'act',
+                   'best_bid_price':'bbp',
+                   'best_offer_price':'bop',
+                   'best_bid_quantity':'bbq',
+                   'best_offer_quantity':'boq',
+                   'ltp_percent_change':'lptc',
+                   'upper_circuit':'uc',
+                   'lower_circuit':'lc',
+                   'total_quantity_traded':'tqt',
+                   'total_buy_qty':'totbq',
+                   'total_sell_qty':'totsq',
+                   'previous_close':'pcls',
+                   'average_cost':'avg',
+                   'brokerage_amount':'brk',
+                   'book_type':'bktype',
+                   'settlement_code':'stlcode',
+                   'eatm_withheld_amount':'ew_amt',
+                   'cash_withheld_amount':'cw_amt'
+                   }
+    for c in col:
+        if c in new_col_map:
+           new = new_col_map[c]
+           rcol.append(new)
+        else:
+           rcol.append(c)
+    return rcol
 
 if __name__ == "__main__":
     contract="nifty-02 Sep 2025-24000-Put"

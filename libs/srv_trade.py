@@ -17,27 +17,6 @@ SYM_TYPE = {
     "BSESEN" : "I",
 }
 
-#general functions
-def setBreezeKey(key):
-    if key is None:
-        path=os.path.dirname(__file__)
-        fl=open(rf"{path}/config/libs.config","r")
-        jskey=json.load(fl)
-        ky=jskey['rax_breeze_id']['key']
-        dt=jskey['rax_breeze_id']['date']
-        if ky=="" or dt=="":
-            print("Breeze Key is missing. Please update the key in confing\\libs.config with today's date.")
-            return False
-        key=ky if dt==datetime.now().strftime("%d-%b-%Y") else None 
-    if key is None:
-        print("Breeze Key is missing or expired. Please update the key in confing\\libs.config with today's date.")
-        return False
-    ic.genSaveBreezeKey("icRax",key)
-setBreezeKey(None) # set the key from config file or environment variable
-
-def getBreezeObject():
-    #get the onject to interact with breeze API
-    return ic.getBreezeKey("icRax")
 
 def getBreezeIC():
     
@@ -316,7 +295,7 @@ def getOrdersDB():
 #open Positions -----------------------------------------------
 def getOpenPos():
     dd=ic.getPFPos()
-    dfp=ic.getPFPos_df(dd)
+    dfp=ic.getPFPosDF(dd)
     dfp['expdt'] = dfp['expdt'].fillna('01-01-1900')
     dfp['right'] = dfp['right'].fillna('cash')
     dfp['stk'] = dfp['stk'].fillna(0)

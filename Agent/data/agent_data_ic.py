@@ -10,7 +10,7 @@ import os, pandas as pd
 t0 = datetime.now()
 base_dir=ac.temp_dir + "\\ic"
 
-icici_data={'OpenPos':0,'NiftyOC':0,'BankNiftyOC':1,'stockOC':1}
+icici_data={'OpenPos':1,'NiftyOC':1,'BankNiftyOC':0,'stockOC':0}
 #icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
 
 
