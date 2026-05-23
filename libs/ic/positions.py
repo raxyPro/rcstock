@@ -1,4 +1,10 @@
+import datetime
+from importlib.resources import path
+import os
+from sys import path
+
 import pandas as pd,numpy as np
+from datetime import datetime
 
 pos_col_map={'segment': 'seg',
              'product_type': 'prd',
@@ -91,7 +97,55 @@ def getPFPosDF(dd):
         (df['ltp'] - df['avg']) * q,
         (df['avg'] - df['ltp']) * q
     )
-
-
     return df
+
+from datetime import datetime
+import os
+import pandas as pd
+import time  # Imported to handle the execution timer
+
+def getPFPosDF_fromCSV(isec):
+    import srv_config as ac
     
+    t0 = time.time()  # Start the timer so your print statement doesn't crash
+    op_file_path = ac.temp_dir + r'ic\ic_open_pos.csv'
+    fetch_op = False
+    
+    if not os.path.exists(op_file_path):
+        print(f"Open position CSV not found at {op_file_path}")
+        fetch_op = True
+    else:
+        now = datetime.now()
+
+        market_open  = now.replace(hour=9,  minute=15, second=0, microsecond=0)
+        market_close = now.replace(hour=15, minute=30, second=0, microsecond=0)
+        after_4pm    = now.replace(hour=16, minute=0, second=0, microsecond=0)
+        
+        # FIXED: Added missing closing parenthesis at the end
+        file_time = datetime.fromtimestamp(os.path.getmtime(op_file_path))
+
+        # Condition: file must be from today AND saved after 4 PM
+        # FIXED: Changed _now.date() to now.date()
+        file_valid = (
+            file_time.date() == now.date() and
+            file_time > after_4pm
+        )
+
+        if file_valid:
+            # FIXED: Used time.time() - t0 for the elapsed seconds calculation
+            print(f"[{time.time() - t0:.1f}s] "
+                  f"Using cached open_pos.csv (saved at {file_time:%H:%M:%S})")
+        else:
+            # If the file exists but isn't valid (e.g., from yesterday), we need to fetch fresh data
+            fetch_op = True
+        
+    if fetch_op:
+        print("Fetching open positions from ICICI...")
+        pp = isec.get_portfolio_positions()
+        # Note: Ensure getPFPosDF(pp) is defined elsewhere in your code and handles saving the CSV!
+        df=getPFPosDF(pp)
+        df.to_csv(op_file_path, index=False)
+        print(f"[{time.time() - t0:.1f}s] Open positions fetched and saved to {op_file_path}")
+
+    df = pd.read_csv(op_file_path)
+    return df  # Added return statement so you actually get the dataframe back

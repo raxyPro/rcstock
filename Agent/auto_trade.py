@@ -499,7 +499,7 @@ def run_opening_range_credit_spread_bot(st):
 #
 # Example:
 #
-import srv_trade as st
+import srv_ic_trade as st
 st.setBreezeKey("55247674") # replace with your key
 run_opening_range_credit_spread_bot(st)
 #

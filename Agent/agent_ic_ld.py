@@ -1,7 +1,7 @@
 #agent_ic_ld.py = agent icicidirect live data
 #get option chain live data and analyze for spread trade
 from datetime import datetime
-import srv_trade as st
+import srv_ic_trade as st
 import srv_config as ac 
 import os, pandas as pd
 

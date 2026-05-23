@@ -1,7 +1,20 @@
 import os
-def genSaveBreezeKey(ac,key1):
+def genSaveBreezeKey(ac):
+    #load the key from ic.config
+    key1=""
+    path = os.path.dirname(__file__)
+    with open(os.path.join(path, 'ic.config'), 'r') as file:
+        lines = file.readlines()
+        json_str = ''.join(lines)
+        import json
+        data = json.loads(json_str)
+        key1=data[ac + "_breeze_id"]["key"]
+    if key1=="":
+        print("Key not found in config, cannot generate breeze key")
+        return
     #this procedure generate and save the object to file
-    token_file =  ac + 'breeze.token'
+    path=os.path.dirname(__file__)
+    token_file =  os.path.join(path, ac + 'breeze.token')
     if not os.path.exists(token_file):
         #print("Token file does not exist, creating new one")
         pass
@@ -32,8 +45,9 @@ def genSaveBreezeKey(ac,key1):
         pass
 
     #Save the session to Pickle
-    import pickle    
-    p2 = 'breeze.key'
+    import pickle  
+    path=os.path.dirname(__file__)  
+    p2 = os.path.join(path, ac+'breeze.key')
     with open(p2, 'wb') as file:
         # A new file will be created
         pickle.dump(isec, file)
@@ -46,7 +60,7 @@ def genSaveBreezeKey(ac,key1):
 def getBreezeKey(ac):
     import pickle
     path=os.path.dirname(__file__)
-    p2 = 'breeze.key'
+    p2 = os.path.join(path, ac+'breeze.key')
     file=open(p2, 'rb')
     # Call load method to deserialze
     isec = pickle.load(file)

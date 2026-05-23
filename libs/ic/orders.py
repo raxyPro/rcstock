@@ -1,7 +1,10 @@
 import pandas as pd, numpy as np
 
+from ic import ic_key
 from ic.positions import map_pos_col
 
+from ic import ic_key
+isec = ic_key.getBreezeKey("icRax")
 
 order_col_map={
     'order_id':'oid',
@@ -66,8 +69,7 @@ def getOrderBookDF(dd):
     return df
 
 def getallOrders(from_date, to_date):
-    import ic_key
-    isec = ic_key.getBreezeKey("icRax")
+
     print(from_date, to_date)
     nse_orders = isec.get_order_list(exchange_code="NSE",from_date=f"{from_date}T00:00:00.000Z",to_date=f"{to_date}T23:59:59.000Z")
     print(nse_orders)

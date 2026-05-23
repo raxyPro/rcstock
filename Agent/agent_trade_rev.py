@@ -40,7 +40,7 @@ TCODES_TO_SKIP = {
 
 REPORT_TS = datetime.now()
 
-import srv_trade as st
+import srv_ic_trade as st
 t0 = datetime.now()
 print("Loading Open Position Data..........",datetime.now())    
 st.getOpenPosCSV()

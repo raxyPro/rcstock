@@ -1,7 +1,7 @@
 #agent_dhan_ld.py = agent dhan live data
 import sys
 from datetime import datetime
-import srv_trade as st
+import srv_ic_trade as st
 import srv_config as ac 
 import os, pandas as pd
 

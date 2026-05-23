@@ -8,10 +8,10 @@ import flask, pandas as pd, os, pickle, json, functools, uuid
 from datetime import datetime, timedelta
 import numpy as np
 
-from ic import orders, positions
 from ic import ic_key
+from ic.futopt import getOCLive
 
-ic_key.genSaveBreezeKey("icRax","55713786")
+ic_key.genSaveBreezeKey("icRax")
 isec=ic_key.getBreezeKey("icRax")
 
 CACHE_TO_DISK_ENABLED = True 
@@ -45,14 +45,18 @@ def cache_to_disk(cache_filename):
     return decorator
 
 @cache_to_disk("ic_pf_pos")
-def getPFPos():
-    isec = ic_key.getBreezeKey("icRax")
+
+def getPFPos():    
     pp = isec.get_portfolio_positions()
     return pp
 
 def getPFPosDF(dd):
-    import ic.positions 
+    from ic import positions
     return positions.getPFPosDF(dd)
+
+def getPFPosDF_fromCSV():
+    from ic import positions
+    return positions.getPFPosDF_fromCSV(isec)
 
 @cache_to_disk("ic_order_book")
 def getOrderBook(exg, fdt, tdt):    
@@ -71,6 +75,17 @@ def placeAutoTradeOrder(current_trade):
     import ic.ic_trade
     return ic.ic_trade.placeAutoTradeOrder(current_trade)
 
+def getFutLive(sym, expdt,from_cache):
+    import ic.futopt as fo
+    return fo.getFutLive(isec,sym, expdt,from_cache)
+     
+def getOCLive(sym, expdt,from_cache):
+    import ic.futopt as fo
+    return fo.getOCLive(isec,sym, expdt,from_cache  )
+
+def getOpenPosCSV():
+    import ic.positions as pos
+    return pos.getOpenPosCSV()
 
 def getContractQuotes(contract):
     #nifty-02Sep2025-24000-Put
@@ -103,37 +118,15 @@ def getContractQuotes(contract):
     
     return pp
 
-@cache_to_disk("option_chain.json")
 def getOptionChain(ic,exp,otyp):
-    isec = ic_key.getBreezeKey("icRax")
-    if ic=="BSESEN":
-        exg="BSE" #does not work yet
-    else:
-        exg="NFO"
-    #print(exg)
-    try:
-        pp = isec.get_option_chain_quotes(stock_code=ic, expiry_date=exp, right=otyp, exchange_code=exg, product_type='options')
-    except Exception as e:
-        print(f"Error in get_option_chain_quotes: {e}")
-        pp = {"Status": 0, "Error": f"Error in get_option_chain_quotes: {e}", "Success": []}
-    return pp
+
+    import ic.futopt as fo
+    return fo.getOptionChain(isec,ic, exp,otyp)
 
 def getOptionChainDF(oc_dict):
-    df=pd.DataFrame(oc_dict['Success'])
-    df.columns=getShortColName(df.columns)
-    col_type_map = {
-        'stk': 'float',
-        'spot_price': 'float'
-    }
-    for col, dtype in col_type_map.items():
-        if col in df.columns:
-            series = pd.to_numeric(df[col], errors='coerce')
-            if dtype == 'int':
-                df[col] = series.astype('Int64')
-            else:
-                df[col] = series.astype(dtype)    
-    #df.drop(columns=['bbp',	'bbq',	'bop',	'boq','uc','lc','tqt'],inplace=True)
-    return df
+    import ic.futopt as fo
+    return fo.getOptionChainDF(oc_dict)
+
 
 @cache_to_disk("trade_list.json")
 def getTradeList(fdt,tdt,exg):

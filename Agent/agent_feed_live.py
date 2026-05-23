@@ -3,7 +3,7 @@ import ast
 import os
 import mysql.connector
 from datetime import datetime, timezone
-import srv_trade as st
+import srv_ic_trade as st
 import pandas as pd
 import agent_config as ac
 import srv_ic_breeze as ic
