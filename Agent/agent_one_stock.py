@@ -1,0 +1,81 @@
+#this Program review the trade and option Position
+#It reads the trade logs from database and open position from csv file and then analyze the trade and position and create a report for review
+#
+from datetime import datetime
+import srv_ic_breeze as ic
+import srv_config as ac
+import os, pandas as pd
+
+
+sym="NIFTY" #CNXBAN NIFTY
+print("loading Cash Data ",datetime.now())
+
+df=ic.getCashLive(sym,"d","24-05-2026","23-05-2026",from_cache=True)
+print(df)
+print("loading Cash Data Completed ",datetime.now())
+
+"""
+
+    print("Loading ICICI Data..........",datetime.now())    
+    #df=ic.getPFPosDF(ic.getPFPos())
+    df=ic.getPFPosDF_fromCSV()
+    print(df)
+    print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
+
+
+
+next_3_months_expiry=['26-May-2026','30-Jun-2026','28-Jul-2026']
+
+
+if icici_data['NiftyOC']:    
+    print("Loading Option Chain for Nifty")
+    sym="NIFTY" #CNXBAN NIFTY
+    
+
+    nifty_expdt=next_3_months_expiry.copy()
+    nifty_expdt.extend(['29-Sep-2026','29-Dec-2026'])
+
+    from pathlib import Path
+
+    file_path = Path(base_dir) / f"{sym}_all_months-option-chain.txt"
+
+    df = ic.getFutLive(sym, next_3_months_expiry,from_cache=True)
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(df.to_string(index=False))
+
+    df = ic.getOCLive(sym, nifty_expdt,from_cache=True)
+    with open(file_path, "a", encoding="utf-8") as f:
+        f.write("\n\n")
+        f.write(df.to_string(index=False))
+        
+
+
+if icici_data['BankNiftyOC']:
+    print("Loading Option Chain for Bank Nifty")
+    sym="CNXBAN"
+    
+    df=ic.getOCLive(sym,next_3_months_expiry,from_cache=True)    
+    df.to_csv(f"{base_dir}\{sym}_next_3_months-option-chain.csv", index=False)
+    print("Loading Option Chain for Bank Nifty")
+
+if icici_data['stockOC']:
+    syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC","INDHO"]
+    
+    for sym in syms:
+        print(f"Loading Option Chain for {sym}")    
+        expdt=next_3_months_expiry.copy()
+        
+        
+        df=ic.getOCLive(sym,expdt,from_cache=True)    
+        df.to_csv(f"{base_dir}\{sym}_next_3_months-option-chain.csv", index=False)
+        print(f"Loading Option Chain for {sym} Completed....",datetime.now())
+
+for k in icici_data:
+    if icici_data[k]:
+        print("Loading ICICI Data Completed....",datetime.now())
+        break
+
+
+
+
+"""

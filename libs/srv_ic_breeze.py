@@ -14,37 +14,7 @@ from ic.futopt import getOCLive
 ic_key.genSaveBreezeKey("icRax")
 isec=ic_key.getBreezeKey("icRax")
 
-CACHE_TO_DISK_ENABLED = True 
-# cache to dis each call
-def cache_to_disk(cache_filename):
-    def decorator(fn):
-        @functools.wraps(fn)
-        def wrapper(*args, **kwargs):
-            if not CACHE_TO_DISK_ENABLED:
-                return fn(*args, **kwargs)
-            cache_dir="C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\cache\\ic73\\"
-            os.makedirs(cache_dir, exist_ok=True)
-            # making the cache file name by adding all the arguments
-            args_str = "_".join(map(str, args)) if args else ""
-            kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
-            extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
-            now = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            unique_id = uuid.uuid4().hex
-            cache_file = os.path.join(cache_dir, f"{cache_filename}_{now}{extra}_{unique_id}")
 
-            result = fn( *args, **kwargs)
-            #print(*args, **kwargs)
-            try:
-                #print("file written to disk")
-                with open(cache_file, "w") as f:
-                    json.dump(result, f)
-            except Exception:
-                print("file writing error")
-            return result
-        return wrapper
-    return decorator
-
-@cache_to_disk("ic_pf_pos")
 
 def getPFPos():    
     pp = isec.get_portfolio_positions()
@@ -58,7 +28,6 @@ def getPFPosDF_fromCSV():
     from ic import positions
     return positions.getPFPosDF_fromCSV(isec)
 
-@cache_to_disk("ic_order_book")
 def getOrderBook(exg, fdt, tdt):    
     isec = ic_key.getBreezeKey("icRax")
     dd=isec.get_order_list(exchange_code=f"{exg}",from_date=f"{fdt}T00:00:00.000Z",
@@ -128,7 +97,7 @@ def getOptionChainDF(oc_dict):
     return fo.getOptionChainDF(oc_dict)
 
 
-@cache_to_disk("trade_list.json")
+
 def getTradeList(fdt,tdt,exg):
     isec = ic_key.getBreezeKey("icRax")
     dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
@@ -162,96 +131,16 @@ def getCashQuotes(sym):
         pp = {"Status": 0, "Error": f"Error in get_quotes: {e}", "Success": []}
     return pp            
 
-@cache_to_disk("getOrder.json")
+
 def getAllOrders(from_date, to_date):
     import ic.orders
     return ic.orders.getAllOrders(from_date, to_date)
 
 
-@cache_to_disk("gethist.json")
-def getHistQuotes(d_param):
-    sym = d_param['sym']
-    exg = d_param['exg']
-    exp = d_param['exp']
-    prd = d_param['prd']
-    f_d = d_param['fdt']
-    t_d = d_param['tdt']
-    intv = d_param['intv']
-    stk= d_param['stk']
-    right= d_param['right']
+def getCashLive(sym, intv, from_date, to_date, from_cache):
+    import ic.bhav as bhav
+    return bhav.getCashLive(isec, sym, intv, from_date, to_date, from_cache)
 
-
-    print(intv, f_d, t_d, sym, exg, prd, right, stk, exp)
-    #exit(0)
-
-    isec = getBreezeKey("icRax")
-    data = isec.get_historical_data(interval=intv,
-                                    from_date=f_d,
-                                    to_date=t_d,
-                                    stock_code=sym,
-                                    exchange_code=exg,
-                                    product_type=prd,
-                                    right=right,
-                                    strike_price=stk,
-                                    expiry_date=exp)
-    
-    return data    
-def getHistDataDF(dd):
-    df=pd.DataFrame(dd["Success"])
-    df.columns=getShortColName(df.columns)
-    return df
-
-def getTrend(isec, sym):
-    import pandas as pd
-    
-    data=getHistData(isec,sym)
-
-    df = pd.DataFrame(data["Success"])
-    rcnt = df.shape[0]
-    if rcnt == 0:
-        long_term, med_term, short_term, super_trend = "No Data Stage 1"
-        exit(0)
-    df = df[['stock_code', 'datetime', 'open', 'high', 'low', 'close','volume']]
-    # computing sma for 14day & 30day period
-    df['sma20'] = df.close.rolling(20).mean()
-    df['sma50'] = df.close.rolling(50).mean()
-    df['sma100'] = df.close.rolling(100).mean()
-    df['sma200'] = df.close.rolling(200).mean()
-    df['sma10v'] = df.volume.rolling(10).mean()
-    #print(df)
-    # convert the 'datetime' column to Date format & other columns to number format
-    df['datetime'] = pd.to_datetime(df['datetime'])
-    for column in df.columns:
-        if column == 'datetime':
-            pass
-        elif column == 'stock_code':
-            pass
-        else:
-            df[column] = df[column].astype(float)
-    df = df.dropna()
-
-    # analyze the trend
-    rcnt = df.shape[0]
-    if rcnt > 0:
-        # len(df)
-        # display(df.iloc[rcnt-1])
-        r = df.iloc[rcnt - 1]
-        # print(f"Analysis for {r.stock_code}")
-        long_term = 'Long Term is' + (' Bullish ' if r.close > r.sma200 else ' Bearish')
-        med_term = 'Medium Term is' + (' Bullish ' if r.close > r.sma50 else ' Bearish')
-        short_term = 'Short Term is' + (' Bullish ' if r.close > r.sma20 else ' Bearish')
-        super_trend = 'Super Trend is' + (
-            ' Bullish ' if r.close > r.sma20 and r.sma20 > r.sma50 and r.sma50 > r.sma200 else ' Range')
-    else:
-        long_term, med_term, short_term, super_trend = "No Data Stage 2"
-    """
-    print(long_term)
-    print(med_term)
-    print(short_term)
-    print(super_trend)
-    """
-
-    return df, long_term, med_term, short_term, super_trend
 
 def BuyOption(isec,s,e,r,st,q,ot,op,vd):
     if op=="":
@@ -310,7 +199,6 @@ def getDematHolding(isec):
     return h
 
     
-@cache_to_disk("ic_trade_book")
 def getTradeBook(fdt,tdt,exg):    
     isec = ic_key.getBreezeKey("icRax")
     dd=isec.get_trade_list(from_date=f"{fdt}T06:00:00.000Z",
