@@ -80,11 +80,11 @@ def getHistDataDF(dd):
     df.columns=map_pos_col(df.columns)
     return df
 
-def getCashLive(isec, sym, intv, from_date,to_date,from_cache):
+def getCashLive(sym, intv, from_date,to_date,from_cache):
     if from_cache :
-        dd= getHistQuotes_Cache(isec, sym, intv, from_date,to_date)
+        dd= getHistQuotes_Cache( sym, intv, from_date,to_date)
     else:
-        dd = getHistQuotes(isec, sym, intv, from_date, to_date)
+        dd = getHistQuotes( sym, intv, from_date, to_date)
     df = getHistDataDF(dd)
     return df
 

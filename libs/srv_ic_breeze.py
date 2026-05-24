@@ -36,13 +36,13 @@ def getOrderBook(exg, fdt, tdt):
 
     return dd
 def getOrderBookDF(dd):    
-    import ic.orders
+    import ic.orders as orders
     return orders.getOrderBookDF(dd)
 
 
 def placeAutoTradeOrder(current_trade):    
-    import ic.ic_trade
-    return ic.ic_trade.placeAutoTradeOrder(current_trade)
+    import ic.ic_trade as trade
+    return trade.placeAutoTradeOrder(current_trade)
 
 def getFutLive(sym, expdt,from_cache):
     import ic.futopt as fo
