@@ -6,13 +6,16 @@ from sys import path
 import pandas as pd,numpy as np
 from datetime import datetime
 
+from ic import ic_key
 from ic.futopt import getOptionChainLive
 from ic.ic_util import saveJson, jsonExists, file_latest
 
-pos_col_map={'segment': 'seg',
+pos_col_map={'datetime': 'dt',
+             'stock_code': 'ic_sym',
+             'segment': 'seg',
              'product_type': 'prd',
              'exchange_code': 'exg',
-             'stock_code': 'ic_sym',
+             'open_interest': 'oi',
              'expiry_date': 'expdt',
              'strike_price': 'stk',
              'right': 'right',
@@ -45,12 +48,12 @@ def map_pos_col(col):
            rcol.append(c)
     return rcol
 
-def getHistQuotes(isec,sym,intv,from_date,to_date):
+def getHistQuotes(sym,intv,from_date,to_date):
 
 
     print(sym, intv, from_date, to_date)
     #exit(0)
-
+    isec = ic_key.getBreezeKey("icRax")
     data = isec.get_historical_data(interval=intv,
                                     from_date=from_date,
                                     to_date=to_date,
@@ -64,32 +67,48 @@ def getHistQuotes(isec,sym,intv,from_date,to_date):
     return data    
 
 
-def getHistQuotes_Cache(isec, sym, intv, from_date, to_date):
+def getHistQuotes_Cache(sym, intv, from_date, to_date):
     cont = f"{sym}_{intv}_{from_date}_{to_date}"
 
-    pp =  file_latest(cont)
-    if pp is None:
-        pp = getHistQuotes(isec, sym, intv, from_date, to_date)
+    pp = jsonExists(cont)
+    if pp is None:  
+        pp = getHistQuotes(sym, intv, from_date, to_date)
         saveJson(cont, pp)
     return pp
 
 def getHistDataDF(dd):
-    print(dd)
-    exit(1)
+
     df=pd.DataFrame(dd["Success"])
     df.columns=map_pos_col(df.columns)
+    cols_for_num = ['open', 'high', 'low', 'close', 'prev_close', 'volume']
+    for c in cols_for_num:  
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors='coerce')
+    df['dt'] = pd.to_datetime(df['dt'])
+    df['expdt'] = pd.to_datetime(df['expdt'], errors='coerce')
     return df
 
 def getCashLive(sym, intv, from_date,to_date,from_cache):
+    from_datetime = datetime.strptime(from_date, "%d-%m-%Y").strftime("%Y-%m-%d")
+    to_datetime = datetime.strptime(to_date, "%d-%m-%Y").strftime("%Y-%m-%d")
+    print(f"Fetching historical data for {sym} from {from_datetime} to {to_datetime} with interval '{intv}' (from_cache={from_cache})...")
     if from_cache :
-        dd= getHistQuotes_Cache( sym, intv, from_date,to_date)
+        dd= getHistQuotes_Cache( sym, intv, from_datetime,to_datetime)
     else:
-        dd = getHistQuotes( sym, intv, from_date, to_date)
+        dd = getHistQuotes( sym, intv, from_datetime, to_datetime)
     df = getHistDataDF(dd)
     return df
 
 
-
+if __name__ == "__main__":
+    sym="NIFTY" #CNXBAN NIFTY
+    print("loading Cash Data ",datetime.now())
+    #"Interval should be either '1minute', '5minute', '30minute', or '1day'"
+    df=getCashLive(sym,"1day","23-05-2025","23-05-2026",from_cache=True)
+    print(df.columns)
+    print(df.dtypes)
+    print(df.head(5))
+    print("loading Cash Data Completed ",datetime.now())
 """
 def getTrend(isec, sym):
     import pandas as pd

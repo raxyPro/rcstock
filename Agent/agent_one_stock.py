@@ -7,75 +7,107 @@ import srv_config as ac
 import os, pandas as pd
 
 
+load_cash_data=False
+load_fut_data=True
+load_oc_data=True
+
 sym="NIFTY" #CNXBAN NIFTY
-print("loading Cash Data ",datetime.now())
-
-df=ic.getCashLive(sym,"d","24-05-2026","23-05-2026",from_cache=True)
-print(df)
-print("loading Cash Data Completed ",datetime.now())
-
-"""
-
-    print("Loading ICICI Data..........",datetime.now())    
-    #df=ic.getPFPosDF(ic.getPFPos())
-    df=ic.getPFPosDF_fromCSV()
-    print(df)
-    print(f"[{(datetime.now()-t0).total_seconds():.1f}s] Open Position Done")
+if load_cash_data :
+    print("loading Cash Data ",datetime.now())
+    #"Interval should be either '1minute', '5minute', '30minute', or '1day'"
+    df_cash=ic.getCashLive(sym,"1day","23-05-2025","22-05-2026",from_cache=True)
+    print(df_cash.tail(1))
+    print("loading Cash Data Completed ",datetime.now())
 
 
-
+#loading Future Data
 next_3_months_expiry=['26-May-2026','30-Jun-2026','28-Jul-2026']
 
+if load_fut_data:
+    print(f"Loading Future  for {sym} Data for Nifty")
+    df_fut = ic.getFutLive(sym, next_3_months_expiry,from_cache=True)
+    print(df_fut.head(5))
+if load_oc_data:
+    print(f"Loading Option Chain for Nifty {sym} ")
+    next_3_months_expiry.extend(['29-Sep-2026','29-Dec-2026'])
+    df_oc = ic.getOCLive(sym, next_3_months_expiry,from_cache=True)
+    print(df_oc.head(1))
 
-if icici_data['NiftyOC']:    
-    print("Loading Option Chain for Nifty")
-    sym="NIFTY" #CNXBAN NIFTY
-    
+#starting cash analysis
+if load_cash_data :
 
-    nifty_expdt=next_3_months_expiry.copy()
-    nifty_expdt.extend(['29-Sep-2026','29-Dec-2026'])
+    df_cash['p_close']=df_cash['close'].shift(1)
+    o,h,l,c,pc,vol=df_cash.iloc[-1][['open','high','low','close','p_close','volume']]
 
-    from pathlib import Path
+    print(f"Cash Analysis for {sym} on {df_cash.iloc[-1]['dt'].strftime('%d-%b-%Y')} ")
+    pnt_move_today=round(c-o,2)
+    perc_move_today= round((c-o)/pc*100,2)
+    pnt_gain_cpc=round(c-pc,2)
+    perc_gain_cpc= round((c-pc)/pc*100,2)
+    pnt_gain_hl=round(h-l,2)
+    perc_gain_hl=round((h-l)/pc*100,2)
+    print(f"Nifty Cash Last Close: {pc}, Current Close: {c}")
+    print(f"Today's Move in Points ={pnt_move_today}, Perc Change: {perc_move_today}%")
+    print(f"Previous Close to Close Point Gain ={pnt_gain_cpc}, Perc Change: {perc_gain_cpc}%")
+    print(f"High to Low Point Gain = {pnt_gain_hl} , High-Low Range: {perc_gain_hl}% ")   
 
-    file_path = Path(base_dir) / f"{sym}_all_months-option-chain.txt"
+print("Future Analysis for Nifty")
+if load_fut_data:
 
-    df = ic.getFutLive(sym, next_3_months_expiry,from_cache=True)
-    with open(file_path, "w", encoding="utf-8") as f:
-        f.write(df.to_string(index=False))
-
-    df = ic.getOCLive(sym, nifty_expdt,from_cache=True)
-    with open(file_path, "a", encoding="utf-8") as f:
-        f.write("\n\n")
-        f.write(df.to_string(index=False))
+# Let's assume current_dt is the trading date for the row or today's date
+# If 'current_dt' is already a column in your DataFrame, replace 'current_dt' with row['date']
+    current_dt = pd.to_datetime("2026-05-24")  
+    for idx, row in df_fut.iterrows():
+        o, h, l, c, spt = row[['open', 'high', 'low', 'close', 'spot']]
+        expdt = row['expiry'].strftime('%d-%b-%Y')        
+        # --- TASK: Add Days to Expiry & Premium/Discount per Day ---
+        # Calculate total days remaining to expiry
+        days_to_expiry = (row['expiry'] - current_dt).days        
+        # Calculate premium/discount
+        prem_disc = round(c - spt, 2)        
+        # Calculate premium/discount per day (handle division by zero if it expires today)
+        if days_to_expiry > 0:
+            prem_disc_per_day = round(prem_disc / days_to_expiry, 2)
+        else:
+            prem_disc_per_day = prem_disc  # Today is expiry day
+        # -----------------------------------------------------------
         
-
-
-if icici_data['BankNiftyOC']:
-    print("Loading Option Chain for Bank Nifty")
-    sym="CNXBAN"
-    
-    df=ic.getOCLive(sym,next_3_months_expiry,from_cache=True)    
-    df.to_csv(f"{base_dir}\{sym}_next_3_months-option-chain.csv", index=False)
-    print("Loading Option Chain for Bank Nifty")
-
-if icici_data['stockOC']:
-    syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC","INDHO"]
-    
-    for sym in syms:
-        print(f"Loading Option Chain for {sym}")    
-        expdt=next_3_months_expiry.copy()
+        # Rest of your calculations
+        pnt_mvoe_today = round(c - o, 2)
+        perc_move_today = round((c - o) / o * 100, 2)
         
+        print(
+            f"Expiry: {expdt} | Days Left: {days_to_expiry} | Spot: {spt} | Close: {c} | "
+            f"Prem/Disc: {prem_disc} | Prem Per Day: {prem_disc_per_day} | Today Move: {pnt_mvoe_today}"
+        )
+
+if load_oc_data:
+    nifty_target = 24500 
+    days_to_target =  30
+
+    exp="29-Dec-2026"
+
+    dft = df_oc.query("expdt==@exp and stk>=spot_price and ltp_put>0")
+    dft.sort_values(by='stk',ascending=False,inplace=True)
+    print(dft.head(5))
+    trades = []
+    fut  = df_fut.iloc[2]
+    for i , row in dft.iterrows():
+        d= {}
+        #long future
         
-        df=ic.getOCLive(sym,expdt,from_cache=True)    
-        df.to_csv(f"{base_dir}\{sym}_next_3_months-option-chain.csv", index=False)
-        print(f"Loading Option Chain for {sym} Completed....",datetime.now())
+        d['Strategy'] ='buy future, buy put'
+        
+        d['spot'] = row['spot_price']
+        d['future expiry'] = fut.expiry
+        d['fut cmp'] = fut.close
 
-for k in icici_data:
-    if icici_data[k]:
-        print("Loading ICICI Data Completed....",datetime.now())
-        break
-
-
-
-
-"""
+        d['option expiry'] = row['expdt']
+        d['put strike'] = row['stk']
+        d['put price'] = row['ltp_put']
+        max_risk=fut.close-row['spot_price']
+        max_risk  =  max_risk + (row['spot_price']-row['stk']) + row['ltp_put']
+        d['max risk'] = max_risk
+        trades.append(d)
+    dft=pd.DataFrame(trades)
+    print(dft)

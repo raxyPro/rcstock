@@ -4,14 +4,13 @@
 #Ray-rita https://api.icicidirect.com/apiuser/login?api_key=51%2B94N3MY669%40)!r)6we89a%5EK8064%3D90
 
 from sys import path
-import flask, pandas as pd, os, pickle, json, functools, uuid
+import  pandas as pd, os, pickle, json, functools, uuid
 from datetime import datetime, timedelta
 import numpy as np
 
 from ic import ic_key
 from ic.futopt import getOCLive
 
-ic_key.genSaveBreezeKey("icRax")
 isec=ic_key.getBreezeKey("icRax")
 
 
@@ -46,11 +45,11 @@ def placeAutoTradeOrder(current_trade):
 
 def getFutLive(sym, expdt,from_cache):
     import ic.futopt as fo
-    return fo.getFutLive(isec,sym, expdt,from_cache)
+    return fo.getFutLive(sym, expdt,from_cache)
      
 def getOCLive(sym, expdt,from_cache):
     import ic.futopt as fo
-    return fo.getOCLive(isec,sym, expdt,from_cache  )
+    return fo.getOCLive(sym, expdt,from_cache  )
 
 def getOpenPosCSV():
     import ic.positions as pos
@@ -139,7 +138,7 @@ def getAllOrders(from_date, to_date):
 
 def getCashLive(sym, intv, from_date, to_date, from_cache):
     import ic.bhav as bhav
-    return bhav.getCashLive(isec, sym, intv, from_date, to_date, from_cache)
+    return bhav.getCashLive(sym, intv, from_date, to_date, from_cache)
 
 
 def BuyOption(isec,s,e,r,st,q,ot,op,vd):

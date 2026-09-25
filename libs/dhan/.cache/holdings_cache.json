@@ -1,0 +1,1 @@
+{"status": "failure", "remarks": "HTTPSConnectionPool(host='api.dhan.co', port=443): Max retries exceeded with url: /v2/holdings (Caused by NewConnectionError(\"HTTPSConnection(host='api.dhan.co', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions\"))", "data": ""}

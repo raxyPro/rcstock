@@ -1,0 +1,3 @@
+bktype,trade_date,ic_sym,act,qty,avg,brk,prd,exg,order_id,seg,ltp,total_taxes,order_type,expdt,right,stk
+Trade-Book,14-Oct-2025,AVATEC,Buy,5000,14850.00,10.39,Cash,BSE,20251014B100009511,Z,0.82,36.41,Limit,,,
+Trade-Book,10-Oct-2025,AVATEC,Buy,5000,15450.00,10.82,Cash,BSE,20251010B100011875,Z,0.82,37.20,Limit,,,

@@ -10,7 +10,7 @@ import os, pandas as pd
 t0 = datetime.now()
 base_dir=ac.temp_dir + "\\ic"
 
-icici_data={'OpenPos':1,'NiftyOC':1,'BankNiftyOC':1,'stockOC':1}
+icici_data={'OpenPos':1,'NiftyOC':1,'BankNiftyOC':1,'stockOC':0}
 #icici_data={'OpenPos':True,'NiftyOC':False,'BankNiftyOC':True}
 
 
@@ -24,7 +24,7 @@ if icici_data['OpenPos']:
 
 
 
-next_3_months_expiry=['26-May-2026','30-Jun-2026','28-Jul-2026']
+next_3_months_expiry=['30-Jun-2026','28-Jul-2026','25-Aug-2026']
 
 
 if icici_data['NiftyOC']:    
@@ -59,7 +59,7 @@ if icici_data['BankNiftyOC']:
     print("Loading Option Chain for Bank Nifty")
 
 if icici_data['stockOC']:
-    syms=["RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC","INDHO"]
+    syms=["ADAENT","RAIVIK","RELIND","LIC","HDFBAN","HINAER","DIXTEC","ORAFIN","TCS","INFTEC","WIPRO","HCLTEC","INDHO"]
     
     for sym in syms:
         print(f"Loading Option Chain for {sym}")    

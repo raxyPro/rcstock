@@ -3,7 +3,17 @@ import time
 from datetime import datetime
 import pandas as pd
 
+from ic import ic_key
+from ic.ic_util import saveJson, jsonExists, file_latest
 
+
+isec=None
+
+def getToken():
+    global isec
+    if isec is None:
+        isec = ic_key.getBreezeKey("icRax")
+    return isec
 
 def getShortColName(col):
     rcol=[]
@@ -43,7 +53,7 @@ def getShortColName(col):
            rcol.append(c)
     return rcol
 
-def getFutLive(isec, sym, expdt, from_cache):
+def getFutLive( sym, expdt, from_cache):
     expiries = expdt if isinstance(expdt, list) else [expdt]
     expiries = [datetime.strptime(e, "%d-%b-%Y").strftime("%d%b%y") for e in expiries]
     
@@ -51,12 +61,14 @@ def getFutLive(isec, sym, expdt, from_cache):
     fut_dict = {}
     for exp in expiries:
         cont = f"{sym}-{exp}-0-Fut"
-        print(f"Fetching futures data for {cont} (from_cache={from_cache})...")
+        #print(f"Fetching futures data for {cont} (from_cache={from_cache})...")
         pp = None
         if from_cache :
-            pp=quoteExists(cont)
+            pp=jsonExists(cont)
+
             #print(f"Cache {'hit' if pp else 'miss'} for {cont} {pp is not None}" )
         if pp is None:
+            isec = getToken()
             pp = isec.get_quotes(stock_code=sym,exchange_code="NFO",product_type="futures",right="others",strike_price=0,expiry_date=exp)        
             
         opn = pp['Success'][0]['open']        
@@ -72,33 +84,38 @@ def getFutLive(isec, sym, expdt, from_cache):
             'low': low,
             'close': cls,
             'spot': spt}
-        saveCont(cont, pp)            
+        saveJson(cont, pp)            
         fut_lines.append(fut_dict)
         time.sleep(.5)        
 
     df = pd.DataFrame(fut_lines)
+    cols = ['open', 'high', 'low', 'close', 'spot']
+    for c in cols:
+        df[c] = pd.to_numeric(df[c], errors='coerce')
+    df['expiry'] = pd.to_datetime(df['expiry'], errors='coerce')
     return df
 
-def getOptionChainLive(isec, sym, expdt, otyp):
+def getOptionChainLive(sym, expdt, otyp):
     if sym=="BSESEN":
         exg="BSE" #does not work yet
     else:
         exg="NFO"
     #print(exg)
     try:
+        isec = getToken()
         pp = isec.get_option_chain_quotes(stock_code=sym, expiry_date=expdt, right=otyp, exchange_code=exg, product_type='options')
     except Exception as e:
         print(f"Error in get_option_chain_quotes: {e}")
         pp = {"Status": 0, "Error": f"Error in get_option_chain_quotes: {e}", "Success": []}
     return pp
 
-def getOptionChainCache(isec, sym, expdt, otyp):
+def getOptionChainCache(sym, expdt, otyp):
     cont=f"{sym}-{expdt}-{otyp}-option-chain"
 
-    pp =  quoteExists(cont)
+    pp =  jsonExists(cont)
     if pp is None:
-        pp = getOptionChainLive(isec, sym, expdt, otyp)
-        saveCont(cont, pp)
+        pp = getOptionChainLive( sym, expdt, otyp)
+        saveJson(cont, pp)
     return pp
 
 def getOptionChainDF(oc_dict):
@@ -118,7 +135,7 @@ def getOptionChainDF(oc_dict):
     #df.drop(columns=['bbp',	'bbq',	'bop',	'boq','uc','lc','tqt'],inplace=True)
     return df
 
-def getOCLive(isec,sym, expdt,from_cache):
+def getOCLive(sym, expdt,from_cache):
 
 
     expiries = expdt if isinstance(expdt, list) else [expdt]
@@ -130,11 +147,11 @@ def getOCLive(isec,sym, expdt,from_cache):
     for exp in expiries:
         
         if from_cache:
-            cdd = getOptionChainCache(isec, f"{sym}", exp, "Call")
-            pdd = getOptionChainCache(isec, f"{sym}", exp, "Put")
+            cdd = getOptionChainCache(f"{sym}", exp, "Call")
+            pdd = getOptionChainCache(f"{sym}", exp, "Put")
         else:
-            cdd = getOptionChainLive(isec, f"{sym}", exp, "Call")
-            pdd = getOptionChainLive(isec, f"{sym}", exp, "Put")
+            cdd = getOptionChainLive(f"{sym}", exp, "Call")
+            pdd = getOptionChainLive(f"{sym}", exp, "Put")
 
         dfc = getOptionChainDF(cdd)
         
@@ -216,41 +233,3 @@ def getOCLive(isec,sym, expdt,from_cache):
     return oc_all
 
 
-def saveCont(cont, data):
-    import srv_config as ac
-    op_file_path = ac.temp_dir + rf'ic\{cont}_quote.json'
-    with open(op_file_path, "w", encoding="utf-8") as f:
-        f.write(str(data))
-
-def quoteExists(cont):
-    import srv_config as ac
-    op_file_path = ac.temp_dir + rf'ic\{cont}_quote.json'
-    if file_latest(op_file_path):
-        with open(op_file_path, "r", encoding="utf-8") as f:
-            data = f.read()
-            return eval(data)
-        
-    else:
-        return None
-
-
-def file_latest(op_file_path):
-    now = datetime.now()
-
-    market_open  = now.replace(hour=9,  minute=15, second=0, microsecond=0)
-    market_close = now.replace(hour=15, minute=30, second=0, microsecond=0)
-    after_4pm    = now.replace(hour=16, minute=0, second=0, microsecond=0)
-    file_exists= os.path.exists(op_file_path)
-    if not file_exists:
-        return False
-    # FIXED: Added missing closing parenthesis at the end
-    file_time = datetime.fromtimestamp(os.path.getmtime(op_file_path))
-
-    # Condition: file must be from today AND saved after 4 PM
-    # FIXED: Changed _now.date() to now.date()
-    file_valid = (
-        file_exists and
-        file_time.date() == now.date() and
-        file_time > after_4pm
-    )
-    return file_valid

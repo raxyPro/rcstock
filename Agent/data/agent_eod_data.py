@@ -157,8 +157,18 @@ class NseMysqlAgent:
             )
             # rows currently are in order of usecols; map to insert order
             # (TradDt, TckrSymb, SctySrs, OpnPric, ...)
-
+            # Convert missing values to None, which mysql.connector sends as SQL NULL.
+            # Also convert NumPy scalar values to native Python types.
             with conn.cursor() as cur:
+                rows = [
+                    tuple(
+                        None if pd.isna(value)
+                        else value.item() if hasattr(value, "item")
+                        else value
+                        for value in row
+                    )
+                    for row in rows
+                ]
                 cur.executemany(upsert_sql, rows)
             conn.commit()
 
@@ -303,6 +313,10 @@ class NseMysqlAgent:
                     ]
                 ]
 
+                # Keep SQL NULLs as Python None. A float column can retain NaN
+                # even after ``where(..., None)`` because pandas preserves its
+                # numeric dtype; mysql-connector then emits NaN as bare SQL.
+                mapped = mapped.astype(object).where(pd.notna(mapped), None)
                 rows = list(mapped.itertuples(index=False, name=None))
 
                 with cnx.cursor() as cur:
@@ -662,21 +676,26 @@ def validate_data():
     cutoff = pd.Timestamp("2025-08-01")
     df1 = df1.loc[df1["dt"] >= cutoff].copy()
 
-    sql = "select distinct dt from tblcm where dt >= '2025-08-01' order by dt desc;"
-    df2=pd.read_sql(sql, conn)
+    # Import routines may leave the module-level connection unusable after
+    # processing files. Open a fresh connection for validation queries.
+    with sdata.getConn() as validation_conn:
+        sql = "select distinct dt from tblcm where dt >= '2025-08-01' order by dt desc;"
+        cm_dates = pd.read_sql(sql, validation_conn)
+
+        sql = "select distinct dt from tblfo where dt >= '2025-08-01' order by dt desc;"
+        fo_dates = pd.read_sql(sql, validation_conn)
+
     #print(df2.head(20))
     print("missing CM Days")
-    missing_days = df1[~df1['dt'].isin(df2['dt'])]
+    missing_days = df1[~df1['dt'].isin(cm_dates['dt'])]
     if missing_days.empty:
         print("No missing CM days")
     else:
         print(missing_days)
 
-    sql = "select distinct dt from tblfo where dt >= '2025-08-01' order by dt desc;"
-    df2=pd.read_sql(sql, conn)
     #print(df2.head(20))
     print("missing FO Days")
-    missing_days = df1[~df1['dt'].isin(df2['dt'])]
+    missing_days = df1[~df1['dt'].isin(fo_dates['dt'])]
     if missing_days.empty:
         print("No missing FO days")
     else:
@@ -770,7 +789,7 @@ if __name__ == "__main__":
         validate_data()
     
     
-    y=True
+    y=False
     if y:
         agent = NseMysqlAgent()
         res= agent.refresh_yahoo_data()

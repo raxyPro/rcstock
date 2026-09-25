@@ -4,51 +4,28 @@ from datetime import datetime
 
 
 import srv_config as ac
-from dhanhq import dhanhq
+from dhanhq import DhanContext, dhanhq
 import pandas as pd
 import os
 import json
-import functools
 import pandas as pd
 from dhan_col_map import getcolname
 
-def cache_to_disk(cache_filename):
-    def decorator(fn):
-        @functools.wraps(fn)
-        def wrapper(self, *args, **kwargs):
-            #making the cache file name by adding all the arguments
-            args_str = "_".join(map(str, args)) if args else ""
-            kwargs_str = "_".join(f"{k}={v}" for k, v in kwargs.items()) if kwargs else ""
-            extra = f"_{args_str}_{kwargs_str}" if args_str or kwargs_str else ""
-            cache_file = os.path.join(self.cache_dir, f"{cache_filename}{extra}")
-            #print("cache file:", cache_file)
-            """
-            #15-Apr-26
-            #commented this code means all files will be saved
-            try:
-                if os.path.exists(cache_file) and os.path.getsize(cache_file) > 0:
-                    with open(cache_file, "r") as f:
-                        data = json.load(f)
-                    print("cache file read")
-                    return data
-            except (FileNotFoundError, json.JSONDecodeError):
-                pass  # proceed to call the function if cache read fails
-            """
-            result = fn(self, *args, **kwargs)
-            print(*args, **kwargs)
-            #print("file written to disk")
-            with open(cache_file, "w") as f:
-                json.dump(result, f)
-            return result
-        return wrapper
-    return decorator
 
 class DhanTradeAPI:
     def __init__(self):
         client_id = "1105636174"
         access_token=ac.getDhanAccessToken()        
-        self.dhan = dhanhq(client_id, access_token)
-        self.cache_dir = ac.data_dir  +"api-data\\dhan" # Directory to store cache files
+        dhan_context = DhanContext(client_id, access_token)
+        self.dhan = dhanhq(dhan_context)
+        self.cache_dir = os.path.join(ac.data_dir, "api-data", "dhan")
+        try:
+            os.makedirs(self.cache_dir, exist_ok=True)
+        except OSError:
+            # The configured data directory may be unavailable (for example,
+            # when running on a machine without access to the OneDrive path).
+            self.cache_dir = os.path.join(os.path.dirname(__file__), ".cache")
+            os.makedirs(self.cache_dir, exist_ok=True)
         print(self.cache_dir)
 
         PrintHelp=False
@@ -74,7 +51,7 @@ class DhanTradeAPI:
         
         return df
     
-    @cache_to_disk("dhan_trades.json")
+    
     def get_trades(self,fdt,tdt,page):        
         #self.dhan.get_trade_book()
         return self.dhan.get_trade_history(fdt, tdt,page)
@@ -166,21 +143,16 @@ class DhanTradeAPI:
             oref=row['oid']
             act=row['side']
             seg=""
-            
-
-
-
-
-
-    @cache_to_disk("dhan_ledgers.json")
+                
     def get_ledgers(self):        
-        return self.dhan.ledger_report("2026-04-01", "2026-04-30")
-    @cache_to_disk("positions_cache.json")
+        return self.dhan.ledger_report("2026-06-01", "2026-09-29")
     def get_positions(self):
         return self.dhan.get_positions()
     def get_positions_df(self,dd):
-        
+    
         df=self.dict2df(dd)
+        if df.empty:
+            return df
         """
         cols=['cid', 'sym', 'sec_id', 'postype', 'seg', 'prd', 'buyAvg', 'costPrice',
        'buyQty', 'sellAvg', 'sellQty', 'netQty', 'realizedProfit', 'unrelpl',
@@ -193,13 +165,15 @@ class DhanTradeAPI:
         
         return df[pos_cols]
 
-    @cache_to_disk("order_cache.json")
+    
     def get_order_list(self):
         dd = self.dhan.get_order_list()
         return dd
     def get_order_list_df(self,dd):
         
         df=self.dict2df(dd)
+        if df.empty:
+            return df
         """
         Index(['cid', 'oid', 'eoid', 'corr_id', 'status', 'side', 'seg', 'prd',
        'otype', 'vadt', 'sym', 'sec_id', 'qty', 'disc_qty', 'price', 'trigger',
@@ -212,11 +186,10 @@ class DhanTradeAPI:
         
         return df[order_cols]
 
-    @cache_to_disk("holdings_cache.json")
+    
     def get_holdings(self):
         return self.dhan.get_holdings()
     
-    @cache_to_disk("expiry_dates.json")
     def get_expiry_dates(self,under_security_id, under_exchange_segment):
         print(type(under_security_id), type(under_exchange_segment))
         exp_list=self.dhan.expiry_list(int(under_security_id), under_exchange_segment)
@@ -310,7 +283,7 @@ if __name__ == "__main__":
     
     print("Orders at Dhan:", datetime.now())
     dd=dhan1.get_order_list()
-    if (dd['data']):
+    if (dd.get('data')):
         df=dhan1.get_order_list_df(dd)
         print(df)
     else:
@@ -321,7 +294,7 @@ if __name__ == "__main__":
     #print(df.query("status=='TRADED'"))
 
     print("Trades at Dhan:", datetime.now())
-    trades = dhan1.get_all_trades("2026-04-17", "2026-04-17", start_page=0)
+    trades = dhan1.get_all_trades("2026-06-01", "2026-09-29", start_page=0)
     #print(trades)
     df=dhan1.dict2df(trades)
     #print(df.iloc[0].to_string())
@@ -330,7 +303,10 @@ if __name__ == "__main__":
     print("Ledgers at Dhan:", datetime.now())
     ledgers = dhan1.get_ledgers()
     df=dhan1.dict2df(ledgers)
-    print(df.sort_values(by='voucherdate', ascending=True))
+    if 'voucherdate' in df.columns:
+        print(df.sort_values(by='voucherdate', ascending=True))
+    else:
+        print(df)
 
     #pp=dhan1.get_order_list()
     #print(pp)
