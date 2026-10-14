@@ -1,0 +1,14 @@
+# --- secrets ---
+.env
+*.key
+*.token
+secrets/
+
+# --- generated / runtime ---
+output/
+logs/
+*.log
+temp/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

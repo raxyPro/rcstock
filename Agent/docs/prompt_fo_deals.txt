@@ -20,7 +20,7 @@ Function GetConn() As Object
         "Port=3306;" & _
         "Database=stockdata;" & _
         "Uid=rax;" & _
-        "Pwd=512;" & _
+        "Pwd=<DB_PASS from .env>;" & _
         "Option=3;"
     
     conn.Open CONN_STR

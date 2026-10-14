@@ -1,20 +1,22 @@
+import os
+import agent_env  # loads .env
 
     # pip install "sshtunnel==0.4.0" "paramiko<3" "PyMySQL==1.0.2"
 def test2():
     from sshtunnel import SSHTunnelForwarder
     import pymysql
 
-    SSH_HOST = "server270.web-hosting.com"
-    SSH_PORT = 21098
-    SSH_USER = "rcprhkdi"
+    SSH_HOST = os.getenv("REMOTE_SSH_HOST")
+    SSH_PORT = int(os.getenv("REMOTE_SSH_PORT", "21098"))
+    SSH_USER = os.getenv("REMOTE_SSH_USER")
 
     # Use EITHER a password or a private key (.ppk won't work here; use OpenSSH PEM)
-    SSH_PASSWORD = "HostingMain99$"
+    SSH_PASSWORD = os.getenv("REMOTE_SSH_PASSWORD")
     SSH_KEY = None # r"C:\Users\you\.ssh\namecheap_key.pem"  # or "/home/you/.ssh/namecheap_key.pem"
 
-    DB_USER = "rcprhkdi_rcpro"
-    DB_PASS = "rcPro2025$"
-    DB_NAME = "rcprhkdi_rcpro"
+    DB_USER = os.getenv("REMOTE_DB_USER")
+    DB_PASS = os.getenv("REMOTE_DB_PASS")
+    DB_NAME = os.getenv("REMOTE_DB_NAME")
 
     # Tunnel local port -> remote MySQL 127.0.0.1:3306
     with SSHTunnelForwarder(
@@ -57,7 +59,7 @@ def test1():
     conn = mysql.connector.connect(
         host="localhost",
         user="rcprhkdi_rax",
-        password="rcPro2025$",
+        password=os.getenv("REMOTE_DB_PASS"),
         database="rcprhkdi_rcpro"
     )
     print(conn.is_connected())

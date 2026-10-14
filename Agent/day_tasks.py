@@ -6,11 +6,12 @@ import pandas as pd
 
 sys.path.append("..\\app08")
 import srv_ic_breeze as sb
-sb.genSaveBreezeKey("icRax",'53095327') #23-Sep-25
+import agent_env
+sb.genSaveBreezeKey("icRax", agent_env.get("BREEZE_SESSION_TOKEN", required=True))
 
 from dhanhq import dhanhq
-access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzU4Njg2NzM5LCJpYXQiOjE3NTg2MDAzMzksInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.AZyCxFS50YJzA-g7IaIMUfk7cvEJgAnyEvhnefmlyX5W2TqpzAnamLZDgH4N7coC1Lmuk4iFzhyigrOsa-ZRsA"
-client_id = "1105636174"
+access_token = agent_env.get("DHAN_ACCESS_TOKEN", required=True)
+client_id = agent_env.get("DHAN_CLIENT_ID", required=True)
 dhan = dhanhq(client_id,access_token)
 
 class dayTask():

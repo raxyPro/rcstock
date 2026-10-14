@@ -13,7 +13,8 @@ conn = asql.conn
 agent_mode="Live" #Live or EOD , Live means during market hours where each to fetch data and eod data to fetch for the day and kept in offline files
 SET_KEY = False
 if  SET_KEY:
-    st.setBreezeKey('54742116')  # 09-Feb-25
+    import agent_env
+    st.setBreezeKey(agent_env.get("BREEZE_SESSION_TOKEN", required=True))
 
 def get_live_cash_data(live_data: bool = False, perd: str="1d",intv: str = "1m"):
     import os
@@ -511,10 +512,11 @@ def get_live_oc_chain():
     df2_db = df2_db.astype(object).where(pd.notna(df2_db), None)
 
     # Save df2 to MySQL (assumes table exists)
+    import agent_env  # loads .env
     conn = mysql.connector.connect(
         host=os.getenv("DB_HOST", "127.0.0.1"),
         user=os.getenv("DB_USER", "rax"),
-        password=os.getenv("DB_PASS", "512"),
+        password=os.getenv("DB_PASS"),
         database=os.getenv("DB_NAME", "stockdata"),
         port=int(os.getenv("DB_PORT", "3306")),
     )

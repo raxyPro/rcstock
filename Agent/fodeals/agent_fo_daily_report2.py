@@ -7,11 +7,13 @@ from datetime import datetime
 # HARD-CODED INPUTS
 # ============================================================
 sym = "NIFTY"
-oc_file = "nifty_oc.csv"
+import os
+OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output")
+oc_file = os.path.join(OUT_DIR, "nifty_oc.csv")
 
-output_summary_file = "nifty_smart_money_summary.csv"
-output_deep_file = "nifty_deep_expiry_analysis.csv"
-output_text_report = "nifty_smart_money_report.txt"
+output_summary_file = os.path.join(OUT_DIR, "nifty_smart_money_summary.csv")
+output_deep_file = os.path.join(OUT_DIR, "nifty_deep_expiry_analysis.csv")
+output_text_report = os.path.join(OUT_DIR, "nifty_smart_money_report.txt")
 
 
 # ============================================================

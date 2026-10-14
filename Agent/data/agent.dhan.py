@@ -1,5 +1,7 @@
 #begin load configurations
 import os,time
+import sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import agent_env  # loads .env
 
 import Agent.srv_config as ac
 from datetime import date
@@ -46,8 +48,8 @@ from dhanhq import dhanhq
 import re
 import pymysql
 
-access_token="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ1c2VyUmVnaW9uIjoiUjEiLCJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzkwNjA2MDcyLCJpYXQiOjE3OTA1MTk2NzIsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.ekgElW66IeipEiQwxiKzkKYtV8FAmNK3AsjWmJqx2Sof_6BD6eNQ2KadJPeWt7S-PZflPVtjbu0L7I_mf-3SyA"
-client_id = "1105636174"
+access_token = os.getenv("DHAN_ACCESS_TOKEN")
+client_id = os.getenv("DHAN_CLIENT_ID")
 dhan = dhanhq(client_id,access_token)
 
 #setting up procedurs
@@ -265,10 +267,10 @@ if LAOD_DHAN_SYMBOL_TO_DB:
 
     # Database connection parameters (update as needed)
     db_config = {
-        "host": "localhost",
-        "user": "rax",
-        "password": "512",
-        "database": "stockdata"
+        "host": os.getenv("DB_HOST", "localhost"),
+        "user": os.getenv("DB_USER", "rax"),
+        "password": os.getenv("DB_PASS"),
+        "database": os.getenv("DB_NAME", "stockdata")
                 }
 
     # Map DataFrame columns to table columns
