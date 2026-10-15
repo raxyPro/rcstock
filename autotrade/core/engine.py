@@ -51,6 +51,9 @@ class Engine:
                 self._exit(pos, ExitSignal([], "restart during entry"))
             elif pos.status == "exiting":
                 pos.status = "open"   # retry the exit through the normal path
+            if pos.status == "open":
+                # restart the stale-quote timer so downtime before the restart isn't counted
+                pos.last_quote_ok = now.isoformat()
 
         entry_t = dt.datetime.combine(today, hhmm(self.cfg.ENTRY_TIME), tzinfo=now.tzinfo)
         exit_t = dt.datetime.combine(today, hhmm(self.cfg.EXIT_TIME), tzinfo=now.tzinfo)
@@ -83,7 +86,10 @@ class Engine:
                 self._enter(pos)
 
             elif pos.status == "open":
-                self._monitor(pos, now)
+                try:
+                    self._monitor(pos, now)
+                except Exception:  # noqa: BLE001  never let one bad poll kill a live position
+                    log.exception("unexpected error while monitoring - continuing")
 
             self.store.save(pos)
             if pos.status == "open":
@@ -115,6 +121,7 @@ class Engine:
                 self._exit(pos, ExitSignal([], f"entry failed: {e}"))
                 if not pos.open_legs():
                     pos.status = "closed"
+                    pos.note = f"entry failed: {e}"
                 return
             pos.legs.append(Leg(id=f"{p.role}-{p.contract.right}-{p.contract.strike}",
                                 underlying=p.contract.underlying, expiry=p.contract.expiry.isoformat(),

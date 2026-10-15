@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-15",
+  "strategy": "nifty_short_straddle",
+  "mode": "live",
+  "status": "entering",
+  "legs": [],
+  "note": "",
+  "last_quote_ok": null,
+  "pending_exit": null
+}

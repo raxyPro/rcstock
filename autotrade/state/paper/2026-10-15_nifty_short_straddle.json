@@ -2,8 +2,25 @@
   "date": "2026-10-15",
   "strategy": "nifty_short_straddle",
   "mode": "paper",
-  "status": "idle",
-  "legs": [],
+  "status": "entering",
+  "legs": [
+    {
+      "id": "main-call-22850",
+      "underlying": "NIFTY",
+      "expiry": "2026-10-19",
+      "strike": 22850,
+      "right": "call",
+      "side": "sell",
+      "role": "main",
+      "qty": 65,
+      "entry_price": 138.75,
+      "entry_order": "P1",
+      "ltp": 138.75,
+      "exit_price": null,
+      "exit_order": null,
+      "exit_reason": null
+    }
+  ],
   "note": "",
   "last_quote_ok": null,
   "pending_exit": null

@@ -3,11 +3,15 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
 import os
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from broker import Contract
+
+log = logging.getLogger("state")
 
 
 @dataclass
@@ -86,7 +90,29 @@ class StateStore:
         return Position(**d)
 
     def save(self, pos: Position) -> None:
+        """Never raises: a failed state save must not crash a live trading loop.
+        Dropbox/OneDrive/antivirus can lock the file for a moment, so retry, then fall
+        back to a direct write, then a backup file, and log loudly if all fail."""
         p = self.path(dt.date.fromisoformat(pos.date))
+        data = json.dumps(asdict(pos), indent=2)
         tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(asdict(pos), indent=2))
-        os.replace(tmp, p)   # atomic: never leaves a half-written state file
+        for attempt in range(5):          # ~1.5 s worst case
+            try:
+                tmp.write_text(data)
+                os.replace(tmp, p)   # atomic: never leaves a half-written state file
+                return
+            except OSError:
+                time.sleep(0.1 * (attempt + 1))
+        try:
+            p.write_text(data)
+            log.warning("state saved with direct write (atomic replace kept failing): %s", p)
+            return
+        except OSError as e:
+            err = e
+        try:
+            backup = p.with_name(p.stem + f"_backup_{int(time.time())}.json")
+            backup.write_text(data)
+            log.critical("could not write %s (%s) - state saved to %s instead", p, err, backup)
+        except OSError as e2:
+            log.critical("STATE NOT SAVED (%s / %s). Trading continues; restart safety is "
+                         "reduced. Position: %s", err, e2, data)

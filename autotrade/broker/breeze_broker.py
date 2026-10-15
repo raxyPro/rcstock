@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import re
 import time
 
+import breeze_connect.breeze_connect as _bc_mod
 from breeze_connect import BreezeConnect
 
 from .base import Broker, BrokerError, Contract, Fill, OrderError
@@ -27,22 +29,107 @@ def _ok(resp, what: str):
     return resp.get("Success")
 
 
+class _HttpSpy:
+    """Stands in for the `requests` module inside the Breeze SDK and remembers the last
+    raw HTTP response, so a blank reply can be reported with its real status code."""
+
+    def __init__(self, real):
+        self._real = real
+        self.last = None
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+    def _wrap(self, fn, *a, **kw):
+        kw.setdefault("timeout", 15)
+        r = fn(*a, **kw)
+        self.last = r
+        return r
+
+    def get(self, *a, **kw):
+        return self._wrap(self._real.get, *a, **kw)
+
+    def post(self, *a, **kw):
+        return self._wrap(self._real.post, *a, **kw)
+
+    def put(self, *a, **kw):
+        return self._wrap(self._real.put, *a, **kw)
+
+    def delete(self, *a, **kw):
+        return self._wrap(self._real.delete, *a, **kw)
+
+
+if not isinstance(getattr(_bc_mod, "requests", None), _HttpSpy):
+    _bc_mod.requests = _HttpSpy(_bc_mod.requests)
+HTTP = _bc_mod.requests
+
+
+def last_http() -> str:
+    r = HTTP.last
+    if r is None:
+        return "no HTTP response"
+    body = (r.text or "").strip().replace("\n", " ")[:160]
+    return f"HTTP {r.status_code}, body {body!r}" if body else f"HTTP {r.status_code}, empty body"
+
+
+class _SafeSDK:
+    """Proxy around BreezeConnect: any exception from an SDK call becomes BrokerError,
+    so a blank/non-JSON reply from ICICI is retried by the engine instead of crashing it."""
+
+    def __init__(self, sdk):
+        self._sdk = sdk
+
+    def __getattr__(self, name):
+        fn = getattr(self._sdk, name)
+        if not callable(fn):
+            return fn
+
+        def call(*a, **kw):
+            try:
+                return fn(*a, **kw)
+            except BrokerError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                raise BrokerError(f"{name}: {e} [{last_http()}]") from e
+        return call
+
+
 class BreezeBroker(Broker):
     def __init__(self, api_key: str, api_secret: str, session_token: str, fill_timeout: int = 30):
         self.b = BreezeConnect(api_key=api_key)
         self.b.generate_session(api_secret=api_secret, session_token=session_token)
+        self.b = _SafeSDK(self.b)
         self.fill_timeout = fill_timeout
         log.info("Breeze session ready")
 
     # ------------------------------------------------------------ quotes
+    QUOTE_TRIES = 3
+
+    def _retry(self, fn, what):
+        err = None
+        for i in range(self.QUOTE_TRIES):
+            try:
+                return fn()
+            except BrokerError as e:
+                err = e
+                if i < self.QUOTE_TRIES - 1:
+                    time.sleep(0.4 * (i + 1))
+        raise err
+
     def spot(self, underlying: str) -> float:
+        return self._retry(lambda: self._spot(underlying), "spot")
+
+    def option_ltp(self, c: Contract) -> float:
+        return self._retry(lambda: self._option_ltp(c), c.label)
+
+    def _spot(self, underlying: str) -> float:
         rows = _ok(self.b.get_quotes(stock_code=underlying, exchange_code="NSE", expiry_date="",
                                      product_type="cash", right="", strike_price=""), "spot")
         if not rows:
             raise BrokerError("spot: empty")
         return float(rows[0]["ltp"])
 
-    def option_ltp(self, c: Contract) -> float:
+    def _option_ltp(self, c: Contract) -> float:
         rows = _ok(self.b.get_quotes(stock_code=c.underlying, exchange_code="NFO",
                                      expiry_date=_expiry(c.expiry), product_type="options",
                                      right=c.right, strike_price=str(c.strike)), f"quote {c.label}")
@@ -75,7 +162,7 @@ class BreezeBroker(Broker):
                                   action=action, order_type="market", stoploss="", quantity=str(qty),
                                   price="", validity="day", validity_date="", disclosed_quantity="0",
                                   expiry_date=_expiry(c.expiry), right=c.right,
-                                  strike_price=str(c.strike), user_remark=tag[:20])
+                                  strike_price=str(c.strike), user_remark="")   # ICICI rejects non-alphanumeric remarks; leave blank
         data = _ok(resp, f"{action} {c.label}")
         order_id = (data or {}).get("order_id")
         if not order_id:

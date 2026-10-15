@@ -92,9 +92,11 @@ def main():
     if args.mode == "sim":
         setup_logging(args.mode, today, args.quiet)
     log = logging.getLogger("run")
+    log.info("autotrade version %s", getattr(cfg, "VERSION", "old"))
     log.info("mode=%s strategy=%s lots=%d x %d | entry %s exit %s | SL %s%% (%s) | hedges %s | max loss Rs %s",
              args.mode, args.strategy, cfg.LOTS, cfg.LOT_SIZE, cfg.ENTRY_TIME, cfg.EXIT_TIME,
              cfg.SL_PCT, cfg.SL_MODE, "ON" if cfg.HEDGE_WINGS else "OFF", cfg.MAX_LOSS_RS)
+    log.info("state dir: %s", Path(state_dir).resolve())
     log.info("log file: %s", (Path(cfg.LOG_DIR) / f"{today.isoformat()}_{args.mode}.log").resolve())
     strategy = STRATEGIES[args.strategy](cfg)
     engine = Engine(cfg, broker, strategy, clock, StateStore(str(state_dir), strategy.name))

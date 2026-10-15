@@ -8,6 +8,7 @@ Credentials are NOT stored here — they come from environment variables
 # "sim"   : offline simulator (fake market + fast clock) — for testing logic
 # "paper" : real Breeze quotes, simulated fills, NO orders sent
 # "live"  : real orders on your ICICI account
+VERSION = "2026-10-15c"
 MODE = "paper"
 
 # ---------------------------------------------------------------- instrument
@@ -22,7 +23,7 @@ EXPIRY_OVERRIDE = None        # e.g. "2026-10-20" to force a specific expiry
 USE_NEXT_EXPIRY_ON_EXPIRY_DAY = False   # True = don't sell 0DTE on expiry day
 
 # ---------------------------------------------------------------- strategy: short straddle
-ENTRY_TIME = "09:20"          # IST
+ENTRY_TIME = "10:00"          # IST
 EXIT_TIME = "14:00"           # IST — hard time exit
 LATE_ENTRY_MINUTES = 30       # if started later than ENTRY_TIME + this, skip the day
 
@@ -46,6 +47,8 @@ ORDER_FILL_TIMEOUT = 30       # seconds to wait for a fill before cancelling
 PAPER_SLIPPAGE_PCT = 0.5      # paper/sim fills are this % worse than LTP
 
 # ---------------------------------------------------------------- files
-STATE_DIR = "state"
+# Keep state OUTSIDE Dropbox/OneDrive: sync clients lock files mid-trade.
+import os as _os
+STATE_DIR = _os.path.join(_os.environ.get("LOCALAPPDATA") or _os.path.expanduser("~"), "autotrade", "state")
 LOG_DIR = "logs"
 KILL_FILE = "STOP"            # create this file to flatten and stop the agent
