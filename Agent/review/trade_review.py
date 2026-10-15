@@ -1498,10 +1498,16 @@ def write_html_report() -> Path:
     return report_file
 
 
-# ---------------------------------------------------------------------
-# Execute
-# ---------------------------------------------------------------------
-write_html_report()
+def main():
+    global elapsed
+    # ---------------------------------------------------------------------
+    # Execute
+    # ---------------------------------------------------------------------
+    write_html_report()
 
-elapsed = datetime.now() - REPORT_TS
-print(f"Completed in {elapsed.total_seconds():.2f} seconds.")
+    elapsed = datetime.now() - REPORT_TS
+    print(f"Completed in {elapsed.total_seconds():.2f} seconds.")
+
+
+if __name__ == "__main__":
+    main()

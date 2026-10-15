@@ -62,33 +62,40 @@ class DayAgent:
         else:
             self.market_open = False
 
-oda = DayAgent()
-oda.setVars(date_to_consider)
-#logger.info(f"It is 5am: {oda.it_is_5am}  Market open: {oda.market_open}")
 
-import day_tasks 
-oDayTask=day_tasks.dayTask()
-oDayTask.logr=logger
-oDayTask.tmpfile=tmp_file
-oDayTask.hour=oda.hour
-oDayTask.minute=oda.minute
+def main():
+    global day_tasks, oDayTask, oda
+    oda = DayAgent()
+    oda.setVars(date_to_consider)
+    #logger.info(f"It is 5am: {oda.it_is_5am}  Market open: {oda.market_open}")
+
+    import day_tasks 
+    oDayTask=day_tasks.dayTask()
+    oDayTask.logr=logger
+    oDayTask.tmpfile=tmp_file
+    oDayTask.hour=oda.hour
+    oDayTask.minute=oda.minute
 
 
 
-if oda.it_is_5am:
-    oDayTask.do5am()
+    if oda.it_is_5am:
+        oDayTask.do5am()
 
-if oda.hour==9 and oda.minute==15 >0:
-    if oda.market_open:
-        oDayTask.doMarketOpen()
-        oDayTask.doPosAnalysis()
+    if oda.hour==9 and oda.minute==15 >0:
+        if oda.market_open:
+            oDayTask.doMarketOpen()
+            oDayTask.doPosAnalysis()
 
-if oda.hour>=10 and oda.hour<=15:
-    if oda.market_open:
-        oDayTask.doPosAnalysis()
-        oDayTask.doMarketHour()
+    if oda.hour>=10 and oda.hour<=15:
+        if oda.market_open:
+            oDayTask.doPosAnalysis()
+            oDayTask.doMarketHour()
 
-if oda.hour>15 :
-    if oda.market_open:
-       oDayTask.doPosAnalysis()
-       oDayTask.doAlertMarketClose()
+    if oda.hour>15 :
+        if oda.market_open:
+           oDayTask.doPosAnalysis()
+           oDayTask.doAlertMarketClose()
+
+
+if __name__ == "__main__":
+    main()

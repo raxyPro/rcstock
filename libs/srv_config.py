@@ -1,5 +1,6 @@
 # You can define a module-level variable here
 import os, json
+import srv_env  # loads rcstock/.env
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["OMP_NUM_THREADS"] = "1"
 from datetime import datetime, timedelta
@@ -24,18 +25,18 @@ config={}
 if pc=="AMD5JC":
     config={
         'datafiles': 'C:\\Users\\rcpro\\OneDrive\\Data\\',
-        'mysqlcon':{'host':'localhost','user':'rax','password':'512','database':'stockdata','port':3306},
+        'mysqlcon':{'host':'localhost','user':'rax','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
     }            
 if pc=="I5HP-LP":
     config={
         'datafiles': 'C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\',
-        'mysqlcon':{'host':'localhost','user':'rax','password':'512','database':'stockdata','port':3306},
-        'mysqlcon-live':{'host':'localhost','user':'rcprhkdi_rax','password':'rcPro2025$','database':'rcprhkdi_rcpro','port':3310}
+        'mysqlcon':{'host':'localhost','user':'rax','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
+        'mysqlcon-live':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3310}
     }
 elif pc=="SERVER270.WEB-HOSTING.COM":
     config={
         'datafiles': '/home/rcprhkdi/data/',
-        'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':'rcPro2025$','database':'rcprhkdi_rcpro','port':3306}
+        'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
     }
     #these lines for pandas to load properly in web hosting server
 data_dir=config['datafiles']

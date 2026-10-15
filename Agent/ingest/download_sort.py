@@ -272,17 +272,24 @@ def check_daily_bhav_files():
         print(filtered.tail(20))
     return df_cur_last_month
 
-SWEEP=False
-if SWEEP:
-    check_daily_bhav_files()
 
-    print("Sweeping and summarizing download folder")
-    category_order = ["docs", "applications", "archives", "images", "audio", "video", "data", "code", "other"]
-    sweep_summary = sweep_download_folder(str(dfld))
-    print("Sweep moved files:")
-    for category in category_order:
-        moved = sweep_summary.get(category, [])
-        print(f"{category}: {len(moved)}")
+def main():
+    global SWEEP, category, category_order, moved, sweep_summary
+    SWEEP=False
+    if SWEEP:
+        check_daily_bhav_files()
 
-print("Processing Completed")
-#report_download_folder(str(dfld), category_order)
+        print("Sweeping and summarizing download folder")
+        category_order = ["docs", "applications", "archives", "images", "audio", "video", "data", "code", "other"]
+        sweep_summary = sweep_download_folder(str(dfld))
+        print("Sweep moved files:")
+        for category in category_order:
+            moved = sweep_summary.get(category, [])
+            print(f"{category}: {len(moved)}")
+
+    print("Processing Completed")
+    #report_download_folder(str(dfld), category_order)
+
+
+if __name__ == "__main__":
+    main()

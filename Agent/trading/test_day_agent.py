@@ -5,7 +5,13 @@ import agent_env  # noqa: E402
 # -------------------------------------------------------------------------------
 import os, sys, subprocess
 
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:05:05"])
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:09:15"])
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:10:00"])
-subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:11:00"])
+
+def main():
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:05:05"])
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:09:15"])
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:10:00"])
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "day_agent.py"), "19:09:2025:11:00"])
+
+
+if __name__ == "__main__":
+    main()

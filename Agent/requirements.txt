@@ -1,0 +1,21 @@
+# Agent + rcstock/libs runtime packages
+# install:  python -m pip install -r requirements.txt
+mysql-connector-python
+pymysql
+sqlalchemy
+pandas
+numpy
+scipy
+yfinance
+pandas_ta
+breeze-connect
+dhanhq
+flask
+markupsafe
+openpyxl
+tabulate
+
+# only for tools/dfpdf.py (PDF experiments) - optional
+# fpdf
+# reportlab
+# weasyprint

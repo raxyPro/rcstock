@@ -1,6 +1,18 @@
 # Agent — RCPro trading & data agents
 
-Run any script from anywhere: `python ingest/eod_nse.py` (each script bootstraps itself via `agent_env.py`).
+Run jobs through one entry point:
+
+```
+runag list                  # all jobs
+runag eod                   # load NSE bhavcopy
+runag trade-sync 2026-10-01 2026-10-14
+runag cal-deals
+```
+
+Jobs that place live orders (`credit-spread`, `iron-condor`) ask you to type YES (or pass `--yes`).
+Every run is logged to `logs/run_agent.log`. Scripts can still be run directly, e.g. `python ingest/eod_nse.py`.
+
+Secrets: `Agent/.env` (Dhan, Breeze, remote SSH) and `rcstock/.env` (DB_PASS, LIVE_DB_PASS for libs/srv_*).
 
 | Folder | What lives here |
 |---|---|

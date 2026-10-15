@@ -492,20 +492,27 @@ def run_opening_range_credit_spread_bot(st):
 
         time.sleep(CFG.poll_seconds)
 
-# -----------------------------------------------------------------------------
-# USAGE
-# -----------------------------------------------------------------------------
-# 1) Ensure you have an object `st` in memory that supports:
-#    st.placeICOrder(...)
-#
-# 2) Wire get_option_chain_df() to your actual chain source.
-#
-# 3) Set CFG.dry_run = False only after paper testing.
-#
-# Example:
-#
-import srv_ic_trade as st
-st.setBreezeKey("55247674") # replace with your key
-run_opening_range_credit_spread_bot(st)
-#
-# -----------------------------------------------------------------------------
+
+def main():
+    global st
+    # -----------------------------------------------------------------------------
+    # USAGE
+    # -----------------------------------------------------------------------------
+    # 1) Ensure you have an object `st` in memory that supports:
+    #    st.placeICOrder(...)
+    #
+    # 2) Wire get_option_chain_df() to your actual chain source.
+    #
+    # 3) Set CFG.dry_run = False only after paper testing.
+    #
+    # Example:
+    #
+    import srv_ic_trade as st
+    st.setBreezeKey(agent_env.get("BREEZE_SESSION_TOKEN", required=True))
+    run_opening_range_credit_spread_bot(st)
+    #
+    # -----------------------------------------------------------------------------
+
+
+if __name__ == "__main__":
+    main()

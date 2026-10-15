@@ -14,31 +14,38 @@ import srv_config as ac
 import pandas as pd
 import srv_mysql as aq
 
-pd.set_option("display.max_rows", None)
-pd.set_option("display.max_columns", None)
-pd.set_option("display.width", None)
-pd.set_option("display.max_colwidth", None)
 
-conn=aq.get_mysql_conn()
-#st.setBreezeKey("54931525") #07-Mar-26 - set one time ie enough
+def main():
+    global cols_2_show, conn, dd, df, live_data, param
+    pd.set_option("display.max_rows", None)
+    pd.set_option("display.max_columns", None)
+    pd.set_option("display.width", None)
+    pd.set_option("display.max_colwidth", None)
 
-param={'sym': 'NIFTY', 
-       'exg': 'NFO', 'exp': '2024-03-28', 
-       'prd': 'options', 'fdt': '2024-03-01T00:00:00.000Z', 
-       'tdt': '2024-03-27T23:59:59.000Z', 'intv': "1minute", 
-       'stk': 19500, 'right': 'call'}
-live_data=True
-if live_data:
-    dd=ic.getHistQuotes(param)
-    #print(dd)
-    df=pd.DataFrame(dd['Success'])
-    df.columns=ic.getShortColName(df.columns)
-    cols_2_show="ic_sym,datetime,open,high,low,close,volume,ma100"
-    cols_2_show=list(cols_2_show.split(","))
-    #print(df[cols_2_show].head(10))
-    df=ic.AddIndicator(df,{'ma100':True,'rsi':False})
-    df[cols_2_show].to_csv(ac.temp_dir + "histm100data.csv", index=False)
-else:
-    df=pd.read_csv(ac.temp_dir + "histm100data.csv")
+    conn=aq.get_mysql_conn()
+    #st.setBreezeKey("54931525") #07-Mar-26 - set one time ie enough
 
-print(df.tail(10))
+    param={'sym': 'NIFTY', 
+           'exg': 'NFO', 'exp': '2024-03-28', 
+           'prd': 'options', 'fdt': '2024-03-01T00:00:00.000Z', 
+           'tdt': '2024-03-27T23:59:59.000Z', 'intv': "1minute", 
+           'stk': 19500, 'right': 'call'}
+    live_data=True
+    if live_data:
+        dd=ic.getHistQuotes(param)
+        #print(dd)
+        df=pd.DataFrame(dd['Success'])
+        df.columns=ic.getShortColName(df.columns)
+        cols_2_show="ic_sym,datetime,open,high,low,close,volume,ma100"
+        cols_2_show=list(cols_2_show.split(","))
+        #print(df[cols_2_show].head(10))
+        df=ic.AddIndicator(df,{'ma100':True,'rsi':False})
+        df[cols_2_show].to_csv(ac.temp_dir + "histm100data.csv", index=False)
+    else:
+        df=pd.read_csv(ac.temp_dir + "histm100data.csv")
+
+    print(df.tail(10))
+
+
+if __name__ == "__main__":
+    main()

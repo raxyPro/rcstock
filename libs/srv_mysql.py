@@ -1,4 +1,5 @@
 import mysql.connector
+import srv_env  # loads rcstock/.env
 try:
     from sqlalchemy import create_engine
 except ImportError:  # keep a working fallback if SQLAlchemy isn't installed
@@ -11,11 +12,10 @@ except ImportError:  # keep a working fallback if SQLAlchemy isn't installed
 # MySQL connection from agent_config
 # -----------------------------
 def get_mysql_conn():
-    #sa 512 , rax 512
     MYSQL_CONFIG = {
         "host": "localhost",
         "user": "rax",
-        "password": "512",
+        "password": srv_env.get("DB_PASS"),
         "database": "stockdata",
         "port": 3306,
     }    
@@ -24,7 +24,7 @@ def get_mysql_conn():
     # Support both "clean" and your older "weird key" config style
     host = cfg.get("host") or cfg.get("localhost") or "localhost"
     user = cfg.get("user") or cfg.get("rax") or "rax"
-    password = cfg.get("password") or cfg.get("512") or "512"
+    password = cfg.get("password") or ""
     database = cfg.get("database") or cfg.get("stockdata") or "stockdata"
     port = int(cfg.get("port") or cfg.get("3306") or 3306)
 
@@ -45,7 +45,7 @@ def get_mysql_engine():
     MYSQL_CONFIG = {
         "host": "localhost",
         "user": "rax",
-        "password": "512",
+        "password": srv_env.get("DB_PASS"),
         "database": "stockdata",
         "port": 3306,
     }
@@ -53,7 +53,7 @@ def get_mysql_engine():
 
     host = cfg.get("host") or cfg.get("localhost") or "localhost"
     user = cfg.get("user") or cfg.get("rax") or "rax"
-    password = cfg.get("password") or cfg.get("512") or "512"
+    password = cfg.get("password") or ""
     database = cfg.get("database") or cfg.get("stockdata") or "stockdata"
     port = int(cfg.get("port") or cfg.get("3306") or 3306)
 
