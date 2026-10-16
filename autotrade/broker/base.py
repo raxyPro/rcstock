@@ -9,6 +9,10 @@ class BrokerError(Exception):
     """API call failed (network, auth, bad response)."""
 
 
+class RateLimitError(BrokerError):
+    """Broker refused the call because the API call limit was hit."""
+
+
 class OrderError(BrokerError):
     """An order was rejected, cancelled or not filled in time."""
 

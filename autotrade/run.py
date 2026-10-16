@@ -48,7 +48,8 @@ def breeze_from_env():
     if missing:
         sys.exit(f"Missing environment variables: {', '.join(missing)} (see README)")
     return BreezeBroker(os.environ["BREEZE_API_KEY"], os.environ["BREEZE_API_SECRET"],
-                        os.environ["BREEZE_SESSION_TOKEN"], cfg.ORDER_FILL_TIMEOUT)
+                        os.environ["BREEZE_SESSION_TOKEN"], cfg.ORDER_FILL_TIMEOUT,
+                        getattr(cfg, "API_CALLS_PER_MINUTE", 80), getattr(cfg, "API_CALLS_PER_DAY", 4800))
 
 
 def main():

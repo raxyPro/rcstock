@@ -15,7 +15,7 @@ import datetime as dt
 import logging
 from pathlib import Path
 
-from broker import Broker, BrokerError, OrderError
+from broker import Broker, BrokerError, OrderError, RateLimitError
 from strategies.base import ExitSignal, Strategy
 from strategies.short_straddle import hhmm
 
@@ -132,6 +132,14 @@ class Engine:
 
         pos.status = "open"
         pos.last_quote_ok = self.clock.now().isoformat()
+        now = self.clock.now()
+        exit_t = dt.datetime.combine(now.date(), hhmm(self.cfg.EXIT_TIME), tzinfo=now.tzinfo)
+        mins = max((exit_t - now).total_seconds() / 60, 0)
+        est = int(len(pos.legs) * (60 / self.cfg.POLL_SECONDS) * mins)
+        budget = getattr(self.cfg, "API_CALLS_PER_DAY", 5000)
+        log.info("API use estimate to %s: ~%d quote calls (daily budget %d)", self.cfg.EXIT_TIME, est, budget)
+        if est > 0.85 * budget:
+            log.warning("quote polling may exceed the daily API limit - raise POLL_SECONDS")
         log.info("ENTERED: %s | net credit Rs %.0f",
                  ", ".join(f"{l.side} {l.label} @{l.entry_price}" for l in pos.legs), pos.net_credit_rs())
 
@@ -192,7 +200,7 @@ class Engine:
                     break
                 except (BrokerError, OrderError) as e:
                     log.error("exit %s attempt %d failed: %s", leg.label, attempt, e)
-                    self.clock.sleep(2)
+                    self.clock.sleep(10 if isinstance(e, RateLimitError) else 2)
             else:
                 log.critical("COULD NOT CLOSE %s after %d tries — MANUAL ACTION NEEDED. "
                              "Engine will keep retrying.", leg.label, self.cfg.MAX_EXIT_RETRIES)

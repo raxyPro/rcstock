@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import datetime as dt
+import collections
+import datetime as _dt
 import logging
 import re
+import threading
 import time
 
 import breeze_connect.breeze_connect as _bc_mod
 from breeze_connect import BreezeConnect
 
-from .base import Broker, BrokerError, Contract, Fill, OrderError
+from .base import Broker, BrokerError, Contract, Fill, OrderError, RateLimitError
 
 log = logging.getLogger("breeze")
 
@@ -29,6 +32,58 @@ def _ok(resp, what: str):
     return resp.get("Success")
 
 
+class RateLimiter:
+    """Client-side budget for ICICI's limits (100 calls/min, 5000/day at time of writing).
+    Every real HTTP call made by the SDK goes through acquire()."""
+
+    def __init__(self, per_minute: int = 80, per_day: int = 4800):
+        self.per_minute = per_minute
+        self.per_day = per_day
+        self.window = collections.deque()
+        self.day = _dt.date.today()
+        self.today = 0
+        self.cooldown_until = 0.0
+        self.lock = threading.Lock()
+        self._warned = False
+
+    def acquire(self):
+        with self.lock:
+            now = time.time()
+            if now < self.cooldown_until:
+                raise RateLimitError(f"rate limited by ICICI, cooling down {self.cooldown_until - now:.0f}s")
+            if _dt.date.today() != self.day:
+                self.day, self.today, self._warned = _dt.date.today(), 0, False
+            if self.today >= self.per_day:
+                raise RateLimitError(f"daily API budget used ({self.today}/{self.per_day})")
+            while self.window and now - self.window[0] >= 60:
+                self.window.popleft()
+            if len(self.window) >= self.per_minute:
+                wait = 60 - (now - self.window[0]) + 0.05
+                log.warning("API budget %d/min reached - pausing %.1fs", self.per_minute, wait)
+                time.sleep(wait)
+                now = time.time()
+                while self.window and now - self.window[0] >= 60:
+                    self.window.popleft()
+            self.window.append(now)
+            self.today += 1
+            if not self._warned and self.today >= 0.8 * self.per_day:
+                self._warned = True
+                log.warning("API calls today: %d of %d budget", self.today, self.per_day)
+
+    def hit_limit(self, text: str):
+        with self.lock:
+            secs = 3600 if "day" in text.lower() else 20
+            self.cooldown_until = time.time() + secs
+        log.error("ICICI rate limit hit (%s) - pausing API calls for %ds", text.strip()[:80], secs)
+
+    def calls_in_last_minute(self) -> int:
+        now = time.time()
+        return sum(1 for t in self.window if now - t < 60)
+
+
+LIMITER = RateLimiter()
+
+
 class _HttpSpy:
     """Stands in for the `requests` module inside the Breeze SDK and remembers the last
     raw HTTP response, so a blank reply can be reported with its real status code."""
@@ -41,9 +96,12 @@ class _HttpSpy:
         return getattr(self._real, name)
 
     def _wrap(self, fn, *a, **kw):
+        LIMITER.acquire()
         kw.setdefault("timeout", 15)
         r = fn(*a, **kw)
         self.last = r
+        if "limit exceed" in (r.text or "").lower():
+            LIMITER.hit_limit(r.text)
         return r
 
     def get(self, *a, **kw):
@@ -86,16 +144,21 @@ class _SafeSDK:
 
         def call(*a, **kw):
             try:
-                return fn(*a, **kw)
+                out = fn(*a, **kw)
             except BrokerError:
                 raise
             except Exception as e:  # noqa: BLE001
                 raise BrokerError(f"{name}: {e} [{last_http()}]") from e
+            if isinstance(out, dict) and "limit exceed" in str(out.get("Error", "")).lower():
+                raise RateLimitError(f"{name}: {out.get('Error')}")
+            return out
         return call
 
 
 class BreezeBroker(Broker):
-    def __init__(self, api_key: str, api_secret: str, session_token: str, fill_timeout: int = 30):
+    def __init__(self, api_key: str, api_secret: str, session_token: str, fill_timeout: int = 30,
+                 calls_per_minute: int = 80, calls_per_day: int = 4800):
+        LIMITER.per_minute, LIMITER.per_day = calls_per_minute, calls_per_day
         self.b = BreezeConnect(api_key=api_key)
         self.b.generate_session(api_secret=api_secret, session_token=session_token)
         self.b = _SafeSDK(self.b)
@@ -110,6 +173,8 @@ class BreezeBroker(Broker):
         for i in range(self.QUOTE_TRIES):
             try:
                 return fn()
+            except RateLimitError:
+                raise
             except BrokerError as e:
                 err = e
                 if i < self.QUOTE_TRIES - 1:
@@ -188,7 +253,7 @@ class BreezeBroker(Broker):
                 if isinstance(e, OrderError):
                     raise
                 log.warning("order poll failed: %s", e)
-            time.sleep(1)
+            time.sleep(2)
         try:
             self.b.cancel_order(exchange_code="NFO", order_id=order_id)
         except Exception as e:  # noqa: BLE001

@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from broker.base import BrokerError, Contract, OrderError  # noqa: E402
-from broker.breeze_broker import BreezeBroker, last_http  # noqa: E402
+from broker.breeze_broker import LIMITER, BreezeBroker, last_http  # noqa: E402
 
 CONTRACT = Contract("NIFTY", dt.date.fromisoformat(TEST_EXPIRY), TEST_STRIKE, TEST_RIGHT)
 QTY = TEST_LOTS * LOT_SIZE
@@ -91,6 +91,7 @@ def quote_test(b: BreezeBroker, n: int, gap: float):
         time.sleep(gap)
     avg = sum(times) / len(times) if times else 0
     print(f"\nResult: {ok} ok, {fail} failed ({fail / n:.0%}), avg {avg:.0f} ms")
+    print(f"API calls this run: {LIMITER.today}")
 
 
 # ------------------------------------------------------------------ order test
@@ -128,7 +129,7 @@ def order_test(b: BreezeBroker):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("test", nargs="?", choices=["quote", "order"], default="quote")
-    ap.add_argument("--n", type=int, default=10, help="quote test: number of calls")
+    ap.add_argument("--n", type=int, default=5, help="quote test: number of calls")
     ap.add_argument("--gap", type=float, default=1.0, help="quote test: seconds between calls")
     args = ap.parse_args()
 
