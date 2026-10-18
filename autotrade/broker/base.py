@@ -26,7 +26,17 @@ class Contract:
 
     @property
     def label(self) -> str:
+        if self.right == "others":
+            return f"{self.underlying} {self.expiry:%d%b} FUT"
         return f"{self.underlying} {self.expiry:%d%b} {self.strike} {'CE' if self.right == 'call' else 'PE'}"
+
+    @property
+    def is_future(self) -> bool:
+        return self.right == "others"
+
+    @staticmethod
+    def future(underlying: str, expiry: dt.date) -> "Contract":
+        return Contract(underlying, expiry, 0, "others")
 
 
 @dataclass
@@ -44,7 +54,10 @@ class Broker(ABC):
     def option_ltp(self, c: Contract) -> float: ...
 
     @abstractmethod
-    def expiry_exists(self, underlying: str, expiry: dt.date) -> bool: ...
+    def expiry_exists(self, underlying: str, expiry: dt.date, strike: int | None = None) -> bool: ...
+
+    def future_expiry_exists(self, underlying: str, expiry: dt.date) -> bool:
+        return False
 
     @abstractmethod
     def buy(self, c: Contract, qty: int, tag: str) -> Fill: ...

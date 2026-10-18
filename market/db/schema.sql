@@ -1,0 +1,242 @@
+-- =====================================================================
+-- rcstock market database  (MySQL 8 / MariaDB 10.6+)
+-- Broker-independent: our own security_id everywhere; broker IDs live
+-- only in security_map. Changing broker = new provider + new map rows.
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS provider (
+  provider_id          TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code                 VARCHAR(20)  NOT NULL UNIQUE COMMENT 'zerodha, dhan, breeze ...',
+  name                 VARCHAR(60)  NOT NULL,
+  adjusts_corp_actions TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '1 = returns split/bonus adjusted history'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS security (
+  security_id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  exchange     VARCHAR(10)  NOT NULL DEFAULT 'NSE',
+  symbol       VARCHAR(40)  NOT NULL COMMENT 'exchange symbol (EQ) or index name (INDEX)',
+  sec_type     ENUM('EQ','INDEX') NOT NULL DEFAULT 'EQ',
+  isin         CHAR(12)     NULL,
+  name         VARCHAR(200) NULL,
+  series       VARCHAR(5)   NULL,
+  industry     VARCHAR(100) NULL COMMENT 'NSE industry from index constituent files',
+  active       TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_security (exchange, symbol, sec_type),
+  KEY ix_isin (isin)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS security_map (
+  security_id       INT UNSIGNED     NOT NULL,
+  provider_id       TINYINT UNSIGNED NOT NULL,
+  provider_token    VARCHAR(40)      NOT NULL COMMENT 'Zerodha instrument_token, Dhan security_id ...',
+  provider_symbol   VARCHAR(60)      NULL,
+  provider_exchange VARCHAR(20)      NULL,
+  updated_at        DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (security_id, provider_id),
+  UNIQUE KEY uq_provider_token (provider_id, provider_token),
+  CONSTRAINT fk_map_sec  FOREIGN KEY (security_id) REFERENCES security(security_id),
+  CONSTRAINT fk_map_prov FOREIGN KEY (provider_id) REFERENCES provider(provider_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS price_daily (
+  security_id INT UNSIGNED     NOT NULL,
+  trade_date  DATE             NOT NULL,
+  open        DECIMAL(14,4)    NOT NULL,
+  high        DECIMAL(14,4)    NOT NULL,
+  low         DECIMAL(14,4)    NOT NULL,
+  close       DECIMAL(14,4)    NOT NULL,
+  volume      BIGINT UNSIGNED  NOT NULL DEFAULT 0,
+  provider_id TINYINT UNSIGNED NOT NULL,
+  fetched_at  DATETIME         NOT NULL,
+  PRIMARY KEY (security_id, trade_date),
+  KEY ix_date (trade_date),
+  CONSTRAINT fk_pd_sec FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS corp_action (
+  id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  security_id        INT UNSIGNED     NOT NULL,
+  provider_id        TINYINT UNSIGNED NULL,
+  detected_on        DATE             NOT NULL,
+  first_changed_date DATE             NULL COMMENT 'earliest stored date whose price changed',
+  factor             DECIMAL(18,8)    NULL COMMENT 'new_close / old_close, e.g. 0.5 for 1:1 bonus',
+  ca_type            VARCHAR(20)      NOT NULL COMMENT 'SPLIT_BONUS | CORRECTION | MANUAL',
+  source             VARCHAR(20)      NOT NULL DEFAULT 'DETECTED',
+  note               VARCHAR(255)     NULL,
+  KEY ix_ca_sec (security_id, detected_on),
+  CONSTRAINT fk_ca_sec FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sync_state (
+  security_id    INT UNSIGNED     NOT NULL,
+  provider_id    TINYINT UNSIGNED NOT NULL,
+  first_date     DATE        NULL,
+  last_date      DATE        NULL,
+  row_count      INT UNSIGNED NULL,
+  last_full_sync DATETIME    NULL,
+  last_delta     DATETIME    NULL,
+  status         VARCHAR(20) NULL COMMENT 'OK | NO_DATA | ERROR | RESYNCED',
+  message        VARCHAR(500) NULL,
+  PRIMARY KEY (security_id, provider_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS job_log (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  job         VARCHAR(40) NOT NULL,
+  started_at  DATETIME    NOT NULL,
+  finished_at DATETIME    NULL,
+  status      VARCHAR(20) NULL,
+  items_ok    INT UNSIGNED DEFAULT 0,
+  items_fail  INT UNSIGNED DEFAULT 0,
+  note        VARCHAR(1000) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------- universe: indices and their members ----------------
+CREATE TABLE IF NOT EXISTS index_master (
+  index_id         SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code             VARCHAR(40)  NOT NULL UNIQUE,
+  name             VARCHAR(100) NOT NULL,
+  category         ENUM('BROAD','SECTORAL','THEMATIC') NOT NULL,
+  constituent_file VARCHAR(100) NULL COMMENT 'niftyindices.com IndexConstituent file name',
+  page_url         VARCHAR(255) NULL,
+  security_id      INT UNSIGNED NULL COMMENT 'the index own price series (sec_type INDEX)',
+  active           TINYINT(1)   NOT NULL DEFAULT 1,
+  members_count    SMALLINT UNSIGNED NULL,
+  last_refreshed   DATETIME     NULL,
+  refresh_source   VARCHAR(20)  NULL COMMENT 'download | page | manual | cache'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS index_membership (
+  index_id    SMALLINT UNSIGNED NOT NULL,
+  security_id INT UNSIGNED      NOT NULL,
+  valid_from  DATE NOT NULL COMMENT 'first seen in constituent file (first load = load date)',
+  valid_to    DATE NULL     COMMENT 'NULL = current member',
+  PRIMARY KEY (index_id, security_id, valid_from),
+  KEY ix_mem_sec (security_id),
+  CONSTRAINT fk_mem_idx FOREIGN KEY (index_id) REFERENCES index_master(index_id),
+  CONSTRAINT fk_mem_sec FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------- derived: weekly / monthly bars + 50 SMA ----------------
+CREATE TABLE IF NOT EXISTS price_monthly (
+  security_id     INT UNSIGNED  NOT NULL,
+  month_start     DATE          NOT NULL,
+  open            DECIMAL(14,4) NOT NULL,
+  high            DECIMAL(14,4) NOT NULL,
+  low             DECIMAL(14,4) NOT NULL,
+  close           DECIMAL(14,4) NOT NULL,
+  volume          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  trade_days      SMALLINT UNSIGNED NOT NULL,
+  last_trade_date DATE          NOT NULL,
+  is_partial      TINYINT(1)    NOT NULL DEFAULT 0 COMMENT '1 = current, still-running month',
+  PRIMARY KEY (security_id, month_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS price_weekly (
+  security_id     INT UNSIGNED  NOT NULL,
+  week_start      DATE          NOT NULL COMMENT 'Monday of the week',
+  open            DECIMAL(14,4) NOT NULL,
+  high            DECIMAL(14,4) NOT NULL,
+  low             DECIMAL(14,4) NOT NULL,
+  close           DECIMAL(14,4) NOT NULL,
+  volume          BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  trade_days      SMALLINT UNSIGNED NOT NULL,
+  last_trade_date DATE          NOT NULL,
+  is_partial      TINYINT(1)    NOT NULL DEFAULT 0 COMMENT '1 = current, still-running week',
+  PRIMARY KEY (security_id, week_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- indicators: daily SMA 20/50/100/200, weekly SMA 20/50/100, monthly SMA 20/50; RSI(14) Wilder on all
+CREATE TABLE IF NOT EXISTS indicator_daily (
+  security_id INT UNSIGNED NOT NULL,
+  trade_date  DATE         NOT NULL,
+  sma20  DECIMAL(14,4) NULL,
+  sma50  DECIMAL(14,4) NULL,
+  sma100 DECIMAL(14,4) NULL,
+  sma200 DECIMAL(14,4) NULL,
+  rsi14  DECIMAL(7,3)  NULL,
+  PRIMARY KEY (security_id, trade_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS indicator_weekly (
+  security_id INT UNSIGNED NOT NULL,
+  week_start  DATE         NOT NULL,
+  sma20  DECIMAL(14,4) NULL,
+  sma50  DECIMAL(14,4) NULL,
+  sma100 DECIMAL(14,4) NULL,
+  rsi14  DECIMAL(7,3)  NULL,
+  PRIMARY KEY (security_id, week_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS indicator_monthly (
+  security_id INT UNSIGNED NOT NULL,
+  month_start DATE         NOT NULL,
+  sma20  DECIMAL(14,4) NULL,
+  sma50  DECIMAL(14,4) NULL,
+  rsi14  DECIMAL(7,3)  NULL,
+  PRIMARY KEY (security_id, month_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS candle_pattern (
+  security_id INT UNSIGNED NOT NULL,
+  timeframe   CHAR(1)      NOT NULL COMMENT 'D daily, W weekly (bar_date = Monday), M monthly (bar_date = 1st)',
+  bar_date    DATE         NOT NULL,
+  pattern     VARCHAR(30)  NOT NULL,
+  direction   VARCHAR(7)   NOT NULL COMMENT 'BULL | BEAR | NEUTRAL',
+  PRIMARY KEY (security_id, timeframe, bar_date, pattern),
+  KEY ix_cp_date (timeframe, bar_date, pattern)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS build_state (
+  security_id INT UNSIGNED NOT NULL,
+  timeframe   CHAR(1)      NOT NULL,
+  built_at    DATETIME     NOT NULL,
+  last_bar    DATE         NULL,
+  PRIMARY KEY (security_id, timeframe)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------- views for dashboards ----------------
+CREATE OR REPLACE VIEW v_universe AS
+SELECT DISTINCT s.security_id, s.symbol, s.sec_type, s.name, s.industry
+FROM security s
+JOIN index_membership m ON m.security_id = s.security_id AND m.valid_to IS NULL
+JOIN index_master i     ON i.index_id = m.index_id AND i.active = 1
+UNION
+SELECT s.security_id, s.symbol, s.sec_type, s.name, s.industry
+FROM security s JOIN index_master i ON i.security_id = s.security_id AND i.active = 1;
+
+CREATE OR REPLACE VIEW v_daily_ind AS
+SELECT s.symbol, s.sec_type, s.industry, p.security_id, p.trade_date, p.open, p.high, p.low, p.close, p.volume,
+       i.sma20, i.sma50, i.sma100, i.sma200, i.rsi14,
+       ROUND((p.close / i.sma20  - 1) * 100, 2) AS pct_vs_sma20,
+       ROUND((p.close / i.sma50  - 1) * 100, 2) AS pct_vs_sma50,
+       ROUND((p.close / i.sma100 - 1) * 100, 2) AS pct_vs_sma100,
+       ROUND((p.close / i.sma200 - 1) * 100, 2) AS pct_vs_sma200
+FROM price_daily p
+JOIN security s            ON s.security_id = p.security_id
+LEFT JOIN indicator_daily i ON i.security_id = p.security_id AND i.trade_date = p.trade_date;
+
+CREATE OR REPLACE VIEW v_weekly_ind AS
+SELECT s.symbol, s.sec_type, s.industry, p.security_id, p.week_start, p.open, p.high, p.low, p.close, p.volume,
+       p.is_partial, i.sma20, i.sma50, i.sma100, i.rsi14,
+       ROUND((p.close / i.sma20  - 1) * 100, 2) AS pct_vs_sma20,
+       ROUND((p.close / i.sma50  - 1) * 100, 2) AS pct_vs_sma50,
+       ROUND((p.close / i.sma100 - 1) * 100, 2) AS pct_vs_sma100
+FROM price_weekly p
+JOIN security s             ON s.security_id = p.security_id
+LEFT JOIN indicator_weekly i ON i.security_id = p.security_id AND i.week_start = p.week_start;
+
+CREATE OR REPLACE VIEW v_monthly_ind AS
+SELECT s.symbol, s.sec_type, s.industry, p.security_id, p.month_start, p.open, p.high, p.low, p.close, p.volume,
+       p.is_partial, i.sma20, i.sma50, i.rsi14,
+       ROUND((p.close / i.sma20 - 1) * 100, 2) AS pct_vs_sma20,
+       ROUND((p.close / i.sma50 - 1) * 100, 2) AS pct_vs_sma50
+FROM price_monthly p
+JOIN security s              ON s.security_id = p.security_id
+LEFT JOIN indicator_monthly i ON i.security_id = p.security_id AND i.month_start = p.month_start;
+
+CREATE OR REPLACE VIEW v_candle_patterns AS
+SELECT s.symbol, s.sec_type, s.industry, c.security_id, c.timeframe, c.bar_date, c.pattern, c.direction
+FROM candle_pattern c JOIN security s ON s.security_id = c.security_id;

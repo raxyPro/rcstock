@@ -196,13 +196,20 @@ class BreezeBroker(Broker):
 
     def _option_ltp(self, c: Contract) -> float:
         rows = _ok(self.b.get_quotes(stock_code=c.underlying, exchange_code="NFO",
-                                     expiry_date=_expiry(c.expiry), product_type="options",
+                                     expiry_date=_expiry(c.expiry),
+                                     product_type="futures" if c.is_future else "options",
                                      right=c.right, strike_price=str(c.strike)), f"quote {c.label}")
         if not rows:
             raise BrokerError(f"quote {c.label}: empty")
         return float(rows[0]["ltp"])
 
-    def expiry_exists(self, underlying: str, expiry: dt.date) -> bool:
+    def future_expiry_exists(self, underlying: str, expiry: dt.date) -> bool:
+        try:
+            return self._option_ltp(Contract.future(underlying, expiry)) > 0
+        except BrokerError:
+            return False
+
+    def expiry_exists(self, underlying: str, expiry: dt.date, strike: int | None = None) -> bool:
         try:
             rows = _ok(self.b.get_option_chain_quotes(stock_code=underlying, exchange_code="NFO",
                                                       expiry_date=_expiry(expiry), product_type="options",
@@ -223,7 +230,8 @@ class BreezeBroker(Broker):
 
     def _order(self, c: Contract, action: str, qty: int, tag: str) -> Fill:
         # order_type "market": the SDK converts it to an aggressive limit order.
-        resp = self.b.place_order(stock_code=c.underlying, exchange_code="NFO", product="options",
+        resp = self.b.place_order(stock_code=c.underlying, exchange_code="NFO",
+                                  product="futures" if c.is_future else "options",
                                   action=action, order_type="market", stoploss="", quantity=str(qty),
                                   price="", validity="day", validity_date="", disclosed_quantity="0",
                                   expiry_date=_expiry(c.expiry), right=c.right,

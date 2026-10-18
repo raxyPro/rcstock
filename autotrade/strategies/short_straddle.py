@@ -12,14 +12,9 @@ import logging
 
 from broker import Broker, BrokerError, Contract
 
-from .base import ExitSignal, LegPlan, Strategy
+from .base import ExitSignal, LegPlan, Strategy, hhmm  # noqa: F401  (hhmm re-exported)
 
 log = logging.getLogger("straddle")
-
-
-def hhmm(s: str) -> dt.time:
-    h, m = s.split(":")
-    return dt.time(int(h), int(m))
 
 
 class ShortStraddle(Strategy):

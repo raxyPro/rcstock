@@ -21,8 +21,11 @@ class PaperBroker(Broker):
     def option_ltp(self, c):
         return self.q.option_ltp(c)
 
-    def expiry_exists(self, underlying, expiry):
-        return self.q.expiry_exists(underlying, expiry)
+    def expiry_exists(self, underlying, expiry, strike=None):
+        return self.q.expiry_exists(underlying, expiry, strike)
+
+    def future_expiry_exists(self, underlying, expiry):
+        return self.q.future_expiry_exists(underlying, expiry)
 
     def buy(self, c: Contract, qty: int, tag: str) -> Fill:
         px = round(self.q.option_ltp(c) * (1 + self.slip), 2)

@@ -1,0 +1,37 @@
+code,name,category,constituent_file,page_url,zerodha_symbol,active
+NIFTY500,Nifty 500,BROAD,ind_nifty500list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-500,NIFTY 500,1
+NIFTY50,Nifty 50,BROAD,ind_nifty50list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-50,NIFTY 50,1
+NIFTYAUTO,Nifty Auto,SECTORAL,ind_niftyautolist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-auto,NIFTY AUTO,1
+NIFTYBANK,Nifty Bank,SECTORAL,ind_niftybanklist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-bank,NIFTY BANK,1
+NIFTYCAPGOODS,Nifty Capital Goods,SECTORAL,ind_niftyCapitalGoods_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-capital-goods,-,1
+NIFTYCEMENT,Nifty Cement,SECTORAL,ind_NiftyCement_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-cement,-,1
+NIFTYCHEMICALS,Nifty Chemicals,SECTORAL,ind_niftyChemicals_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-chemicals,NIFTY CHEMICALS,1
+NIFTYCTS,Nifty Commercial & Transport Services,SECTORAL,ind_niftyCommercialTransportServices_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-commercial---transport-services,-,1
+NIFTYCONSTRUCTION,Nifty Construction,SECTORAL,ind_niftyConstruction_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-construction,-,1
+NIFTYCONSDURBL,Nifty Consumer Durables,SECTORAL,ind_niftyconsumerdurableslist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-consumer-durables-index,NIFTY CONSR DURBL,1
+NIFTYCONSSERV,Nifty Consumer Services,SECTORAL,ind_niftyConsumerServices_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-consumer-services,-,1
+NIFTYFINSERV,Nifty Financial Services,SECTORAL,ind_niftyfinancelist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial-services,NIFTY FIN SERVICE,1
+NIFTYFINSERV2550,Nifty Financial Services 25/50,SECTORAL,ind_niftyfinancialservices25-50list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial-services-25-50-index,NIFTY FINSRV25 50,1
+NIFTYFINSERVEXBANK,Nifty Financial Services Ex Bank,SECTORAL,ind_niftyfinancialservicesexbank_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-financial--services-ex-bank,NIFTY FINSEREXBNK,1
+NIFTYFMCG,Nifty FMCG,SECTORAL,ind_niftyfmcglist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-fmcg,NIFTY FMCG,1
+NIFTYHEALTHCARE,Nifty Healthcare,SECTORAL,ind_niftyhealthcarelist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-healthcare-index,NIFTY HEALTHCARE,1
+NIFTYHOSPITALS,Nifty Hospitals,SECTORAL,ind_niftyHospitals_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-hospitals,-,1
+NIFTYHOUSINGFIN,Nifty Housing Finance,SECTORAL,ind_niftyHousingFinance_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-housing-finance,-,1
+NIFTYINSURANCE,Nifty Insurance,SECTORAL,ind_niftyInsurance_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-insurance,-,1
+NIFTYIT,Nifty IT,SECTORAL,ind_niftyitlist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-it,NIFTY IT,1
+NIFTYMEDIA,Nifty Media,SECTORAL,ind_niftymedialist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-media,NIFTY MEDIA,1
+NIFTYMETAL,Nifty Metal,SECTORAL,ind_niftymetallist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-metal,NIFTY METAL,1
+NIFTYNBFC,Nifty NBFC,SECTORAL,ind_niftyNBFC_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-nbfc,-,1
+NIFTYOILGAS,Nifty Oil and Gas,SECTORAL,ind_niftyoilgaslist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-oil-and-gas-index,NIFTY OIL AND GAS,1
+NIFTYPHARMA,Nifty Pharma,SECTORAL,ind_niftypharmalist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-pharma,NIFTY PHARMA,1
+NIFTYPOWER,Nifty Power,SECTORAL,ind_niftyPower_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-power,-,1
+NIFTYPVTBANK,Nifty Private Bank,SECTORAL,ind_nifty_privatebanklist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-private-bank,NIFTY PVT BANK,1
+NIFTYPSUBANK,Nifty PSU Bank,SECTORAL,ind_niftypsubanklist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-psu-bank,NIFTY PSU BANK,1
+NIFTYREALTY,Nifty Realty,SECTORAL,ind_niftyrealtylist.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-realty,NIFTY REALTY,1
+NIFTYREITSREALTY,Nifty REITs & Realty,SECTORAL,ind_niftyREITsRealty_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-reits---realty,-,1
+NIFTYRETAIL,Nifty Retail,SECTORAL,ind_niftyRetail_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-retail,-,1
+NIFTYTELECOM,Nifty Telecommunications,SECTORAL,ind_niftyTelecommunications_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-telecommunications,-,1
+NIFTY500HEALTHCARE,Nifty500 Healthcare,SECTORAL,ind_nifty500Healthcare_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty500-healthcare,NIFTY500 HEALTH,1
+NIFTYMSFINSERV,Nifty MidSmall Financial Services,SECTORAL,ind_niftymidsmallfinancailservice_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--financial-services,NIFTY MS FIN SERV,1
+NIFTYMSHEALTHCARE,Nifty MidSmall Healthcare,SECTORAL,ind_niftymidsmallhealthcare_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmallhealthcare,NIFTY MIDSML HLTH,1
+NIFTYMSITTELECOM,Nifty MidSmall IT & Telecom,SECTORAL,ind_niftymidsmallitAndtelecom_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--it-telecom,NIFTY MS IT TELCM,1

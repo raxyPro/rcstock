@@ -1,0 +1,4 @@
+.env
+.kite_token.json
+logs/
+__pycache__/

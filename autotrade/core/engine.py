@@ -17,12 +17,15 @@ from pathlib import Path
 
 from broker import Broker, BrokerError, OrderError, RateLimitError
 from strategies.base import ExitSignal, Strategy
-from strategies.short_straddle import hhmm
 
 from .clock import Clock
 from .position import Leg, Position, StateStore
 
 log = logging.getLogger("engine")
+
+
+def session_end_of(now: dt.datetime) -> dt.datetime:
+    return dt.datetime.combine(now.date(), dt.time(15, 30), tzinfo=now.tzinfo)
 
 
 class Engine:
@@ -39,12 +42,13 @@ class Engine:
     def run(self) -> Position:
         now = self.clock.now()
         today = now.date()
-        pos = self.store.load(today)
+        key = self.strategy.position_key(today)
+        pos = self.store.load(key)
         if pos is None:
-            pos = Position(date=today.isoformat(), strategy=self.strategy.name, mode=self.cfg.MODE)
+            pos = Position(date=key.isoformat(), strategy=self.strategy.name, mode=self.cfg.MODE)
             self.store.save(pos)
         else:
-            log.info("resuming %s state: status=%s, %d legs", today, pos.status, len(pos.legs))
+            log.info("resuming %s state: status=%s, %d legs", key, pos.status, len(pos.legs))
             if pos.status == "entering":
                 log.critical("restarted during entry — flattening recorded legs. "
                              "CHECK YOUR BROKER POSITIONS for any unrecorded fills.")
@@ -55,9 +59,8 @@ class Engine:
                 # restart the stale-quote timer so downtime before the restart isn't counted
                 pos.last_quote_ok = now.isoformat()
 
-        entry_t = dt.datetime.combine(today, hhmm(self.cfg.ENTRY_TIME), tzinfo=now.tzinfo)
-        exit_t = dt.datetime.combine(today, hhmm(self.cfg.EXIT_TIME), tzinfo=now.tzinfo)
-        late_t = entry_t + dt.timedelta(minutes=self.cfg.LATE_ENTRY_MINUTES)
+        window = self.strategy.entry_window(today, now.tzinfo)
+        session_end = self.strategy.session_end(today, now.tzinfo)
 
         last_wait_log = None
         while pos.status not in ("closed", "skipped", "stopped"):
@@ -71,21 +74,28 @@ class Engine:
                 break
 
             if pos.status == "idle":
+                if window is None:
+                    log.info("no entry scheduled today (%s)", today)
+                    break
+                entry_t, late_t = window
                 if now < entry_t:
                     if last_wait_log is None or (now - last_wait_log).total_seconds() >= 300:
                         mins = (entry_t - now).total_seconds() / 60
                         log.info("waiting for entry at %s (%.0f min to go) - leave this window open",
-                                 self.cfg.ENTRY_TIME, mins)
+                                 entry_t.strftime("%H:%M"), mins)
                         last_wait_log = now
                     self.clock.sleep(min(self.cfg.POLL_SECONDS * 6, (entry_t - now).total_seconds()))
                     continue
-                if now > late_t or now >= exit_t:
+                if now > late_t:
                     pos.status, pos.note = "skipped", f"started too late ({now:%H:%M})"
                     log.warning(pos.note)
                     break
                 self._enter(pos)
 
             elif pos.status == "open":
+                if now >= session_end and pos.open_legs() and not pos.pending_exit:
+                    log.info("session over - carrying open position to the next trading day")
+                    break
                 try:
                     self._monitor(pos, now)
                 except Exception:  # noqa: BLE001  never let one bad poll kill a live position
@@ -109,6 +119,7 @@ class Engine:
             return
 
         pos.status = "entering"
+        pos.entry_day = self.clock.now().date().isoformat()
         self.store.save(pos)
         # hedges first so shorts are never naked even for a moment
         plan.sort(key=lambda p: 0 if p.role == "hedge" else 1)
@@ -133,15 +144,16 @@ class Engine:
         pos.status = "open"
         pos.last_quote_ok = self.clock.now().isoformat()
         now = self.clock.now()
-        exit_t = dt.datetime.combine(now.date(), hhmm(self.cfg.EXIT_TIME), tzinfo=now.tzinfo)
+        exit_t = min(self.strategy.exit_time_for(now.date(), now.tzinfo), session_end_of(now))
         mins = max((exit_t - now).total_seconds() / 60, 0)
         est = int(len(pos.legs) * (60 / self.cfg.POLL_SECONDS) * mins)
         budget = getattr(self.cfg, "API_CALLS_PER_DAY", 5000)
-        log.info("API use estimate to %s: ~%d quote calls (daily budget %d)", self.cfg.EXIT_TIME, est, budget)
+        log.info("API use estimate to %s: ~%d quote calls today (daily budget %d)", exit_t.strftime("%H:%M"), est, budget)
         if est > 0.85 * budget:
             log.warning("quote polling may exceed the daily API limit - raise POLL_SECONDS")
-        log.info("ENTERED: %s | net credit Rs %.0f",
-                 ", ".join(f"{l.side} {l.label} @{l.entry_price}" for l in pos.legs), pos.net_credit_rs())
+        nc = pos.net_credit_rs()
+        log.info("ENTERED: %s | net %s Rs %.0f", ", ".join(f"{l.side} {l.label} @{l.entry_price}" for l in pos.legs),
+                 "credit" if nc >= 0 else "debit", abs(nc))
 
     # ================================================================ monitor
     def _monitor(self, pos: Position, now: dt.datetime):

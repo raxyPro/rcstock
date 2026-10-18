@@ -1,0 +1,38 @@
+# ============================================================================
+# 3. Nifty 15-minute moving-average crossover, long AND short
+# ============================================================================
+# Bullish cross (fast above slow) -> go long; bearish cross -> go short (reverses each cross).
+# Signals use Nifty INDEX candles; live orders are placed in the nearest-month Nifty FUTURE,
+# rolled at 15:00 on expiry day. Positional = positions are held overnight.
+
+[strategy]
+name        = "Nifty MA Cross 15m"
+description = "Long on a bullish 20/50 SMA cross of 15-minute Nifty candles, short on the bearish cross."
+type        = "ma cross"
+instrument  = ["NIFTY"]
+style       = "positional"            # intraday = also square off at 15:15 every day
+
+[signal]
+timeframe   = "15m"                   # 15m | 60m | 1d  (also 5m, 30m)
+fast        = 20
+slow        = 50
+ma_type     = "sma"                   # sma | ema
+allow_short = true                    # true = long AND short; false = long-only
+
+[position]
+lots = 1                              # 1 x 65
+
+[backtest]
+months       = 12
+fill         = "next_open"            # signal on candle close, fill at next candle open
+slippage_pct = 0.01
+cost_profile = "futures"              # futures | equity_delivery | equity_intraday | none
+# csv = "my_nifty_5min.csv"           # use your own OHLC data instead of Breeze
+
+# [backtest.sweep]
+# "signal.timeframe" = ["15m", "60m", "1d"]
+# "signal.fast"      = [10, 20]
+
+[live]
+mode         = "paper"
+poll_seconds = 10

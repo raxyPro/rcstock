@@ -1,0 +1,40 @@
+# ============================================================================
+# 1. Short Nifty straddle - daily, nearest weekly expiry
+# ============================================================================
+# Time words:  "open" = 09:30 (open + 15 min)   "close" = 15:15 (close - 15 min)
+
+[strategy]
+name        = "Short Nifty Straddle"
+description = "Sell ATM Nifty CE + PE of the nearest weekly expiry each day; out by 14:00 or on the stop-loss."
+type        = "short straddle"        # "short straddle" | "long straddle" | "ma cross"
+instrument  = ["NIFTY"]               # NIFTY, BANKNIFTY, FINNIFTY (backtest runs each; live: one per window)
+style       = "intraday"              # intraday | positional
+
+[entry]
+when         = "daily 10:00"          # "daily HH:MM" | "daily open" | (positional) "weekly open" / "weekly HH:MM"
+late_minutes = 30                     # skip the day if the agent starts more than this after the entry time
+
+[exit]
+when          = "daily 14:00"         # "daily HH:MM" | "daily close" | (positional) "weekly close" | "expiry close"
+stop_loss_pct = 40                    # exit when the loss reaches 40% of the premium collected (0 = off)
+sl_mode       = "combined"            # combined (both legs together) | per_leg
+target_pct    = 0                     # exit when the profit reaches this % of the premium (0 = off)
+max_loss_rs   = 15000                 # hard rupee cap on the whole position (0 = off)
+
+[position]
+lots           = 1                    # x lot size (NIFTY 65 - verify; override with lot_size = ...)
+expiry         = "nearest"            # nearest | next | after_exit
+hedge_distance = 0                    # >0 buys wings this many points away before selling (e.g. 800)
+
+[backtest]
+months       = 6                      # or: from = "2026-04-01"  to = "2026-09-30"
+slippage_pct = 0.5                    # each fill this % worse than the candle close
+
+# Try several values in one run - every combination gets its own report:
+# [backtest.sweep]
+# "exit.stop_loss_pct" = [30, 40, 50]
+# "entry.when"         = ["daily 09:30", "daily 10:00"]
+
+[live]
+mode         = "paper"                # sim | paper | live   (or --mode on the command line)
+poll_seconds = 10

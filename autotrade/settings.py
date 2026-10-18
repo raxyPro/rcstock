@@ -4,11 +4,12 @@ Credentials are NOT stored here — they come from environment variables
 (see README.md): BREEZE_API_KEY, BREEZE_API_SECRET, BREEZE_SESSION_TOKEN.
 """
 
+VERSION = "2026-10-18d"
+
 # ---------------------------------------------------------------- mode
 # "sim"   : offline simulator (fake market + fast clock) — for testing logic
 # "paper" : real Breeze quotes, simulated fills, NO orders sent
 # "live"  : real orders on your ICICI account
-VERSION = "2026-10-15c"
 MODE = "paper"
 
 # ---------------------------------------------------------------- instrument
@@ -23,7 +24,7 @@ EXPIRY_OVERRIDE = None        # e.g. "2026-10-20" to force a specific expiry
 USE_NEXT_EXPIRY_ON_EXPIRY_DAY = False   # True = don't sell 0DTE on expiry day
 
 # ---------------------------------------------------------------- strategy: short straddle
-ENTRY_TIME = "10:00"          # IST
+ENTRY_TIME = "09:20"          # IST
 EXIT_TIME = "14:00"           # IST — hard time exit
 LATE_ENTRY_MINUTES = 30       # if started later than ENTRY_TIME + this, skip the day
 
@@ -42,9 +43,21 @@ STALE_QUOTE_EXIT_SECONDS = 120  # exit all if quotes fail this long while in a p
 MAX_EXIT_RETRIES = 5
 
 # ---------------------------------------------------------------- execution
-POLL_SECONDS = 5
+POLL_SECONDS = 10             # 2 legs every 10s = 12 calls/min, ~3,300/day: fits ICICI's 5,000/day
+API_CALLS_PER_MINUTE = 80     # ICICI limit is 100/min - keep headroom for orders
+API_CALLS_PER_DAY = 4800      # ICICI limit is 5,000/day
 ORDER_FILL_TIMEOUT = 30       # seconds to wait for a fill before cancelling
 PAPER_SLIPPAGE_PCT = 0.5      # paper/sim fills are this % worse than LTP
+
+# ---------------------------------------------------------------- backtest (run_backtest.py)
+BACKTEST_POLL_SECONDS = 60    # backtest checks exits once per 1-minute candle
+# Estimated charges per fill - check against your ICICI contract note
+BACKTEST_CHARGES = {
+    "brokerage_per_order": 20.0, "stt_sell_pct": 0.1, "exchange_pct": 0.0355,
+    "sebi_pct": 0.0001, "stamp_buy_pct": 0.003, "gst_pct": 18.0,
+}
+# Nifty weekly expiry weekday over time (Mon=0): Thursday, then Tuesday from 1 Sep 2025
+EXPIRY_SCHEDULE = [("2000-01-01", 3), ("2025-09-01", 1)]
 
 # ---------------------------------------------------------------- files
 # Keep state OUTSIDE Dropbox/OneDrive: sync clients lock files mid-trade.

@@ -1,0 +1,32 @@
+# ============================================================================
+# EXAMPLE - positional: weekly short straddle (shows the weekly entry/exit options)
+# ============================================================================
+
+[strategy]
+name        = "Weekly Short Nifty Straddle"
+description = "Sell an ATM Nifty straddle at the week's first open, hold to the week's close, stop-loss 40%."
+type        = "short straddle"
+instrument  = ["NIFTY"]
+style       = "positional"
+
+[entry]
+when = "weekly open"                  # first trading day of the week, 09:30
+
+[exit]
+when          = "weekly close"        # last trading day of the week, 15:15 (or "expiry close")
+stop_loss_pct = 40
+sl_mode       = "combined"
+
+[position]
+lots           = 1
+expiry         = "after_exit"         # an expiry on/after the planned exit day (Nifty weekly expires Tuesday)
+hedge_distance = 800                  # buy wings 800 points out - positional naked shorts are risky
+
+[backtest]
+months       = 6
+slippage_pct = 0.5
+
+[live]
+mode         = "paper"
+poll_seconds = 10
+# holidays = ["2026-10-20", "2026-11-09"]   # NSE holidays, so 'weekly' knows the real first/last day

@@ -1,0 +1,5 @@
+kiteconnect
+pandas
+numpy
+mysql-connector-python
+requests

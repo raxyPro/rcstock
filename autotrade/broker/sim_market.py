@@ -41,11 +41,16 @@ class SimMarket(Broker):
         pdf = math.exp(-0.5 * d * d) / math.sqrt(2 * math.pi)
         cdf = 0.5 * (1 + math.erf(d / math.sqrt(2)))
         call = (s - k) * cdf + sd * pdf          # Bachelier approximation
+        if c.right == "others":
+            return round(s, 2)
         px = call if c.right == "call" else call - (s - k)
         return round(max(px, 0.05), 2)
 
-    def expiry_exists(self, underlying, expiry):
-        return True
+    def expiry_exists(self, underlying, expiry, strike=None):
+        return expiry.weekday() == 1          # sim: Tuesday weekly expiries
+
+    def future_expiry_exists(self, underlying, expiry):
+        return expiry.weekday() == 1 and (expiry + dt.timedelta(days=7)).month != expiry.month
 
     def buy(self, c, qty, tag):
         raise NotImplementedError("wrap SimMarket in PaperBroker")

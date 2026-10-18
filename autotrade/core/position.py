@@ -61,6 +61,7 @@ class Position:
     note: str = ""
     last_quote_ok: str | None = None
     pending_exit: str | None = None
+    entry_day: str | None = None      # trading day the position was opened (positional trades span days)
 
     def open_legs(self) -> list[Leg]:
         return [l for l in self.legs if l.is_open]
