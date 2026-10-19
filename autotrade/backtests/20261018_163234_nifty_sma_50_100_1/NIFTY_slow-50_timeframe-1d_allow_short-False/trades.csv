@@ -1,0 +1,10 @@
+side,entry_time,entry_price,exit_time,exit_price,qty,points,gross,charges,net,candles_held,entry_reason,exit_reason
+long,2026-04-22 00:00,24466.2,2026-04-24 00:00,24107.14,65,-359.06,-23338.9,460.58,-23799.48,2,price crossed above SMA 50,price crossed below SMA 50
+long,2026-04-30 00:00,24008.1,2026-05-04 00:00,24093.79,65,85.69,5569.85,459.15,5110.7,1,price crossed above SMA 50,price crossed below SMA 50
+long,2026-05-05 00:00,24051.95,2026-05-06 00:00,24177.18,65,125.23,8139.95,460.47,7679.48,1,price crossed above SMA 50,price crossed below SMA 50
+long,2026-05-07 00:00,24400.94,2026-05-12 00:00,23720.23,65,-680.71,-44246.15,454.83,-44700.98,3,price crossed above SMA 50,price crossed below SMA 50
+long,2026-05-25 00:00,23930.64,2026-06-01 00:00,23661.83,65,-268.81,-17472.65,452.72,-17925.37,4,price crossed above SMA 50,price crossed below SMA 50
+long,2026-06-16 00:00,23926.29,2026-06-24 00:00,23795.92,65,-130.37,-8474.05,454.64,-8928.69,6,price crossed above SMA 50,price crossed below SMA 50
+long,2026-06-25 00:00,24133.01,2026-07-27 00:00,23927.11,65,-205.9,-13383.5,457.09,-13840.59,21,price crossed above SMA 50,price crossed below SMA 50
+long,2026-07-28 00:00,23975.4,2026-08-20 00:00,24222.78,65,247.38,16079.7,460.92,15618.78,17,price crossed above SMA 50,price crossed below SMA 50
+long,2026-08-21 00:00,24284.43,2026-08-27 00:00,24263.07,65,-21.36,-1388.4,462.34,-1850.74,4,price crossed above SMA 50,price crossed below SMA 50

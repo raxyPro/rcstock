@@ -1,0 +1,127 @@
+date,mode,strategy,leg,side,qty,entry,exit,pnl_rs,reason
+2026-07-20,backtest,long_nifty_straddle_nifty,NIFTY 21Jul 24200 CE,buy,65,80.7,101.99,1383.85,time exit daily 15:15
+2026-07-20,backtest,long_nifty_straddle_nifty,NIFTY 21Jul 24200 PE,buy,65,110.1,52.19,-3764.15,time exit daily 15:15
+2026-07-21,backtest,long_nifty_straddle_nifty,NIFTY 21Jul 24250 CE,buy,65,45.48,0.9,-2897.7,"combined SL: loss 2,568 >= 40% of premium 6,016"
+2026-07-21,backtest,long_nifty_straddle_nifty,NIFTY 21Jul 24250 PE,buy,65,47.08,51.89,312.65,"combined SL: loss 2,568 >= 40% of premium 6,016"
+2026-07-22,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 24050 CE,buy,65,156.33,128.26,-1824.55,time exit daily 15:15
+2026-07-22,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 24050 PE,buy,65,163.26,180.74,1136.2,time exit daily 15:15
+2026-07-23,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23900 CE,buy,65,152.76,117.36,-2301.0,time exit daily 15:15
+2026-07-23,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23900 PE,buy,65,127.53,135.97,548.6,time exit daily 15:15
+2026-07-24,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23700 CE,buy,65,139.09,177.96,2526.55,time exit daily 15:15
+2026-07-24,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23700 PE,buy,65,119.49,68.95,-3285.1,time exit daily 15:15
+2026-07-27,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23950 CE,buy,65,83.31,105.47,1440.4,time exit daily 15:15
+2026-07-27,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 23950 PE,buy,65,76.88,32.84,-2862.6,time exit daily 15:15
+2026-07-28,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 24000 CE,buy,65,47.79,30.94,-1095.25,"combined SL: loss 2,310 >= 40% of premium 5,742"
+2026-07-28,backtest,long_nifty_straddle_nifty,NIFTY 28Jul 24000 PE,buy,65,40.55,21.59,-1232.4,"combined SL: loss 2,310 >= 40% of premium 5,742"
+2026-07-29,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24200 CE,buy,65,135.27,150.25,973.7,time exit daily 15:15
+2026-07-29,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24200 PE,buy,65,143.92,113.43,-1981.85,time exit daily 15:15
+2026-07-30,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24300 CE,buy,65,97.38,100.69,215.15,time exit daily 15:15
+2026-07-30,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24300 PE,buy,65,142.61,119.45,-1505.4,time exit daily 15:15
+2026-07-31,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24350 CE,buy,65,98.34,105.97,495.95,time exit daily 15:15
+2026-07-31,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24350 PE,buy,65,100.1,70.64,-1914.9,time exit daily 15:15
+2026-08-03,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24550 CE,buy,65,67.39,69.95,166.4,time exit daily 15:15
+2026-08-03,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24550 PE,buy,65,63.01,50.99,-781.3,time exit daily 15:15
+2026-08-04,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24600 CE,buy,65,44.82,4.28,-2635.1,"target: profit 3,811 >= 60% of premium 6,150"
+2026-08-04,backtest,long_nifty_straddle_nifty,NIFTY 04Aug 24600 PE,buy,65,49.8,148.21,6396.65,"target: profit 3,811 >= 60% of premium 6,150"
+2026-08-05,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24600 CE,buy,65,170.45,150.34,-1307.15,time exit daily 15:15
+2026-08-05,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24600 PE,buy,65,110.05,131.49,1393.6,time exit daily 15:15
+2026-08-06,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24650 CE,buy,65,144.72,144.87,9.75,time exit daily 15:15
+2026-08-06,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24650 PE,buy,65,123.56,109.4,-920.4,time exit daily 15:15
+2026-08-07,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24600 CE,buy,65,144.72,113.23,-2046.85,time exit daily 15:15
+2026-08-07,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24600 PE,buy,65,119.7,104.67,-976.95,time exit daily 15:15
+2026-08-10,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24550 CE,buy,65,112.61,109.7,-189.15,time exit daily 15:15
+2026-08-10,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24550 PE,buy,65,82.56,52.73,-1938.95,time exit daily 15:15
+2026-08-11,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24500 CE,buy,65,68.19,30.99,-2418.0,"combined SL: loss 3,692 >= 40% of premium 9,175"
+2026-08-11,backtest,long_nifty_straddle_nifty,NIFTY 11Aug 24500 PE,buy,65,72.96,52.93,-1301.95,"combined SL: loss 3,692 >= 40% of premium 9,175"
+2026-08-12,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24450 CE,buy,65,168.44,118.26,-3261.7,time exit daily 15:15
+2026-08-12,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24450 PE,buy,65,106.73,127.26,1334.45,time exit daily 15:15
+2026-08-13,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24350 CE,buy,65,133.16,153.88,1346.8,time exit daily 15:15
+2026-08-13,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24350 PE,buy,65,99.6,64.43,-2286.05,time exit daily 15:15
+2026-08-14,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24300 CE,buy,65,123.92,161.49,2442.05,time exit daily 15:15
+2026-08-14,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24300 PE,buy,65,74.27,36.17,-2476.5,time exit daily 15:15
+2026-08-17,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24300 CE,buy,65,74.67,105.27,1989.0,time exit daily 15:15
+2026-08-17,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24300 PE,buy,65,56.78,29.85,-1750.45,time exit daily 15:15
+2026-08-18,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24250 CE,buy,65,36.83,18.81,-1171.3,"combined SL: loss 2,304 >= 40% of premium 5,118"
+2026-08-18,backtest,long_nifty_straddle_nifty,NIFTY 18Aug 24250 PE,buy,65,41.91,24.28,-1145.95,"combined SL: loss 2,304 >= 40% of premium 5,118"
+2026-08-19,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24100 CE,buy,65,147.28,121.39,-1682.85,time exit daily 15:15
+2026-08-19,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24100 PE,buy,65,110.6,111.44,54.6,time exit daily 15:15
+2026-08-20,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24200 CE,buy,65,131.4,153.38,1428.7,time exit daily 15:15
+2026-08-20,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24200 PE,buy,65,79.09,54.48,-1599.65,time exit daily 15:15
+2026-08-21,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24250 CE,buy,65,103.67,100.3,-219.05,time exit daily 15:15
+2026-08-21,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24250 PE,buy,65,76.23,63.68,-815.75,time exit daily 15:15
+2026-08-24,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24300 CE,buy,65,74.52,26.42,-3126.5,time exit daily 15:15
+2026-08-24,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24300 PE,buy,65,46.08,122.34,4956.9,time exit daily 15:15
+2026-08-25,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24200 CE,buy,65,38.54,63.98,1653.6,time exit daily 15:15
+2026-08-25,backtest,long_nifty_straddle_nifty,NIFTY 25Aug 24200 PE,buy,65,44.22,5.47,-2518.75,time exit daily 15:15
+2026-08-26,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24350 CE,buy,65,159.39,118.55,-2654.6,time exit daily 15:15
+2026-08-26,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24350 PE,buy,65,70.9,94.67,1545.05,time exit daily 15:15
+2026-08-27,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24200 CE,buy,65,140.1,109.15,-2011.75,time exit daily 15:15
+2026-08-27,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24200 PE,buy,65,74.97,92.78,1157.65,time exit daily 15:15
+2026-08-28,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24150 CE,buy,65,138.69,133.53,-335.4,time exit daily 15:15
+2026-08-28,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24150 PE,buy,65,66.28,58.51,-505.05,time exit daily 15:15
+2026-08-31,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24050 CE,buy,65,79.8,110.94,2024.1,time exit daily 15:15
+2026-08-31,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24050 PE,buy,65,68.94,49.7,-1250.6,time exit daily 15:15
+2026-09-01,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24050 CE,buy,65,55.43,16.72,-2516.15,time exit daily 15:15
+2026-09-01,backtest,long_nifty_straddle_nifty,NIFTY 01Sep 24050 PE,buy,65,35.02,61.79,1740.05,time exit daily 15:15
+2026-09-02,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23800 CE,buy,65,187.88,201.79,904.15,time exit daily 15:15
+2026-09-02,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23800 PE,buy,65,108.09,77.46,-1990.95,time exit daily 15:15
+2026-09-03,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 24000 CE,buy,65,122.01,83.43,-2507.7,time exit daily 15:15
+2026-09-03,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 24000 PE,buy,65,98.54,131.74,2158.0,time exit daily 15:15
+2026-09-04,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23900 CE,buy,65,133.31,133.28,-1.95,time exit daily 15:15
+2026-09-04,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23900 PE,buy,65,77.89,58.16,-1282.45,time exit daily 15:15
+2026-09-07,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23850 CE,buy,65,68.74,52.34,-1066.0,time exit daily 15:15
+2026-09-07,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23850 PE,buy,65,77.79,83.58,376.35,time exit daily 15:15
+2026-09-08,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23650 CE,buy,65,72.26,29.95,-2750.15,time exit daily 15:15
+2026-09-08,backtest,long_nifty_straddle_nifty,NIFTY 08Sep 23650 PE,buy,65,34.42,42.49,524.55,time exit daily 15:15
+2026-09-09,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23500 CE,buy,65,166.83,135.87,-2012.4,time exit daily 15:15
+2026-09-09,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23500 PE,buy,65,104.82,108.31,226.85,time exit daily 15:15
+2026-09-10,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23450 CE,buy,65,130.7,91.94,-2519.4,time exit daily 15:15
+2026-09-10,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23450 PE,buy,65,100.3,115.87,1012.05,time exit daily 15:15
+2026-09-11,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23250 CE,buy,65,111.61,240.34,8367.45,time exit daily 15:15
+2026-09-11,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23250 PE,buy,65,98.49,43.08,-3601.65,time exit daily 15:15
+2026-09-15,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23450 CE,buy,65,65.68,6.42,-3851.9,"target: profit 4,633 >= 60% of premium 7,490"
+2026-09-15,backtest,long_nifty_straddle_nifty,NIFTY 15Sep 23450 PE,buy,65,49.55,179.15,8424.0,"target: profit 4,633 >= 60% of premium 7,490"
+2026-09-16,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23200 CE,buy,65,185.02,176.31,-566.15,time exit daily 15:15
+2026-09-16,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23200 PE,buy,65,148.94,137.36,-752.7,time exit daily 15:15
+2026-09-17,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23250 CE,buy,65,143.16,149.3,399.1,time exit daily 15:15
+2026-09-17,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23250 PE,buy,65,123.41,90.4,-2145.65,time exit daily 15:15
+2026-09-18,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23300 CE,buy,65,119.49,121.19,110.5,time exit daily 15:15
+2026-09-18,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23300 PE,buy,65,106.43,64.82,-2704.65,time exit daily 15:15
+2026-09-21,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23400 CE,buy,65,72.61,85.17,816.4,time exit daily 15:15
+2026-09-21,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23400 PE,buy,65,77.84,47.51,-1971.45,time exit daily 15:15
+2026-09-22,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23450 CE,buy,65,47.13,5.27,-2720.9,"target: profit 4,016 >= 60% of premium 6,183"
+2026-09-22,backtest,long_nifty_straddle_nifty,NIFTY 22Sep 23450 PE,buy,65,47.99,150.84,6685.25,"target: profit 4,016 >= 60% of premium 6,183"
+2026-09-23,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23350 CE,buy,65,144.12,164.37,1316.25,time exit daily 15:15
+2026-09-23,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23350 PE,buy,65,102.26,68.06,-2223.0,time exit daily 15:15
+2026-09-24,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23250 CE,buy,65,122.91,68.36,-3545.75,time exit daily 15:15
+2026-09-24,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23250 PE,buy,65,103.82,201.59,6355.05,time exit daily 15:15
+2026-09-25,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23100 CE,buy,65,144.57,147.76,207.35,time exit daily 15:15
+2026-09-25,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 23100 PE,buy,65,86.63,58.31,-1840.8,time exit daily 15:15
+2026-09-28,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 22900 CE,buy,65,113.31,43.63,-4529.2,time exit daily 15:15
+2026-09-28,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 22900 PE,buy,65,69.9,126.56,3682.9,time exit daily 15:15
+2026-09-29,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 22650 CE,buy,65,60.75,55.37,-349.7,"combined SL: loss 3,481 >= 40% of premium 8,688"
+2026-09-29,backtest,long_nifty_straddle_nifty,NIFTY 29Sep 22650 PE,buy,65,72.91,24.33,-3157.7,"combined SL: loss 3,481 >= 40% of premium 8,688"
+2026-09-30,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22700 CE,buy,65,194.87,110.4,-5490.55,time exit daily 15:15
+2026-09-30,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22700 PE,buy,65,119.19,166.26,3059.55,time exit daily 15:15
+2026-10-01,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22550 CE,buy,65,142.91,84.53,-3794.7,time exit daily 15:15
+2026-10-01,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22550 PE,buy,65,118.99,171.69,3425.5,time exit daily 15:15
+2026-10-05,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22550 CE,buy,65,125.32,83.03,-2748.85,time exit daily 15:15
+2026-10-05,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22550 PE,buy,65,76.28,80.94,302.9,time exit daily 15:15
+2026-10-06,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22600 CE,buy,65,60.9,125.92,4226.3,time exit daily 15:15
+2026-10-06,backtest,long_nifty_straddle_nifty,NIFTY 06Oct 22600 PE,buy,65,63.21,1.14,-4034.55,time exit daily 15:15
+2026-10-07,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22600 CE,buy,65,169.24,137.66,-2052.7,time exit daily 15:15
+2026-10-07,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22600 PE,buy,65,147.79,133.53,-926.9,time exit daily 15:15
+2026-10-08,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22500 CE,buy,65,136.73,48.66,-5724.55,time exit daily 15:15
+2026-10-08,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22500 PE,buy,65,138.29,285.22,9550.45,time exit daily 15:15
+2026-10-09,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22400 CE,buy,65,129.75,208.0,5086.25,time exit daily 15:15
+2026-10-09,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22400 PE,buy,65,125.78,46.52,-5151.9,time exit daily 15:15
+2026-10-12,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22600 CE,buy,65,92.91,13.23,-5179.2,"target: profit 7,628 >= 60% of premium 12,349"
+2026-10-12,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22600 PE,buy,65,97.08,292.58,12707.5,"target: profit 7,628 >= 60% of premium 12,349"
+2026-10-13,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22450 CE,buy,65,84.52,222.88,8993.4,"target: profit 6,005 >= 60% of premium 8,616"
+2026-10-13,backtest,long_nifty_straddle_nifty,NIFTY 13Oct 22450 PE,buy,65,48.04,0.95,-3060.85,"target: profit 6,005 >= 60% of premium 8,616"
+2026-10-14,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22700 CE,buy,65,148.74,96.81,-3375.45,time exit daily 15:15
+2026-10-14,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22700 PE,buy,65,154.77,181.09,1710.8,time exit daily 15:15
+2026-10-15,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22750 CE,buy,65,129.95,244.12,7421.05,time exit daily 15:15
+2026-10-15,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22750 PE,buy,65,134.67,51.94,-5377.45,time exit daily 15:15
+2026-10-16,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22950 CE,buy,65,104.17,184.07,5193.5,time exit daily 15:15
+2026-10-16,backtest,long_nifty_straddle_nifty,NIFTY 19Oct 22950 PE,buy,65,133.72,39.1,-6150.3,time exit daily 15:15

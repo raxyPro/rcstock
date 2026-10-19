@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nifty Price x SMA - NIFTY 1d  2026-04-18 -&gt; 2026-10-17</title><style>
+:root{--surface:#fcfcfb;--page:#f9f9f7;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;
+--axis:#c3c2b7;--border:rgba(11,11,11,.10);--s1:#2a78d6;--s2:#898781;--pos:#2a78d6;--neg:#e34948;--wash:rgba(42,120,214,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#1a1a19;--page:#0d0d0d;--ink:#f0efec;
+--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--s1:#3987e5;--s2:#898781;
+--pos:#3987e5;--neg:#e66767;--wash:rgba(57,135,229,.12)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:0 0 12px}
+.sub{color:var(--ink2);margin:0 0 4px}.params{color:var(--muted);font-size:12px;margin:0 0 20px;word-break:break-word}
+.warn{background:var(--wash);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 20px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.tile .k{color:var(--ink2);font-size:12px}.tile .v{font-size:19px;font-weight:600;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin:0 0 16px}
+.chart{position:relative;width:100%}.chart svg{display:block;width:100%;overflow:visible}
+.legend{display:flex;gap:16px;color:var(--ink2);font-size:12px;margin:0 0 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:2}
+.tip b{font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.toolbar input,.toolbar select{font:inherit;color:var(--ink);background:var(--page);border:1px solid var(--border);
+border-radius:8px;padding:6px 9px}.toolbar .count{color:var(--muted);font-size:12px;margin-left:auto}
+.tablewrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface);color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}th.sorted::after{content:attr(data-dir);margin-left:4px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--wash)}
+.mk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+a{color:var(--s1)}
+</style></head><body><main><p class="sub"><a href="../index.html">&larr; all runs</a></p><h1>Nifty Price x SMA - NIFTY 1d  2026-04-18 -&gt; 2026-10-17</h1><p class='sub'>2026-04-20 to 2026-10-16, 125 candles</p><p class='params'>instrument=NIFTY, timeframe=1d, fast=1, slow=50, ma_type=sma, allow_short=True, qty=65, style=positional, fill=next_open, cost_profile=futures</p><div class="tiles"><div class="tile"><div class="k">Net P&amp;L (after charges)</div><div class="v">Rs -79,617</div></div><div class="tile"><div class="k">Buy &amp; hold, same qty</div><div class="v">Rs -81,703</div></div><div class="tile"><div class="k">Trades</div><div class="v">18</div></div><div class="tile"><div class="k">Win rate</div><div class="v">33.3%</div></div><div class="tile"><div class="k">Profit factor</div><div class="v">0.58</div></div><div class="tile"><div class="k">Max drawdown</div><div class="v">Rs -167,321</div></div><div class="tile"><div class="k">Avg win</div><div class="v">Rs 18,106</div></div><div class="tile"><div class="k">Avg loss</div><div class="v">Rs -15,688</div></div><div class="tile"><div class="k">Charges</div><div class="v">Rs 8,242</div></div><div class="tile"><div class="k">Time in market</div><div class="v">98.4%</div></div><div class="tile"><div class="k">Longest losing streak</div><div class="v">9</div></div><div class="tile"><div class="k">Avg candles held</div><div class="v">6.8</div></div></div><section class="card"><h2>Equity curve</h2><div class="legend"><span><i style="background:var(--s1)"></i>Strategy, net of charges</span><span><i style="background:var(--s2)"></i>Buy &amp; hold 65</span></div><div class="chart" id="eq"></div></section><section class="card"><h2>Monthly net P&amp;L</h2><div class="chart" id="mo"></div></section><section class="card" id="t0"><h2>All trades (18)</h2><div class="toolbar"><input type="search" placeholder="Search..." aria-label="search"><select aria-label="filter"><option value="all">All trades</option><option value="win">Winners</option><option value="loss">Losers</option></select><span class="count"></span></div><div class="tablewrap"><table><thead><tr><th class="n">#</th><th class="">Side</th><th class="">Entry time</th><th class="n">Entry</th><th class="">Exit time</th><th class="n">Exit</th><th class="n">Qty</th><th class="n">Points</th><th class="n">Gross</th><th class="n">Charges</th><th class="n">Net P&amp;L</th><th class="n">Candles</th><th class="">Entry reason</th><th class="">Exit reason</th></tr></thead><tbody></tbody></table></div></section></main><script type="application/json" id="data">{"equity": [["2026-04-20", 0.0], ["2026-04-21", 0.0], ["2026-04-22", -5816.25], ["2026-04-23", -19144.5], ["2026-04-24", -10572.96], ["2026-04-27", -23231.71], ["2026-04-28", -16926.71], ["2026-04-29", -28753.46], ["2026-04-30", -18595.48], ["2026-05-04", -14739.31], ["2026-05-05", -11783.57], ["2026-05-06", -13137.6], ["2026-05-07", -22694.94], ["2026-05-08", -32477.44], ["2026-05-11", -55896.94], ["2026-05-12", -40698.56], ["2026-05-13", -42846.81], ["2026-05-14", -60851.81], ["2026-05-15", -57855.31], ["2026-05-18", -58274.56], ["2026-05-19", -56197.81], ["2026-05-20", -58862.81], ["2026-05-21", -58583.31], ["2026-05-22", -62782.31], ["2026-05-25", -70127.11], ["2026-05-26", -77797.11], ["2026-05-27", -78222.86], ["2026-05-29", -101583.86], ["2026-06-01", -76747.55], ["2026-06-02", -83309.3], ["2026-06-03", -78242.55], ["2026-06-04", -78954.3], ["2026-06-05", -75714.05], ["2026-06-08", -59873.55], ["2026-06-09", -67615.05], ["2026-06-10", -65850.3], ["2026-06-11", -62382.55], ["2026-06-12", -92367.05], ["2026-06-15", -107382.05], ["2026-06-16", -108178.08], ["2026-06-17", -101902.33], ["2026-06-18", -96552.83], ["2026-06-19", -106621.33], ["2026-06-22", -100784.33], ["2026-06-23", -118906.33], ["2026-06-24", -136143.18], ["2026-06-25", -148564.93], ["2026-06-29", -155698.68], ["2026-06-30", -160931.18], ["2026-07-01", -151824.68], ["2026-07-02", -140784.43], ["2026-07-03", -134599.68], ["2026-07-06", -124232.18], ["2026-07-07", -126289.43], ["2026-07-08", -159871.68], ["2026-07-09", -154622.93], ["2026-07-10", -138756.43], ["2026-07-13", -138489.93], ["2026-07-14", -148821.68], ["2026-07-15", -147102.43], ["2026-07-16", -147476.18], ["2026-07-17", -130475.43], ["2026-07-20", -136702.43], ["2026-07-21", -140004.43], ["2026-07-22", -152448.68], ["2026-07-23", -160680.93], ["2026-07-24", -167320.68], ["2026-07-27", -162153.86], ["2026-07-28", -160348.2], ["2026-07-29", -143132.95], ["2026-07-30", -138781.2], ["2026-07-31", -134461.95], ["2026-08-03", -109066.45], ["2026-08-04", -119427.45], ["2026-08-05", -118793.7], ["2026-08-06", -118055.95], ["2026-08-07", -122303.7], ["2026-08-10", -121448.95], ["2026-08-11", -128735.45], ["2026-08-12", -131059.2], ["2026-08-13", -133665.7], ["2026-08-14", -135605.95], ["2026-08-17", -140698.7], ["2026-08-18", -149327.45], ["2026-08-19", -154306.45], ["2026-08-20", -146249.8], ["2026-08-21", -151953.97], ["2026-08-24", -154095.72], ["2026-08-25", -146588.22], ["2026-08-26", -154830.22], ["2026-08-27", -140786.28], ["2026-08-28", -146298.28], ["2026-08-31", -140107.03], ["2026-09-01", -138508.03], ["2026-09-02", -129320.28], ["2026-09-03", -126655.28], ["2026-09-04", -128231.53], ["2026-09-07", -120525.78], ["2026-09-08", -111162.53], ["2026-09-09", -97928.53], ["2026-09-10", -100938.03], ["2026-09-11", -95757.53], ["2026-09-15", -77590.03], ["2026-09-16", -84025.03], ["2026-09-17", -87470.03], ["2026-09-18", -92397.03], ["2026-09-21", -96810.53], ["2026-09-22", -91266.03], ["2026-09-23", -98923.03], ["2026-09-24", -73982.53], ["2026-09-25", -79013.53], ["2026-09-28", -55597.28], ["2026-09-29", -51434.03], ["2026-09-30", -45210.28], ["2026-10-01", -32307.78], ["2026-10-05", -41004.78], ["2026-10-06", -55327.53], ["2026-10-07", -44079.28], ["2026-10-08", -19948.03], ["2026-10-09", -38710.28], ["2026-10-12", -28498.78], ["2026-10-13", -51807.78], ["2026-10-14", -45356.53], ["2026-10-15", -69708.78], ["2026-10-16", -79617.11]], "equity_name": "Strategy", "benchmark": [["2026-04-20", -1980.4], ["2026-04-21", 11783.35], ["2026-04-22", -1119.15], ["2026-04-23", -14447.4], ["2026-04-24", -32328.9], ["2026-04-27", -19670.15], ["2026-04-28", -25975.15], ["2026-04-29", -14148.4], ["2026-04-30", -25854.9], ["2026-05-04", -17941.15], ["2026-05-05", -23563.65], ["2026-05-06", -4183.9], ["2026-05-07", -4463.4], ["2026-05-08", -14245.9], ["2026-05-11", -37665.4], ["2026-05-12", -66024.9], ["2026-05-13", -63876.65], ["2026-05-14", -45871.65], ["2026-05-15", -48868.15], ["2026-05-18", -48448.9], ["2026-05-19", -50525.65], ["2026-05-20", -47860.65], ["2026-05-21", -48140.15], ["2026-05-22", -43941.15], ["2026-05-25", -23635.15], ["2026-05-26", -31305.15], ["2026-05-27", -31730.9], ["2026-05-29", -55091.9], ["2026-06-01", -65826.65], ["2026-06-02", -59264.9], ["2026-06-03", -64331.65], ["2026-06-04", -63619.9], ["2026-06-05", -66860.15], ["2026-06-08", -82700.65], ["2026-06-09", -74959.15], ["2026-06-10", -76723.9], ["2026-06-11", -80191.65], ["2026-06-12", -50207.15], ["2026-06-15", -35192.15], ["2026-06-16", -26400.9], ["2026-06-17", -20125.15], ["2026-06-18", -14775.65], ["2026-06-19", -24844.15], ["2026-06-22", -19007.15], ["2026-06-23", -37129.15], ["2026-06-24", -24288.4], ["2026-06-25", -22055.65], ["2026-06-29", -29189.4], ["2026-06-30", -34421.9], ["2026-07-01", -25315.4], ["2026-07-02", -14275.15], ["2026-07-03", -8090.4], ["2026-07-06", 2277.1], ["2026-07-07", 219.85], ["2026-07-08", -33362.4], ["2026-07-09", -28113.65], ["2026-07-10", -12247.15], ["2026-07-13", -11980.65], ["2026-07-14", -22312.4], ["2026-07-15", -20593.15], ["2026-07-16", -20966.9], ["2026-07-17", -3966.15], ["2026-07-20", -10193.15], ["2026-07-21", -13495.15], ["2026-07-22", -25939.4], ["2026-07-23", -34171.65], ["2026-07-24", -40811.4], ["2026-07-27", -25958.9], ["2026-07-28", -26647.9], ["2026-07-29", -9432.65], ["2026-07-30", -5080.9], ["2026-07-31", -761.65], ["2026-08-03", 24633.85], ["2026-08-04", 14272.85], ["2026-08-05", 14906.6], ["2026-08-06", 15644.35], ["2026-08-07", 11396.6], ["2026-08-10", 12251.35], ["2026-08-11", 4964.85], ["2026-08-12", 2641.1], ["2026-08-13", 34.6], ["2026-08-14", -1905.65], ["2026-08-17", -6998.4], ["2026-08-18", -15627.15], ["2026-08-19", -20606.15], ["2026-08-20", -10625.4], ["2026-08-21", -9315.65], ["2026-08-24", -11457.4], ["2026-08-25", -3949.9], ["2026-08-26", -12191.9], ["2026-08-27", -19790.4], ["2026-08-28", -14278.4], ["2026-08-31", -20469.65], ["2026-09-01", -22068.65], ["2026-09-02", -31256.4], ["2026-09-03", -33921.4], ["2026-09-04", -32345.15], ["2026-09-07", -40050.9], ["2026-09-08", -49414.15], ["2026-09-09", -62648.15], ["2026-09-10", -59638.65], ["2026-09-11", -64819.15], ["2026-09-15", -82986.65], ["2026-09-16", -76551.65], ["2026-09-17", -73106.65], ["2026-09-18", -68179.65], ["2026-09-21", -63766.15], ["2026-09-22", -69310.65], ["2026-09-23", -61653.65], ["2026-09-24", -86594.15], ["2026-09-25", -81563.15], ["2026-09-28", -104979.4], ["2026-09-29", -109142.65], ["2026-09-30", -115366.4], ["2026-10-01", -128268.9], ["2026-10-05", -119571.9], ["2026-10-06", -105249.15], ["2026-10-07", -116497.4], ["2026-10-08", -140628.65], ["2026-10-09", -121866.4], ["2026-10-12", -132077.9], ["2026-10-13", -108768.9], ["2026-10-14", -115220.15], ["2026-10-15", -90867.9], ["2026-10-16", -81195.9]], "benchmark_name": "Buy & hold 65", "monthly": [["2026-04", -17821.22, 2], ["2026-05", -58786.49, 6], ["2026-06", -66862.72, 4], ["2026-07", -17436.1, 2], ["2026-08", 9299.03, 3], ["2026-10", 71990.39, 1]], "tables": [{"id": "t0", "cols": [{"name": "#", "num": true}, {"name": "Side"}, {"name": "Entry time"}, {"name": "Entry", "num": true}, {"name": "Exit time"}, {"name": "Exit", "num": true}, {"name": "Qty", "num": true}, {"name": "Points", "num": true}, {"name": "Gross", "num": true, "money": true}, {"name": "Charges", "num": true, "money": true}, {"name": "Net P&L", "num": true, "money": true, "pnl": true}, {"name": "Candles", "num": true}, {"name": "Entry reason"}, {"name": "Exit reason"}], "rows": [[1, "long", "2026-04-22 00:00", 24466.2, "2026-04-24 00:00", 24107.14, 65, -359.06, -23338.9, 460.58, -23799.48, 2, "price crossed above SMA 50", "price crossed below SMA 50"], [2, "short", "2026-04-24 00:00", 24107.14, "2026-04-30 00:00", 24008.1, 65, 99.04, 6437.6, 459.34, 5978.26, 4, "price crossed below SMA 50", "price crossed above SMA 50"], [3, "long", "2026-04-30 00:00", 24008.1, "2026-05-04 00:00", 24093.79, 65, 85.69, 5569.85, 459.15, 5110.7, 1, "price crossed above SMA 50", "price crossed below SMA 50"], [4, "short", "2026-05-04 00:00", 24093.79, "2026-05-05 00:00", 24051.95, 65, 41.84, 2719.6, 459.27, 2260.33, 1, "price crossed below SMA 50", "price crossed above SMA 50"], [5, "long", "2026-05-05 00:00", 24051.95, "2026-05-06 00:00", 24177.18, 65, 125.23, 8139.95, 460.47, 7679.48, 1, "price crossed above SMA 50", "price crossed below SMA 50"], [6, "short", "2026-05-06 00:00", 24177.18, "2026-05-07 00:00", 24400.94, 65, -223.76, -14544.4, 461.41, -15005.81, 1, "price crossed below SMA 50", "price crossed above SMA 50"], [7, "long", "2026-05-07 00:00", 24400.94, "2026-05-12 00:00", 23720.23, 65, -680.71, -44246.15, 454.83, -44700.98, 3, "price crossed above SMA 50", "price crossed below SMA 50"], [8, "short", "2026-05-12 00:00", 23720.23, "2026-05-25 00:00", 23930.64, 65, -210.41, -13676.65, 453.56, -14130.21, 9, "price crossed below SMA 50", "price crossed above SMA 50"], [9, "long", "2026-05-25 00:00", 23930.64, "2026-06-01 00:00", 23661.83, 65, -268.81, -17472.65, 452.72, -17925.37, 4, "price crossed above SMA 50", "price crossed below SMA 50"], [10, "short", "2026-06-01 00:00", 23661.83, "2026-06-16 00:00", 23926.29, 65, -264.46, -17189.9, 452.71, -17642.61, 11, "price crossed below SMA 50", "price crossed above SMA 50"], [11, "long", "2026-06-16 00:00", 23926.29, "2026-06-24 00:00", 23795.92, 65, -130.37, -8474.05, 454.64, -8928.69, 6, "price crossed above SMA 50", "price crossed below SMA 50"], [12, "short", "2026-06-24 00:00", 23795.92, "2026-06-25 00:00", 24133.01, 65, -337.09, -21910.85, 455.2, -22366.05, 1, "price crossed below SMA 50", "price crossed above SMA 50"], [13, "long", "2026-06-25 00:00", 24133.01, "2026-07-27 00:00", 23927.11, 65, -205.9, -13383.5, 457.09, -13840.59, 21, "price crossed above SMA 50", "price crossed below SMA 50"], [14, "short", "2026-07-27 00:00", 23927.11, "2026-07-28 00:00", 23975.4, 65, -48.29, -3138.85, 456.66, -3595.51, 1, "price crossed below SMA 50", "price crossed above SMA 50"], [15, "long", "2026-07-28 00:00", 23975.4, "2026-08-20 00:00", 24222.78, 65, 247.38, 16079.7, 460.92, 15618.78, 17, "price crossed above SMA 50", "price crossed below SMA 50"], [16, "short", "2026-08-20 00:00", 24222.78, "2026-08-21 00:00", 24284.43, 65, -61.65, -4007.25, 461.76, -4469.01, 1, "price crossed below SMA 50", "price crossed above SMA 50"], [17, "long", "2026-08-21 00:00", 24284.43, "2026-08-27 00:00", 24263.07, 65, -21.36, -1388.4, 462.34, -1850.74, 4, "price crossed above SMA 50", "price crossed below SMA 50"], [18, "short", "2026-08-27 00:00", 24263.07, "2026-10-16 00:00", 23148.46, 65, 1114.61, 72449.65, 459.26, 71990.39, 35, "price crossed below SMA 50", "end of backtest"]]}]}</script><script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => (v<0?'-':'') + 'Rs ' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a={}) => { const e=document.createElementNS(NS,t); for (const k in a) e.setAttribute(k,a[k]); return e; };
+function niceTicks(lo, hi, n=5){ if(lo===hi){lo-=1;hi+=1;} const span=hi-lo, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0); const t=[]; for(let v=Math.floor(lo/step)*step; v<=hi+1e-9; v+=step) t.push(v); return t; }
+const short = v => { const a=Math.abs(v); return (v<0?'-':'') + (a>=1e7? (a/1e7).toFixed(1)+'Cr' : a>=1e5? (a/1e5).toFixed(1)+'L' : a>=1e3? (a/1e3).toFixed(0)+'k' : a.toFixed(0)); };
+
+function lineChart(host, series, opts={}){
+  const W = host.clientWidth || 900, H = opts.h || 280, m = {l:58, r:14, t:10, b:28};
+  const xs = series[0].pts.map(p=>p[0]);
+  const all = series.flatMap(s=>s.pts.map(p=>p[1])).concat([0]);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad=(hi-lo)*0.06||1; lo-=pad; hi+=pad;
+  const ticks = niceTicks(lo, hi); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length-1]);
+  const n = xs.length, X = i => m.l + (n<=1?0:i*(W-m.l-m.r)/(n-1)), Y = v => m.t + (hi-v)*(H-m.t-m.b)/(hi-lo);
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, height:H, role:'img', 'aria-label':opts.label||'chart'});
+  for (const t of ticks){ svg.append(el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:css(t===0?'--axis':'--grid'),'stroke-width':1}));
+    const tx=el('text',{x:m.l-8,y:Y(t)+4,'text-anchor':'end','font-size':11,fill:css('--muted')}); tx.textContent=short(t); svg.append(tx); }
+  const nl = Math.max(2, Math.min(6, n, Math.floor((W-m.l-m.r)/95))); for (let k=0;k<nl;k++){ const i=Math.round(k*(n-1)/Math.max(nl-1,1));
+    const tx=el('text',{x:X(i),y:H-8,'text-anchor':k===0?'start':k===nl-1?'end':'middle','font-size':11,fill:css('--muted')}); tx.textContent=xs[i].slice(0,10); svg.append(tx); }
+  for (const s of series){ const d = s.pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+    svg.append(el('path',{d, fill:'none', stroke:css(s.color), 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-dasharray':s.dash||''})); }
+  const cross = el('line',{y1:m.t,y2:H-m.b,stroke:css('--axis'),'stroke-width':1,visibility:'hidden'}); svg.append(cross);
+  const dots = series.map(s=>{ const c=el('circle',{r:4,fill:css(s.color),stroke:css('--surface'),'stroke-width':2,visibility:'hidden'}); svg.append(c); return c; });
+  const tip = document.createElement('div'); tip.className='tip';
+  const hit = el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'}); svg.append(hit);
+  const move = ev => { const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((sx-m.l)*(n-1)/(W-m.l-m.r)))); cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('visibility','visible');
+    series.forEach((s,k)=>{ dots[k].setAttribute('cx',X(i)); dots[k].setAttribute('cy',Y(s.pts[i][1])); dots[k].setAttribute('visibility','visible'); });
+    tip.innerHTML = `<div>${xs[i]}</div>` + series.map(s=>`<div><span class="mk" style="background:${css(s.color)}"></span>${s.name}: <b>${fmt(s.pts[i][1])}</b></div>`).join('');
+    tip.style.display='block'; const px=X(i)*r.width/W; tip.style.left=Math.min(px+12, r.width-tip.offsetWidth-4)+'px'; tip.style.top='8px'; };
+  hit.addEventListener('mousemove', move); hit.addEventListener('mouseleave', ()=>{ tip.style.display='none'; cross.setAttribute('visibility','hidden'); dots.forEach(d=>d.setAttribute('visibility','hidden')); });
+  host.innerHTML=''; host.append(svg, tip);
+}
+
+function barChart(host, rows){
+  const W = host.clientWidth || 900, H = 240, m = {l:58, r:14, t:10, b:28};
+  const vals = rows.map(r=>r[1]).concat([0]); let lo=Math.min(...vals), hi=Math.max(...vals);
+  const ticks = niceTicks(lo, hi); lo=Math.min(lo,ticks[0]); hi=Math.max(hi,ticks[ticks.length-1]);
+  const n=rows.length, bw=(W-m.l-m.r)/n, Y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);
+  const svg = el('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':'monthly P&L'});
+  for (const t of ticks){ svg.append(el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:css(t===0?'--axis':'--grid'),'stroke-width':1}));
+    const tx=el('text',{x:m.l-8,y:Y(t)+4,'text-anchor':'end','font-size':11,fill:css('--muted')}); tx.textContent=short(t); svg.append(tx); }
+  const tip=document.createElement('div'); tip.className='tip';
+  const every = Math.ceil(n/Math.max(1, Math.min(12, Math.floor((W-m.l-m.r)/58))));
+  rows.forEach((r,i)=>{ const x=m.l+i*bw+1, w=Math.max(2,Math.min(48,bw-2)), cx=m.l+i*bw+bw/2, y0=Y(0), y1=Y(r[1]);
+    const h=Math.max(1,Math.abs(y1-y0)), top=Math.min(y0,y1), rad=Math.min(4,w/2,h);
+    const up=r[1]>=0, xL=cx-w/2;
+    const d = up ? `M${xL} ${y0}V${top+rad}Q${xL} ${top} ${xL+rad} ${top}H${xL+w-rad}Q${xL+w} ${top} ${xL+w} ${top+rad}V${y0}Z`
+                 : `M${xL} ${y0}V${top+h-rad}Q${xL} ${top+h} ${xL+rad} ${top+h}H${xL+w-rad}Q${xL+w} ${top+h} ${xL+w} ${top+h-rad}V${y0}Z`;
+    const p=el('path',{d,fill:css(up?'--pos':'--neg')}); svg.append(p);
+    const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'});
+    hit.addEventListener('mousemove',ev=>{ const rr=svg.getBoundingClientRect(); tip.innerHTML=`${r[0]}<br><b>${fmt(r[1])}</b>`+(r[2]!=null?`<br>${r[2]} trade(s)`:'');
+      tip.style.display='block'; tip.style.left=Math.min(cx*rr.width/W+10, rr.width-tip.offsetWidth-4)+'px'; tip.style.top='8px'; p.setAttribute('opacity','.75'); });
+    hit.addEventListener('mouseleave',()=>{ tip.style.display='none'; p.setAttribute('opacity','1'); });
+    svg.append(hit);
+    if (i%every===0){ const tx=el('text',{x:cx,y:H-8,'text-anchor':'middle','font-size':11,fill:css('--muted')}); tx.textContent=r[0]; svg.append(tx); } });
+  host.innerHTML=''; host.append(svg, tip);
+}
+
+function table(hostId, cols, rows, opts={}){
+  const host=document.getElementById(hostId); if(!host) return;
+  const q=host.querySelector('input'), sel=host.querySelector('select'), cnt=host.querySelector('.count');
+  const tb=host.querySelector('tbody'), th=host.querySelectorAll('th'); let sortK=null, dir=1;
+  const pnlIdx = cols.findIndex(c=>c.pnl);
+  function draw(){ const s=(q?.value||'').toLowerCase(), f=sel?.value||'all';
+    let r=rows.filter(x=> (!s || x.join(' ').toLowerCase().includes(s)) &&
+      (f==='all' || pnlIdx<0 || (f==='win'? x[pnlIdx]>0 : x[pnlIdx]<=0)));
+    if (sortK!==null) r=[...r].sort((a,b)=> (a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*dir);
+    tb.innerHTML = r.map(x=>'<tr>'+x.map((v,i)=>{ const c=cols[i];
+      if (c.link) return `<td><a href="${v}">open</a></td>`;
+      if (c.num){ const t = v===null||v===''? '' : c.money? fmt(v) : (typeof v==='number'? v.toLocaleString('en-IN',{maximumFractionDigits:2}) : v);
+        const mk = c.pnl && v!==null && v!=='' ? `<span class="mk" style="background:${css(v>0?'--pos':'--neg')}"></span>` : '';
+        return `<td class="n">${mk}${t}</td>`; }
+      return `<td>${v===null?'':String(v).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))}</td>`; }).join('')+'</tr>').join('');
+    if (cnt) cnt.textContent = `${r.length} of ${rows.length}`; }
+  th.forEach((h,i)=>h.addEventListener('click',()=>{ dir = sortK===i ? -dir : (cols[i].num? -1 : 1); sortK=i;
+    th.forEach(x=>{x.classList.remove('sorted'); x.removeAttribute('data-dir');}); h.classList.add('sorted'); h.setAttribute('data-dir', dir>0?'▲':'▼'); draw(); }));
+  q?.addEventListener('input',draw); sel?.addEventListener('change',draw); draw();
+}
+
+function renderCharts(){
+  if (D.equity){ const s=[{name:D.equity_name||'Strategy', color:'--s1', pts:D.equity}];
+    if (D.benchmark) s.push({name:D.benchmark_name, color:'--s2', pts:D.benchmark, dash:'5 4'});
+    lineChart(document.getElementById('eq'), s, {label:'equity curve'}); }
+  if (D.monthly && D.monthly.length) barChart(document.getElementById('mo'), D.monthly);
+}
+renderCharts();
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(renderCharts,150);});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', renderCharts);
+for (const t of D.tables||[]) table(t.id, t.cols, t.rows);
+</script></body></html>

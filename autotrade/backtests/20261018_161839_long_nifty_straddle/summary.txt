@@ -1,0 +1,28 @@
+Long Nifty Straddle - NIFTY  2026-07-18 -> 2026-10-17
+=====================================================
+Parameters: instrument=NIFTY, type=long_straddle, style=intraday, entry=daily 10:00, exit=daily 14:00, stop_loss_pct=0.0, sl_mode=combined, target_pct=0.0, lots=1, lot_size=65, expiry=nearest, slippage_pct=0.0
+
+  Trading days             63
+  Trades                   63
+  No-trade days            0
+  Net P&L (after charges)  Rs -2,873
+  Gross P&L                Rs -2,873
+  Charges                  Rs 0
+  Avg per trade            Rs -46
+  Win rate                 28.6%
+  Avg win / avg loss       Rs 2,473 / Rs -1,053
+  Profit factor            0.94
+  Max drawdown             Rs -16,068
+  Longest losing streak    8 trades
+  Best day                 2026-08-04 7,475
+  Worst day                2026-10-13 -3,796
+  Worst intraday MTM       Rs -3,796
+
+Exit reasons:
+  time exit        63
+
+Monthly net P&L:
+  2026-07  Rs     -3,666
+  2026-08  Rs        159
+  2026-09  Rs     -2,854
+  2026-10  Rs      3,487

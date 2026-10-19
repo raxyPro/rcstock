@@ -30,6 +30,10 @@ ABOUT = {
     "sync_state": "Per-security load status (first/last date loaded). Operational.",
     "build_state": "Per-security/timeframe last bar built for indicators. Operational.",
     "job_log": "History of job runs. Operational.",
+    "scan_definition": "The deal scanners: code, priority 1-6, timeframe, name and rule text.",
+    "scan_result": "Stocks that matched a scan on scan_date (evaluated as of that day). details = JSON with the triggering values.",
+    "scan_run": "One row per scanned day: when it ran, stocks scanned, hits.",
+    "v_scan_results": "scan_result + scan name / priority + symbol / industry.",
     "v_universe": "All current members of active indices + the indices themselves.",
     "v_daily_ind": "price_daily + security + indicator_daily + % distance from each SMA.",
     "v_weekly_ind": "price_weekly + indicators + % distance from each SMA.",
@@ -39,7 +43,7 @@ ABOUT = {
 # small categorical columns worth listing their values
 VALUES = [("security", "sec_type"), ("security", "industry"), ("index_master", "category"),
           ("candle_pattern", "timeframe"), ("candle_pattern", "direction"), ("candle_pattern", "pattern"),
-          ("corp_action", "ca_type"), ("sync_state", "status")]
+          ("corp_action", "ca_type"), ("sync_state", "status"), ("scan_result", "scan_code")]
 OPERATIONAL = {"sync_state", "build_state", "job_log", "provider", "security_map"}
 
 GUIDE = """
@@ -98,6 +102,12 @@ Patterns found on day D:
 ```sql
 SELECT symbol, pattern, direction FROM v_candle_patterns
 WHERE timeframe = 'D' AND bar_date = :d AND sec_type = 'EQ' ORDER BY direction, pattern;
+```
+
+Scan hits on day D, grouped by priority:
+```sql
+SELECT priority, scan_name, symbol, industry, chg_pct, vol_ratio, rsi_d, details
+FROM v_scan_results WHERE scan_date = :d ORDER BY priority, scan_code, vol_ratio DESC;
 ```
 
 One stock's chart data:

@@ -1,32 +1,45 @@
 # ============================================================================
 # 2. Long Nifty straddle - daily, nearest weekly expiry
+#    Same parameters as short_nifty_straddle.toml, but buying instead of selling,
+#    so the two backtests can be compared side by side.
 # ============================================================================
 
 [strategy]
 name        = "Long Nifty Straddle"
-description = "Buy ATM Nifty CE + PE of the nearest weekly expiry at the open; exit at the close, on the stop-loss or the target."
+description = "Buy ATM Nifty CE + PE of the nearest weekly expiry each day at 10:00; out by 14:00 or on the stop-loss."
 type        = "long straddle"
 instrument  = ["NIFTY"]
 style       = "intraday"
 
 [entry]
-when         = "daily open"           # 09:30
+when         = "daily 10:00"
 late_minutes = 30
 
 [exit]
-when          = "daily close"         # 15:15
-stop_loss_pct = 40                    # exit when the premium paid has lost 40%
+when          = "daily 14:00"
+stop_loss_pct = 0                     # 0 = off (was 40)
 sl_mode       = "combined"
-target_pct    = 60                    # exit when the profit reaches 60% of the premium paid
-max_loss_rs   = 0
+target_pct    = 0                     # 0 = off
+max_loss_rs   = 0    
 
 [position]
-lots   = 1
-expiry = "nearest"
+lots           = 1
+expiry         = "nearest"
+hedge_distance = 0
 
 [backtest]
-months       = 6
-slippage_pct = 0.5
+months       = 3
+slippage_pct = 0  
+
+# charges switched off (all zero) - delete this block to use the normal estimates
+[backtest.charges]
+brokerage_per_order = 0
+stt_sell_pct = 0
+stt_buy_pct = 0
+exchange_pct = 0
+sebi_pct = 0
+stamp_buy_pct = 0
+gst_pct = 0
 
 [live]
 mode         = "paper"

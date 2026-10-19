@@ -1,0 +1,4 @@
+side,entry_time,entry_price,exit_time,exit_price,qty,points,gross,charges,net,candles_held,entry_reason,exit_reason
+long,2026-07-03 00:00,24370.44,2026-07-09 00:00,23927.66,65,-442.78,-28780.7,457.73,-29238.43,4,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-13 00:00,24034.65,2026-07-24 00:00,23672.03,65,-362.62,-23570.3,453.14,-24023.44,9,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-28 00:00,23975.4,2026-09-03 00:00,24003.35,65,27.95,1816.75,457.75,1359.0,27,price crossed above SMA 100,price crossed below SMA 100

@@ -1,0 +1,112 @@
+# ============================================================================
+# DEALER - the trades you want executed and supervised
+# ============================================================================
+# The dealer re-reads this file every cycle, so you can edit it while it runs:
+#   - add a new [[trade]]                -> it is picked up on the next cycle
+#   - change stop_loss / target          -> applied to the open position immediately
+#   - enabled = false                    -> no new entry for that trade
+#   - exit_now = true                    -> exits that trade at market now
+# Files in this folder (create them to act, delete to undo):
+#   PAUSE     -> no new entries for any trade (open trades are still managed)
+#   FLATTEN   -> exit every open dealer trade at market, then pause
+#
+# Stop-loss / target can be written three ways (pick one per trade):
+#   stop_loss = 790        absolute price
+#   sl_pct    = 10         % away from the entry price
+#   sl_points = 15         points away from the entry price
+#   (same for target / target_pct / target_points)
+
+[dealer]
+mode              = "paper"      # sim | paper | live     (--mode on the command line overrides)
+poll_seconds      = 20           # how often prices are checked
+reconcile_seconds = 60           # how often positions are compared with ICICI (live only)
+square_off        = "15:15"      # intraday trades are closed at this time
+final_update      = "16:00"      # last update of the day; after this it idles (no API calls)
+order_buffer_pct  = 0.5          # "market" orders are sent as a limit this % through the LTP
+fill_timeout      = 30           # seconds to wait for a fill before re-pricing / cancelling
+
+
+# ---------------------------------------------------------------- trade 1
+[[trade]]
+id        = "T1"
+name      = "SBI cash intraday"
+symbol    = "SBIN"               # NSE symbol (the dealer finds the Breeze code itself)
+segment   = "equity"             # equity | option | future
+side      = "buy"                # buy | sell
+qty       = 30
+order     = "market"             # market | limit
+# limit_price = 805              # needed when order = "limit"
+product   = "intraday"           # intraday (closed at square_off) | positional (carried)
+sl_pct    = 1.0                  # stop-loss 1% below the entry price
+target_pct = 2.0                 # target 2% above the entry price
+enabled   = true
+# Optional entry conditions:
+# start_time    = "09:30"        # do not enter before this time
+# entry_above   = 812            # wait until LTP >= 812 before entering
+# entry_below   = 795            # wait until LTP <= 795 before entering
+# adopt         = true           # if ICICI already shows this position, take it over instead of buying
+
+
+# ---------------------------------------------------------------- trade 2
+[[trade]]
+id          = "T2"
+name        = "SBI 920 CE"
+symbol      = "SBIN"
+segment     = "option"
+strike      = 920
+right       = "call"             # call | put
+expiry      = "monthly"          # "monthly" = this month's expiry (last Tuesday), or a date "2026-10-27"
+side        = "buy"
+qty         = 750                # in units (= 1 lot of SBIN - VERIFY the current lot size)
+order       = "limit"
+limit_price = 10                 # buy at 10
+product     = "positional"
+sl_pct      = 10                 # stop-loss 10% below entry  (10 -> 9)
+target_pct  = 50                 # target 50% above entry     (10 -> 15)
+enabled     = false              # switch on when you want it live
+
+
+# ---------------------------------------------------------------- trade 3: multi-leg
+# A multi-leg trade is one [[trade]] with several [[trade.leg]] blocks.
+#   - entry: all legs together (bought legs first, so shorts are never naked); if any leg is
+#     rejected, the legs that filled are closed again ("unwound")
+#   - stop-loss / target work on the COMBINED P&L of all legs:
+#       sl_rs = 3000 / target_rs = 2000     rupees
+#       sl_pct = 40  / target_pct = 50      % of the net premium (received or paid)
+#   - exit: all legs together (sold legs are bought back first)
+#   - entry_above / entry_below watch the underlying share/index price (symbol, or trigger_symbol)
+#   - expiry / symbol can be set once on the trade, or per leg
+[[trade]]
+id         = "T3"
+name       = "Nifty iron fly"
+symbol     = "NIFTY"
+expiry     = "2026-10-27"         # weekly Nifty expiry - change to the one you want
+product    = "intraday"
+start_time = "09:30"
+sl_pct     = 40                   # exit if the combined loss reaches 40% of the premium collected
+target_pct = 30                   # exit if the combined profit reaches 30% of the premium collected
+enabled    = false
+  [[trade.leg]]
+  segment = "option"
+  strike  = 25000
+  right   = "call"
+  side    = "sell"
+  qty     = 65
+  [[trade.leg]]
+  segment = "option"
+  strike  = 25000
+  right   = "put"
+  side    = "sell"
+  qty     = 65
+  [[trade.leg]]
+  segment = "option"
+  strike  = 25400
+  right   = "call"
+  side    = "buy"
+  qty     = 65
+  [[trade.leg]]
+  segment = "option"
+  strike  = 24600
+  right   = "put"
+  side    = "buy"
+  qty     = 65

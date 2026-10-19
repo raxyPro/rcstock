@@ -1,0 +1,42 @@
+{
+  "params": {
+    "instrument": "NIFTY",
+    "timeframe": "15m",
+    "fast": 1,
+    "slow": 100,
+    "ma_type": "sma",
+    "allow_short": true,
+    "qty": 65,
+    "style": "positional",
+    "fill": "next_open",
+    "cost_profile": "futures"
+  },
+  "metrics": {
+    "bars": 3125,
+    "trades": 140,
+    "net_pnl": -130106.73,
+    "gross_pnl": -66381.25,
+    "charges": 63725.48,
+    "avg_per_trade": -929.33,
+    "win_rate_pct": 17.9,
+    "avg_win": 14079.05,
+    "avg_loss": -4192.03,
+    "profit_factor": 0.73,
+    "max_drawdown": -271891.87,
+    "longest_losing_streak": 16,
+    "avg_bars_held": 21.8,
+    "time_in_market_pct": 97.6,
+    "buy_hold_net": -81703.0,
+    "best_trade": "2026-10-13 43,154",
+    "worst_trade": "2026-05-14 -21,687",
+    "monthly": {
+      "2026-04": -35411.78,
+      "2026-05": -112141.68,
+      "2026-06": -16552.12,
+      "2026-07": -64545.2,
+      "2026-08": 15394.93,
+      "2026-09": 31900.73,
+      "2026-10": 51248.39
+    }
+  }
+}

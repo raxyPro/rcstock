@@ -233,3 +233,45 @@ function url(array $params): string
 {
     return '?' . http_build_query(array_filter($params, fn($v) => $v !== null && $v !== ''));
 }
+
+// ---------------------------------------------------------------- copy + chart buttons, chart dialog
+const ICON_COPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 10.5h-.5A1.5 1.5 0 0 1 1.5 9V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>';
+const ICON_DONE = '<svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const ICON_CHART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v13M8 3v10M12 1v12"/><rect x="2.6" y="4" width="2.8" height="6" rx=".5"/><rect x="6.6" y="6" width="2.8" height="4.5" rx=".5" class="f"/><rect x="10.6" y="3" width="2.8" height="7" rx=".5"/></svg>';
+
+/** Copy + chart buttons placed next to a symbol. */
+function sym_actions(string $sym, ?string $asof = null, ?string $name = null, bool $chart = true): string
+{
+    $s = h($sym);
+    return '<span class="acts">'
+        . '<button type="button" class="ico copy" data-copy="' . $s . '" title="Copy ' . $s . '" aria-label="Copy ' . $s . '">' . ICON_COPY . ICON_DONE . '</button>'
+        . ($chart ? '<button type="button" class="ico" data-chart="' . $s . '" data-d="' . h($asof ?? '') . '" data-name="' . h($name ?? '') . '"'
+        . ' title="Chart ' . $s . '" aria-label="Open chart for ' . $s . '">' . ICON_CHART . '</button>' : '') . '</span>';
+}
+
+/** Daily / weekly / monthly tab strip + chart container (used in the dialog and on the stock page). */
+function chart_view(string $attrs = ''): string
+{
+    $tabs = '';
+    foreach (['D' => 'Daily', 'W' => 'Weekly', 'M' => 'Monthly'] as $k => $label) {
+        $tabs .= '<button type="button" data-tf="' . $k . '" aria-pressed="false" title="' . $label . ' (key ' . $k . ')">' . $label . '</button>';
+    }
+    return '<div class="cv" ' . $attrs . '><div class="cv-top"><div class="cv-tabs seg" role="group" aria-label="Timeframe">' . $tabs . '</div>'
+        . '<div class="cv-smas" role="group" aria-label="Moving averages on the chart"></div>'
+        . '<div class="cv-legend" aria-live="off"></div></div>'
+        . '<div class="cv-chart"></div><p class="cv-status" role="status"></p></div>';
+}
+
+/** Chart dialog markup + scripts; echo once before </body>. */
+function page_scripts(): string
+{
+    return '<dialog id="chartbox" aria-labelledby="cb-title">'
+        . '<header class="cb-head"><h2 id="cb-title"><span class="cb-sym"></span></h2><span class="cb-name"></span>'
+        . '<button type="button" class="ico copy cb-copy" data-copy="" title="Copy symbol">' . ICON_COPY . ICON_DONE . '</button>'
+        . '<a class="cb-page" href="#">Open stock page</a>'
+        . '<button type="button" class="cb-close" aria-label="Close chart">Close</button></header>'
+        . chart_view()
+        . '</dialog>'
+        . '<script src="assets/vendor/lightweight-charts.standalone.production.js" defer></script>'
+        . '<script src="assets/app.js" defer></script>';
+}

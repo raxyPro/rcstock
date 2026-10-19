@@ -1,0 +1,127 @@
+date,mode,strategy,leg,side,qty,entry,exit,pnl_rs,reason
+2026-07-20,backtest,short_nifty_straddle_nifty,NIFTY 21Jul 24200 CE,sell,65,74.72,113.82,-2541.5,time exit daily 14:00
+2026-07-20,backtest,short_nifty_straddle_nifty,NIFTY 21Jul 24200 PE,sell,65,104.47,50.95,3478.8,time exit daily 14:00
+2026-07-21,backtest,short_nifty_straddle_nifty,NIFTY 21Jul 24250 CE,sell,65,31.44,4.07,1779.05,"combined SL: loss 2,832 >= 40% of premium 5,400"
+2026-07-21,backtest,short_nifty_straddle_nifty,NIFTY 21Jul 24250 PE,sell,65,51.64,123.21,-4652.05,"combined SL: loss 2,832 >= 40% of premium 5,400"
+2026-07-22,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 24000 CE,sell,65,168.6,141.81,1741.35,time exit daily 14:00
+2026-07-22,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 24000 PE,sell,65,150.49,177.68,-1767.35,time exit daily 14:00
+2026-07-23,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23950 CE,sell,65,133.43,91.35,2735.2,time exit daily 14:00
+2026-07-23,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23950 PE,sell,65,132.04,181.05,-3185.65,time exit daily 14:00
+2026-07-24,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23650 CE,sell,65,143.38,236.48,-6051.5,time exit daily 14:00
+2026-07-24,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23650 PE,sell,65,117.71,53.01,4205.5,time exit daily 14:00
+2026-07-27,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23950 CE,sell,65,73.68,81.05,-479.05,time exit daily 14:00
+2026-07-27,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 23950 PE,sell,65,77.71,48.89,1873.3,time exit daily 14:00
+2026-07-28,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 24000 CE,sell,65,43.68,18.19,1656.85,time exit daily 14:00
+2026-07-28,backtest,short_nifty_straddle_nifty,NIFTY 28Jul 24000 PE,sell,65,32.39,22.96,612.95,time exit daily 14:00
+2026-07-29,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24200 CE,sell,65,134.47,155.57,-1371.5,time exit daily 14:00
+2026-07-29,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24200 PE,sell,65,136.86,115.07,1416.35,time exit daily 14:00
+2026-07-30,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24300 CE,sell,65,92.98,100.85,-511.55,time exit daily 14:00
+2026-07-30,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24300 PE,sell,65,138.35,120.35,1170.0,time exit daily 14:00
+2026-07-31,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24350 CE,sell,65,98.21,127.94,-1932.45,time exit daily 14:00
+2026-07-31,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24350 PE,sell,65,93.53,66.03,1787.5,time exit daily 14:00
+2026-08-03,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24550 CE,sell,65,74.33,75.63,-84.5,time exit daily 14:00
+2026-08-03,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24550 PE,sell,65,53.28,44.77,553.15,time exit daily 14:00
+2026-08-04,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24650 CE,sell,65,30.55,8.59,1427.4,"combined SL: loss 2,234 >= 40% of premium 5,446"
+2026-08-04,backtest,short_nifty_straddle_nifty,NIFTY 04Aug 24650 PE,sell,65,53.23,110.15,-3699.8,"combined SL: loss 2,234 >= 40% of premium 5,446"
+2026-08-05,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24600 CE,sell,65,160.24,132.66,1792.7,time exit daily 14:00
+2026-08-05,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24600 PE,sell,65,119.8,186.78,-4353.7,time exit daily 14:00
+2026-08-06,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24650 CE,sell,65,144.37,147.48,-202.15,time exit daily 14:00
+2026-08-06,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24650 PE,sell,65,124.18,119.8,284.7,time exit daily 14:00
+2026-08-07,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24650 CE,sell,65,127.31,86.83,2631.2,time exit daily 14:00
+2026-08-07,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24650 PE,sell,65,136.31,158.64,-1451.45,time exit daily 14:00
+2026-08-10,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24550 CE,sell,65,98.11,118.49,-1324.7,time exit daily 14:00
+2026-08-10,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24550 PE,sell,65,87.06,52.26,2262.0,time exit daily 14:00
+2026-08-11,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24500 CE,sell,65,58.66,22.71,2336.75,time exit daily 14:00
+2026-08-11,backtest,short_nifty_straddle_nifty,NIFTY 11Aug 24500 PE,sell,65,62.54,55.22,475.8,time exit daily 14:00
+2026-08-12,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24400 CE,sell,65,144.28,104.57,2581.15,time exit daily 14:00
+2026-08-12,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24400 PE,sell,65,121.29,160.8,-2568.15,time exit daily 14:00
+2026-08-13,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24350 CE,sell,65,137.61,168.39,-2000.7,time exit daily 14:00
+2026-08-13,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24350 PE,sell,65,87.86,56.53,2036.45,time exit daily 14:00
+2026-08-14,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24350 CE,sell,65,102.68,135.17,-2111.85,time exit daily 14:00
+2026-08-14,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24350 PE,sell,65,80.35,51.66,1864.85,time exit daily 14:00
+2026-08-17,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24300 CE,sell,65,60.15,108.54,-3145.35,time exit daily 14:00
+2026-08-17,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24300 PE,sell,65,61.89,30.15,2063.1,time exit daily 14:00
+2026-08-18,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24250 CE,sell,65,28.01,9.1,1229.15,time exit daily 14:00
+2026-08-18,backtest,short_nifty_straddle_nifty,NIFTY 18Aug 24250 PE,sell,65,43.83,57.49,-887.9,time exit daily 14:00
+2026-08-19,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24100 CE,sell,65,144.67,124.17,1332.5,time exit daily 14:00
+2026-08-19,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24100 PE,sell,65,104.62,116.03,-741.65,time exit daily 14:00
+2026-08-20,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24200 CE,sell,65,134.52,165.22,-1995.5,time exit daily 14:00
+2026-08-20,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24200 PE,sell,65,69.45,51.96,1136.85,time exit daily 14:00
+2026-08-21,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24250 CE,sell,65,108.21,98.79,612.3,time exit daily 14:00
+2026-08-21,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24250 PE,sell,65,66.12,64.67,94.25,time exit daily 14:00
+2026-08-24,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24250 CE,sell,65,93.53,34.72,3822.65,time exit daily 14:00
+2026-08-24,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24250 PE,sell,65,36.32,95.88,-3871.4,time exit daily 14:00
+2026-08-25,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24150 CE,sell,65,39.25,30.15,591.5,time exit daily 14:00
+2026-08-25,backtest,short_nifty_straddle_nifty,NIFTY 25Aug 24150 PE,sell,65,32.98,15.78,1118.0,time exit daily 14:00
+2026-08-26,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24350 CE,sell,65,166.61,105.22,3990.35,time exit daily 14:00
+2026-08-26,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24350 PE,sell,65,64.58,119.8,-3589.3,time exit daily 14:00
+2026-08-27,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24200 CE,sell,65,131.34,103.46,1812.2,time exit daily 14:00
+2026-08-27,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24200 PE,sell,65,79.1,102.01,-1489.15,time exit daily 14:00
+2026-08-28,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24150 CE,sell,65,142.38,106.28,2346.5,time exit daily 14:00
+2026-08-28,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24150 PE,sell,65,61.44,80.9,-1264.9,time exit daily 14:00
+2026-08-31,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24050 CE,sell,65,72.98,109.9,-2399.8,time exit daily 14:00
+2026-08-31,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24050 PE,sell,65,72.19,50.25,1426.1,time exit daily 14:00
+2026-09-01,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24000 CE,sell,65,54.48,118.09,-4134.65,"combined SL: loss 2,870 >= 40% of premium 5,349"
+2026-09-01,backtest,short_nifty_straddle_nifty,NIFTY 01Sep 24000 PE,sell,65,27.81,8.99,1223.3,"combined SL: loss 2,870 >= 40% of premium 5,349"
+2026-09-02,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23850 CE,sell,65,160.54,177.18,-1081.6,time exit daily 14:00
+2026-09-02,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23850 PE,sell,65,119.8,98.54,1381.9,time exit daily 14:00
+2026-09-03,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 24000 CE,sell,65,137.76,90.25,3088.15,time exit daily 14:00
+2026-09-03,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 24000 PE,sell,65,84.72,129.85,-2933.45,time exit daily 14:00
+2026-09-04,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23950 CE,sell,65,119.8,104.32,1006.2,time exit daily 14:00
+2026-09-04,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23950 PE,sell,65,82.19,80.35,119.6,time exit daily 14:00
+2026-09-07,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23800 CE,sell,65,93.28,87.89,350.35,time exit daily 14:00
+2026-09-07,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23800 PE,sell,65,53.03,51.96,69.55,time exit daily 14:00
+2026-09-08,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23650 CE,sell,65,63.78,34.67,1892.15,time exit daily 14:00
+2026-09-08,backtest,short_nifty_straddle_nifty,NIFTY 08Sep 23650 PE,sell,65,32.54,35.98,-223.6,time exit daily 14:00
+2026-09-09,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23500 CE,sell,65,152.68,182.91,-1964.95,time exit daily 14:00
+2026-09-09,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23500 PE,sell,65,108.95,78.69,1966.9,time exit daily 14:00
+2026-09-10,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23450 CE,sell,65,126.51,112.21,929.5,time exit daily 14:00
+2026-09-10,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23450 PE,sell,65,99.75,97.43,150.8,time exit daily 14:00
+2026-09-11,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23250 CE,sell,65,109.55,198.44,-5777.85,time exit daily 14:00
+2026-09-11,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23250 PE,sell,65,93.88,49.65,2874.95,time exit daily 14:00
+2026-09-15,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23400 CE,sell,65,60.55,13.06,3086.85,time exit daily 14:00
+2026-09-15,backtest,short_nifty_straddle_nifty,NIFTY 15Sep 23400 PE,sell,65,66.32,136.63,-4570.15,time exit daily 14:00
+2026-09-16,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23200 CE,sell,65,206.21,181.05,1635.4,time exit daily 14:00
+2026-09-16,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23200 PE,sell,65,134.67,140.0,-346.45,time exit daily 14:00
+2026-09-17,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23300 CE,sell,65,126.96,108.59,1194.05,time exit daily 14:00
+2026-09-17,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23300 PE,sell,65,128.9,133.31,-286.65,time exit daily 14:00
+2026-09-18,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23350 CE,sell,65,97.76,83.16,949.0,time exit daily 14:00
+2026-09-18,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23350 PE,sell,65,112.58,102.36,664.3,time exit daily 14:00
+2026-09-21,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23400 CE,sell,65,68.31,102.26,-2206.75,time exit daily 14:00
+2026-09-21,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23400 PE,sell,65,75.62,43.11,2113.15,time exit daily 14:00
+2026-09-22,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23450 CE,sell,65,47.31,12.46,2265.25,"combined SL: loss 2,350 >= 40% of premium 5,740"
+2026-09-22,backtest,short_nifty_straddle_nifty,NIFTY 22Sep 23450 PE,sell,65,40.99,112.61,-4655.3,"combined SL: loss 2,350 >= 40% of premium 5,740"
+2026-09-23,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23400 CE,sell,65,120.99,138.64,-1147.25,time exit daily 14:00
+2026-09-23,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23400 PE,sell,65,114.92,91.51,1521.65,time exit daily 14:00
+2026-09-24,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23250 CE,sell,65,110.3,72.16,2479.1,"combined SL: loss 6,309 >= 40% of premium 15,112"
+2026-09-24,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23250 PE,sell,65,122.19,259.04,-8895.25,"combined SL: loss 6,309 >= 40% of premium 15,112"
+2026-09-25,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23050 CE,sell,65,142.63,137.68,321.75,time exit daily 14:00
+2026-09-25,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 23050 PE,sell,65,92.14,75.37,1090.05,time exit daily 14:00
+2026-09-28,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 22850 CE,sell,65,127.86,100.2,1797.9,time exit daily 14:00
+2026-09-28,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 22850 PE,sell,65,63.88,66.93,-198.25,time exit daily 14:00
+2026-09-29,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 22600 CE,sell,65,72.98,172.86,-6492.2,"combined SL: loss 3,469 >= 40% of premium 8,592"
+2026-09-29,backtest,short_nifty_straddle_nifty,NIFTY 29Sep 22600 PE,sell,65,59.2,13.62,2962.7,"combined SL: loss 3,469 >= 40% of premium 8,592"
+2026-09-30,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22700 CE,sell,65,187.61,177.83,635.7,time exit daily 14:00
+2026-09-30,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22700 PE,sell,65,113.13,104.17,582.4,time exit daily 14:00
+2026-10-01,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22550 CE,sell,65,152.28,69.7,5367.7,"combined SL: loss 6,979 >= 40% of premium 16,983"
+2026-10-01,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22550 PE,sell,65,109.0,300.8,-12467.0,"combined SL: loss 6,979 >= 40% of premium 16,983"
+2026-10-05,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22550 CE,sell,65,116.07,92.91,1505.4,time exit daily 14:00
+2026-10-05,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22550 PE,sell,65,78.75,86.08,-476.45,time exit daily 14:00
+2026-10-06,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22650 CE,sell,65,64.08,76.48,-806.0,time exit daily 14:00
+2026-10-06,backtest,short_nifty_straddle_nifty,NIFTY 06Oct 22650 PE,sell,65,54.53,14.52,2600.65,time exit daily 14:00
+2026-10-07,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22600 CE,sell,65,157.96,134.72,1510.6,time exit daily 14:00
+2026-10-07,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22600 PE,sell,65,153.68,164.47,-701.35,time exit daily 14:00
+2026-10-08,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22450 CE,sell,65,146.61,73.87,4728.1,time exit daily 14:00
+2026-10-08,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22450 PE,sell,65,122.39,255.62,-8659.95,time exit daily 14:00
+2026-10-09,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22450 CE,sell,65,148.3,186.03,-2452.45,time exit daily 14:00
+2026-10-09,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22450 PE,sell,65,113.53,67.94,2963.35,time exit daily 14:00
+2026-10-12,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22500 CE,sell,65,99.85,38.34,3998.15,time exit daily 14:00
+2026-10-12,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22500 PE,sell,65,87.46,161.5,-4812.6,time exit daily 14:00
+2026-10-13,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22550 CE,sell,65,69.9,33.97,2335.45,time exit daily 14:00
+2026-10-13,backtest,short_nifty_straddle_nifty,NIFTY 13Oct 22550 PE,sell,65,45.87,24.27,1404.0,time exit daily 14:00
+2026-10-14,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 22700 CE,sell,65,157.11,119.59,2438.8,time exit daily 14:00
+2026-10-14,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 22700 PE,sell,65,142.73,167.68,-1621.75,time exit daily 14:00
+2026-10-15,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 22850 CE,sell,65,132.98,253.06,-7805.2,time exit daily 14:00
+2026-10-15,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 22850 PE,sell,65,133.08,61.1,4678.7,time exit daily 14:00
+2026-10-16,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 23050 CE,sell,65,85.07,131.45,-3014.7,time exit daily 14:00
+2026-10-16,backtest,short_nifty_straddle_nifty,NIFTY 19Oct 23050 PE,sell,65,137.76,67.99,4535.05,time exit daily 14:00

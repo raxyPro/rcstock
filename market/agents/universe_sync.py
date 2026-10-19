@@ -30,12 +30,11 @@ HEADERS = {
 
 def _parse_csv(text):
     df = pd.read_csv(io.StringIO(text))
-    df.columns = [c.strip() for c in df.columns]
-    if "Symbol" not in df.columns:
+    names = {"company name": "name", "name": "name", "industry": "industry", "symbol": "symbol",
+             "series": "series", "isin code": "isin", "isin": "isin"}
+    df.columns = [names.get(str(c).strip().lower(), str(c).strip()) for c in df.columns]
+    if "symbol" not in df.columns:
         raise ValueError("not a constituent file (no Symbol column)")
-    rename = {"Company Name": "name", "Industry": "industry", "Symbol": "symbol",
-              "Series": "series", "ISIN Code": "isin"}
-    df = df.rename(columns=rename)
     for c in ("name", "industry", "series", "isin"):
         if c not in df.columns:
             df[c] = None
@@ -45,54 +44,109 @@ def _parse_csv(text):
     return df[~df["symbol"].str.upper().str.startswith("DUMMY")]   # NSE placeholders before demergers
 
 
+class Blocked(RuntimeError):
+    """NSE refused us (403/429) - stop downloading for this run."""
+
+
+_session = None
+_last_call = 0.0
+REQUEST_GAP = 1.5          # seconds between requests to niftyindices.com
+
+
 def _http_get(url):
+    import time
     import requests
-    r = requests.get(url, headers=HEADERS, timeout=30)
+    global _session, _last_call
+    if _session is None:
+        _session = requests.Session()
+        _session.headers.update(HEADERS)
+        try:                                   # pick up cookies like a browser would
+            _session.get("https://www.niftyindices.com/", timeout=30)
+        except Exception:
+            pass
+    wait = REQUEST_GAP - (time.time() - _last_call)
+    if wait > 0:
+        time.sleep(wait)
+    _last_call = time.time()
+    r = _session.get(url, timeout=30)
+    if r.status_code in (401, 403, 429):
+        raise Blocked(f"niftyindices.com refused the request ({r.status_code})")
     r.raise_for_status()
     return r.text
 
 
-def fetch_constituents(row):
-    """Return (DataFrame, source) for one index row of indices.csv."""
+_blocked = False
+
+
+def _cache_age_days(path):
+    return (datetime.now() - datetime.fromtimestamp(path.stat().st_mtime)).days if path.exists() else None
+
+
+def fetch_constituents(row, force=False):
+    """Return (DataFrame, source) for one index row of indices.csv.
+
+    Order: recent cached copy (< UNIVERSE_REFRESH_DAYS old) -> download -> discover the link on the
+    index page -> a file you saved by hand in data/index_csv -> older cached copy.
+    """
+    global _blocked
     code = row["code"]
     fname = (row.get("constituent_file") or "").strip()
     page = (row.get("page_url") or "").strip()
     cache = settings.INDEX_CSV_DIR / f"{code}.csv"
+    manual = settings.INDEX_CSV_DIR / fname if fname else None
     errors = []
 
-    if not settings.OFFLINE:
-        if fname:
-            try:
-                df = _parse_csv(_http_get(settings.NIFTYINDICES_BASE + fname))
-                cache.write_text(df.to_csv(index=False), encoding="utf-8")
-                return df, "download"
-            except Exception as e:
-                errors.append(f"download {fname}: {e}")
-        if page:
-            try:
-                m = re.search(r"IndexConstituent/+([^\"'\s>]+?\.csv)", _http_get(page), re.I)
-                if not m:
-                    raise ValueError("no constituent link on page")
-                found = m.group(1)
-                df = _parse_csv(_http_get(settings.NIFTYINDICES_BASE + found))
-                cache.write_text(df.to_csv(index=False), encoding="utf-8")
-                if found != fname:
-                    log.info("%s: constituent file is %s - update indices.csv to skip page lookup", code, found)
-                return df, "page"
-            except Exception as e:
-                errors.append(f"page lookup: {e}")
+    age = _cache_age_days(cache)
+    if not force and age is not None and age < settings.UNIVERSE_REFRESH_DAYS:
+        try:
+            return _parse_csv(cache.read_text(encoding="utf-8-sig")), "cache"
+        except Exception as e:
+            errors.append(f"cache {cache.name}: {e}")
 
-    for cand, src in ((settings.INDEX_CSV_DIR / fname, "manual") if fname else (None, None), (cache, "cache")):
-        if cand and cand.exists():
-            try:
-                df = _parse_csv(cand.read_text(encoding="utf-8-sig"))
-                if src == "cache" and not settings.OFFLINE:
-                    log.warning("%s: using cached list from %s (downloads failed)", code,
-                                datetime.fromtimestamp(cand.stat().st_mtime).date())
-                return df, src
-            except Exception as e:
-                errors.append(f"{src} {cand.name}: {e}")
-    raise RuntimeError("; ".join(errors) or "no source available")
+    if not settings.OFFLINE and not _blocked:
+        try:
+            if fname:
+                try:
+                    df = _parse_csv(_http_get(settings.NIFTYINDICES_BASE + fname))
+                    cache.write_text(df.to_csv(index=False), encoding="utf-8")
+                    return df, "download"
+                except Blocked:
+                    raise
+                except Exception as e:
+                    errors.append(f"download {fname}: {e}")
+            if page:
+                try:
+                    m = re.search(r"IndexConstituent/+([^\"'\s>]+?\.csv)", _http_get(page), re.I)
+                    if not m:
+                        raise ValueError("no constituent link on page")
+                    found = m.group(1)
+                    df = _parse_csv(_http_get(settings.NIFTYINDICES_BASE + found))
+                    cache.write_text(df.to_csv(index=False), encoding="utf-8")
+                    if found != fname:
+                        log.info("%s: constituent file is %s - update indices.csv to skip page lookup", code, found)
+                    return df, "page"
+                except Blocked:
+                    raise
+                except Exception as e:
+                    errors.append(f"page lookup: {e}")
+        except Blocked as e:
+            _blocked = True
+            log.warning("%s - using saved lists for the rest of this run. Try again later, or save the "
+                        "CSVs by hand in %s", e, settings.INDEX_CSV_DIR)
+            errors.append(str(e))
+
+    newest = sorted([p for p in (manual, cache) if p is not None and p.exists()],
+                    key=lambda p: p.stat().st_mtime, reverse=True)
+    for cand in newest:
+        try:
+            df = _parse_csv(cand.read_text(encoding="utf-8-sig"))
+            src = "manual" if cand == manual else "cache"
+            if not settings.OFFLINE and (force or age is None or age >= settings.UNIVERSE_REFRESH_DAYS):
+                log.info("%s: using saved list from %s", code, datetime.fromtimestamp(cand.stat().st_mtime).date())
+            return df, src
+        except Exception as e:
+            errors.append(f"{cand.name}: {e}")
+    raise RuntimeError("; ".join(errors) or "no saved list and downloads are off")
 
 
 def _upsert_securities(cur, df):
@@ -150,7 +204,7 @@ def _index_security(cur, row, index_id):
     return cur.lastrowid
 
 
-def sync_universe(only=None):
+def sync_universe(only=None, force=False):
     today = date.today()
     idx = pd.read_csv(settings.INDICES_FILE, dtype=str).fillna("")
     ok = fail = 0
@@ -173,7 +227,7 @@ def sync_universe(only=None):
         if not active:
             continue
         try:
-            df, src = fetch_constituents(row)
+            df, src = fetch_constituents(row, force)
         except Exception as e:
             log.error("%-18s FAILED: %s", code, e)
             fail += 1

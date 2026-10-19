@@ -197,6 +197,37 @@ CREATE TABLE IF NOT EXISTS build_state (
   PRIMARY KEY (security_id, timeframe)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------- scanners ----------------
+CREATE TABLE IF NOT EXISTS scan_definition (
+  scan_code   VARCHAR(30)  NOT NULL PRIMARY KEY,
+  priority    TINYINT UNSIGNED NOT NULL,
+  timeframe   CHAR(1)      NULL COMMENT 'D / W / M, NULL = uses several timeframes',
+  name        VARCHAR(60)  NOT NULL,
+  description VARCHAR(255) NOT NULL,
+  sort_order  SMALLINT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS scan_result (
+  scan_date   DATE          NOT NULL COMMENT 'trading day the scan was evaluated as of',
+  scan_code   VARCHAR(30)   NOT NULL,
+  security_id INT UNSIGNED  NOT NULL,
+  close       DECIMAL(14,4) NOT NULL,
+  chg_pct     DECIMAL(9,3)  NULL COMMENT '1-day change on scan_date',
+  vol_ratio   DECIMAL(9,2)  NULL COMMENT 'volume / previous 20-day average',
+  rsi_d       DECIMAL(7,3)  NULL,
+  details     VARCHAR(500)  NULL COMMENT 'JSON with the values that triggered the scan',
+  PRIMARY KEY (scan_date, scan_code, security_id),
+  KEY ix_scan_sec (security_id, scan_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS scan_run (
+  scan_date  DATE     NOT NULL PRIMARY KEY,
+  run_at     DATETIME NOT NULL,
+  securities SMALLINT UNSIGNED NOT NULL,
+  hits       INT UNSIGNED NOT NULL,
+  seconds    DECIMAL(8,1) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------- views for dashboards ----------------
 CREATE OR REPLACE VIEW v_universe AS
 SELECT DISTINCT s.security_id, s.symbol, s.sec_type, s.name, s.industry
@@ -240,3 +271,10 @@ LEFT JOIN indicator_monthly i ON i.security_id = p.security_id AND i.month_start
 CREATE OR REPLACE VIEW v_candle_patterns AS
 SELECT s.symbol, s.sec_type, s.industry, c.security_id, c.timeframe, c.bar_date, c.pattern, c.direction
 FROM candle_pattern c JOIN security s ON s.security_id = c.security_id;
+
+CREATE OR REPLACE VIEW v_scan_results AS
+SELECT r.scan_date, d.priority, r.scan_code, d.name AS scan_name, d.timeframe, s.symbol, s.industry,
+       r.security_id, r.close, r.chg_pct, r.vol_ratio, r.rsi_d, r.details
+FROM scan_result r
+JOIN scan_definition d ON d.scan_code = r.scan_code
+JOIN security s        ON s.security_id = r.security_id;

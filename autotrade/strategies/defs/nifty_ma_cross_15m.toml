@@ -23,7 +23,7 @@ allow_short = true                    # true = long AND short; false = long-only
 lots = 1                              # 1 x 65
 
 [backtest]
-months       = 12
+months       = 3
 fill         = "next_open"            # signal on candle close, fill at next candle open
 slippage_pct = 0.01
 cost_profile = "futures"              # futures | equity_delivery | equity_intraday | none

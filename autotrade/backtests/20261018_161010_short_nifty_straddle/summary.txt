@@ -1,0 +1,29 @@
+Short Nifty Straddle - NIFTY  2026-07-18 -> 2026-10-17
+======================================================
+Parameters: instrument=NIFTY, type=short_straddle, style=intraday, entry=daily 10:00, exit=daily 14:00, stop_loss_pct=40.0, sl_mode=combined, target_pct=0.0, lots=1, lot_size=65, expiry=nearest, slippage_pct=0.5
+
+  Trading days             63
+  Trades                   63
+  No-trade days            0
+  Net P&L (after charges)  Rs -16,189
+  Gross P&L                Rs -8,709
+  Charges                  Rs 7,479
+  Avg per trade            Rs -257
+  Win rate                 55.6%
+  Avg win / avg loss       Rs 1,002 / Rs -1,830
+  Profit factor            0.68
+  Max drawdown             Rs -19,474
+  Longest losing streak    4 trades
+  Best day                 2026-10-13 3,633
+  Worst day                2026-10-01 -7,229
+  Worst intraday MTM       Rs -7,099
+
+Exit reasons:
+  time exit        56
+  stop-loss        7
+
+Monthly net P&L:
+  2026-07  Rs     -1,226
+  2026-08  Rs        194
+  2026-09  Rs     -9,059
+  2026-10  Rs     -6,097

@@ -120,8 +120,9 @@ class Spec:
                  f"  {self.description}"]
         if self.is_straddle:
             lines.append(f"  entry {self.entry_period} {self.entry_time:%H:%M}  |  exit {self.exit_period} "
-                         f"{self.exit_time:%H:%M}  |  SL {self.stop_loss_pct or 'off'}% ({self.sl_mode})  |  "
-                         f"target {self.target_pct or 'off'}%  |  lots {self.lots}  |  expiry {self.expiry}")
+                         f"{self.exit_time:%H:%M}  |  SL {f'{self.stop_loss_pct:g}%' if self.stop_loss_pct else 'off'} "
+                         f"({self.sl_mode})  |  target {f'{self.target_pct:g}%' if self.target_pct else 'off'}  |  "
+                         f"lots {self.lots}  |  expiry {self.expiry}")
         else:
             s = self.signal
             lines.append(f"  {s.get('timeframe')} {s.get('ma_type', 'sma').upper()} {s.get('fast')}/{s.get('slow')}"

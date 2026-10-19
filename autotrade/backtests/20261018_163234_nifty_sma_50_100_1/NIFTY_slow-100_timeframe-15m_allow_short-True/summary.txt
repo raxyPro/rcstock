@@ -1,0 +1,30 @@
+Nifty Price x SMA - NIFTY 15m  2026-04-18 -> 2026-10-17
+=======================================================
+Data: 2026-04-20 -> 2026-10-16, 3125 candles
+
+Parameters: instrument=NIFTY, timeframe=15m, fast=1, slow=100, ma_type=sma, allow_short=True, qty=65, style=positional, fill=next_open, cost_profile=futures
+
+  Trades                   140
+  Net P&L (after charges)  Rs -130,107
+  Gross P&L                Rs -66,381
+  Charges                  Rs 63,725
+  Avg per trade            Rs -929
+  Win rate                 17.9%
+  Avg win / avg loss       Rs 14,079 / Rs -4,192
+  Profit factor            0.73
+  Max drawdown (MTM)       Rs -271,892
+  Longest losing streak    16 trades
+  Avg candles held         21.8
+  Time in market           97.6%
+  Buy & hold, same qty     Rs -81,703
+  Best trade               2026-10-13 43,154
+  Worst trade              2026-05-14 -21,687
+
+Monthly net P&L (by exit month):
+  2026-04  Rs    -35,412
+  2026-05  Rs   -112,142
+  2026-06  Rs    -16,552
+  2026-07  Rs    -64,545
+  2026-08  Rs     15,395
+  2026-09  Rs     31,901
+  2026-10  Rs     51,248

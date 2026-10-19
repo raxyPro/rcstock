@@ -80,10 +80,13 @@ class SmaCross(BarStrategy):
         bull = pf <= ps and cf > cs
         bear = pf >= ps and cf < cs
         short_ok = bool(self.p["ALLOW_SHORT"])
+        price_mode = int(self.p["FAST"]) == 1
+        ma = f"{str(self.p['MA_TYPE']).upper()} {self.p['SLOW']}"
         if bull:
-            return 1, f"bullish cross {self.p['FAST']}/{self.p['SLOW']}"
+            return 1, (f"price crossed above {ma}" if price_mode else f"bullish cross {self.p['FAST']}/{self.p['SLOW']}")
         if bear:
-            return (-1 if short_ok else 0), f"bearish cross {self.p['FAST']}/{self.p['SLOW']}"
+            return (-1 if short_ok else 0), (f"price crossed below {ma}" if price_mode
+                                             else f"bearish cross {self.p['FAST']}/{self.p['SLOW']}")
         return position, ""
 
     def initial_target(self, closes) -> tuple[int, str]:

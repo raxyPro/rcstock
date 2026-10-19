@@ -2,15 +2,17 @@
 
     market init-db              create tables/views in the rcstock database
     market login                daily Zerodha login (access token expires every morning)
-    market universe             load Nifty 500 + sectoral index members from niftyindices.com
+    market universe             load index members from niftyindices.com (re-downloads weekly; --force = now)
     market map                  match securities to the provider's instrument ids
     market backfill             load HISTORY_YEARS of daily data for securities not loaded yet
     market daily                daily delta + split/bonus check (backfills anything new)
     market daily --full         weekly safety net: re-download full history for all
     market bars                 bars + SMA + RSI(14) + candlestick patterns: daily, weekly, monthly
     market bars --tf weekly     only one timeframe (daily | weekly | monthly);  --full rewrites everything
-    market all                  universe -> map -> daily -> bars   (the normal daily run)
+    market all                  universe -> map -> daily -> bars -> scans   (the normal daily run)
     market status               health report
+    market scans                run the deal scanners for the latest day and store the results
+    market scans --date 2026-09-10 | --from 2026-09-01 --to 2026-10-16 | --only 1,3
     market dumpdb               write dumpdb.md: all tables, columns, sample rows, query guide
     market web                  start the PHP dashboard at http://localhost:8085
 
@@ -65,13 +67,18 @@ def run_web(port, log):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="market", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["init-db", "login", "universe", "map", "backfill", "daily",
-                                        "bars", "weekly", "monthly", "all", "status", "dumpdb", "web"])
+                                        "bars", "weekly", "monthly", "all", "status", "dumpdb", "web", "scans"])
     ap.add_argument("--full", action="store_true", help="daily: re-download all history; bars: rewrite all rows")
     ap.add_argument("--tf", help="bars: daily,weekly,monthly (default all three)")
     ap.add_argument("--symbols", help="comma separated symbols to limit the run")
     ap.add_argument("--limit", type=int, help="only the first N securities (testing)")
     ap.add_argument("--index", help="universe: only these index codes, comma separated")
+    ap.add_argument("--force", action="store_true", help="universe: download member lists even if the saved copy is recent")
     ap.add_argument("--provider", default=settings.PROVIDER)
+    ap.add_argument("--date", help="scans: evaluate as of this day (YYYY-MM-DD, default latest)")
+    ap.add_argument("--from", dest="date_from", help="scans: first day of a range")
+    ap.add_argument("--to", dest="date_to", help="scans: last day of a range")
+    ap.add_argument("--only", help="scans: priorities to run, e.g. 1,3")
     ap.add_argument("--out", help="dumpdb: output file (default market/dumpdb.md)")
     ap.add_argument("--rows", type=int, default=3, help="dumpdb: sample rows per table")
     ap.add_argument("--port", type=int, default=8085, help="web: port for the PHP dashboard")
@@ -107,11 +114,11 @@ def main(argv=None):
             status.report(provider.code)
             return 0
 
-        steps = ["universe", "map", "daily", "bars"] if a.command == "all" else [a.command]
+        steps = ["universe", "map", "daily", "bars", "scans"] if a.command == "all" else [a.command]
         for step in steps:
             if step == "universe":
                 from agents.universe_sync import sync_universe
-                ok, fail = sync_universe(a.index.split(",") if a.index else None)
+                ok, fail = sync_universe(a.index.split(",") if a.index else None, force=a.force)
                 log.info("universe: %d indices loaded, %d failed", ok, fail)
             elif step == "map":
                 from agents.mapping import sync_mapping
@@ -122,6 +129,10 @@ def main(argv=None):
                 mode = "full" if a.full else step
                 prices.run(provider, mode="backfill" if step == "backfill" else mode, symbols=symbols,
                            limit=a.limit, missing_only=(step == "backfill" and not a.full))
+            elif step == "scans":
+                from agents import scans
+                scans.run(day=a.date, start=a.date_from, end=a.date_to,
+                          only=[int(x) for x in a.only.split(",")] if a.only else None)
             elif step in ("bars", "weekly", "monthly"):
                 from agents import bars
                 tfs = a.tf.split(",") if a.tf else (["weekly"] if step == "weekly" else ["monthly"] if step == "monthly"

@@ -35,3 +35,10 @@ NIFTY500HEALTHCARE,Nifty500 Healthcare,SECTORAL,ind_nifty500Healthcare_list.csv,
 NIFTYMSFINSERV,Nifty MidSmall Financial Services,SECTORAL,ind_niftymidsmallfinancailservice_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--financial-services,NIFTY MS FIN SERV,1
 NIFTYMSHEALTHCARE,Nifty MidSmall Healthcare,SECTORAL,ind_niftymidsmallhealthcare_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmallhealthcare,NIFTY MIDSML HLTH,1
 NIFTYMSITTELECOM,Nifty MidSmall IT & Telecom,SECTORAL,ind_niftymidsmallitAndtelecom_list.csv,https://www.niftyindices.com/indices/equity/sectoral-indices/nifty-midsmall--it-telecom,NIFTY MS IT TELCM,1
+NIFTYMIDCAP50,Nifty Midcap 50,BROAD,ind_niftymidcap50list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-midcap-50,NIFTY MIDCAP 50,1
+NIFTYMIDCAP100,Nifty Midcap 100,BROAD,ind_niftymidcap100list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-midcap-100,NIFTY MIDCAP 100,1
+NIFTYMIDCAP150,Nifty Midcap 150,BROAD,ind_niftymidcap150list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-midcap-150,NIFTY MIDCAP 150,1
+NIFTYSMLCAP50,Nifty Smallcap 50,BROAD,ind_niftysmallcap50list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/niftysmallcap50,NIFTY SMLCAP 50,1
+NIFTYSMLCAP100,Nifty Smallcap 100,BROAD,ind_niftysmallcap100list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-smallcap-100,NIFTY SMLCAP 100,1
+NIFTYSMLCAP250,Nifty Smallcap 250,BROAD,ind_niftysmallcap250list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/niftysmallcap250,NIFTY SMLCAP 250,1
+NIFTYMICROCAP250,Nifty Microcap 250,BROAD,ind_niftymicrocap250_list.csv,https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-microcap-250,NIFTY MICROCAP250,1

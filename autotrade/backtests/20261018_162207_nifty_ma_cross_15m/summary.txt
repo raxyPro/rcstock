@@ -1,0 +1,27 @@
+Nifty MA Cross 15m - NIFTY 15m  2026-07-18 -> 2026-10-17
+========================================================
+Data: 2026-07-20 -> 2026-10-16, 1575 candles
+
+Parameters: instrument=NIFTY, timeframe=15m, fast=20, slow=50, ma_type=sma, allow_short=True, qty=65, style=positional, fill=next_open, cost_profile=futures
+
+  Trades                   30
+  Net P&L (after charges)  Rs 36,172
+  Gross P&L                Rs 49,727
+  Charges                  Rs 13,555
+  Avg per trade            Rs 1,206
+  Win rate                 46.7%
+  Avg win / avg loss       Rs 13,037 / Rs -9,147
+  Profit factor            1.25
+  Max drawdown (MTM)       Rs -83,700
+  Longest losing streak    3 trades
+  Avg candles held         51.9
+  Time in market           98.9%
+  Buy & hold, same qty     Rs -68,607
+  Best trade               2026-10-13 38,733
+  Worst trade              2026-09-01 -18,610
+
+Monthly net P&L (by exit month):
+  2026-07  Rs     19,455
+  2026-08  Rs      4,022
+  2026-09  Rs      4,801
+  2026-10  Rs      7,894

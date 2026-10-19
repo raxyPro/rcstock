@@ -1,6 +1,6 @@
 # rcstock market — data → dashboard system (stage 1: cash database)
 
-Broker-independent daily price database for **Nifty 500 + Nifty 50 + all NSE sectoral indices**,
+Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/100/150, Smallcap 50/100/250, Microcap 250 and all NSE sectoral indices**,
 8 years of daily candles, **weekly and monthly bars**, **SMA + RSI(14)** and **19 candlestick patterns** on all three timeframes. Zerodha Kite is the first provider.
 
 ## One-time setup (Windows)
@@ -21,7 +21,7 @@ Broker-independent daily price database for **Nifty 500 + Nifty 50 + all NSE sec
 | Every trading day after 15:45 | `market login` then `market all` |
 | Once a week (e.g. Saturday) | `market daily --full` (re-downloads all history — safety net) |
 
-`all` = universe → map → daily → bars. `market bars` builds bars, indicators and patterns on its own
+`all` = universe → map → daily → bars → scans. `market bars` builds bars, indicators and patterns on its own
 (`--tf weekly` for one timeframe, `--full` to rewrite everything; normally only the last ~10 weeks are rewritten). Today's candle is only stored after 15:45.
 
 ## How splits / bonuses are handled
@@ -71,7 +71,8 @@ Reversal patterns require the matching prior trend (close before the pattern vs 
 | `candle_pattern` | detected patterns (security, timeframe, bar_date, pattern, BULL/BEAR/NEUTRAL) |
 | `build_state` | last bar built per security/timeframe (incremental rebuilds) |
 | `sync_state`, `job_log` | per-security sync status, job history |
-| `v_universe`, `v_daily_ind`, `v_weekly_ind`, `v_monthly_ind`, `v_candle_patterns` | dashboard-ready views (price + indicators + % vs each SMA) |
+| `scan_definition`, `scan_result`, `scan_run` | deal scanners, hits per day (as of that day), scan runs |
+| `v_universe`, `v_daily_ind`, `v_weekly_ind`, `v_monthly_ind`, `v_candle_patterns`, `v_scan_results` | dashboard-ready views (price + indicators + % vs each SMA) |
 
 Examples
 ```sql
@@ -98,8 +99,35 @@ Needs PHP 8.1+ on PATH with `extension=pdo_mysql` enabled in php.ini. It reads t
 - **Universe**: Nifty 500, Nifty 50 or any sector - click a sector tile or use the drop-down.
 - **Stock page**: click a symbol for a 1-year chart (close, 50/200 DMA, RSI) and daily / weekly / monthly trend.
 - Sectors without an index price from Kite show the average move of their members.
+- **Copy a symbol**: the copy icon next to any symbol puts it on the clipboard (a tick confirms it).
+- **Charts in the same window**: the candle icon next to any symbol opens a candlestick chart over the page,
+  with Daily / Weekly / Monthly tabs (or keys D, W, M), the 50 SMA (click SMA 20 / 100 / 200 to add or hide others;
+  your choice is remembered), volume, RSI 14 and pattern arrows.
+  Scroll to zoom, drag to pan, Esc to close. Charts follow the page date: weekly and monthly candles are
+  built from data up to that day. The stock page shows the same chart. Charts use TradingView Lightweight
+  Charts (Apache-2.0, bundled in `web\assets\vendor`, no internet needed).
 
 `market web --port 9000` uses another port. The pages live in `web\` (`lib.php` has all the queries).
+
+## Deal scanners
+`market scans` evaluates six scanners for the latest trading day and stores the hits (`scan_result`);
+`market all` runs it at the end. Any day can be scanned **as of** that day:
+`market scans --date 2026-09-10`, a range `--from 2026-09-01 --to 2026-10-16`, or some priorities `--only 1,3`.
+For a past day every weekly / monthly bar is rebuilt from data up to that day only, so the running week or
+month looks exactly as it did then. One day takes about 30 s for the Nifty 500.
+
+| Priority | Scan | Rule on the scan day |
+|---|---|---|
+| 1 | New highs: 3M, 6M, 12M, all-time | Day's high above the highest high of the previous 63 / 126 / 252 sessions, or of all stored history (data from 2018, needs 1 year of history) |
+| 2 | 50 SMA support (D / W / M) | Low touches the 50 SMA (within 0.5%), body stays above it, lower shadow >= body |
+| 3 | RSI grandfather-father-son | Monthly and weekly RSI > 60 on the last completed month / week; daily RSI crossed up through 40 in the last 5 sessions and is still above 40 |
+| 4 | 50 SMA alignment | Monthly and weekly close above their 50 SMA, daily close crosses above the daily 50 SMA |
+| 5 | 50 SMA cross (D / W / M) | Close crosses from below to above the 50 SMA |
+| 6 | Long lower shadow (D / W / M) | Lower shadow >= 2x body and >= 60% of the candle's range |
+
+Each rule is one short function in `agents/scans.py`; change a threshold and re-run `market scans` for the days you want.
+The dashboard's **Scans** page shows the results for any scanned day, per index or sector, with the stocks
+that appear in more than one scan at the top. Stock pages list their scan hits over the last 30 sessions.
 
 ## Database reference for front-end work
 `market dumpdb` writes `dumpdb.md`: every table and view with columns, keys, row counts, value lists,

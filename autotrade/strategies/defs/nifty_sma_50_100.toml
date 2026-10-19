@@ -1,0 +1,40 @@
+# ============================================================================
+# Nifty price / SMA crossover - price crossing SMA 50 or SMA 100
+# ============================================================================
+# Price closes ABOVE the SMA (after being below) -> go long
+# Price closes BELOW the SMA (after being above) -> exit the long (and go short if allow_short)
+# "fast = 1" means the candle close itself (a 1-period average = the price).
+# Signals use Nifty INDEX candles; live orders use the nearest-month Nifty FUTURE.
+
+[strategy]
+name        = "Nifty Price x SMA"
+description = "Pure price-crosses-SMA on Nifty: long when price closes above the SMA, out (or short) when it closes below."
+type        = "ma cross"
+instrument  = ["NIFTY"]
+style       = "positional"            # hold overnight; "intraday" would also square off at 15:15 daily
+
+[signal]
+timeframe   = "60m"                   # used by autotrade; the sweep below tests 15m / 60m / 1d
+fast        = 1                       # 1 = the price itself
+slow        = 50                      # the SMA the price crosses (sweep tests 50 and 100)
+ma_type     = "sma"
+allow_short = true
+
+[position]
+lots = 1                              # 1 x 65
+
+[backtest]
+months       = 24
+fill         = "next_open"            # signal on candle close, fill at next candle open
+slippage_pct = 0.01
+cost_profile = "futures"
+
+# Every combination is backtested (3 x 2 x 2 = 12 runs); index.html ranks them.
+[backtest.sweep]
+"signal.slow"        = [50, 100]
+"signal.timeframe"   = ["15m", "60m", "1d"]
+"signal.allow_short" = [true, false]
+
+[live]
+mode         = "paper"
+poll_seconds = 10

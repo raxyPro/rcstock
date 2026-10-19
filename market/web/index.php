@@ -42,7 +42,12 @@ foreach ($indices as $ix) {
     $tiles[] = $ix + ['chg' => $own ? (float)$own['chg'] : $avg, 'level' => $own['close'] ?? null,
                       'from_members' => !$own, 'adv' => $s['adv'], 'dec' => $s['dec'], 'count' => count($mem)];
 }
-$broad = array_values(array_filter($tiles, fn($t) => $t['category'] === 'BROAD'));
+const HERO = ['NIFTY50', 'NIFTY500'];
+const CAP_ORDER = ['NIFTYMIDCAP50', 'NIFTYMIDCAP100', 'NIFTYMIDCAP150', 'NIFTYSMLCAP50', 'NIFTYSMLCAP100', 'NIFTYSMLCAP250', 'NIFTYMICROCAP250'];
+$broad = array_values(array_filter($tiles, fn($t) => in_array($t['code'], HERO, true)));
+$caps = array_values(array_filter($tiles, fn($t) => $t['category'] === 'BROAD' && !in_array($t['code'], HERO, true)));
+usort($caps, fn($x, $y) => [array_search($x['code'], CAP_ORDER, true) === false ? 99 : array_search($x['code'], CAP_ORDER, true), $x['name']]
+                         <=> [array_search($y['code'], CAP_ORDER, true) === false ? 99 : array_search($y['code'], CAP_ORDER, true), $y['name']]);
 $sectors = array_values(array_filter($tiles, fn($t) => $t['category'] !== 'BROAD'));
 usort($sectors, fn($x, $y) => $y['chg'] <=> $x['chg']);
 
@@ -75,7 +80,7 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
           <tr>
             <td class="rank"><?= $i + 1 ?></td>
             <td class="sym">
-              <a href="stock.php<?= url(['s' => $r['symbol'], 'd' => $keep['d'], 'p' => $keep['p'], 'u' => $keep['u']]) ?>"><?= h($r['symbol']) ?></a>
+              <a href="stock.php<?= url(['s' => $r['symbol'], 'd' => $keep['d'], 'p' => $keep['p'], 'u' => $keep['u']]) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name']) ?>
               <?php if ($showIndustry && $r['industry']): ?><span class="ind"><?= h($r['industry']) ?></span><?php endif; ?>
               <?php if ($r['patterns']): ?><span class="pats"><?php foreach ($r['patterns'] as $p): ?><span class="chip <?= strtolower($p['direction']) ?>"><?= h(pattern_label($p['pattern'])) ?></span><?php endforeach; ?></span><?php endif; ?>
             </td>
@@ -106,6 +111,10 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
 <body>
 <header class="bar wrap">
   <a class="brand" href="./">rcstock market</a>
+  <nav class="main" aria-label="Pages">
+    <a href="./<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>" aria-current="page">Market</a>
+    <a href="scans.php<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>">Scans</a>
+  </nav>
   <form class="controls" method="get">
     <?php if ($keep['d']): ?><input type="hidden" name="d" value="<?= h($d) ?>"><?php endif; ?>
     <label>Universe
@@ -174,6 +183,23 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
     <p class="scope"><?= h($sel['name'] ?? 'All stocks') ?>, <?= $br['n'] ?> stocks with prices on this day.</p>
   </section>
 
+  <?php if ($caps): ?>
+  <section class="sectors caps" aria-labelledby="h-caps">
+    <h2 id="h-caps">Market cap</h2>
+    <ul>
+      <?php foreach ($caps as $t): $tn = tone($t['chg']); ?>
+        <li style="--t: <?= tint($t['chg'], $period) ?>%" class="<?= $tn ?><?= $t['code'] === $u ? ' on' : '' ?>">
+          <a href="<?= $link(['u' => $t['code']]) ?>">
+            <span class="nm"><?= h(preg_replace('/^Nifty\s*/', '', $t['name'])) ?></span>
+            <span class="chg"><?= pct($t['chg']) ?></span>
+            <span class="ad"><?= $t['adv'] ?> up, <?= $t['dec'] ?> down<?= $t['from_members'] ? '; members average' : '' ?></span>
+          </a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+  <?php endif; ?>
+
   <section class="sectors" aria-labelledby="h-sectors">
     <h2 id="h-sectors">Sectors</h2>
     <ul>
@@ -202,5 +228,6 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
   Prices are split and bonus adjusted. Index members are today's NSE lists, also used for past dates.
   Volume is shown against the stock's 20-day average; RSI 14 and the 200 DMA are as of the snapshot day.
 </footer>
+<?= page_scripts() ?>
 </body>
 </html>

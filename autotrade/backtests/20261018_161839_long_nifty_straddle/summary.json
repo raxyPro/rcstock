@@ -1,0 +1,43 @@
+{
+  "params": {
+    "instrument": "NIFTY",
+    "type": "long_straddle",
+    "style": "intraday",
+    "entry": "daily 10:00",
+    "exit": "daily 14:00",
+    "stop_loss_pct": 0.0,
+    "sl_mode": "combined",
+    "target_pct": 0.0,
+    "lots": 1,
+    "lot_size": 65,
+    "expiry": "nearest",
+    "slippage_pct": 0.0
+  },
+  "metrics": {
+    "trading_days": 63,
+    "trades": 63,
+    "no_trade_days": 0,
+    "net_pnl": -2873.0,
+    "gross_pnl": -2873.0,
+    "charges": 0.0,
+    "avg_per_trade": -45.6,
+    "win_rate_pct": 28.6,
+    "avg_win": 2472.71,
+    "avg_loss": -1052.93,
+    "profit_factor": 0.94,
+    "max_drawdown": -16068.0,
+    "longest_losing_streak": 8,
+    "best_day": "2026-08-04 7,475",
+    "worst_day": "2026-10-13 -3,796",
+    "worst_intraday_mtm": -3796.0,
+    "exit_reasons": {
+      "time exit": 63
+    },
+    "monthly": {
+      "2026-07": -3666.0,
+      "2026-08": 159.25,
+      "2026-09": -2853.5,
+      "2026-10": 3487.25
+    }
+  }
+}

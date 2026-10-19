@@ -1,0 +1,20 @@
+side,entry_time,entry_price,exit_time,exit_price,qty,points,gross,charges,net,candles_held,entry_reason,exit_reason
+long,2026-04-27 10:15,24066.31,2026-04-28 12:15,24044.45,65,-21.86,-1420.9,458.6,-1879.5,9,price crossed above SMA 100,price crossed below SMA 100
+long,2026-04-29 10:15,24237.62,2026-04-30 10:15,23826.32,65,-411.3,-26734.5,455.92,-27190.42,7,price crossed above SMA 100,price crossed below SMA 100
+long,2026-05-04 10:15,24177.72,2026-05-04 12:15,24114.94,65,-62.78,-4080.7,459.91,-4540.61,2,price crossed above SMA 100,price crossed below SMA 100
+long,2026-05-06 15:15,24324.18,2026-05-08 12:15,24182.78,65,-141.4,-9191.0,461.28,-9652.28,11,price crossed above SMA 100,price crossed below SMA 100
+long,2026-05-25 10:15,23956.25,2026-05-29 14:15,23741.43,65,-214.82,-13963.3,453.93,-14417.23,25,price crossed above SMA 100,price crossed below SMA 100
+long,2026-06-12 14:15,23530.55,2026-07-08 14:15,23896.56,65,366.01,23790.65,455.02,23335.63,119,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-10 10:15,24215.22,2026-07-13 10:15,24111.14,65,-104.08,-6765.2,459.96,-7225.16,7,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-13 11:15,24149.66,2026-07-14 10:15,24084.24,65,-65.42,-4252.3,459.39,-4711.69,6,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-14 11:15,24143.61,2026-07-14 12:15,24090.94,65,-52.67,-3423.55,459.47,-3883.02,1,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-15 10:15,24204.62,2026-07-15 13:15,24051.29,65,-153.33,-9966.45,459.07,-10425.52,3,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-16 11:15,24161.52,2026-07-16 12:15,24133.89,65,-27.63,-1795.95,460.14,-2256.09,1,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-17 10:15,24242.27,2026-07-21 11:15,24184.03,65,-58.24,-3785.6,461.08,-4246.68,15,price crossed above SMA 100,price crossed below SMA 100
+long,2026-07-29 10:15,24223.32,2026-08-12 11:15,24301.22,65,77.9,5063.5,462.72,4600.78,71,price crossed above SMA 100,price crossed below SMA 100
+long,2026-08-12 15:15,24364.14,2026-08-13 11:15,24317.42,65,-46.72,-3036.8,463.33,-3500.13,3,price crossed above SMA 100,price crossed below SMA 100
+long,2026-08-13 12:15,24399.84,2026-08-13 13:15,24362.16,65,-37.68,-2449.2,464.07,-2913.27,1,price crossed above SMA 100,price crossed below SMA 100
+long,2026-08-14 09:15,24366.19,2026-08-14 10:15,24342.72,65,-23.47,-1525.55,463.7,-1989.25,1,price crossed above SMA 100,price crossed below SMA 100
+long,2026-08-26 10:15,24345.53,2026-08-26 11:15,24328.17,65,-17.36,-1128.4,463.43,-1591.83,1,price crossed above SMA 100,price crossed below SMA 100
+long,2026-10-14 11:15,22726.42,2026-10-14 13:15,22559.59,65,-166.83,-10843.95,433.58,-11277.53,2,price crossed above SMA 100,price crossed below SMA 100
+long,2026-10-15 10:15,22904.14,2026-10-16 15:15,23143.84,65,239.7,15580.5,442.47,15138.03,13,price crossed above SMA 100,end of backtest

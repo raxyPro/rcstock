@@ -16,10 +16,10 @@ late_minutes = 30                     # skip the day if the agent starts more th
 
 [exit]
 when          = "daily 14:00"         # "daily HH:MM" | "daily close" | (positional) "weekly close" | "expiry close"
-stop_loss_pct = 40                    # exit when the loss reaches 40% of the premium collected (0 = off)
+stop_loss_pct = 0                     # 0 = off (was 40)
 sl_mode       = "combined"            # combined (both legs together) | per_leg
 target_pct    = 0                     # exit when the profit reaches this % of the premium (0 = off)
-max_loss_rs   = 15000                 # hard rupee cap on the whole position (0 = off)
+max_loss_rs   = 0                     # hard rupee cap on the whole position (0 = off)
 
 [position]
 lots           = 1                    # x lot size (NIFTY 65 - verify; override with lot_size = ...)
@@ -27,13 +27,23 @@ expiry         = "nearest"            # nearest | next | after_exit
 hedge_distance = 0                    # >0 buys wings this many points away before selling (e.g. 800)
 
 [backtest]
-months       = 6                      # or: from = "2026-04-01"  to = "2026-09-30"
-slippage_pct = 0.5                    # each fill this % worse than the candle close
+months       = 3                      # or: from = "2026-04-01"  to = "2026-09-30"
+slippage_pct = 0                      # 0 = no slippage (was 0.5)
 
 # Try several values in one run - every combination gets its own report:
 # [backtest.sweep]
 # "exit.stop_loss_pct" = [30, 40, 50]
 # "entry.when"         = ["daily 09:30", "daily 10:00"]
+
+# charges switched off (all zero) - delete this block to use the normal estimates
+[backtest.charges]
+brokerage_per_order = 0
+stt_sell_pct = 0
+stt_buy_pct = 0
+exchange_pct = 0
+sebi_pct = 0
+stamp_buy_pct = 0
+gst_pct = 0
 
 [live]
 mode         = "paper"                # sim | paper | live   (or --mode on the command line)
