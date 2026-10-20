@@ -41,6 +41,17 @@ BASE = Path(__file__).resolve().parent.parent
 csv.field_size_limit(10_000_000)
 
 
+def mysql_connect(mysql_connector, **kw):
+    """Connect; MariaDB (e.g. XAMPP 10.4) doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a
+    collation both understand."""
+    try:
+        return mysql_connector.connect(charset="utf8mb4", **kw)
+    except mysql_connector.Error as e:
+        if getattr(e, "errno", None) in (1273, 1115) or "collation" in str(e).lower():
+            return mysql_connector.connect(charset="utf8mb4", collation="utf8mb4_general_ci", **kw)
+        raise
+
+
 def find_folder(arg):
     if arg or CSV_DIR:
         f = Path(arg or CSV_DIR)
@@ -142,7 +153,10 @@ def main(argv=None):
         sys.exit(f"target {login['database']}@{login['host']} is the database this export came from - nothing to do")
 
     db = login.pop("database")
-    cn = mysql.connector.connect(**login, charset="utf8mb4", autocommit=False)
+    try:
+        cn = mysql_connect(mysql.connector, **login, autocommit=False)
+    except mysql.connector.Error as e:
+        sys.exit(f"can't connect to {login['host']}:{login['port']} as {login['user']}: {e}")
     cur = cn.cursor(buffered=True)
     try:
         cur.execute(f"CREATE DATABASE IF NOT EXISTS `{db}` CHARACTER SET utf8mb4")

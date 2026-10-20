@@ -60,6 +60,17 @@ def env_login():
     }
 
 
+def mysql_connect(mysql_connector, **kw):
+    """Connect; MariaDB (e.g. XAMPP 10.4) doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a
+    collation both understand."""
+    try:
+        return mysql_connector.connect(charset="utf8mb4", **kw)
+    except mysql_connector.Error as e:
+        if getattr(e, "errno", None) in (1273, 1115) or "collation" in str(e).lower():
+            return mysql_connector.connect(charset="utf8mb4", collation="utf8mb4_general_ci", **kw)
+        raise
+
+
 def cell(v):
     if v is None:
         return NULL
@@ -87,7 +98,10 @@ def main(argv=None):
     except ImportError:
         sys.exit("mysql-connector-python is missing:  python -m pip install mysql-connector-python")
     login = env_login()
-    cn = mysql.connector.connect(**login, charset="utf8mb4")
+    try:
+        cn = mysql_connect(mysql.connector, **login)
+    except mysql.connector.Error as e:
+        sys.exit(f"can't connect to {login['database']} on {login['host']}:{login['port']} as {login['user']}: {e}")
     out = Path(a.out) if a.out else BASE / "exports"
     folder = out / f"{login['database']}_{datetime.now():%Y%m%d_%H%M}"
     folder.mkdir(parents=True, exist_ok=True)

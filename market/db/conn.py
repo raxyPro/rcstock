@@ -13,7 +13,14 @@ SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 
 
 def connect():
-    return mysql.connector.connect(**settings.DB, autocommit=False, charset="utf8mb4")
+    try:
+        return mysql.connector.connect(**settings.DB, autocommit=False, charset="utf8mb4")
+    except mysql.connector.Error as e:
+        # MariaDB (e.g. XAMPP 10.4) doesn't know MySQL 8's default collation utf8mb4_0900_ai_ci
+        if getattr(e, "errno", None) in (1273, 1115) or "collation" in str(e).lower():
+            return mysql.connector.connect(**settings.DB, autocommit=False, charset="utf8mb4",
+                                           collation="utf8mb4_general_ci")
+        raise
 
 
 @contextmanager
