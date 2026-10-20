@@ -10,8 +10,37 @@ market <command> [options]
 
 ## Daily routine
 
+Downloading needs Zerodha; everything after it can run on any copy of the database.
+
+**On the server (production database), every trading day after 15:45**
+```
+market login
+market fetch
+python tools\export_csv.py --since last
+```
+`fetch` = index lists → NSE/BSE stock lists and IPO lists → Kite mapping → new prices (plus split/bonus re-downloads).
+The export writes only what changed since the previous export into `exports\rcstock_<date>_<time>\`.
+
+**On the offline / laptop copy**
+```
+python tools\import_csv.py <that export folder>
+market bars
+market scans
+market web
+```
+Copy the export folder across (Dropbox, USB) first; with no folder given, the import takes the newest one in
+`exports\`. If the laptop reaches the server's MariaDB directly, skip export / import and point its `.env` at the
+server instead.
+
+**Everything on one PC:** `market login` then `market all` (= fetch + bars + scans).
+
 | When | Run |
 |---|---|
+| Once a week (e.g. Saturday) | `market daily --full` on the server, then export / import as usual |
+| First time on a new copy | `python tools\export_csv.py` (full) on the server, `python tools\import_csv.py <folder> --replace`, then `market bars`, `market scans` |
+| Check a database connection | `python tools\dbcheck.py` |
+
+---|---|
 | Every trading day after 15:45 | `market login` then `market all` |
 | Once a week (e.g. Saturday) | `market daily --full` |
 | To look at the results | `market web` |
@@ -169,6 +198,10 @@ Rules live in `agents\scans.py`; after changing one, re-run the days you want.
 
 ## The normal daily run
 
+### `market fetch`
+Download only: `universe` → `master` → `map` → `daily`. No bars, indicators or scans - use it on the machine
+that talks to Zerodha when the processing happens on another copy (see the daily routine).
+
 ### `market all`
 Runs `universe` → `master` → `map` → `daily` → `bars` → `scans` in that order. If the stock list can't be
 refreshed the run carries on with the saved one. Run it after `market login` on every
@@ -219,7 +252,8 @@ Two standalone scripts in `tools\`:
 | Script | Does |
 |---|---|
 | `python tools\export_csv.py` | full export: one CSV per table + `manifest.json` in `exports\rcstock_YYYYMMDD_HHMM\` (login from `.env`) |
-| `python tools\export_csv.py --since 2026-10-20` | daily top-up: prices fetched on or after that day (covers new days and histories re-downloaded after a split), small tables in full |
+| `python tools\export_csv.py --since last` | daily top-up: prices fetched since the previous export (new days and histories re-downloaded after a split), small tables in full |
+| `python tools\export_csv.py --since 2026-10-20` | the same from a given day |
 | `python tools\export_csv.py --out D:\xfer` | write the export somewhere else |
 | `python tools\import_csv.py` | load the newest export into the database set in `MYSQL = {...}` at the top of the script (empty password = asked) |
 | `python tools\import_csv.py <folder> --replace` | first load / full refresh: empty the tables, then load |

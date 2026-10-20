@@ -34,6 +34,7 @@ MYSQL = {
 CSV_DIR = ""                        # export folder; empty = command line, else the newest in market\exports
 MODE = "merge"                      # merge | replace   (--replace / --merge on the command line win)
 CREATE_TABLES = True                # create missing tables / views from db\schema.sql
+USE_PURE = True                     # pure-Python MySQL driver; False = faster C extension (if it doesn't crash)
 
 BATCH = 5000
 NULL = r"\N"
@@ -42,8 +43,10 @@ csv.field_size_limit(10_000_000)
 
 
 def mysql_connect(mysql_connector, **kw):
-    """Connect; MariaDB (e.g. XAMPP 10.4) doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a
-    collation both understand."""
+    """Connect with the pure-Python driver (the C extension crashes Python with some servers, e.g. XAMPP MariaDB
+    on Windows Server). MariaDB doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a collation
+    both understand."""
+    kw.setdefault("use_pure", USE_PURE)
     try:
         return mysql_connector.connect(charset="utf8mb4", **kw)
     except mysql_connector.Error as e:

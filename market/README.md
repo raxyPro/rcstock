@@ -18,7 +18,7 @@ Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/10
 ## Daily / weekly routine
 | When | Command |
 |---|---|
-| Every trading day after 15:45 | `market login` then `market all` |
+| Every trading day after 15:45 | `market login` then `market all` (one PC), or `market fetch` + export / import + `market bars` + `market scans` (download on the server, process offline - see COMMANDS.md) |
 | Once a week (e.g. Saturday) | `market daily --full` (re-downloads all history — safety net) |
 
 `all` = universe → master → map → daily → bars → scans. `market bars` builds bars, indicators and patterns on its own

@@ -4,7 +4,8 @@ Only tables that are filled from outside are exported. Everything derived from t
 indicators, candle patterns, scans - is rebuilt on the other side with  market bars --full  and  market scans.
 
     python tools\\export_csv.py                      full export (all prices)
-    python tools\\export_csv.py --since 2026-10-01   prices fetched on/after that day (daily top-up), other tables in full
+    python tools\\export_csv.py --since last        daily top-up: prices fetched since the previous export started
+    python tools\\export_csv.py --since 2026-10-01   prices fetched on/after that day, other tables in full
     python tools\\export_csv.py --out D:\\xfer        write somewhere else (default market\\exports)
 
 Output: a folder  rcstock_YYYYMMDD_HHMM  with one CSV per table and manifest.json.
@@ -40,6 +41,7 @@ TABLES = REFERENCE_TABLES + ZERODHA_TABLES
 
 NULL = r"\N"
 BASE = Path(__file__).resolve().parent.parent
+USE_PURE = True        # set from DB_USE_PURE in market\.env below (default pure-Python driver)
 
 
 def env_login():
@@ -51,6 +53,8 @@ def env_login():
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip()
+    global USE_PURE
+    USE_PURE = env.get("DB_USE_PURE", "1") != "0"
     return {
         "host": MYSQL["host"] or env.get("DB_HOST", "localhost"),
         "port": int(MYSQL["port"] or env.get("DB_PORT", "3306")),
@@ -61,8 +65,10 @@ def env_login():
 
 
 def mysql_connect(mysql_connector, **kw):
-    """Connect; MariaDB (e.g. XAMPP 10.4) doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a
-    collation both understand."""
+    """Connect with the pure-Python driver (the C extension crashes Python with some servers, e.g. XAMPP MariaDB
+    on Windows Server). MariaDB doesn't know MySQL 8's default utf8mb4_0900_ai_ci, so retry with a collation
+    both understand."""
+    kw.setdefault("use_pure", USE_PURE)
     try:
         return mysql_connector.connect(charset="utf8mb4", **kw)
     except mysql_connector.Error as e:
@@ -87,11 +93,25 @@ def cell(v):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Export downloaded market data to CSV")
-    ap.add_argument("--since", help="price_daily: only rows fetched on/after this day (YYYY-MM-DD)")
+    ap.add_argument("--since", help="price_daily: only rows fetched on/after this day (YYYY-MM-DD), or 'last' = "
+                                    "since the previous export started")
     ap.add_argument("--out", help="parent folder for the export (default market\\exports)")
     a = ap.parse_args(argv)
+    started = datetime.now().replace(microsecond=0)
+    out = Path(a.out) if a.out else BASE / "exports"
+    marker = out / "last_export.txt"
+    if a.since == "last":
+        if marker.exists():
+            a.since = marker.read_text(encoding="utf-8").strip()
+            print(f"prices fetched since the last export ({a.since})")
+        else:
+            a.since = None
+            print(f"no earlier export in {out} - doing a full export")
     if a.since:
-        date.fromisoformat(a.since)            # validate
+        try:
+            datetime.fromisoformat(a.since)    # validate: YYYY-MM-DD or YYYY-MM-DD HH:MM:SS
+        except ValueError:
+            sys.exit(f"--since {a.since}: use YYYY-MM-DD or 'last'")
 
     try:
         import mysql.connector
@@ -102,8 +122,7 @@ def main(argv=None):
         cn = mysql_connect(mysql.connector, **login)
     except mysql.connector.Error as e:
         sys.exit(f"can't connect to {login['database']} on {login['host']}:{login['port']} as {login['user']}: {e}")
-    out = Path(a.out) if a.out else BASE / "exports"
-    folder = out / f"{login['database']}_{datetime.now():%Y%m%d_%H%M}"
+    folder = out / f"{login['database']}_{started:%Y%m%d_%H%M%S}"
     folder.mkdir(parents=True, exist_ok=True)
 
     cur = cn.cursor()
@@ -141,6 +160,9 @@ def main(argv=None):
         print(f"  {t:<17} {n:>10,} rows")
     cn.close()
     (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    # next  --since last  starts here; 10 minutes early so clock differences can't skip rows (overlap is harmless)
+    from datetime import timedelta
+    marker.write_text((started - timedelta(minutes=10)).isoformat(sep=" "), encoding="utf-8")
     size = sum(f.stat().st_size for f in folder.iterdir()) / 1e6
     print(f"exported to {folder}  ({size:.1f} MB, {time.time() - t0:.0f}s)")
     print("load it elsewhere with:  python tools\\import_csv.py " + str(folder))

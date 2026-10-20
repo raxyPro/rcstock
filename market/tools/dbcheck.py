@@ -47,6 +47,42 @@ def errinfo(e):
     return f"{type(e).__name__} {no or ''}: {str(e).strip()}" + (f"\n        -> {hint}" if hint else "")
 
 
+PROBE = r"""
+import os, sys
+if os.name == "nt":                      # no "Python has stopped working" dialog for this test
+    import ctypes
+    ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+import mysql.connector
+kw = dict(host=os.environ["DBC_HOST"], port=int(os.environ["DBC_PORT"]), user=os.environ["DBC_USER"],
+          password=os.environ["DBC_PASS"], charset="utf8mb4", use_pure=False, connection_timeout=10)
+for extra in ({}, {"collation": "utf8mb4_general_ci"}):
+    try:
+        c = mysql.connector.connect(**kw, **extra)
+        cur = c.cursor(buffered=True); cur.execute("SELECT 1"); cur.fetchall(); c.close()
+        print("works" + (" (with utf8mb4_general_ci)" if extra else "")); sys.exit(0)
+    except mysql.connector.Error as e:
+        err = f"error {getattr(e, 'errno', '')}: {e}"
+print(err); sys.exit(1)
+"""
+
+
+def cext_probe(login):
+    """Try the C extension in a child process; report works / error / crashed."""
+    import os
+    import subprocess
+    env = dict(os.environ, DBC_HOST=login["host"], DBC_PORT=str(login["port"]), DBC_USER=login["user"],
+               DBC_PASS=login["password"])
+    try:
+        r = subprocess.run([sys.executable, "-c", PROBE], env=env, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return "hung (no answer in 60 s)"
+    out = (r.stdout or "").strip().splitlines()
+    if r.returncode in (0, 1) and out:
+        return out[-1]
+    code = r.returncode & 0xFFFFFFFF
+    return f"CRASHED Python (exit code {code:#x}{' = access violation' if code == 0xC0000005 else ''})"
+
+
 def read_env():
     env, f = {}, BASE / ".env"
     if not f.exists():
@@ -104,28 +140,31 @@ def main(argv=None):
         say("FAIL", f"can't reach {login['host']}:{login['port']} ({e})\n        -> {HINTS[2003]}")
         return finish(1)
 
-    # 4. login, trying the variations that matter
-    attempts = [("default", {}), ("collation utf8mb4_general_ci", {"collation": "utf8mb4_general_ci"}),
-                ("pure Python driver", {"use_pure": True}),
-                ("pure Python + general_ci", {"use_pure": True, "collation": "utf8mb4_general_ci"})]
+    # 4. login. The pure-Python driver is tried here; the C extension in a separate process, because on some
+    #    PCs (XAMPP MariaDB on Windows Server) it crashes Python outright instead of raising an error.
+    attempts = [("pure Python driver", {"use_pure": True}),
+                ("pure Python + collation utf8mb4_general_ci", {"use_pure": True, "collation": "utf8mb4_general_ci"})]
     cn, used = None, None
     for name, extra in attempts:
         try:
-            c = mysql.connector.connect(**login, charset="utf8mb4", connection_timeout=10, **extra)
+            cn = mysql.connector.connect(**login, charset="utf8mb4", connection_timeout=10, **extra)
+            used = name
             say("OK", f"login works ({name})")
-            if cn is None:
-                cn, used = c, name
-            else:
-                c.close()
-            if name == "default":
-                break
+            break
         except Exception as e:
             say("FAIL", f"login ({name}): {errinfo(e)}")
+    if cext == "yes":
+        res = cext_probe(login)
+        say("OK" if res == "works" else "WARN", f"C extension login: {res}")
+        pure_env = (env.get("DB_USE_PURE", "1") != "0")
+        if res != "works" and not pure_env:
+            say("FAIL", "DB_USE_PURE=0 in .env but the C extension doesn't work here - remove that line")
+        elif res != "works":
+            say("", "        -> fine: market uses the pure-Python driver (DB_USE_PURE=1, the default)")
     if cn is None:
         return finish(1)
-    if used != "default":
-        say("NOTE", "only works with the retry - the updated db\\conn.py does that automatically; make sure the "
-                    "remote PC has the new db\\conn.py")
+    if used != attempts[0][0]:
+        say("NOTE", "only works with the collation retry - db\\conn.py does that automatically")
 
     cur = cn.cursor(buffered=True)
     q = lambda sql: (cur.execute(sql), cur.fetchall())[1]  # noqa: E731

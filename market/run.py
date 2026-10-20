@@ -13,6 +13,7 @@
     market bars                 bars + SMA + RSI(14) + candlestick patterns: daily, weekly, monthly
     market bars --tf weekly     only one timeframe (daily | weekly | monthly);  --full rewrites everything
     market all                  universe -> master -> map -> daily -> bars -> scans   (the normal daily run)
+    market fetch                download only: universe -> master -> map -> daily   (process elsewhere / later)
     market status               health report
     market scans                run the deal scanners for the latest day and store the results
     market scans --date 2026-09-10 | --from 2026-09-01 --to 2026-10-16 | --only 1,3
@@ -70,7 +71,7 @@ def run_web(port, log):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="market", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["init-db", "login", "universe", "map", "backfill", "daily",
-                                        "bars", "weekly", "monthly", "all", "status", "dumpdb", "web", "scans",
+                                        "bars", "weekly", "monthly", "all", "fetch", "status", "dumpdb", "web", "scans",
                                         "master", "watch"])
     ap.add_argument("args", nargs="*", help="watch: action and its arguments")
     ap.add_argument("--full", action="store_true", help="daily: re-download all history; bars: rewrite all rows")
@@ -134,6 +135,7 @@ def main(argv=None):
             return 0
 
         steps = {"all": ["universe", "master", "map", "daily", "bars", "scans"],
+                 "fetch": ["universe", "master", "map", "daily"],
                  "watch": ["map", "backfill", "bars"]}.get(a.command, [a.command])   # watch load: new stocks only
         for step in steps:
             if step == "universe":
@@ -148,7 +150,7 @@ def main(argv=None):
                     raise
                 except Exception as e:          # never stop the daily run for the stock list
                     log.warning("master list not refreshed: %s", e)
-                    if a.command == "master":
+                    if a.command == "master":  # only fatal when run on its own
                         return 1
             elif step == "map":
                 from agents.mapping import sync_mapping

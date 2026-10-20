@@ -31,6 +31,9 @@ DB = {
     "password": env("DB_PASS", ""),
     "database": env("DB_NAME", "rcstock"),
 }
+# 1 = pure-Python MySQL driver (default: the C extension crashes Python with some servers, e.g. XAMPP MariaDB
+# on Windows Server). 0 = use the faster C extension if it works on this PC (check with tools\dbcheck.py).
+DB_USE_PURE = env("DB_USE_PURE", "1") != "0"
 
 # --- data provider ---
 PROVIDER = env("PROVIDER", "zerodha")          # zerodha | fake
