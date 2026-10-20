@@ -48,8 +48,46 @@ saved copies for the rest.
 | `--index NIFTYIT,NIFTYBANK` | only these index codes |
 | `--force` | download now even if the saved copy is recent |
 
+### `market master`
+Loads the list of every listed stock, so the dashboard search can find any of them and IPO watchlists
+know each stock's listing date:
+
+| List | Source | Gives |
+|---|---|---|
+| NSE main board | NSE `EQUITY_L.csv` | symbol, name, series, ISIN, date of listing |
+| NSE SME (Emerge) | NSE `SME_EQUITY_L.csv` | same |
+| BSE | BSE scrip list (if bseindia.com refuses: Kite's BSE instrument list) | scrip id, scrip code, ISIN, industry |
+
+A company on both exchanges is kept once, as its NSE stock (matched by ISIN). The lists are downloaded once a
+day (`MASTER_REFRESH_DAYS`) and saved in `data\master\`; if a download fails the saved copy is used, and a file
+you save there by hand with the same name works too. Afterwards every IPO watchlist is recalculated.
+`market all` runs it after `universe`.
+
+| Option | Effect |
+|---|---|
+| `--force` | download now even if today's copy exists |
+
+### `market watch`
+Watchlists. Every stock in a watchlist is part of the universe: `market all` loads its prices, builds its bars,
+indicators and patterns, and scans it like an index member. Symbols can be NSE symbols (`TCS`), BSE scrip
+ids (`BSE:WPIL`) or BSE scrip codes (`505872`).
+
+| Command | Effect |
+|---|---|
+| `market watch` | list all watchlists with stock counts and how many still wait for prices |
+| `market watch show IPO3Y` | the stocks in one list |
+| `market watch new IDEAS "Multibagger ideas"` | create a list you fill yourself |
+| `market watch add IDEAS TCS,BSE:WPIL,505872` | add stocks (creates the list if needed) |
+| `market watch remove IDEAS TCS` | take stocks out |
+| `market watch drop IDEAS` | delete a list (loaded prices stay in the database) |
+| `market watch ipo --years 3` | create `IPO3Y`: every NSE main-board stock listed in the last 3 years; it is refilled by every `market master`, and stocks older than 3 years drop out |
+| `market watch ipo --years 3 --sme` | the same including NSE SME listings (code `SMEIPO3Y`) |
+| `market watch load` | load what new stocks need right away: map, backfill the ones without prices, build bars (needs `market login`) |
+
+The dashboard search adds any stock it doesn't track yet to the list `SEARCHED` ("My searches").
+
 ### `market map`
-Matches every stock and index to its Kite instrument. Prints anything it cannot match, with the closest
+Matches every stock and index to its Kite instrument (BSE-only stocks to Kite's BSE instrument). Prints anything it cannot match, with the closest
 Kite names for indices, and saves Kite's full list to `data\instruments_zerodha.csv`. Fix unmatched
 indices in the `zerodha_symbol` column of `indices.csv` (`-` = Kite has no price for that index).
 
@@ -132,7 +170,8 @@ Rules live in `agents\scans.py`; after changing one, re-run the days you want.
 ## The normal daily run
 
 ### `market all`
-Runs `universe` → `map` → `daily` → `bars` → `scans` in that order. Run it after `market login` on every
+Runs `universe` → `master` → `map` → `daily` → `bars` → `scans` in that order. If the stock list can't be
+refreshed the run carries on with the saved one. Run it after `market login` on every
 trading day after 15:45. Takes a few minutes.
 
 | Option | Effect |
@@ -156,7 +195,9 @@ PATH with `extension=pdo_mysql` enabled in php.ini.
 | `--port 9000` | use another port |
 
 Pages: **Market** (gainers / losers, breadth, sectors for any day), **Scans** (scan hits for any scanned
-day) and the **stock page**. Every symbol has a copy button and a chart button (candlesticks with
+day), **Watchlists** and the **stock page**. The search box at the top (press `/`) finds any NSE or BSE stock;
+one that isn't tracked yet is added to My searches. The Universe menu on Market and Scans includes your
+watchlists. Every symbol has a copy button and a chart button (candlesticks with
 Daily / Weekly / Monthly, the 50 SMA by default and the other SMAs one click away).
 
 ### `market dumpdb`
@@ -170,6 +211,26 @@ ready-to-use SQL, for building other front ends. Re-run it after schema changes.
 
 ---
 
+## Moving the downloaded data to another database (CSV)
+
+Only the data that comes from outside is moved; bars, indicators, patterns and scans are rebuilt from it.
+Two standalone scripts in `tools\`:
+
+| Script | Does |
+|---|---|
+| `python tools\export_csv.py` | full export: one CSV per table + `manifest.json` in `exports\rcstock_YYYYMMDD_HHMM\` (login from `.env`) |
+| `python tools\export_csv.py --since 2026-10-20` | daily top-up: prices fetched on or after that day (covers new days and histories re-downloaded after a split), small tables in full |
+| `python tools\export_csv.py --out D:\xfer` | write the export somewhere else |
+| `python tools\import_csv.py` | load the newest export into the database set in `MYSQL = {...}` at the top of the script (empty password = asked) |
+| `python tools\import_csv.py <folder> --replace` | first load / full refresh: empty the tables, then load |
+
+Tables exported: Zerodha data (`price_daily`, `security_map`, `sync_state`, `corp_action`, `provider`) and what
+the prices hang on (`security`, `index_master`, `index_membership`, `listing`, `watchlist`, `watchlist_item`).
+Missing tables are created from `db\schema.sql`. The import refuses to load into the database the export came
+from, and refuses a merge into a database whose stock ids don't match (load it once with `--replace`).
+
+Then, in a market folder whose `.env` has `DB_NAME` set to that database: `market bars` and `market scans`.
+
 ## Options that work on several commands
 
 | Option | Used by | Effect |
@@ -178,6 +239,7 @@ ready-to-use SQL, for building other front ends. Re-run it after schema changes.
 | `--symbols A,B` | `backfill`, `daily`, `all` | only these symbols |
 | `--limit N` | `backfill`, `daily`, `all` | only the first N securities |
 | `--full` | `backfill`, `daily`, `bars`, `all` | redo everything instead of only what changed |
+| `--force` | `universe`, `master`, `all` | download lists now instead of using a recent saved copy |
 
 ## Settings in `.env`
 
@@ -189,5 +251,6 @@ ready-to-use SQL, for building other front ends. Re-run it after schema changes.
 | `HISTORY_YEARS` | years of daily history to load (default 8) |
 | `DELTA_LOOKBACK_DAYS` | days re-checked by `market daily` (default 15) |
 | `CA_TOLERANCE` | price mismatch that counts as a split / bonus (default 0.005 = 0.5%) |
-| `OFFLINE` | `1` = never download index lists, use the CSVs in `data\index_csv\` |
+| `OFFLINE` | `1` = never download index or stock lists, use the files in `data\index_csv\` and `data\master\` |
 | `UNIVERSE_REFRESH_DAYS` | re-download index member lists after this many days (default 7) |
+| `MASTER_REFRESH_DAYS` | re-download the NSE / BSE stock lists after this many days (default 1) |

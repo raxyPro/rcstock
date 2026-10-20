@@ -3,9 +3,30 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
 $sym = strtoupper(trim($_GET['s'] ?? ''));
-$sec = $sym ? (q("SELECT * FROM security WHERE symbol = ? ORDER BY sec_type = 'EQ' DESC LIMIT 1", [$sym])[0] ?? null) : null;
-if (!$sec) fail_page('Stock not found', 'No security with symbol <code>' . h($sym) . '</code>. <a href="./">Back to the dashboard</a>.', 404);
+$exReq = ($_GET['ex'] ?? '') === 'BSE' ? 'BSE' : null;
+$sec = find_security($sym, $exReq);
+if (!$sec) {
+    $lst = has_table('listing') && $sym !== ''
+        ? (q("SELECT * FROM listing WHERE symbol = ? AND (exchange = 'NSE' OR on_nse = 0) ORDER BY exchange = ? DESC LIMIT 1", [$sym, $exReq ?? 'NSE'])[0] ?? null)
+        : null;
+    if (!$lst) fail_page('Stock not found', 'No NSE or BSE stock with symbol <code>' . h($sym) . '</code>. <a href="search.php' . h(url(['q' => $sym])) . '">Search for it</a> or go <a href="./">back to the dashboard</a>.', 404);
+    fail_page($lst['symbol'] . ' is not tracked yet',
+        h($lst['name']) . ' (' . h($lst['exchange']) . ($lst['board'] === 'SME' ? ' SME' : '') . ($lst['listing_date'] ? ', listed ' . h(nice_date($lst['listing_date'], 'j M Y')) : '') . ').'
+        . '<form method="post" action="act.php" class="trackform"><input type="hidden" name="act" value="track">'
+        . '<input type="hidden" name="ex" value="' . h($lst['exchange']) . '"><input type="hidden" name="sym" value="' . h($lst['symbol']) . '">'
+        . '<button type="submit" class="btn primary">Track ' . h($lst['symbol']) . '</button></form>'
+        . 'Tracking adds it to My searches, so <code>market all</code> loads its prices and includes it in the scans.', 200);
+}
 $sid = (int)$sec['security_id'];
+$ex = $sec['exchange'];
+$tracked = (bool)q1('SELECT 1 FROM v_universe WHERE security_id = ?', [$sid]);
+$hasWatch = has_table('watchlist');
+$myLists = $hasWatch ? q("SELECT l.code, l.name, l.kind, w.added_on FROM watchlist_item w JOIN watchlist l USING (watchlist_id)
+                          WHERE w.security_id = ? AND w.removed_on IS NULL AND l.active = 1 ORDER BY l.name", [$sid]) : [];
+$manualLists = array_filter(watchlists(), fn($l) => $l['kind'] === 'MANUAL' && !in_array($l['code'], array_column($myLists, 'code'), true));
+$listing = has_table('listing') ? (q('SELECT * FROM listing WHERE exchange = ? AND symbol = ?', [$ex, $sec['symbol']])[0] ?? null) : null;
+$pricedAny = has_prices($sid);
+$self = stock_url($sec['symbol'], $ex, ['d' => ($_GET['d'] ?? '') ?: null]);
 
 $d = snap_date($_GET['d'] ?? '');
 $d = q1('SELECT MAX(trade_date) FROM price_daily WHERE security_id = ? AND trade_date <= ?', [$sid, $d]) ?? $d;
@@ -62,29 +83,42 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
 <body>
 <header class="bar wrap">
   <a class="brand" href="./<?= url($back) ?>">rcstock market</a>
-  <nav class="main" aria-label="Pages">
-    <a href="./<?= url($back) ?>">Market</a>
-    <a href="scans.php<?= url(['d' => $back['d'], 'u' => $back['u']]) ?>">Scans</a>
-  </nav>
+  <?= main_nav('', $back) ?>
 </header>
 <main class="wrap stock">
+  <?= flash() ?>
+  <?php if (!$tracked): ?>
+    <div class="note-box">
+      <p><b><?= h($sec['symbol']) ?> is not in the universe any more</b>, so its prices are not updated. Track it to bring it back.</p>
+      <form method="post" action="act.php"><input type="hidden" name="act" value="track"><input type="hidden" name="ex" value="<?= h($ex) ?>">
+        <input type="hidden" name="sym" value="<?= h($sec['symbol']) ?>"><button type="submit" class="btn primary">Track <?= h($sec['symbol']) ?></button></form>
+    </div>
+  <?php elseif (!$pricedAny && empty($_GET['msg'])): ?>
+    <div class="note-box"><p><b>Waiting for prices.</b> <?= h(LOAD_HINT) ?></p></div>
+  <?php endif; ?>
   <section class="head">
     <h1><?= h($sec['symbol']) ?><?= sym_actions($sec['symbol'], $d, $sec['name'], false) ?></h1>
-    <p class="nm"><?= h($sec['name']) ?><?= $sec['industry'] ? ', ' . h($sec['industry']) : '' ?></p>
-    <?php if ($today): ?>
+    <p class="nm"><?= h($sec['name']) ?><?= $sec['industry'] ? ', ' . h($sec['industry']) : '' ?>
+      <span class="exch"><?= h($ex) ?><?= ($listing['board'] ?? '') === 'SME' ? ' SME' : '' ?><?= $ex === 'BSE' ? ' only' : '' ?><?= !empty($listing['listing_date']) ? ', listed ' . h(nice_date($listing['listing_date'], 'j M Y')) : '' ?></span></p>
+    <?php if (!$pricedAny): ?>
+      <p class="empty">No prices loaded yet.</p>
+    <?php elseif ($today): ?>
       <p class="px"><span class="lv"><?= num($today['close']) ?></span> close on <?= h(nice_date($d)) ?></p>
     <?php else: ?>
       <p class="empty">No prices for this stock on or before <?= h(nice_date($d)) ?>.</p>
     <?php endif; ?>
-    <dl class="periods">
+    <?php if ($pricedAny): ?><dl class="periods">
       <?php foreach ($changes as $k => $c): ?><div><dt><?= PERIOD_NAMES[$k] ?></dt><dd class="<?= tone($c) ?>"><?= pct($c) ?></dd></div><?php endforeach; ?>
-    </dl>
+    </dl><?php endif; ?>
   </section>
 
+  <?php if ($pricedAny): ?>
   <section class="chart-wrap" aria-label="Price chart">
-    <?= chart_view('data-inline data-sym="' . h($sec['symbol']) . '" data-d="' . h($d) . '"') ?>
+    <?= chart_view('data-inline data-sym="' . h($sec['symbol']) . '" data-d="' . h($d) . '"' . ($ex === 'BSE' ? ' data-ex="BSE"' : '')) ?>
   </section>
+  <?php endif; ?>
 
+  <?php if ($pricedAny): ?>
   <section aria-labelledby="h-tf">
     <h2 id="h-tf">Trend by timeframe</h2>
     <div class="scroll">
@@ -109,7 +143,9 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
     </div>
   </section>
 
+  <?php endif; ?>
   <div class="pair">
+    <?php if ($pricedAny): ?>
     <section aria-labelledby="h-pat">
       <h2 id="h-pat">Daily patterns, last 30 sessions</h2>
       <?php if (!$recent): ?><p class="empty">No patterns in the last 30 sessions.</p><?php else: ?>
@@ -133,12 +169,31 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
       </ul>
       <?php endif; ?>
     </section>
+    <?php endif; ?>
     <section aria-labelledby="h-mem">
       <h2 id="h-mem">Member of</h2>
       <?php if (!$member): ?><p class="empty">Not in any tracked index today.</p><?php else: ?>
       <ul class="tags">
         <?php foreach ($member as $m): ?><li><a href="./<?= url(['d' => $back['d'], 'p' => $back['p'], 'u' => $m['code']]) ?>"><?= h($m['name']) ?></a></li><?php endforeach; ?>
       </ul>
+      <?php endif; ?>
+      <?php if ($hasWatch): ?>
+      <h2 id="h-wl" class="h-wl">Watchlists</h2>
+      <?php if ($myLists): ?>
+      <ul class="tags wl-tags">
+        <?php foreach ($myLists as $l): ?><li><a href="watch.php<?= url(['w' => $l['code']]) ?>"><?= h($l['name']) ?></a><?php if ($l['kind'] === 'MANUAL'): ?><form method="post" action="act.php">
+          <input type="hidden" name="act" value="remove"><input type="hidden" name="w" value="<?= h($l['code']) ?>"><input type="hidden" name="sid" value="<?= $sid ?>"><input type="hidden" name="back" value="<?= h($self) ?>">
+          <button type="submit" class="x" title="Remove from <?= h($l['name']) ?>" aria-label="Remove from <?= h($l['name']) ?>">×</button></form><?php endif; ?></li><?php endforeach; ?>
+      </ul>
+      <?php else: ?><p class="empty">In no watchlist.</p><?php endif; ?>
+      <?php if ($manualLists): ?>
+      <form method="post" action="act.php" class="addto">
+        <input type="hidden" name="act" value="add"><input type="hidden" name="symbols" value="<?= h($ex . ':' . $sec['symbol']) ?>"><input type="hidden" name="back" value="<?= h($self) ?>">
+        <label for="addto">Add to</label>
+        <select id="addto" name="w"><?php foreach ($manualLists as $l): ?><option value="<?= h($l['code']) ?>"><?= h($l['name']) ?></option><?php endforeach; ?></select>
+        <button type="submit" class="btn">Add</button>
+      </form>
+      <?php endif; ?>
       <?php endif; ?>
     </section>
   </div>

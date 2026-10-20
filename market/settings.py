@@ -50,6 +50,10 @@ NIFTYINDICES_BASE = "https://www.niftyindices.com/IndexConstituent/"
 OFFLINE = env("OFFLINE", "0") == "1"                           # 1 = never download, use files in INDEX_CSV_DIR
 UNIVERSE_REFRESH_DAYS = int(env("UNIVERSE_REFRESH_DAYS", "7"))  # re-download index member lists after this many days
 
+# --- master list of every listed stock (search + IPO watchlists) ---
+MASTER_DIR = BASE_DIR / "data" / "master"                       # downloaded + manually placed exchange lists
+MASTER_REFRESH_DAYS = int(env("MASTER_REFRESH_DAYS", "1"))      # 1 = download once a day
+
 LOG_DIR = BASE_DIR / "logs"
-for _d in (INDEX_CSV_DIR, LOG_DIR):
+for _d in (INDEX_CSV_DIR, MASTER_DIR, LOG_DIR):
     _d.mkdir(parents=True, exist_ok=True)

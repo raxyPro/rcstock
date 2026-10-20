@@ -34,7 +34,10 @@ ABOUT = {
     "scan_result": "Stocks that matched a scan on scan_date (evaluated as of that day). details = JSON with the triggering values.",
     "scan_run": "One row per scanned day: when it ran, stocks scanned, hits.",
     "v_scan_results": "scan_result + scan name / priority + symbol / industry.",
-    "v_universe": "All current members of active indices + the indices themselves.",
+    "v_universe": "Everything the jobs load and scan: current members of active indices, the indices themselves and stocks in active watchlists. exchange = NSE, or BSE for BSE-only stocks.",
+    "listing": "Every listed stock: NSE main board, NSE SME and BSE (from the exchanges' own lists, refreshed by market master). Used for search and IPO lists. BSE rows with on_nse=1 are the same company as an NSE row (the NSE row is used). last_seen older than the newest = no longer listed.",
+    "watchlist": "Watchlists. kind MANUAL = stocks you pick; IPO = all NSE stocks listed within ipo_years (ipo_sme=1 adds SME), recalculated by market master. code SEARCHED = 'My searches', filled by the dashboard search.",
+    "watchlist_item": "Stocks in each watchlist. removed_on NULL = in the list now. Stocks in an active list are part of v_universe.",
     "v_daily_ind": "price_daily + security + indicator_daily + % distance from each SMA.",
     "v_weekly_ind": "price_weekly + indicators + % distance from each SMA.",
     "v_monthly_ind": "price_monthly + indicators + % distance from each SMA.",
@@ -43,7 +46,9 @@ ABOUT = {
 # small categorical columns worth listing their values
 VALUES = [("security", "sec_type"), ("security", "industry"), ("index_master", "category"),
           ("candle_pattern", "timeframe"), ("candle_pattern", "direction"), ("candle_pattern", "pattern"),
-          ("corp_action", "ca_type"), ("sync_state", "status"), ("scan_result", "scan_code")]
+          ("corp_action", "ca_type"), ("sync_state", "status"), ("scan_result", "scan_code"),
+          ("security", "exchange"), ("listing", "exchange"), ("listing", "board"), ("watchlist", "kind"),
+          ("watchlist_item", "added_via")]
 OPERATIONAL = {"sync_state", "build_state", "job_log", "provider", "security_map"}
 
 GUIDE = """
@@ -172,6 +177,8 @@ def write(out_path=None, sample_rows=3):
               "security 1--* candle_pattern                                  (security_id; timeframe + bar_date)\n"
               "index_master 1--* index_membership *--1 security              (index_id, security_id)\n"
               "index_master.security_id --> security (the index's own prices)\n"
+              "watchlist 1--* watchlist_item *--1 security                   (watchlist_id, security_id)\n"
+              "listing ..> security                                          (by isin, else exchange + symbol)\n"
               "security 1--* corp_action\n```",
               "\n## Value lists"]
         for t, c in VALUES:

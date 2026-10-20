@@ -53,7 +53,7 @@ function rsi_series(array $c, int $n = 14): array
 
 $sym = strtoupper(trim($_GET['s'] ?? ''));
 $tf = in_array($_GET['tf'] ?? 'D', ['D', 'W', 'M'], true) ? ($_GET['tf'] ?? 'D') : 'D';
-$sec = $sym ? (q("SELECT security_id, symbol, name, industry, sec_type FROM security WHERE symbol = ? ORDER BY sec_type = 'EQ' DESC LIMIT 1", [$sym])[0] ?? null) : null;
+$sec = find_security($sym, $_GET['ex'] ?? null);
 if (!$sec) json_out(['error' => "No security with symbol $sym"], 404);
 $sid = (int)$sec['security_id'];
 $d = snap_date($_GET['d'] ?? '');

@@ -16,16 +16,14 @@ $prev   = sessions_back($d, 1);
 $next   = next_session($d);
 
 $indices = indices();
-$byCode = array_column($indices, null, 'code');
-$u = isset($byCode[$_GET['u'] ?? '']) ? $_GET['u'] : 'NIFTY500';
-$sel = $byCode[$u] ?? null;
+[$u, $sel, $selMembers] = universe_pick($indices, $_GET['u'] ?? '');
 
 $snap = $b ? snapshot($d, $b) : [];
 $members = memberships();
 $idxPx = $b ? index_prices($d, $b) : [];
 
 // rows for the selected universe
-$rows = $sel ? array_intersect_key($snap, $members[(int)$sel['index_id']] ?? []) : $snap;
+$rows = $sel ? array_intersect_key($snap, $selMembers) : $snap;
 $br = breadth($rows);
 usort($rows, fn($x, $y) => $y['chg'] <=> $x['chg']);
 $gainers = array_slice(array_filter($rows, fn($r) => $r['chg'] > 0), 0, $top);
@@ -54,7 +52,7 @@ usort($sectors, fn($x, $y) => $y['chg'] <=> $x['chg']);
 $keep = ['d' => $d === $latest ? null : $d, 'p' => $period === '1D' ? null : $period, 'u' => $u === 'NIFTY500' ? null : $u,
          'n' => $top === 15 ? null : $top];
 $link = fn(array $over) => url(array_merge($keep, $over));
-$showIndustry = !$sel || $sel['category'] === 'BROAD';
+$showIndustry = !$sel || in_array($sel['category'], ['BROAD', 'WATCH'], true);
 $tot = max(1, $br['adv'] + $br['dec'] + $br['unch']);
 
 function mover_table(array $list, string $title, string $kind, bool $showIndustry, string $d, array $keep): void
@@ -80,7 +78,7 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
           <tr>
             <td class="rank"><?= $i + 1 ?></td>
             <td class="sym">
-              <a href="stock.php<?= url(['s' => $r['symbol'], 'd' => $keep['d'], 'p' => $keep['p'], 'u' => $keep['u']]) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name']) ?>
+              <a href="<?= h(stock_url($r['symbol'], $r['exchange'], ['d' => $keep['d'], 'p' => $keep['p'], 'u' => $keep['u']])) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name'], true, $r['exchange']) ?>
               <?php if ($showIndustry && $r['industry']): ?><span class="ind"><?= h($r['industry']) ?></span><?php endif; ?>
               <?php if ($r['patterns']): ?><span class="pats"><?php foreach ($r['patterns'] as $p): ?><span class="chip <?= strtolower($p['direction']) ?>"><?= h(pattern_label($p['pattern'])) ?></span><?php endforeach; ?></span><?php endif; ?>
             </td>
@@ -111,22 +109,10 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
 <body>
 <header class="bar wrap">
   <a class="brand" href="./">rcstock market</a>
-  <nav class="main" aria-label="Pages">
-    <a href="./<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>" aria-current="page">Market</a>
-    <a href="scans.php<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>">Scans</a>
-  </nav>
+  <?= main_nav('market', $keep) ?>
   <form class="controls" method="get">
     <?php if ($keep['d']): ?><input type="hidden" name="d" value="<?= h($d) ?>"><?php endif; ?>
-    <label>Universe
-      <select name="u" onchange="this.form.submit()">
-        <?php foreach (['BROAD' => 'Broad market', 'SECTORAL' => 'Sector', 'THEMATIC' => 'Theme'] as $cat => $label):
-            $opts = array_filter($indices, fn($x) => $x['category'] === $cat); if (!$opts) continue; ?>
-          <optgroup label="<?= $label ?>">
-            <?php foreach ($opts as $o): ?><option value="<?= h($o['code']) ?>"<?= $o['code'] === $u ? ' selected' : '' ?>><?= h($o['name']) ?></option><?php endforeach; ?>
-          </optgroup>
-        <?php endforeach; ?>
-      </select>
-    </label>
+    <label>Universe <?= universe_select($indices, $u) ?></label>
     <?php if ($keep['p']): ?><input type="hidden" name="p" value="<?= h($period) ?>"><?php endif; ?>
     <noscript><button>Show</button></noscript>
   </form>
@@ -138,6 +124,7 @@ function mover_table(array $list, string $title, string $kind, bool $showIndustr
 </header>
 
 <main class="wrap">
+  <?= flash() ?>
   <section class="dial" aria-label="Snapshot date">
     <div class="when">
       <div class="dateline">

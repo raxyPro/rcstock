@@ -3,7 +3,7 @@
 Every provider returns data in these standard shapes, so nothing outside
 providers/ ever sees broker field names.
 
-list_instruments() -> DataFrame columns:
+list_instruments(exchanges) -> DataFrame columns:
     provider_token, provider_symbol, provider_exchange, symbol, sec_type ('EQ'|'INDEX'), name
 get_daily(token, from_date, to_date) -> DataFrame columns:
     trade_date (date), open, high, low, close, volume
@@ -35,7 +35,13 @@ class MarketDataProvider(ABC):
         print(f"{self.code}: no login needed")
 
     @abstractmethod
-    def list_instruments(self) -> pd.DataFrame: ...
+    def list_instruments(self, exchanges=("NSE",)) -> pd.DataFrame:
+        """Equities of these exchanges (NSE / BSE) + NSE indices, in INSTRUMENT_COLS."""
+
+    def list_exchange_equities(self, exchange):
+        """All equities of one exchange as columns symbol, name, scrip_code (used when the exchange's own
+        list can't be downloaded). None = not supported."""
+        return None
 
     @abstractmethod
     def _get_daily_chunk(self, token, from_date, to_date) -> pd.DataFrame: ...

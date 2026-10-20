@@ -9,8 +9,15 @@ def report(provider_code):
     print(q("""SELECT code, category, members_count AS members, refresh_source AS source,
                       DATE(last_refreshed) AS refreshed
                FROM index_master WHERE active=1 ORDER BY category, code""").to_string(index=False))
-    u = q("SELECT sec_type, COUNT(*) n FROM v_universe GROUP BY sec_type")
+    u = q("SELECT sec_type, exchange, COUNT(*) n FROM v_universe GROUP BY sec_type, exchange")
     print("\n== Universe ==\n" + u.to_string(index=False))
+    if db.scalar("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='watchlist'"):
+        from agents import watchlists
+        w = watchlists.summary()
+        print("\n== Watchlists ==\n" + (w.to_string(index=False) if len(w) else "none - e.g.  market watch ipo --years 3"))
+        m = q("""SELECT exchange, board, COUNT(*) stocks, CAST(SUM(on_nse = 0) AS SIGNED) bse_only, MAX(last_seen) refreshed,
+                        MAX(source) source FROM listing GROUP BY exchange, board""")
+        print("\n== Stock list (search / IPO lists) ==\n" + (m.to_string(index=False) if len(m) else "not loaded - run: market master"))
     if pid is None:
         print(f"\nprovider '{provider_code}' not used yet - run: market map")
         return

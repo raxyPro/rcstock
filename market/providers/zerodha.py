@@ -76,20 +76,34 @@ class ZerodhaProvider(MarketDataProvider):
         self.kite = kite
 
     # ---------------- data ----------------
-    def list_instruments(self):
+    def _instruments(self, exchange):
         self.connect()
-        df = pd.DataFrame(self.kite.instruments("NSE"))
-        eq = df[(df["segment"] == "NSE") & (df["instrument_type"] == "EQ")].copy()
-        eq["sec_type"] = "EQ"
-        idx = df[df["segment"] == "INDICES"].copy()
-        idx["sec_type"] = "INDEX"
-        out = pd.concat([eq, idx], ignore_index=True)
+        return pd.DataFrame(self.kite.instruments(exchange))
+
+    def list_instruments(self, exchanges=("NSE",)):
+        parts = []
+        for ex in exchanges:
+            df = self._instruments(ex)
+            eq = df[(df["segment"] == ex) & (df["instrument_type"] == "EQ")].copy()
+            eq["sec_type"] = "EQ"
+            parts.append(eq)
+            if ex == "NSE":
+                idx = df[df["segment"] == "INDICES"].copy()
+                idx["sec_type"] = "INDEX"
+                parts.append(idx)
+        out = pd.concat(parts, ignore_index=True)
         out = out.rename(columns={"instrument_token": "provider_token", "tradingsymbol": "provider_symbol",
                                   "exchange": "provider_exchange"})
         out["symbol"] = out["provider_symbol"]
         out["provider_token"] = out["provider_token"].astype(str)
         out["name"] = out["name"].fillna(out["provider_symbol"])
         return out[INSTRUMENT_COLS]
+
+    def list_exchange_equities(self, exchange):
+        df = self._instruments(exchange)
+        eq = df[(df["segment"] == exchange) & (df["instrument_type"] == "EQ")]
+        return pd.DataFrame({"symbol": eq["tradingsymbol"], "name": eq["name"].fillna(eq["tradingsymbol"]),
+                             "scrip_code": eq["exchange_token"].astype(str)})
 
     def _throttle(self):
         wait = HIST_MIN_INTERVAL - (time.time() - self._last_call)

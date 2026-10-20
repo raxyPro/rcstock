@@ -55,7 +55,7 @@
       this.legend = root.querySelector(".cv-legend");
       this.status = root.querySelector(".cv-status");
       this.tabs = [...root.querySelectorAll("[data-tf]")];
-      this.tabs.forEach((t) => t.addEventListener("click", () => this.load(this.sym, t.dataset.tf, this.asof)));
+      this.tabs.forEach((t) => t.addEventListener("click", () => this.load(this.sym, t.dataset.tf, this.asof, this.ex)));
       this.smaBox = root.querySelector(".cv-smas");
       this.smaOn = savedSmas();
       this.smaBox.addEventListener("click", (ev) => {
@@ -104,9 +104,9 @@
       return true;
     }
 
-    async load(sym, tf, asof) {
+    async load(sym, tf, asof, ex) {
       if (!sym) return;
-      this.sym = sym; this.tf = tf || "D"; this.asof = asof || "";
+      this.sym = sym; this.tf = tf || "D"; this.asof = asof || ""; this.ex = ex || "";
       saveTf(this.tf);
       this.tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.tf === this.tf)));
       if (!this.build()) return;
@@ -115,7 +115,9 @@
       this.status.textContent = "Loading " + TF_NAMES[this.tf].toLowerCase() + " chart…";
       let data;
       try {
-        const r = await fetch("chart.php?" + new URLSearchParams({ s: sym, tf: this.tf, d: this.asof }));
+        const q = { s: sym, tf: this.tf, d: this.asof };
+        if (this.ex === "BSE") q.ex = "BSE";
+        const r = await fetch("chart.php?" + new URLSearchParams(q));
         data = await r.json();
         if (!r.ok) throw new Error(data.error || r.statusText);
       } catch (e) {
@@ -192,7 +194,7 @@
 
   // ------------------------------------------------------------ chart dialog (any page)
   let dialogView = null;
-  function openChart(sym, asof, name) {
+  function openChart(sym, asof, name, ex) {
     const dlg = document.getElementById("chartbox");
     if (!dlg) return;
     dlg.querySelector(".cb-sym").textContent = sym;
@@ -200,17 +202,20 @@
     dlg.querySelector(".cb-copy").dataset.copy = sym;
     dlg.querySelector(".cb-copy").setAttribute("aria-label", "Copy " + sym);
     const page = dlg.querySelector(".cb-page");
-    page.href = "stock.php?" + new URLSearchParams(asof ? { s: sym, d: asof } : { s: sym });
+    const pq = { s: sym };
+    if (ex === "BSE") pq.ex = "BSE";
+    if (asof) pq.d = asof;
+    page.href = "stock.php?" + new URLSearchParams(pq);
     if (!dlg.open) dlg.showModal();
     dialogView = dialogView || new ChartView(dlg.querySelector(".cv"));
-    dialogView.load(sym, savedTf(), asof);
+    dialogView.load(sym, savedTf(), asof, ex);
   }
 
   document.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-chart]");
     if (btn) {
       ev.preventDefault();
-      openChart(btn.dataset.chart, btn.dataset.d || "", btn.dataset.name || "");
+      openChart(btn.dataset.chart, btn.dataset.d || "", btn.dataset.name || "", btn.dataset.ex || "");
       return;
     }
     const dlg = document.getElementById("chartbox");
@@ -224,7 +229,92 @@
     if (!["D", "W", "M"].includes(key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const dlg = document.getElementById("chartbox");
     const view = dlg && dlg.open ? dialogView : window.rcInlineChart;
-    if (view && view.sym) { ev.preventDefault(); view.load(view.sym, key, view.asof); }
+    if (view && view.sym) { ev.preventDefault(); view.load(view.sym, key, view.asof, view.ex); }
+  });
+
+  // ------------------------------------------------------------ stock search (page header)
+  // Tracked stocks open their page; a stock that isn't tracked yet is added to "My searches" (POST) and opened.
+  function track(ex, sym) {
+    const f = document.createElement("form");
+    f.method = "post"; f.action = "act.php"; f.hidden = true;
+    for (const [k, v] of Object.entries({ act: "track", ex, sym })) {
+      const i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i);
+    }
+    document.body.appendChild(f);
+    f.submit();
+  }
+
+  function initSearch(form) {
+    const input = form.querySelector("input[name=q]");
+    const list = form.querySelector(".sugg");
+    if (!input || !list) return;
+    let items = [], active = -1, timer = null, seq = 0;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+    const highlight = (i) => {
+      active = i;
+      [...list.children].forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
+      if (i >= 0 && list.children[i]) input.setAttribute("aria-activedescendant", list.children[i].id);
+      else input.removeAttribute("aria-activedescendant");
+    };
+    const choose = (it) => {
+      if (!it) return;
+      if (it.all) { form.submit(); return; }
+      if (it.tracked) location.href = it.href; else track(it.ex, it.sym);
+    };
+    function render(q) {
+      list.textContent = "";
+      const rows = items.concat([{ all: true }]);
+      rows.forEach((it, i) => {
+        const li = el("li", it.all ? "all" : (it.tracked ? "" : "new"));
+        li.id = "q-opt-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+        if (it.all) {
+          li.textContent = items.length ? "All results for “" + q + "”" : "No match yet, search all for “" + q + "”";
+        } else {
+          const top = el("span", "s1");
+          top.appendChild(el("b", "", it.sym));
+          if (it.ex === "BSE") top.appendChild(el("span", "exb", "BSE"));
+          if (it.board === "SME") top.appendChild(el("span", "exb", "SME"));
+          top.appendChild(el("span", "st", it.tracked ? "" : "Track"));
+          li.appendChild(top);
+          li.appendChild(el("span", "s2", (it.name || "") + (it.listed ? ", listed " + it.listed.slice(0, 4) : "")));
+        }
+        li.addEventListener("mousedown", (ev) => { ev.preventDefault(); choose(it); });
+        list.appendChild(li);
+      });
+      list.hidden = false; input.setAttribute("aria-expanded", "true");
+      highlight(items.length ? 0 : -1);
+    }
+    async function lookup() {
+      const q = input.value.trim();
+      if (!q) { close(); return; }
+      const my = ++seq;
+      try {
+        const r = await fetch("search.php?" + new URLSearchParams({ q, json: 1 }));
+        const data = await r.json();
+        if (my !== seq) return;
+        items = Array.isArray(data) ? data : [];
+        render(q);
+      } catch (e) { if (my === seq) close(); }
+    }
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(lookup, 140); });
+    input.addEventListener("focus", () => { if (input.value.trim() && list.children.length) { list.hidden = false; input.setAttribute("aria-expanded", "true"); } });
+    input.addEventListener("blur", () => setTimeout(close, 120));
+    input.addEventListener("keydown", (ev) => {
+      const n = list.children.length;
+      if (ev.key === "ArrowDown" && n) { ev.preventDefault(); list.hidden = false; highlight((active + 1) % n); }
+      else if (ev.key === "ArrowUp" && n) { ev.preventDefault(); highlight((active - 1 + n) % n); }
+      else if (ev.key === "Escape") { close(); }
+      else if (ev.key === "Enter" && !list.hidden && active >= 0) { ev.preventDefault(); choose(items.concat([{ all: true }])[active]); }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("form.search").forEach(initSearch));
+  document.addEventListener("keydown", (ev) => {        // "/" jumps to the search box
+    if (ev.key !== "/" || ev.target.matches("input, select, textarea") || ev.ctrlKey || ev.metaKey) return;
+    const q = document.querySelector("form.search input[name=q]");
+    if (q) { ev.preventDefault(); q.focus(); q.select(); }
   });
 
   // ------------------------------------------------------------ inline chart (stock page)
@@ -232,6 +322,6 @@
     const inline = document.querySelector(".cv[data-inline]");
     if (!inline) return;
     window.rcInlineChart = new ChartView(inline);
-    window.rcInlineChart.load(inline.dataset.sym, savedTf(), inline.dataset.d || "");
+    window.rcInlineChart.load(inline.dataset.sym, savedTf(), inline.dataset.d || "", inline.dataset.ex || "");
   });
 })();

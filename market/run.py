@@ -3,13 +3,16 @@
     market init-db              create tables/views in the rcstock database
     market login                daily Zerodha login (access token expires every morning)
     market universe             load index members from niftyindices.com (re-downloads weekly; --force = now)
+    market master               load the list of every NSE / NSE SME / BSE stock (search + IPO watchlists)
+    market watch                watchlists: list | show CODE | new CODE "Name" | add CODE TCS,INFY | remove CODE TCS
+                                | drop CODE | ipo --years 3 [--sme] | load   (stocks in watchlists join the universe)
     market map                  match securities to the provider's instrument ids
     market backfill             load HISTORY_YEARS of daily data for securities not loaded yet
     market daily                daily delta + split/bonus check (backfills anything new)
     market daily --full         weekly safety net: re-download full history for all
     market bars                 bars + SMA + RSI(14) + candlestick patterns: daily, weekly, monthly
     market bars --tf weekly     only one timeframe (daily | weekly | monthly);  --full rewrites everything
-    market all                  universe -> map -> daily -> bars -> scans   (the normal daily run)
+    market all                  universe -> master -> map -> daily -> bars -> scans   (the normal daily run)
     market status               health report
     market scans                run the deal scanners for the latest day and store the results
     market scans --date 2026-09-10 | --from 2026-09-01 --to 2026-10-16 | --only 1,3
@@ -67,13 +70,18 @@ def run_web(port, log):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="market", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["init-db", "login", "universe", "map", "backfill", "daily",
-                                        "bars", "weekly", "monthly", "all", "status", "dumpdb", "web", "scans"])
+                                        "bars", "weekly", "monthly", "all", "status", "dumpdb", "web", "scans",
+                                        "master", "watch"])
+    ap.add_argument("args", nargs="*", help="watch: action and its arguments")
     ap.add_argument("--full", action="store_true", help="daily: re-download all history; bars: rewrite all rows")
     ap.add_argument("--tf", help="bars: daily,weekly,monthly (default all three)")
     ap.add_argument("--symbols", help="comma separated symbols to limit the run")
     ap.add_argument("--limit", type=int, help="only the first N securities (testing)")
     ap.add_argument("--index", help="universe: only these index codes, comma separated")
-    ap.add_argument("--force", action="store_true", help="universe: download member lists even if the saved copy is recent")
+    ap.add_argument("--force", action="store_true", help="universe / master: download now even if the saved copy is recent")
+    ap.add_argument("--years", type=int, help="watch ipo: listed within this many years (default 3)")
+    ap.add_argument("--sme", action="store_true", help="watch ipo: include NSE SME (Emerge) listings")
+    ap.add_argument("--code", help="watch ipo: list code (default IPO<years>Y)")
     ap.add_argument("--provider", default=settings.PROVIDER)
     ap.add_argument("--date", help="scans: evaluate as of this day (YYYY-MM-DD, default latest)")
     ap.add_argument("--from", dest="date_from", help="scans: first day of a range")
@@ -83,6 +91,8 @@ def main(argv=None):
     ap.add_argument("--rows", type=int, default=3, help="dumpdb: sample rows per table")
     ap.add_argument("--port", type=int, default=8085, help="web: port for the PHP dashboard")
     a = ap.parse_args(argv)
+    if a.args and a.command != "watch":
+        ap.error(f"unexpected arguments: {' '.join(a.args)}")
     setup_logging()
     log = logging.getLogger("market")
     symbols = a.symbols.split(",") if a.symbols else None
@@ -105,6 +115,15 @@ def main(argv=None):
         if a.command == "web":
             return run_web(a.port, log)
 
+        if a.command == "watch" and (a.args[:1] or ["list"])[0].lower() != "load":
+            from agents import watchlists
+            try:
+                watchlists.cli(a.args, years=a.years, sme=a.sme, code=a.code)
+            except (LookupError, ValueError) as e:
+                log.error("%s", e)
+                return 1
+            return 0
+
         provider = get_provider(a.provider)
         if a.command == "login":
             provider.login()
@@ -114,12 +133,23 @@ def main(argv=None):
             status.report(provider.code)
             return 0
 
-        steps = ["universe", "map", "daily", "bars", "scans"] if a.command == "all" else [a.command]
+        steps = {"all": ["universe", "master", "map", "daily", "bars", "scans"],
+                 "watch": ["map", "backfill", "bars"]}.get(a.command, [a.command])   # watch load: new stocks only
         for step in steps:
             if step == "universe":
                 from agents.universe_sync import sync_universe
                 ok, fail = sync_universe(a.index.split(",") if a.index else None, force=a.force)
                 log.info("universe: %d indices loaded, %d failed", ok, fail)
+            elif step == "master":
+                from agents import listings
+                try:
+                    listings.refresh(provider, force=a.force)
+                except AuthError:
+                    raise
+                except Exception as e:          # never stop the daily run for the stock list
+                    log.warning("master list not refreshed: %s", e)
+                    if a.command == "master":
+                        return 1
             elif step == "map":
                 from agents.mapping import sync_mapping
                 provider.connect()

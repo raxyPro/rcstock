@@ -34,17 +34,14 @@ $prev = $i > 0 ? $runDates[$i - 1] : null;
 $next = $i < count($runDates) - 1 ? $runDates[$i + 1] : null;
 
 $indices = indices();
-$byCode = array_column($indices, null, 'code');
-$u = isset($byCode[$_GET['u'] ?? '']) ? $_GET['u'] : 'NIFTY500';
-$sel = $byCode[$u];
-$members = memberships()[(int)$sel['index_id']] ?? [];
+[$u, $sel, $members] = universe_pick($indices, $_GET['u'] ?? '');
 
 $defs = q('SELECT * FROM scan_definition ORDER BY priority, sort_order');
 $defBy = array_column($defs, null, 'scan_code');
 $prioName = [1 => 'New highs', 2 => '50 SMA support', 3 => 'RSI grandfather-father-son',
              4 => '50 SMA alignment', 5 => '50 SMA cross', 6 => 'Long lower shadow'];
 
-$res = q("SELECT r.*, s.symbol, s.name, s.industry FROM scan_result r JOIN security s USING (security_id)
+$res = q("SELECT r.*, s.symbol, s.name, s.industry, s.exchange FROM scan_result r JOIN security s USING (security_id)
           JOIN scan_definition sd ON sd.scan_code = r.scan_code
           WHERE r.scan_date = ? ORDER BY sd.sort_order", [$d]);
 $res = array_values(array_filter($res, fn($r) => isset($members[(int)$r['security_id']])));
@@ -98,7 +95,7 @@ function detail_text(string $code, array $x): string
 
 $keep = ['d' => $d === $lastRun ? null : $d, 'u' => $u === 'NIFTY500' ? null : $u];
 $link = fn(array $over) => url(array_merge($keep, $over));
-$stockLink = fn(string $sym) => 'stock.php' . url(['s' => $sym, 'd' => $d, 'u' => $keep['u']]);
+$stockLink = fn(string $sym, ?string $ex = null) => stock_url($sym, $ex, ['d' => $d, 'u' => $keep['u']]);
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -113,22 +110,10 @@ $stockLink = fn(string $sym) => 'stock.php' . url(['s' => $sym, 'd' => $d, 'u' =
 <body>
 <header class="bar wrap">
   <a class="brand" href="./<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>">rcstock market</a>
-  <nav class="main" aria-label="Pages">
-    <a href="./<?= url(['d' => $keep['d'], 'u' => $keep['u']]) ?>">Market</a>
-    <a href="scans.php<?= url($keep) ?>" aria-current="page">Scans</a>
-  </nav>
+  <?= main_nav('scans', $keep) ?>
   <form class="controls" method="get">
     <?php if ($keep['d']): ?><input type="hidden" name="d" value="<?= h($d) ?>"><?php endif; ?>
-    <label>Universe
-      <select name="u" onchange="this.form.submit()">
-        <?php foreach (['BROAD' => 'Broad market', 'SECTORAL' => 'Sector', 'THEMATIC' => 'Theme'] as $cat => $label):
-            $opts = array_filter($indices, fn($x) => $x['category'] === $cat); if (!$opts) continue; ?>
-          <optgroup label="<?= $label ?>">
-            <?php foreach ($opts as $o): ?><option value="<?= h($o['code']) ?>"<?= $o['code'] === $u ? ' selected' : '' ?>><?= h($o['name']) ?></option><?php endforeach; ?>
-          </optgroup>
-        <?php endforeach; ?>
-      </select>
-    </label>
+    <label>Universe <?= universe_select($indices, $u) ?></label>
     <noscript><button>Show</button></noscript>
   </form>
 </header>
@@ -166,7 +151,7 @@ $stockLink = fn(string $sym) => 'stock.php' . url(['s' => $sym, 'd' => $d, 'u' =
     <h2 id="h-multi">In more than one scan</h2>
     <ul>
       <?php foreach ($multi as $sid => $m): ?>
-        <li><a href="<?= h($stockLink($m['row']['symbol'])) ?>"><?= h($m['row']['symbol']) ?></a><?= sym_actions($m['row']['symbol'], $d, $m['row']['name']) ?>
+        <li><a href="<?= h($stockLink($m['row']['symbol'], $m['row']['exchange'])) ?>"><?= h($m['row']['symbol']) ?></a><?= sym_actions($m['row']['symbol'], $d, $m['row']['name'], true, $m['row']['exchange']) ?>
           <span class="chg <?= tone($m['row']['chg_pct']) ?>"><?= pct($m['row']['chg_pct']) ?></span>
           <span class="pr"><?php foreach (array_keys($m['prio']) as $p): ?><a class="pchip" href="#p<?= $p ?>" title="<?= h($prioName[$p]) ?>"><?= $p ?></a><?php endforeach; ?></span>
         </li>
@@ -198,7 +183,7 @@ $stockLink = fn(string $sym) => 'stock.php' . url(['s' => $sym, 'd' => $d, 'u' =
       <?php foreach ($rowsP as $r):
           $lead = end($r['variants']); $vx = $r['vol_ratio']; ?>
         <tr>
-          <td class="sym"><a href="<?= h($stockLink($r['symbol'])) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name']) ?><?php if ($r['industry']): ?><span class="ind"><?= h($r['industry']) ?></span><?php endif; ?></td>
+          <td class="sym"><a href="<?= h($stockLink($r['symbol'], $r['exchange'])) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name'], true, $r['exchange']) ?><?php if ($r['industry']): ?><span class="ind"><?= h($r['industry']) ?></span><?php endif; ?></td>
           <td class="n chg <?= tone($r['chg_pct']) ?>"><?= pct($r['chg_pct']) ?></td>
           <td class="n"><?= num($r['close']) ?></td>
           <td class="n<?= $vx !== null && (float)$vx >= 2 ? ' hot' : '' ?>"><?= $vx === null ? '–' : number_format((float)$vx, 1) . '×' ?></td>
@@ -217,7 +202,7 @@ $stockLink = fn(string $sym) => 'stock.php' . url(['s' => $sym, 'd' => $d, 'u' =
   <?php endforeach; ?>
 </main>
 <footer class="wrap foot">
-  Scans run on <?= h($sel['name']) ?> members (today's NSE lists, also used for past dates). Scan on this day ran
+  Showing <?= h($sel['name']) ?><?= $sel['category'] === 'WATCH' ? ' (the stocks in this watchlist today)' : ' members (today\'s NSE lists, also used for past dates)' ?>. Scan on this day ran
   <?= h(date('j M Y H:i', strtotime($runBy[$d]['run_at']))) ?> over <?= (int)$runBy[$d]['securities'] ?> stocks.
   Rules live in <code>agents/scans.py</code>.
 </footer>

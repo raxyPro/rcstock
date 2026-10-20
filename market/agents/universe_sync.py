@@ -156,11 +156,16 @@ def _upsert_securities(cur, df):
         sym, isin = str(r.symbol), (str(r.isin) if pd.notna(r.isin) else None)
         sid = None
         if isin:
-            cur.execute("SELECT security_id, symbol FROM security WHERE isin=%s AND sec_type='EQ' LIMIT 1", (isin,))
+            cur.execute("""SELECT security_id, symbol, exchange FROM security WHERE isin=%s AND sec_type='EQ'
+                           ORDER BY exchange='NSE' DESC LIMIT 1""", (isin,))
             hit = cur.fetchone()
             if hit:
                 sid = hit[0]
-                if hit[1] != sym:
+                if hit[2] != "NSE":      # was tracked as BSE-only (watchlist) and is now an NSE index member
+                    cur.execute("SELECT 1 FROM security WHERE exchange='NSE' AND symbol=%s AND sec_type='EQ'", (sym,))
+                    if not cur.fetchone():
+                        cur.execute("UPDATE security SET exchange='NSE' WHERE security_id=%s", (sid,))
+                elif hit[1] != sym:
                     log.info("symbol change %s -> %s (ISIN %s)", hit[1], sym, isin)
         if sid is None:
             cur.execute("SELECT security_id FROM security WHERE exchange='NSE' AND symbol=%s AND sec_type='EQ'", (sym,))

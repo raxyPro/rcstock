@@ -1,6 +1,6 @@
 """Map our securities to the provider's instrument ids (security_map).
 
-EQ stocks: matched on NSE symbol.
+EQ stocks: matched on the symbol at their own exchange (NSE, or BSE for BSE-only stocks).
 Indices : matched on the `<provider>_symbol` column of universe/indices.csv, else by normalised name.
 Unmatched items are reported so you can fix indices.csv / symbols.
 """
@@ -23,15 +23,19 @@ def _norm(s):
 
 def sync_mapping(provider):
     pid = db.provider_id(provider.code, provider.name, provider.adjusts_corp_actions)
-    inst = provider.list_instruments()
+    secs = db.query_df("""SELECT u.security_id, u.symbol, u.sec_type, u.name, s.series, s.exchange
+                           FROM v_universe u JOIN security s USING(security_id)""")
+    exchanges = ["NSE"] + (["BSE"] if (secs.exchange == "BSE").any() else [])
+    inst = provider.list_instruments(exchanges)
     log.info("%s instruments: %d EQ, %d indices", provider.code,
              (inst.sec_type == "EQ").sum(), (inst.sec_type == "INDEX").sum())
 
     dump = settings.BASE_DIR / "data" / f"instruments_{provider.code}.csv"
     inst.to_csv(dump, index=False)      # for checking names; refreshed on every map
-    secs = db.query_df("""SELECT u.security_id, u.symbol, u.sec_type, u.name, s.series
-                           FROM v_universe u JOIN security s USING(security_id)""")
-    eq_by_sym = inst[inst.sec_type == "EQ"].drop_duplicates("symbol").set_index("symbol", drop=False)
+    eq = inst[inst.sec_type == "EQ"]
+    eq_by_ex = {ex: g.drop_duplicates("symbol").set_index("symbol", drop=False)
+                for ex, g in eq.groupby("provider_exchange")}
+    empty = eq.iloc[0:0].set_index("symbol", drop=False)
     ix = inst[inst.sec_type == "INDEX"].copy()
     ix_by_sym = ix.drop_duplicates("provider_symbol").set_index("provider_symbol", drop=False)
     ix["k1"], ix["k2"] = ix.provider_symbol.map(_norm), ix.name.map(_norm)
@@ -45,6 +49,7 @@ def sync_mapping(provider):
     for s in secs.itertuples(index=False):
         hit = None
         if s.sec_type == "EQ":
+            eq_by_sym = eq_by_ex.get(s.exchange or "NSE", empty)
             if s.symbol in eq_by_sym.index:
                 hit = eq_by_sym.loc[s.symbol]
             else:   # non-EQ series are listed as SYMBOL-SERIES (REIT -RR, InvIT -IV, BE ...)
@@ -66,7 +71,7 @@ def sync_mapping(provider):
                         hit = m.iloc[0]
                         break
         if hit is None:
-            missing.append(f"{s.sec_type}:{s.symbol}")
+            missing.append(f"{s.sec_type}:{s.symbol}" if s.exchange != "BSE" else f"BSE:{s.symbol}")
             continue
         rows.append((int(s.security_id), pid, str(hit.provider_token), str(hit.provider_symbol),
                      str(hit.provider_exchange)))

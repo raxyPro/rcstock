@@ -23,22 +23,44 @@ class FakeProvider(MarketDataProvider):
     adjusts_corp_actions = True
     max_days_per_request = 2000
 
-    def list_instruments(self):
-        """Every symbol in the local constituent CSVs + every index in indices.csv."""
+    def list_instruments(self, exchanges=("NSE",)):
+        """Every symbol in the local constituent CSVs and exchange lists (data/master) + every index."""
         syms = set()
         for f in settings.INDEX_CSV_DIR.glob("*.csv"):
             try:
                 syms |= set(pd.read_csv(f)["Symbol"].astype(str).str.strip())
             except Exception:
                 pass
+        rows = []
+        for ex in exchanges:
+            have = set(syms) if ex == "NSE" else set()
+            have |= set(self._master(ex))
+            rows += [dict(provider_token=f"F{s}" if ex == "NSE" else f"B{s}", provider_symbol=s,
+                          provider_exchange=ex, symbol=s, sec_type="EQ", name=s) for s in sorted(have)]
         idx = pd.read_csv(settings.INDICES_FILE)
-        rows = [dict(provider_token=f"F{s}", provider_symbol=s, provider_exchange="NSE", symbol=s,
-                     sec_type="EQ", name=s) for s in sorted(syms)]
         for _, r in idx.iterrows():
             ks = str(r.get("zerodha_symbol") or r["name"]).upper()
             rows.append(dict(provider_token=f"I{r['code']}", provider_symbol=ks, provider_exchange="NSE",
                              symbol=ks, sec_type="INDEX", name=r["name"]))
         return pd.DataFrame(rows, columns=INSTRUMENT_COLS)
+
+    def _master(self, exchange):
+        from agents.listings import SOURCES, parse
+        out = []
+        for src in SOURCES:
+            f = settings.MASTER_DIR / src["file"]
+            if src["exchange"] == exchange and f.exists():
+                try:
+                    df = parse(f.read_text(encoding="utf-8-sig"))
+                    out += [f"{s}-{x}" if exchange == "NSE" and x in ("SM", "ST", "BE") else s
+                            for s, x in zip(df["symbol"], df["series"].fillna("EQ"))]
+                except Exception:
+                    pass
+        return out
+
+    def list_exchange_equities(self, exchange):
+        f = settings.MASTER_DIR / "fake_bse_instruments.csv"
+        return pd.read_csv(f, dtype=str) if exchange == "BSE" and f.exists() else None
 
     def _series(self, token):
         seed = int(hashlib.md5(token.encode()).hexdigest()[:8], 16)

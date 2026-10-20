@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS security (
   isin         CHAR(12)     NULL,
   name         VARCHAR(200) NULL,
   series       VARCHAR(5)   NULL,
-  industry     VARCHAR(100) NULL COMMENT 'NSE industry from index constituent files',
+  industry     VARCHAR(100) NULL COMMENT 'NSE industry from index constituent files (BSE industry for BSE-only stocks)',
   active       TINYINT(1)   NOT NULL DEFAULT 1,
   created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
   updated_at   DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -228,15 +228,65 @@ CREATE TABLE IF NOT EXISTS scan_run (
   seconds    DECIMAL(8,1) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------- every listed stock (search, IPO lists) ----------------
+CREATE TABLE IF NOT EXISTS listing (
+  exchange     VARCHAR(10)   NOT NULL COMMENT 'NSE | BSE',
+  symbol       VARCHAR(40)   NOT NULL COMMENT 'NSE symbol / BSE scrip id',
+  board        VARCHAR(5)    NOT NULL DEFAULT 'MAIN' COMMENT 'MAIN | SME',
+  isin         CHAR(12)      NULL,
+  name         VARCHAR(200)  NULL,
+  series       VARCHAR(5)    NULL COMMENT 'NSE series (EQ, BE, SM ...) / BSE group',
+  scrip_code   VARCHAR(12)   NULL COMMENT 'BSE numeric scrip code',
+  listing_date DATE          NULL COMMENT 'NSE date of listing (the BSE list has none)',
+  face_value   DECIMAL(12,2) NULL,
+  industry     VARCHAR(100)  NULL,
+  on_nse       TINYINT(1)    NOT NULL DEFAULT 1 COMMENT 'BSE rows: 1 = same company also trades on NSE, so the NSE row is used',
+  source       VARCHAR(20)   NULL COMMENT 'download | cache | manual | provider',
+  last_seen    DATE          NOT NULL COMMENT 'last refresh that still listed it, older than the newest = delisted or suspended',
+  PRIMARY KEY (exchange, symbol),
+  KEY ix_listing_isin (isin),
+  KEY ix_listing_date (listing_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------- watchlists: their stocks join the universe ----------------
+CREATE TABLE IF NOT EXISTS watchlist (
+  watchlist_id SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code         VARCHAR(30)  NOT NULL UNIQUE,
+  name         VARCHAR(80)  NOT NULL,
+  kind         VARCHAR(10)  NOT NULL DEFAULT 'MANUAL' COMMENT 'MANUAL = you add stocks | IPO = filled from NSE listing dates',
+  ipo_years    TINYINT UNSIGNED NULL COMMENT 'IPO lists: listed on NSE within this many years',
+  ipo_sme      TINYINT(1)   NOT NULL DEFAULT 0 COMMENT 'IPO lists: 1 = include NSE SME (Emerge) listings',
+  notes        VARCHAR(255) NULL,
+  active       TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  refreshed_at DATETIME     NULL COMMENT 'IPO lists: last time members were recalculated'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS watchlist_item (
+  watchlist_id SMALLINT UNSIGNED NOT NULL,
+  security_id  INT UNSIGNED      NOT NULL,
+  added_on     DATE         NOT NULL,
+  added_via    VARCHAR(10)  NOT NULL DEFAULT 'manual' COMMENT 'search | web | cli | rule',
+  note         VARCHAR(255) NULL,
+  removed_on   DATE         NULL COMMENT 'NULL = in the list',
+  PRIMARY KEY (watchlist_id, security_id),
+  KEY ix_wi_sec (security_id),
+  CONSTRAINT fk_wi_list FOREIGN KEY (watchlist_id) REFERENCES watchlist(watchlist_id),
+  CONSTRAINT fk_wi_sec  FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------- views for dashboards ----------------
+-- universe = current members of active indices + the indices themselves + stocks in active watchlists
 CREATE OR REPLACE VIEW v_universe AS
-SELECT DISTINCT s.security_id, s.symbol, s.sec_type, s.name, s.industry
+SELECT s.security_id, s.symbol, s.sec_type, s.name, s.industry, s.exchange
 FROM security s
-JOIN index_membership m ON m.security_id = s.security_id AND m.valid_to IS NULL
-JOIN index_master i     ON i.index_id = m.index_id AND i.active = 1
-UNION
-SELECT s.security_id, s.symbol, s.sec_type, s.name, s.industry
-FROM security s JOIN index_master i ON i.security_id = s.security_id AND i.active = 1;
+WHERE s.security_id IN (SELECT m.security_id FROM index_membership m
+                        JOIN index_master i ON i.index_id = m.index_id AND i.active = 1
+                        WHERE m.valid_to IS NULL)
+   OR s.security_id IN (SELECT i.security_id FROM index_master i WHERE i.active = 1 AND i.security_id IS NOT NULL)
+   OR s.security_id IN (SELECT w.security_id FROM watchlist_item w
+                        JOIN watchlist l ON l.watchlist_id = w.watchlist_id AND l.active = 1
+                        WHERE w.removed_on IS NULL);
 
 CREATE OR REPLACE VIEW v_daily_ind AS
 SELECT s.symbol, s.sec_type, s.industry, p.security_id, p.trade_date, p.open, p.high, p.low, p.close, p.volume,

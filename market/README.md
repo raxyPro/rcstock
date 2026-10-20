@@ -21,7 +21,7 @@ Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/10
 | Every trading day after 15:45 | `market login` then `market all` |
 | Once a week (e.g. Saturday) | `market daily --full` (re-downloads all history — safety net) |
 
-`all` = universe → map → daily → bars → scans. `market bars` builds bars, indicators and patterns on its own
+`all` = universe → master → map → daily → bars → scans. `market bars` builds bars, indicators and patterns on its own
 (`--tf weekly` for one timeframe, `--full` to rewrite everything; normally only the last ~10 weeks are rewritten). Today's candle is only stored after 15:45.
 
 ## How splits / bonuses are handled
@@ -40,6 +40,19 @@ Kite returns history already adjusted for splits, bonus, rights and spin-offs, a
 - Indices with an empty `zerodha_symbol` are matched by name; anything not matched shows in `market status`
   → put the right Kite symbol in that column.
 - Set `active` to 0 to drop an index.
+
+## Watchlists, search and BSE stocks
+The universe is the index members **plus every stock in a watchlist**, so anything you put in a list gets
+prices, bars, indicators, patterns and scans like a Nifty stock.
+- `market master` loads every NSE main-board, NSE SME and BSE stock (table `listing`) - this is what the
+  dashboard search looks through, and where IPO lists get listing dates.
+- **IPO lists** (`market watch ipo --years 3`, or New list on the Watchlists page) hold every NSE stock listed
+  in the last N years and are recalculated each day; `--sme` adds NSE SME listings.
+- **Your own lists**: `market watch add IDEAS TCS,BSE:WPIL`, or the Add box on the Watchlists page.
+- **Search** (box at the top of every page, `/` to jump to it): a stock that isn't tracked yet is added to
+  *My searches* and shows up after the next `market all` (or `market watch load`).
+- **BSE**: one company is one stock. Companies on both exchanges use their NSE prices (matched by ISIN), so
+  BSE adds only the BSE-only companies; those are priced from Kite's BSE feed and marked BSE on the pages.
 
 ## Indicators and candlestick patterns
 | Timeframe | Bars | SMA | RSI |
@@ -72,6 +85,8 @@ Reversal patterns require the matching prior trend (close before the pattern vs 
 | `build_state` | last bar built per security/timeframe (incremental rebuilds) |
 | `sync_state`, `job_log` | per-security sync status, job history |
 | `scan_definition`, `scan_result`, `scan_run` | deal scanners, hits per day (as of that day), scan runs |
+| `listing` | every NSE / NSE SME / BSE stock with ISIN and NSE listing date (search, IPO lists) |
+| `watchlist`, `watchlist_item` | watchlists and their stocks (removed_on NULL = in the list) |
 | `v_universe`, `v_daily_ind`, `v_weekly_ind`, `v_monthly_ind`, `v_candle_patterns`, `v_scan_results` | dashboard-ready views (price + indicators + % vs each SMA) |
 
 Examples
@@ -96,7 +111,10 @@ Needs PHP 8.1+ on PATH with `extension=pdo_mysql` enabled in php.ini. It reads t
 - **Market page**: pick any trading day (arrows step one session; the date box jumps anywhere) and a period
   (1D, 1W, 1M, 3M, 1Y). Shows breadth, sector tiles coloured by their move, and top gainers / losers with
   volume vs 20-day average, RSI, distance from the 200 DMA and the day's candle patterns.
-- **Universe**: Nifty 500, Nifty 50 or any sector - click a sector tile or use the drop-down.
+- **Universe**: Nifty 500, Nifty 50, any sector or any of your watchlists - click a sector tile or use the drop-down.
+- **Watchlists page**: each list with 1D / 1M / 3M / 1Y change, change since listing (IPO lists) or since added,
+  distance from the 52-week high, RSI daily / weekly / monthly, above or below the 50 SMA on each timeframe and
+  recent scan hits; sort by any column, add and remove stocks, create lists.
 - **Stock page**: click a symbol for a 1-year chart (close, 50/200 DMA, RSI) and daily / weekly / monthly trend.
 - Sectors without an index price from Kite show the average move of their members.
 - **Copy a symbol**: the copy icon next to any symbol puts it on the clipboard (a tick confirms it).

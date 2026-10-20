@@ -131,10 +131,10 @@ function memberships(): array
 function snapshot(string $d, string $b): array
 {
     $v20 = sessions_back($d, 20) ?? $b;
-    $rows = q("SELECT s.security_id, s.symbol, s.name, s.industry, c.close, b.close AS base_close,
+    $rows = q("SELECT s.security_id, s.symbol, s.exchange, s.name, s.industry, c.close, b.close AS base_close,
                       (c.close / b.close - 1) * 100 AS chg, c.volume, av.avg_vol,
                       i.rsi14, i.sma50, i.sma200
-               FROM (SELECT DISTINCT security_id FROM index_membership WHERE valid_to IS NULL) u
+               FROM (SELECT security_id FROM v_universe WHERE sec_type = 'EQ') u
                JOIN security s     ON s.security_id = u.security_id AND s.sec_type = 'EQ'
                JOIN price_daily c  ON c.security_id = s.security_id AND c.trade_date = :d
                JOIN price_daily b  ON b.security_id = s.security_id AND b.trade_date = :b
@@ -240,12 +240,13 @@ const ICON_DONE = '<svg class="ok" viewBox="0 0 16 16" aria-hidden="true"><path 
 const ICON_CHART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v13M8 3v10M12 1v12"/><rect x="2.6" y="4" width="2.8" height="6" rx=".5"/><rect x="6.6" y="6" width="2.8" height="4.5" rx=".5" class="f"/><rect x="10.6" y="3" width="2.8" height="7" rx=".5"/></svg>';
 
 /** Copy + chart buttons placed next to a symbol. */
-function sym_actions(string $sym, ?string $asof = null, ?string $name = null, bool $chart = true): string
+function sym_actions(string $sym, ?string $asof = null, ?string $name = null, bool $chart = true, ?string $ex = null): string
 {
     $s = h($sym);
+    $exAttr = $ex === 'BSE' ? ' data-ex="BSE"' : '';
     return '<span class="acts">'
         . '<button type="button" class="ico copy" data-copy="' . $s . '" title="Copy ' . $s . '" aria-label="Copy ' . $s . '">' . ICON_COPY . ICON_DONE . '</button>'
-        . ($chart ? '<button type="button" class="ico" data-chart="' . $s . '" data-d="' . h($asof ?? '') . '" data-name="' . h($name ?? '') . '"'
+        . ($chart ? '<button type="button" class="ico" data-chart="' . $s . '"' . $exAttr . ' data-d="' . h($asof ?? '') . '" data-name="' . h($name ?? '') . '"'
         . ' title="Chart ' . $s . '" aria-label="Open chart for ' . $s . '">' . ICON_CHART . '</button>' : '') . '</span>';
 }
 
@@ -275,3 +276,253 @@ function page_scripts(): string
         . '<script src="assets/vendor/lightweight-charts.standalone.production.js" defer></script>'
         . '<script src="assets/app.js" defer></script>';
 }
+
+// ---------------------------------------------------------------- universes: indices + watchlists
+function has_table(string $t): bool
+{
+    static $c = [];
+    return $c[$t] ??= (bool)q1('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [$t]);
+}
+
+/** Active watchlists with member counts. */
+function watchlists(): array
+{
+    if (!has_table('watchlist')) return [];
+    return q("SELECT l.watchlist_id, l.code, l.name, l.kind, l.ipo_years, l.ipo_sme, l.refreshed_at, l.created_at,
+                     COUNT(w.security_id) AS members
+              FROM watchlist l LEFT JOIN watchlist_item w ON w.watchlist_id = l.watchlist_id AND w.removed_on IS NULL
+              WHERE l.active = 1 GROUP BY l.watchlist_id
+              ORDER BY l.code = 'SEARCHED', l.kind = 'IPO' DESC, l.name");
+}
+
+/** security_id => true for a watchlist's current stocks. */
+function watch_members(int $wid): array
+{
+    $m = [];
+    foreach (q('SELECT security_id FROM watchlist_item WHERE watchlist_id = ? AND removed_on IS NULL', [$wid]) as $r) {
+        $m[(int)$r['security_id']] = true;
+    }
+    return $m;
+}
+
+/** Resolve the universe parameter: an index code or wl:CODE. Returns [code, selection, member ids]. */
+function universe_pick(array $indices, ?string $req, string $default = 'NIFTY500'): array
+{
+    $req = (string)$req;
+    if (str_starts_with($req, 'wl:')) {
+        foreach (watchlists() as $l) {
+            if ('wl:' . $l['code'] === $req) {
+                $sel = ['code' => $req, 'name' => $l['name'], 'category' => 'WATCH', 'index_id' => null,
+                        'watchlist_id' => (int)$l['watchlist_id'], 'kind' => $l['kind']];
+                return [$req, $sel, watch_members((int)$l['watchlist_id'])];
+            }
+        }
+    }
+    $byCode = array_column($indices, null, 'code');
+    $u = isset($byCode[$req]) ? $req : $default;
+    $sel = $byCode[$u] ?? null;
+    return [$u, $sel, $sel ? (memberships()[(int)$sel['index_id']] ?? []) : []];
+}
+
+/** <select> with indices by category and the watchlists. */
+function universe_select(array $indices, string $u): string
+{
+    $html = '<select name="u" onchange="this.form.submit()">';
+    foreach (['BROAD' => 'Broad market', 'SECTORAL' => 'Sector', 'THEMATIC' => 'Theme'] as $cat => $label) {
+        $opts = array_filter($indices, fn($x) => $x['category'] === $cat);
+        if (!$opts) continue;
+        $html .= '<optgroup label="' . $label . '">';
+        foreach ($opts as $o) {
+            $html .= '<option value="' . h($o['code']) . '"' . ($o['code'] === $u ? ' selected' : '') . '>' . h($o['name']) . '</option>';
+        }
+        $html .= '</optgroup>';
+    }
+    $lists = watchlists();
+    if ($lists) {
+        $html .= '<optgroup label="Watchlists">';
+        foreach ($lists as $l) {
+            $v = 'wl:' . $l['code'];
+            $html .= '<option value="' . h($v) . '"' . ($v === $u ? ' selected' : '') . '>' . h($l['name']) . ' (' . (int)$l['members'] . ')</option>';
+        }
+        $html .= '</optgroup>';
+    }
+    return $html . '</select>';
+}
+
+const ICON_SEARCH = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14"/></svg>';
+
+/** Page links + stock search, used in every page header. */
+function main_nav(string $current, array $keep = []): string
+{
+    $pages = ['market' => ['./', 'Market', ['d' => $keep['d'] ?? null, 'u' => $keep['u'] ?? null]],
+              'scans' => ['scans.php', 'Scans', ['d' => $keep['d'] ?? null, 'u' => $keep['u'] ?? null]],
+              'watch' => ['watch.php', 'Watchlists', ['d' => $keep['d'] ?? null]]];
+    $html = '<nav class="main" aria-label="Pages">';
+    foreach ($pages as $k => [$href, $label, $params]) {
+        $html .= '<a href="' . h($href . url($params)) . '"' . ($k === $current ? ' aria-current="page"' : '') . '>' . $label . '</a>';
+    }
+    $html .= '</nav>';
+    $html .= '<form class="search" action="search.php" method="get" role="search">'
+        . '<label class="sr-only" for="q">Search stocks</label>'
+        . '<span class="sico">' . ICON_SEARCH . '</span>'
+        . '<input id="q" type="search" name="q" placeholder="Any NSE or BSE stock" autocomplete="off" spellcheck="false"'
+        . ' value="' . h($_GET['q'] ?? '') . '" aria-autocomplete="list" aria-controls="q-list" aria-expanded="false">'
+        . '<ul id="q-list" class="sugg" role="listbox" hidden></ul></form>';
+    return $html;
+}
+
+/** Message passed back after an action (?msg=...). */
+function flash(): string
+{
+    $m = trim((string)($_GET['msg'] ?? ''));
+    return $m === '' ? '' : '<p class="flash" role="status">' . h(mb_substr($m, 0, 300)) . '</p>';
+}
+
+// ---------------------------------------------------------------- search over tracked stocks + every listed stock
+/**
+ * Stocks matching $q. Tracked ones (in the universe) first within each match quality.
+ * Each row: exchange, symbol, name, industry, board, listing_date, tracked (bool), security_id.
+ */
+function search_stocks(string $q, int $limit = 20): array
+{
+    $q = trim($q);
+    if ($q === '') return [];
+    $up = mb_strtoupper($q);
+    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+    $pre = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $up) . '%';
+    $out = [];
+    $tracked = [];
+    $join = has_table('listing') ? 'LEFT JOIN listing l ON l.exchange = s.exchange AND l.symbol = s.symbol' : '';
+    $cols = $join ? 'l.board, l.listing_date' : 'NULL AS board, NULL AS listing_date';
+    foreach (q("SELECT s.security_id, s.exchange, s.symbol, s.name, s.industry, s.isin, $cols FROM security s $join
+                WHERE s.sec_type = 'EQ' AND (s.symbol LIKE ? OR s.name LIKE ?)
+                  AND s.security_id IN (SELECT security_id FROM v_universe)", [$pre, $like]) as $r) {
+        $r['tracked'] = true;
+        $out[] = $r;
+        $tracked[$r['exchange'] . ':' . $r['symbol']] = true;
+        if ($r['isin']) $tracked['isin:' . $r['isin']] = true;
+    }
+    if (has_table('listing')) {
+        $rows = q("SELECT l.exchange, l.symbol, l.name, l.industry, l.isin, l.board, l.listing_date, l.scrip_code
+                   FROM listing l
+                   JOIN (SELECT exchange, board, MAX(last_seen) AS newest FROM listing GROUP BY exchange, board) n
+                     ON n.exchange = l.exchange AND n.board = l.board
+                   WHERE (l.exchange = 'NSE' OR l.on_nse = 0) AND l.last_seen >= n.newest - INTERVAL 5 DAY
+                     AND (l.symbol LIKE ? OR l.name LIKE ? OR l.scrip_code = ?)
+                   LIMIT 400", [$pre, $like, $q]);
+        foreach ($rows as $r) {
+            if (isset($tracked[$r['exchange'] . ':' . $r['symbol']]) || ($r['isin'] && isset($tracked['isin:' . $r['isin']]))) continue;
+            $r += ['security_id' => null, 'tracked' => false];
+            $out[] = $r;
+        }
+    }
+    $rank = function (array $r) use ($up): int {
+        $s = mb_strtoupper($r['symbol']);
+        $n = mb_strtoupper((string)$r['name']);
+        if ($s === $up || ($r['scrip_code'] ?? null) === $up) return 0;
+        if (str_starts_with($s, $up)) return 1;
+        if (str_starts_with($n, $up) || str_contains($n, ' ' . $up)) return 2;
+        return 3;
+    };
+    usort($out, fn($a, $b) => [$rank($a), !$a['tracked'], $a['exchange'] !== 'NSE', strlen($a['symbol']), $a['symbol']]
+                          <=> [$rank($b), !$b['tracked'], $b['exchange'] !== 'NSE', strlen($b['symbol']), $b['symbol']]);
+    return array_slice($out, 0, $limit);
+}
+
+/** Link to a stock page (BSE-only stocks carry ex=BSE). */
+function stock_url(string $sym, ?string $exchange = null, array $extra = []): string
+{
+    return 'stock.php' . url(['s' => $sym, 'ex' => $exchange === 'BSE' ? 'BSE' : null] + $extra);
+}
+
+/** Security row by symbol; NSE first unless ex=BSE is asked for. */
+function find_security(string $sym, ?string $ex = null): ?array
+{
+    if ($sym === '') return null;
+    $rows = q("SELECT * FROM security WHERE symbol = ? ORDER BY exchange = ? DESC, sec_type = 'EQ' DESC, exchange = 'NSE' DESC LIMIT 1",
+        [$sym, $ex === 'BSE' ? 'BSE' : 'NSE']);
+    return $rows[0] ?? null;
+}
+
+// ---------------------------------------------------------------- watchlist writes (Watchlists page, search)
+/** security_id for a listed stock; creates the security row if needed. One company = one row (ISIN). */
+function security_from_listing(array $l): int
+{
+    if (!empty($l['isin'])) {
+        $sid = q1("SELECT security_id FROM security WHERE isin = ? AND sec_type = 'EQ' ORDER BY exchange = 'NSE' DESC LIMIT 1", [$l['isin']]);
+        if ($sid) return (int)$sid;
+    }
+    $sid = q1("SELECT security_id FROM security WHERE exchange = ? AND symbol = ? AND sec_type = 'EQ'", [$l['exchange'], $l['symbol']]);
+    if ($sid) return (int)$sid;
+    q("INSERT INTO security (exchange, symbol, isin, name, series, industry, sec_type) VALUES (?, ?, ?, ?, ?, ?, 'EQ')",
+        [$l['exchange'], $l['symbol'], $l['isin'] ?: null, $l['name'] ?: null,
+         $l['exchange'] === 'NSE' ? ($l['series'] ?? null) : null, $l['industry'] ?? null]);
+    return (int)db()->lastInsertId();
+}
+
+/** 'TCS', 'NSE:TCS', 'BSE:WPIL' or a BSE scrip code -> [security_id, 'EXCH:SYM'] or null. */
+function resolve_stock(string $token): ?array
+{
+    $t = strtoupper(trim($token));
+    $ex = null;
+    if (str_contains($t, ':')) {
+        [$ex, $t] = array_map('trim', explode(':', $t, 2));
+        if (!in_array($ex, ['NSE', 'BSE'], true)) return null;
+    }
+    if ($t === '') return null;
+    foreach ($ex ? [$ex] : ['NSE', 'BSE'] as $e) {
+        $sid = q1("SELECT security_id FROM security WHERE exchange = ? AND symbol = ? AND sec_type = 'EQ'", [$e, $t]);
+        if ($sid) return [(int)$sid, "$e:$t"];
+    }
+    if (!has_table('listing')) return null;
+    if ($ex !== 'BSE') {
+        $l = q("SELECT * FROM listing WHERE exchange = 'NSE' AND symbol = ?", [$t])[0] ?? null;
+        if ($l) return [security_from_listing($l), "NSE:$t"];
+    }
+    if ($ex !== 'NSE') {
+        $l = q("SELECT * FROM listing WHERE exchange = 'BSE' AND (symbol = ? OR scrip_code = ?) ORDER BY symbol = ? DESC LIMIT 1", [$t, $t, $t])[0] ?? null;
+        if ($l) {
+            if ($l['on_nse'] && $l['isin']) {
+                $n = q("SELECT * FROM listing WHERE exchange = 'NSE' AND isin = ?", [$l['isin']])[0] ?? null;
+                if ($n) return [security_from_listing($n), 'NSE:' . $n['symbol']];
+            }
+            return [security_from_listing($l), 'BSE:' . $l['symbol']];
+        }
+    }
+    return null;
+}
+
+/** Add or re-activate a stock in a list. True if it was not there. */
+function wl_put(int $wid, int $sid, string $via): bool
+{
+    $cur = q('SELECT removed_on FROM watchlist_item WHERE watchlist_id = ? AND security_id = ?', [$wid, $sid]);
+    if (!$cur) {
+        q('INSERT INTO watchlist_item (watchlist_id, security_id, added_on, added_via) VALUES (?, ?, CURDATE(), ?)', [$wid, $sid, $via]);
+        return true;
+    }
+    if ($cur[0]['removed_on'] !== null) {
+        q('UPDATE watchlist_item SET removed_on = NULL, added_on = CURDATE(), added_via = ? WHERE watchlist_id = ? AND security_id = ?', [$via, $wid, $sid]);
+        return true;
+    }
+    return false;
+}
+
+/** The automatic "My searches" list. */
+function searched_list_id(): int
+{
+    $id = q1("SELECT watchlist_id FROM watchlist WHERE code = 'SEARCHED'");
+    if ($id) {
+        q("UPDATE watchlist SET active = 1 WHERE watchlist_id = ?", [$id]);
+        return (int)$id;
+    }
+    q("INSERT INTO watchlist (code, name, kind, notes) VALUES ('SEARCHED', 'My searches', 'MANUAL', 'Stocks found with the search box that were not tracked yet')");
+    return (int)db()->lastInsertId();
+}
+
+/** Has this security got prices yet? */
+function has_prices(int $sid): bool
+{
+    return (bool)q1('SELECT 1 FROM price_daily WHERE security_id = ? LIMIT 1', [$sid]);
+}
+
+const LOAD_HINT = 'Prices load with the next market all, or right away with market watch load.';
