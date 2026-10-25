@@ -11,14 +11,29 @@ import srv_mysql as sdata
 import yfinance as yf
 
 import srv_config as cfg
+import time
+import warnings
+# pandas warns on every read_sql with a raw mysql connection; the reads work fine.
+warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
+
 tr=cfg.getTradnigRange()
-start_date="2025-08-01" # Start date for 
+start_date="2025-08-01" # Start date for CM
 end_date = tr[-1]
-print(start_date,end_date)
+
+# Set EOD_VERBOSE=1 to see the detailed per-chunk / per-step messages again.
+VERBOSE = os.getenv("EOD_VERBOSE", "") == "1"
+
+def log(*args):
+    if VERBOSE:
+        print(*args)
+
+def fmt_d(d):
+    return pd.Timestamp(d).strftime("%d-%b-%Y")
 
 
 # Folder containing your BhavCopy_NSE_*.zip files
 DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", str(cfg.download_folder))
+FO_START = "2026-01-01"  # tblfo holds FO data from this date only; older FO is archived in files
 NSE_FILES_DIR = os.getenv("NSE_FILES_DIR", r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles")
 
 conn = sdata.getConn()
@@ -126,10 +141,10 @@ class NseMysqlAgent:
 
         total = 0
         if self._is_imported(conn, zip_name):
-            print(f"[CM] Already imported: {zip_name}")
-            return
+            log(f"[CM] Already imported: {zip_name}")
+            return None
 
-        print(f"[CM] Importing: {zip_name}")
+        log(f"[CM] Importing: {zip_name}")
 
         for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
             # clean NaN -> None
@@ -178,11 +193,12 @@ class NseMysqlAgent:
             conn.commit()
 
             total += len(rows)
-            print(f"  inserted/updated {total}")
+            log(f"  inserted/updated {total}")
 
         self._log_file(conn, zip_name, total)
         conn.commit()
-        print(f"[CM] Done: {zip_name} records={total}")
+        log(f"[CM] Done: {zip_name} records={total}")
+        return total
 
     # ---------- FO import ----------
     def import_fo_zip(self, directory_path: str, zip_name: str, chunksize: int = 100_000):
@@ -250,9 +266,10 @@ class NseMysqlAgent:
         total = 0
         with self.db.get_con() as cnx:
             if self._is_imported(cnx, zip_name):
-                return
+                log(f"[FO] Already imported (in tblfiles): {zip_name}")
+                return None
 
-            print(f"[FO] Importing: {zip_name}")
+            log(f"[FO] Importing: {zip_name}")
             with cnx.cursor() as cur:
                 cur.execute(truncate_sql)
 
@@ -329,13 +346,14 @@ class NseMysqlAgent:
                 cnx.commit()
 
                 total += len(rows)
-                print(f"  inserted/updated {total}")
+                log(f"  inserted/updated {total}")
 
             self.do_fo_calc(STAGE_FO_TABLE, cnx, update_fodates=False)
             inserted = self._insert_stage_fo_to_stock(cnx)
             self._log_file(cnx, zip_name, total)
             cnx.commit()
-            print(f"[FO] Done: {zip_name} staged_records={total} inserted_to_stock={inserted}")
+            log(f"[FO] Done: {zip_name} staged_records={total} inserted_to_stock={inserted}")
+            return total, inserted
 
     # ---------- FO calculations (set-based, fast) ----------
     def do_fo_calc(self, table_name: str = TARGET_FO_TABLE, cnx=None, update_fodates: bool = True):
@@ -372,7 +390,7 @@ class NseMysqlAgent:
             _run(cnx)
             cnx.commit()
             if not update_fodates:
-                print("[FO] Calculation done")
+                log("[FO] Calculation done")
                 return
             return
 
@@ -403,7 +421,7 @@ class NseMysqlAgent:
 
     def _insert_stage_fo_to_stock(self, cnx):
 
-        print(f"{datetime.now()} [FO] Merging staged  FO data into {TARGET_FO_TABLE} using INSERT IGNORE on unique(dt, cont)")
+        log(f"{datetime.now()} [FO] Merging staged  FO data into {TARGET_FO_TABLE} using INSERT IGNORE on unique(dt, cont)")
 
         insert_sql = f"""
             INSERT IGNORE INTO {TARGET_FO_TABLE}
@@ -419,7 +437,7 @@ class NseMysqlAgent:
             cursor.execute(insert_sql)
             inserted = cursor.rowcount or 0
 
-        print(f"{datetime.now()} [FO] Merged {inserted} new rows into {TARGET_FO_TABLE}")
+        log(f"{datetime.now()} [FO] Merged {inserted} new rows into {TARGET_FO_TABLE}")
         return inserted
 
     # ---------- Process directory ----------
@@ -674,121 +692,95 @@ class NseMysqlAgent:
 # MAIN
 # -----------------------------
 def validate_data():
-    import srv_config as cfg
-    tdays = cfg.getTradnigRange()
-    df1 = pd.DataFrame(tdays, columns=["dt"])
-    df1["dt"] = pd.to_datetime(df1["dt"], errors="coerce")
-    cutoff = pd.Timestamp("2025-08-01")
-    df1 = df1.loc[df1["dt"] >= cutoff].copy()
+    """Compare the trading calendar with the dates actually in tblcm / tblfo."""
+    tdays = pd.to_datetime(pd.Series(cfg.getTradnigRange()), errors="coerce")
 
-    # Import routines may leave the module-level connection unusable after
-    # processing files. Open a fresh connection for validation queries.
     with sdata.getConn() as validation_conn:
-        sql = "select distinct dt from tblcm where dt >= '2025-08-01' order by dt desc;"
-        cm_dates = pd.read_sql(sql, validation_conn)
+        cm_dates = pd.read_sql(
+            f"select distinct dt from tblcm where dt >= '{start_date}'", validation_conn)
+        fo_dates = pd.read_sql(
+            f"select distinct dt from tblfo where dt >= '{FO_START}'", validation_conn)
 
-        sql = "select distinct dt from tblfo where dt >= '2025-08-01' order by dt desc;"
-        fo_dates = pd.read_sql(sql, validation_conn)
+    print("\nValidation")
+    ok = True
+    for name, start, have in (("CM", start_date, cm_dates), ("FO", FO_START, fo_dates)):
+        # MySQL returns datetime.date; compare as Timestamps on both sides.
+        have = set(pd.to_datetime(have["dt"]))
+        expected = tdays[tdays >= pd.Timestamp(start)]
+        missing = [d for d in expected if d not in have]
+        span = f"{fmt_d(start)} .. {fmt_d(expected.max())}"
+        if not missing:
+            print(f"  {name}  complete   {span}  ({len(expected)} trading days)")
+        else:
+            ok = False
+            shown = ", ".join(fmt_d(d) for d in missing[:10])
+            more = f" (+{len(missing) - 10} more)" if len(missing) > 10 else ""
+            print(f"  {name}  MISSING {len(missing)} of {len(expected)} days: {shown}{more}")
+    return ok
 
-    #print(df2.head(20))
-    print("missing CM Days")
-    missing_days = df1[~df1['dt'].isin(cm_dates['dt'])]
-    if missing_days.empty:
-        print("No missing CM days")
-    else:
-        print(missing_days)
-
-    #print(df2.head(20))
-    print("missing FO Days")
-    missing_days = df1[~df1['dt'].isin(fo_dates['dt'])]
-    if missing_days.empty:
-        print("No missing FO days")
-    else:
-        print(missing_days)
 
 def processNSEFiles(ftype):
+    """Find trading days not yet in the DB, locate their bhavcopy zips and load them."""
+    if ftype not in ("CM", "FO"):
+        print(f"Invalid file type {ftype}: should be CM or FO")
+        return
 
-    load_live_count=True
-    if load_live_count:
-        if ftype=="CM":
-            sql = "select dt,count(*) as recs from tblcm group by dt"
-        elif ftype=="FO":
-            sql = "select dt,count(*) as recs from tblfo group by dt"
-        else:
-            print("Invalid file type {ftype} should be CM or FO..exiting.")
-            return 
-        conn = sdata.getConn()
-        dfdt=pd.read_sql(sql,conn)
-        dfdt.to_csv(str(agent_env.OUTPUT_DIR / f'{ftype}.csv'))
+    table = "tblcm" if ftype == "CM" else "tblfo"
+    conn = sdata.getConn()
+    dfdt = pd.read_sql(f"select dt, count(*) as recs from {table} group by dt", conn)
+    dfdt.to_csv(str(agent_env.OUTPUT_DIR / f"{ftype}.csv"))
+    loaded_days = set(pd.to_datetime(dfdt["dt"]).dt.strftime("%Y-%m-%d"))
 
-    
-    df=pd.read_csv(str(agent_env.OUTPUT_DIR / f'{ftype}.csv'))
-    d_cm = dict(zip(df['dt'], df['recs']))
+    start = date.fromisoformat(start_date if ftype == "CM" else FO_START)
+    todo = [t for t in tr if t >= start and t.strftime("%Y-%m-%d") not in loaded_days]
 
-    print(f"Checking {ftype} Files")
-    nsefiles=[]
-    for t in tr:
-        fmt = '%Y-%m-%d'
-        #d=datetime.strptime(t, format_string)
-        #print(type(t),type(datetime(2025,7,31)))
-        if t > date(2025,7,31):
-            
-            d=t.strftime(fmt)
-            if d in d_cm:
-                rec=d_cm[d]
-                #print(f"data for {t} exists {rec} ")
-            else:
-                fmt1 = '%Y%m%d'
-                d1=t.strftime(fmt1)
-                f=f"BhavCopy_NSE_{ftype}_0_0_0_{d1}_F_0000.csv.zip"
-                print(f"data for {t} missing {f}")
-                nsefiles.append(f)
-            #exit(1)
-
-
-    import shutil
-
-    for f in nsefiles:
-        #BhavCopy_NSE_CM_0_0_0_20260320_F_0000.csv
-        #BhavCopy_NSE_FO_0_0_0_20250918_F_0000.csv
-        p1=DOWNLOAD_DIR+"\\"+f
-        exists_in_download_dir=os.path.exists(p1)
-        y1=f[22:26]
-        nse_dir=NSE_FILES_DIR + "\\" + y1 + "\\"
-        p2=nse_dir+"\\"+f
-        
-        exists_in_nse_dir=os.path.exists(p2)
-        if exists_in_download_dir:
-            shutil.move (p1,nse_dir)
-            print(f"Found {f} in {DOWNLOAD_DIR} moved to {NSE_FILES_DIR}") 
-        elif exists_in_nse_dir:
-            print(f"Found {f} in {NSE_FILES_DIR}") 
-        else:
-            print(f"{f} not found anywhere")
+    if not todo:
+        print(f"{ftype}  up to date")
+        return
+    print(f"{ftype}  {len(todo)} day(s) to load")
 
     agent = NseMysqlAgent()
-    for f in nsefiles:
-        #BhavCopy_NSE_CM_0_0_0_20260320_F_0000.csv
-        
-        y1=f[22:26]
-        nse_dir=NSE_FILES_DIR + "\\" + y1 + "\\"
-        p2=nse_dir+"\\"+f
-        
-        exists_in_nse_dir=os.path.exists(p2)
-        if exists_in_nse_dir:
-            #print(f"Loading CM Data for {f}")
-            
-            if ftype=="CM":
-                agent.import_cm_zip(nse_dir,f)
-            if ftype=="FO":
-                agent.import_fo_zip(nse_dir,f)
-            
-            
+    for t in todo:
+        f = f"BhavCopy_NSE_{ftype}_0_0_0_{t.strftime('%Y%m%d')}_F_0000.csv.zip"
+        nse_dir = os.path.join(NSE_FILES_DIR, t.strftime("%Y"))
+        p1 = os.path.join(DOWNLOAD_DIR, f)
+        p2 = os.path.join(nse_dir, f)
+        label = f"    {fmt_d(t)}"
+        note = ""
+
+        if not os.path.exists(p2) and os.path.exists(p1):
+            os.makedirs(nse_dir, exist_ok=True)
+            shutil.move(p1, p2)
+            note = "  (moved from Downloads)"
+        if not os.path.exists(p2):
+            print(f"{label}  file not found - run nse_fetch_missing.py")
+            continue
+
+        t0 = time.time()
+        try:
+            if ftype == "CM":
+                res = agent.import_cm_zip(nse_dir, f)
+            else:
+                res = agent.import_fo_zip(nse_dir, f)
+        except Exception as e:
+            print(f"{label}  FAILED: {e}")
+            continue
+        secs = time.time() - t0
+
+        if res is None:
+            print(f"{label}  skipped - listed in tblfiles but not in {table}")
+        elif ftype == "CM":
+            print(f"{label}  {res:>8,} rows  {secs:5.1f}s{note}")
+        else:
+            staged, merged = res
+            print(f"{label}  {staged:>8,} rows  (merged {merged:,})  {secs:5.1f}s{note}")
+
 
 if __name__ == "__main__":
 
     n=True
     if n:
+        print(f"NSE EOD ingest | CM from {fmt_d(start_date)}, FO from {fmt_d(FO_START)}, to {fmt_d(end_date)}\n")
         processNSEFiles("CM")
         processNSEFiles("FO")
         validate_data()
@@ -801,6 +793,6 @@ if __name__ == "__main__":
         print(res)
         agent.report_recent_counts()
     else:
-        print("not Processing Yahoo")
+        log("not Processing Yahoo")
 
     

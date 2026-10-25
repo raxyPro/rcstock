@@ -78,7 +78,8 @@
         layout: { background: { color: panel }, textColor: muted, fontFamily: getComputedStyle(document.body).fontFamily,
                   panes: { separatorColor: rule } },
         grid: { vertLines: { color: rule + "66" }, horzLines: { color: rule + "66" } },
-        rightPriceScale: { borderColor: rule },
+        // candles fill the price area (small gaps top and bottom; volume sits in the bottom 10%)
+        rightPriceScale: { borderColor: rule, scaleMargins: { top: 0.04, bottom: 0.11 } },
         timeScale: { borderColor: rule, rightOffset: 4 },
         crosshair: { mode: LW.CrosshairMode.Normal },
         localization: { locale: "en-IN", priceFormatter: (p) => fmt(p) },
@@ -90,7 +91,7 @@
       this.volume = this.chart.addSeries(LW.HistogramSeries, {
         priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false,
       });
-      this.chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 }, visible: false });
+      this.chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.9, bottom: 0 }, visible: false });
       this.smaSeries = {};
       this.rsi = this.chart.addSeries(LW.LineSeries, { color: this.colors.accent, lineWidth: 1.5, priceLineVisible: false,
                                                        lastValueVisible: true }, 1);
@@ -98,7 +99,7 @@
       this.rsi.createPriceLine({ price: 30, color: muted, lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
       this.rsi.createPriceLine({ price: 50, color: rule, lineStyle: 3, lineWidth: 1, axisLabelVisible: false });
       const panes = this.chart.panes();
-      if (panes[1]) { panes[0].setStretchFactor(3.2); panes[1].setStretchFactor(1); }
+      if (panes[1]) { panes[0].setStretchFactor(4.5); panes[1].setStretchFactor(1); }   // price pane ~82% of the height
       this.markers = LW.createSeriesMarkers(this.candles, []);
       this.chart.subscribeCrosshairMove((p) => this.showLegend(p && p.time ? p.time : null));
       return true;
@@ -125,6 +126,8 @@
         return;
       }
       if (my !== this.req) return;                 // a newer request won
+      const ext = this.root.closest("dialog") && this.root.closest("dialog").querySelector(".cb-ext");
+      if (ext) { if (data.screener) { ext.href = data.screener; ext.hidden = false; } else { ext.hidden = true; } }
       this.data = data;
       this.byTime = new Map(data.bars.map((b, i) => [b.t, i]));
       this.candles.setData(data.bars.map((b) => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
@@ -143,12 +146,16 @@
       }
       this.renderSmaButtons();
       this.rsi.setData(data.rsi.map((v, i) => (v === null ? { time: data.bars[i].t } : { time: data.bars[i].t, value: v })));
-      this.markers.setMarkers(data.patterns.map((p) => ({
+      const marks = data.patterns.map((p) => ({
         time: p.t, position: p.dir === "BEAR" ? "aboveBar" : "belowBar",
         shape: p.dir === "BULL" ? "arrowUp" : p.dir === "BEAR" ? "arrowDown" : "circle",
         color: p.dir === "BULL" ? this.colors.gain : p.dir === "BEAR" ? this.colors.loss : this.colors.muted,
         size: 0.8, text: "",
-      })));
+      }));
+      (data.events || []).forEach((e) => marks.push({ time: e.t, position: "aboveBar", shape: "square",
+        color: this.colors.accent, size: 1, text: e.text }));            // e.g. main-board listing after NSE SME
+      marks.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+      this.markers.setMarkers(marks);
       const n = data.bars.length;
       this.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - VISIBLE[this.tf]), to: n + 3 });
       this.root.classList.remove("loading");
@@ -206,6 +213,8 @@
     if (ex === "BSE") pq.ex = "BSE";
     if (asof) pq.d = asof;
     page.href = "stock.php?" + new URLSearchParams(pq);
+    const ext = dlg.querySelector(".cb-ext");                 // screener.in; BSE-only stocks get their code from chart.php
+    if (ext) { ext.href = "https://www.screener.in/company/" + encodeURIComponent(sym) + "/"; ext.hidden = ex === "BSE"; }
     if (!dlg.open) dlg.showModal();
     dialogView = dialogView || new ChartView(dlg.querySelector(".cv"));
     dialogView.load(sym, savedTf(), asof, ex);
@@ -316,6 +325,55 @@
     const q = document.querySelector("form.search input[name=q]");
     if (q) { ev.preventDefault(); q.focus(); q.select(); }
   });
+
+  // ------------------------------------------------------------ pop-up panels (journal Manage, Trade, New trade)
+  document.addEventListener("toggle", (ev) => {
+    const d = ev.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.open || !d.querySelector(":scope > .pop")) return;
+    document.querySelectorAll("details[open]").forEach((o) => { if (o !== d && o.querySelector(":scope > .pop")) o.open = false; });
+    const f = d.querySelector("[data-focus]");              // e.g. Trade form: cursor in "Why I am entering"
+    if (f) setTimeout(() => f.focus(), 0);
+  }, true);
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-close]");
+    if (b) { const d = b.closest("details"); if (d) d.open = false; }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") document.querySelectorAll("details[open]").forEach((d) => { if (d.querySelector(":scope > .pop")) d.open = false; });
+  });
+
+  // ------------------------------------------------------------ "Add to watchlist": name box only for a new list
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("form[data-newlist]").forEach((f) => {
+      const sel = f.querySelector("select[name=w]"), box = f.querySelector(".newname"), inp = box && box.querySelector("input");
+      if (!sel || !box) return;
+      const sync = () => { const isNew = sel.value === "__new"; box.hidden = !isNew; inp.required = isNew; if (!isNew) inp.value = ""; };
+      sel.addEventListener("change", () => { sync(); if (sel.value === "__new") inp.focus(); });
+      sync();
+    });
+  });
+
+  // ------------------------------------------------------------ folded sections (Scans page): closed by default,
+  // opening / closing is remembered in this browser; a link to the section (#p6) opens it
+  function openFoldFor(hash) {
+    if (!hash) return;
+    const t = document.getElementById(hash.slice(1));
+    const d = t && (t.matches("details.fold") ? t : t.querySelector("details.fold"));
+    if (d) {
+      d.open = true;
+      t.scrollIntoView();
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }   // reloads keep your choice
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("details.fold[data-fold]").forEach((d) => {
+      const key = "rc.fold." + d.dataset.fold;
+      try { if (localStorage.getItem(key) === "1") d.open = true; } catch (e) { /* storage blocked */ }
+      d.addEventListener("toggle", () => { try { localStorage.setItem(key, d.open ? "1" : "0"); } catch (e) { /* ignore */ } });
+    });
+    openFoldFor(location.hash);
+  });
+  window.addEventListener("hashchange", () => openFoldFor(location.hash));
 
   // ------------------------------------------------------------ inline chart (stock page)
   document.addEventListener("DOMContentLoaded", () => {

@@ -269,6 +269,7 @@ function page_scripts(): string
     return '<dialog id="chartbox" aria-labelledby="cb-title">'
         . '<header class="cb-head"><h2 id="cb-title"><span class="cb-sym"></span></h2><span class="cb-name"></span>'
         . '<button type="button" class="ico copy cb-copy" data-copy="" title="Copy symbol">' . ICON_COPY . ICON_DONE . '</button>'
+        . '<a class="cb-ext" href="#" target="_blank" rel="noopener" title="Fundamentals on screener.in (opens a new tab)">Screener ↗</a>'
         . '<a class="cb-page" href="#">Open stock page</a>'
         . '<button type="button" class="cb-close" aria-label="Close chart">Close</button></header>'
         . chart_view()
@@ -309,6 +310,16 @@ function watch_members(int $wid): array
 function universe_pick(array $indices, ?string $req, string $default = 'NIFTY500'): array
 {
     $req = (string)$req;
+    if ($req === 'ALL') {
+        $m = [];
+        foreach (q("SELECT security_id FROM v_universe WHERE sec_type = 'EQ'") as $r) $m[(int)$r['security_id']] = true;
+        return ['ALL', ['code' => 'ALL', 'name' => 'All stocks', 'category' => 'ALL', 'index_id' => null], $m];
+    }
+    if ($req === 'FNO') {
+        $m = [];
+        foreach (fno_members() as $sid => $_) $m[$sid] = true;
+        return ['FNO', ['code' => 'FNO', 'name' => 'F&O stocks', 'category' => 'FNO', 'index_id' => null], $m];
+    }
     if (str_starts_with($req, 'wl:')) {
         foreach (watchlists() as $l) {
             if ('wl:' . $l['code'] === $req) {
@@ -324,10 +335,29 @@ function universe_pick(array $indices, ?string $req, string $default = 'NIFTY500
     return [$u, $sel, $sel ? (memberships()[(int)$sel['index_id']] ?? []) : []];
 }
 
+/** security_id => lot size for stocks currently in NSE's F&O segment (fno_stock, refreshed by market master). */
+function fno_members(): array
+{
+    static $m = null;
+    if ($m !== null) return $m;
+    $m = [];
+    if (!has_table('fno_stock')) return $m;
+    foreach (q("SELECT s.security_id, f.lot_size FROM fno_stock f
+                JOIN security s ON s.exchange = 'NSE' AND s.symbol = f.symbol AND s.sec_type = 'EQ'
+                WHERE f.last_seen >= (SELECT MAX(last_seen) FROM fno_stock) - INTERVAL 5 DAY") as $r) {
+        $m[(int)$r['security_id']] = $r['lot_size'] === null ? null : (int)$r['lot_size'];
+    }
+    return $m;
+}
+
 /** <select> with indices by category and the watchlists. */
 function universe_select(array $indices, string $u): string
 {
-    $html = '<select name="u" onchange="this.form.submit()">';
+    $all = (int)q1("SELECT COUNT(*) FROM v_universe WHERE sec_type = 'EQ'");
+    $html = '<select name="u" onchange="this.form.submit()">'
+        . '<option value="ALL"' . ($u === 'ALL' ? ' selected' : '') . '>All stocks (' . $all . ')</option>';
+    $fno = count(fno_members());
+    if ($fno) $html .= '<option value="FNO"' . ($u === 'FNO' ? ' selected' : '') . '>F&amp;O stocks (' . $fno . ')</option>';
     foreach (['BROAD' => 'Broad market', 'SECTORAL' => 'Sector', 'THEMATIC' => 'Theme'] as $cat => $label) {
         $opts = array_filter($indices, fn($x) => $x['category'] === $cat);
         if (!$opts) continue;
@@ -356,7 +386,9 @@ function main_nav(string $current, array $keep = []): string
 {
     $pages = ['market' => ['./', 'Market', ['d' => $keep['d'] ?? null, 'u' => $keep['u'] ?? null]],
               'scans' => ['scans.php', 'Scans', ['d' => $keep['d'] ?? null, 'u' => $keep['u'] ?? null]],
-              'watch' => ['watch.php', 'Watchlists', ['d' => $keep['d'] ?? null]]];
+              'watch' => ['watch.php', 'Watchlists', ['d' => $keep['d'] ?? null]],
+              'journal' => ['journal.php', 'Journal', []],
+              'reports' => ['reports.php', 'Reports', []]];
     $html = '<nav class="main" aria-label="Pages">';
     foreach ($pages as $k => [$href, $label, $params]) {
         $html .= '<a href="' . h($href . url($params)) . '"' . ($k === $current ? ' aria-current="page"' : '') . '>' . $label . '</a>';
@@ -369,6 +401,16 @@ function main_nav(string $current, array $keep = []): string
         . ' value="' . h($_GET['q'] ?? '') . '" aria-autocomplete="list" aria-controls="q-list" aria-expanded="false">'
         . '<ul id="q-list" class="sugg" role="listbox" hidden></ul></form>';
     return $html;
+}
+
+/** screener.in page of a stock: NSE symbol, or the BSE scrip code for BSE-only stocks. */
+function screener_url(string $sym, string $exchange = 'NSE'): string
+{
+    $key = $sym;
+    if ($exchange === 'BSE' && has_table('listing')) {
+        $key = q1("SELECT scrip_code FROM listing WHERE exchange = 'BSE' AND symbol = ?", [$sym]) ?: $sym;
+    }
+    return 'https://www.screener.in/company/' . rawurlencode($key) . '/';
 }
 
 /** Message passed back after an action (?msg=...). */
@@ -493,17 +535,20 @@ function resolve_stock(string $token): ?array
 }
 
 /** Add or re-activate a stock in a list. True if it was not there. */
-function wl_put(int $wid, int $sid, string $via): bool
+function wl_put(int $wid, int $sid, string $via, ?string $note = null): bool
 {
+    $note = ($note !== null && trim($note) !== '') ? mb_substr(trim($note), 0, 255) : null;
     $cur = q('SELECT removed_on FROM watchlist_item WHERE watchlist_id = ? AND security_id = ?', [$wid, $sid]);
     if (!$cur) {
-        q('INSERT INTO watchlist_item (watchlist_id, security_id, added_on, added_via) VALUES (?, ?, CURDATE(), ?)', [$wid, $sid, $via]);
+        q('INSERT INTO watchlist_item (watchlist_id, security_id, added_on, added_via, note) VALUES (?, ?, CURDATE(), ?, ?)', [$wid, $sid, $via, $note]);
         return true;
     }
     if ($cur[0]['removed_on'] !== null) {
-        q('UPDATE watchlist_item SET removed_on = NULL, added_on = CURDATE(), added_via = ? WHERE watchlist_id = ? AND security_id = ?', [$via, $wid, $sid]);
+        q('UPDATE watchlist_item SET removed_on = NULL, added_on = CURDATE(), added_via = ?, note = COALESCE(?, note) WHERE watchlist_id = ? AND security_id = ?',
+            [$via, $note, $wid, $sid]);
         return true;
     }
+    if ($note !== null) q('UPDATE watchlist_item SET note = ? WHERE watchlist_id = ? AND security_id = ?', [$note, $wid, $sid]);
     return false;
 }
 

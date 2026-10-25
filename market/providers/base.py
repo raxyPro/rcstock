@@ -43,6 +43,11 @@ class MarketDataProvider(ABC):
         list can't be downloaded). None = not supported."""
         return None
 
+    def list_fno(self):
+        """Stocks with futures & options: DataFrame symbol (NSE symbol of the underlying), lot_size.
+        None = not supported (NSE's lot-size file is used instead)."""
+        return None
+
     @abstractmethod
     def _get_daily_chunk(self, token, from_date, to_date) -> pd.DataFrame: ...
 

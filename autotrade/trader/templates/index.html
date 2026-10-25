@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trader</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Trader <span class="muted small" id="dbname">{{ db }}</span></div>
+  <div class="top-right">
+    <span id="dealer-pill" class="pill off">Dealer: unknown</span>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================ dealer -->
+  <section class="card" id="dealer-card">
+    <div class="card-head">
+      <h2>Dealer</h2>
+      <div class="row gap wrap">
+        <label class="inline">Mode <select id="d-mode"><option value="paper">paper (real quotes, no orders)</option>
+          <option value="sim">sim (made-up prices)</option><option value="live">LIVE (real orders)</option></select></label>
+        <label class="inline">Every <input id="d-interval" type="number" min="3" value="10" class="w60"> s</label>
+        <button id="d-start" class="primary">Start</button>
+        <button id="d-once" title="Run one cycle now (starts a one-off dealer if none is running)">Run once</button>
+        <button id="d-pause">Pause</button>
+        <button id="d-stop" class="ghost danger">Stop</button>
+      </div>
+    </div>
+    <div class="breeze" id="breeze">
+      <b>ICICI session</b> <span id="bz-now" class="small"></span>
+      <span class="grow"></span>
+      <a id="bz-login" target="_blank" rel="noopener" hidden>Get today's token →</a>
+      <input id="bz-token" placeholder="paste today's session token (or the URL with apisession=…)" class="w300" autocomplete="off">
+      <button id="bz-send" class="primary">Send to dealer</button>
+    </div>
+    <div class="tiles" id="d-tiles"></div>
+    <div class="muted small" id="d-msg"></div>
+  </section>
+
+  <!-- ============================================================ new trades -->
+  <section class="card">
+    <div class="card-head"><h2>New trades</h2><button class="ghost tiny" id="help-btn">syntax</button></div>
+    <div class="help" id="help" hidden>
+      <p>One trade per line: <code>tcode - description</code>. Legs are joined with <code>and</code>.</p>
+      <table class="kv">
+        <tr><td><code>buy-tcs</code> / <code>sell-nifty</code></td><td>side and NSE symbol</td></tr>
+        <tr><td><code>cash</code></td><td>cash (needs <code>qty-30</code> or <code>amt-50000</code>)</td></tr>
+        <tr><td><code>29-dec-26 fut</code></td><td>future</td></tr>
+        <tr><td><code>23-Nov-26-2400-call</code> · <code>29-dec-26 21000-put</code> · <code>23nov26 2400ce</code></td><td>option</td></tr>
+        <tr><td><code>lot-2</code> · <code>qty-130</code> · <code>amt-20000</code></td><td>size (F&amp;O default 1 lot; amt is worked out at verify)</td></tr>
+        <tr><td><code>price-0</code> · <code>at price-0</code> · <code>@0</code> · <code>price-12.5</code></td><td>0 = market, else limit</td></tr>
+        <tr><td><code>ac-ic</code> · <code>ac-dhan</code></td><td>account (default ic)</td></tr>
+        <tr><td><code>close-wait</code> · <code>close-eod</code></td><td>hold until you Exit (default) · square off 15:15</td></tr>
+        <tr><td><code>sl-3000</code> · <code>sl-40%</code> · <code>tgt-2000</code> · <code>tgt-30%</code></td><td>combined stop-loss / target: rupees, or % of the entry value</td></tr>
+      </table>
+    </div>
+    <textarea id="new-text" rows="4" spellcheck="false" placeholder="tcs1 - buy-tcs cash amt-50000 price-0 close-wait ac-dhan
+tcs2 - buy-tcs 23-Nov-26-2400-call price-0 and buy-tcs 23-Nov-26-2400-put price-0
+nifty1 - buy-nifty 29-dec-26 21000-put at price-0 and buy-nifty 29-dec-26 21000-call at price-0"></textarea>
+    <div class="row gap"><button id="new-preview">Preview</button><button id="new-create" class="primary">Create</button>
+      <span class="muted small">Once created, a tcode's JSON can be edited but not generated again.</span></div>
+    <div id="new-result"></div>
+  </section>
+
+  <!-- ============================================================ trades -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Trades</h2>
+      <nav class="seg" id="which"><button data-w="active" class="on">Active</button><button data-w="closed">Closed</button><button data-w="all">All</button></nav>
+    </div>
+    <div class="scroll"><table class="grid" id="tr-table"></table></div>
+  </section>
+
+  <!-- ============================================================ activity -->
+  <section class="card">
+    <div class="card-head"><h2>Activity</h2><label class="check small"><input type="checkbox" id="act-dealer"> dealer only</label></div>
+    <div class="scroll act"><table class="grid" id="act-table"></table></div>
+  </section>
+</main>
+
+<!-- ============================================================ trade detail -->
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head">
+    <b id="dr-code"></b><span id="dr-state"></span>
+    <span class="grow"></span>
+    <span id="dr-actions" class="row gap" style="margin:0"></span>
+    <button class="ghost tiny" id="dr-close">close ✕</button>
+  </div>
+  <div class="drawer-body">
+    <p class="muted small" id="dr-desc"></p>
+    <p id="dr-msg"></p>
+    <div class="two">
+      <div>
+        <div class="sub-head"><h3>Definition JSON</h3><span class="muted small" id="dr-rev"></span><span class="grow"></span>
+          <button class="ghost tiny" id="dr-format">format</button><button class="tiny primary" id="dr-save">Save JSON</button></div>
+        <textarea id="dr-def" spellcheck="false"></textarea>
+        <div class="muted small" id="dr-def-note"></div>
+      </div>
+      <div>
+        <div class="sub-head"><h3>Execution JSON</h3><span class="muted small">written by the dealer</span></div>
+        <pre id="dr-exec"></pre>
+      </div>
+    </div>
+    <div class="sub-head"><h3>Events</h3></div>
+    <div class="scroll"><table class="grid" id="dr-events"></table></div>
+  </div>
+</aside>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal"><h3 id="modal-title"></h3><div id="modal-body"></div>
+    <div class="row gap"><span class="grow"></span><button class="ghost" id="modal-no">Cancel</button><button class="primary" id="modal-yes">OK</button></div></div>
+</div>
+<div id="toasts"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

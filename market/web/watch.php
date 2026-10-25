@@ -18,7 +18,7 @@ const SORTS = ['sym' => 'Stock', 'since' => 'Since', 'c1d' => '1D', 'c1m' => '1M
 /** One row per stock in the list, measured as of $d. */
 function watch_rows(int $wid, string $d): array
 {
-    $rows = q("SELECT s.security_id, s.exchange, s.symbol, s.name, s.industry, w.added_on, w.added_via,
+    $rows = q("SELECT s.security_id, s.exchange, s.symbol, s.name, s.industry, w.added_on, w.added_via, w.note,
                       li.listing_date, li.board, st.last_date
                FROM watchlist_item w JOIN security s USING (security_id)
                LEFT JOIN listing li ON li.exchange = s.exchange AND li.symbol = s.symbol
@@ -40,7 +40,9 @@ function watch_rows(int $wid, string $d): array
     foreach (['c1d' => 1, 'c1m' => 21, 'c3m' => 63, 'c1y' => 252] as $k => $n) {
         $b = sessions_back($d, $n);
         if (!$b) continue;
-        $set("SELECT security_id, close FROM price_daily WHERE security_id IN ($ids) AND trade_date = ?", [$b],
+        $set("SELECT p.security_id, p.close FROM price_daily p
+              JOIN (SELECT security_id, MAX(trade_date) AS t FROM price_daily WHERE security_id IN ($ids) AND trade_date <= ?
+                    GROUP BY security_id) m ON m.security_id = p.security_id AND m.t = p.trade_date", [$b],
             function (&$o, $x) use ($k) { $o[$k . '_base'] = (float)$x['close']; });
     }
     // first close (listing day for new listings), close on the day it was added, highs
@@ -238,7 +240,8 @@ function rule_text(array $wl): string
         <td class="sym"><a href="<?= h($stock) ?>"><?= h($r['symbol']) ?></a><?= sym_actions($r['symbol'], $d, $r['name'], $r['close'] !== null, $r['exchange']) ?>
           <?php if ($r['exchange'] === 'BSE'): ?><span class="exb" title="Only listed on BSE">BSE</span><?php endif; ?>
           <?php if ($r['board'] === 'SME'): ?><span class="exb" title="NSE SME (Emerge)">SME</span><?php endif; ?>
-          <span class="ind"><?= h($r['name']) ?><?= $r['industry'] ? ', ' . h($r['industry']) : '' ?></span></td>
+          <span class="ind"><?= h($r['name']) ?><?= $r['industry'] ? ', ' . h($r['industry']) : '' ?></span>
+          <?php if (!empty($r['note'])): ?><span class="rmk" title="<?= h($r['note']) ?>"><?= h($r['note']) ?></span><?php endif; ?></td>
         <td class="dt"><?= h(nice_date($isIpo ? ($r['listing_date'] ?? $r['first_day'] ?? null) : $r['added_on'], 'j M y')) ?></td>
         <?php if ($r['close'] === null): ?>
           <td class="n wait" colspan="10"><?= $r['last_date'] ? 'No prices on or before this date' : 'Waiting for prices: run market all or market watch load' ?></td>

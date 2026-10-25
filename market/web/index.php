@@ -52,7 +52,7 @@ usort($sectors, fn($x, $y) => $y['chg'] <=> $x['chg']);
 $keep = ['d' => $d === $latest ? null : $d, 'p' => $period === '1D' ? null : $period, 'u' => $u === 'NIFTY500' ? null : $u,
          'n' => $top === 15 ? null : $top];
 $link = fn(array $over) => url(array_merge($keep, $over));
-$showIndustry = !$sel || in_array($sel['category'], ['BROAD', 'WATCH'], true);
+$showIndustry = !$sel || in_array($sel['category'], ['BROAD', 'WATCH', 'ALL', 'FNO'], true);
 $tot = max(1, $br['adv'] + $br['dec'] + $br['unch']);
 
 function mover_table(array $list, string $title, string $kind, bool $showIndustry, string $d, array $keep): void

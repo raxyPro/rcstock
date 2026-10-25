@@ -17,7 +17,7 @@
 #   (same for target / target_pct / target_points)
 
 [dealer]
-mode              = "paper"      # sim | paper | live     (--mode on the command line overrides)
+mode              = "live"      # sim | paper | live     (--mode on the command line overrides)
 poll_seconds      = 20           # how often prices are checked
 reconcile_seconds = 60           # how often positions are compared with ICICI (live only)
 square_off        = "15:15"      # intraday trades are closed at this time

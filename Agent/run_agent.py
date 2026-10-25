@@ -2,8 +2,9 @@
 
     runag list                      show all jobs
     runag eod                       run a job
-    runag cal-deals --sym NIFTY     extra args are passed through to the script
+    runag sym-deals --sym NIFTY     extra args are passed through to the script
     runag 1                         old numeric alias (= eod)
+    runag cash_fut_deals.py         script file names work too
 
 Each job runs as its own process from the Agent folder; start/finish/duration
 are appended to logs/run_agent.log.
@@ -31,12 +32,16 @@ JOBS = {
     "bhav":           ("ingest/bhav.py",              "Save bhav / Yahoo history to disk"),
     "fo-eod-calc":    ("ingest/fo_eod_calc.py",       "F&O EOD calculations"),
     "sort-downloads": ("ingest/download_sort.py",     "Sweep Downloads folder, load FNO trade files, check bhav files"),
+    # --- deals: F&O spread / basis deal finders (deals/) ---
+    "cal-deals":      ("deals/cal_deals.py",          "Calendar spreads, all symbols -> HTML report (see --help)"),
+    "diagonal-deals": ("deals/diagonal_deals.py",     "ATM same-strike spreads, all symbols -> HTML + rctemp.fo_deals_spread"),
+    "cash-fut-deals": ("deals/cash_fut_deals.py",     "Buy cash / sell future basis deals -> HTML report"),
+    "sym-deals":      ("deals/sym_deals.py",          "Calendar spreads for one symbol, e.g. sym-deals HAL -> HTML"),
+    "opt-deals":      ("deals/opt_deals.py",          "Top option SELL (premium/day, n% OTM) and BUY (cheapest near spot) -> HTML"),
+    "straddle-deals": ("deals/straddle_deals.py",     "Long straddles (buy ATM CE + PE): top 10 cheapest + every F&O stock -> HTML"),
+    "fut-opt-deals":  ("deals/fut_opt_deals.py",      "Future + CE/PE hedge, top BUY/SELL by cheapest hedge -> HTML"),
+    "fut-deals":      ("deals/fut_deals.py",          "Fetch ICICI live option chains to temp/ic (see --help)"),
     # --- scanners / reports ---
-    "cal-deals":      ("scanners/cal_deals.py",       "Rank calendar spread deals"),
-    "diagonal-deals": ("scanners/diagonal_deals.py",  "Diagonal spread scanner (see --help)"),
-    "cash-fut-deals": ("scanners/cash_fut_deals.py",  "Cash-futures basis deals"),
-    "sym-deals":      ("scanners/sym_deals.py",       "Calendar spreads for one symbol (see --help)"),
-    "fut-deals":      ("scanners/fut_deals.py",       "Futures deals from option-chain files"),
     "oc-report":      ("scanners/oc_report.py",       "Option chain CSV with OI ranks"),
     "smart-money":    ("scanners/smart_money_report.py", "Nifty smart-money option-chain report"),
     "eod-screens":    ("scanners/eod_screens.py",     "ATH, monthly gains, 20-SMA crossover screens"),
@@ -54,6 +59,7 @@ JOBS = {
     # --- backtests ---
     "bt-straddle":    ("backtest/straddle_bt.py",     "Nifty straddle backtest grid"),
     "bt-nifty":       ("backtest/nifty_straddle_bt.py", "Nifty straddle backtest (nse_fo.db)"),
+    "bt-sma15":       ("backtest/sma15_bt.py",        "Nifty candle x 50-SMA crossover, long/short 65; --tf 5m/15m/30m/1h/4h/1d -> HTML"),
     "bt-sma50":       ("backtest/sma50_bt.py",        "50-SMA strategy backtest"),
     "bt-m100":        ("backtest/m100_bt.py",         "M100 history backtest"),
     "bt-sip":         ("backtest/sip_bt.py",          "SIP backtest (see --help)"),
@@ -63,6 +69,7 @@ JOBS = {
     "web-bt":         ("web/backtest_viewer.py",      "Backtest results viewer (Flask)"),
     "web-runner":     ("web/runner/run_day.py",       "Day-task file viewer (Flask)"),
     # --- tools ---
+    "ic-token":       ("tools/ic_token.py",           "Refresh the daily ICICI Breeze session token (runag ic-token <token>)"),
     "zip-apps":       ("tools/zip_apps.py",           "Zip each Flask app folder (see --help)"),
 }
 ALIASES = {"1": "eod"}
@@ -76,12 +83,30 @@ def show_list():
     print("\nUsage: runag <job> [args...]")
 
 
+def resolve_job(arg):
+    """Accept the job name, an alias, or the script file name in any form:
+    cash-fut-deals, cash_fut_deals, cash_fut_deals.py, deals/cash_fut_deals.py, CASH-FUT-DEALS."""
+    key = arg.strip().replace("\\", "/").lower()
+    if key in ALIASES:
+        return ALIASES[key]
+    stem = key.rsplit("/", 1)[-1].removesuffix(".py")
+    if stem.replace("_", "-") in JOBS:
+        return stem.replace("_", "-")
+    for name, (script, _) in JOBS.items():          # script file name differs from job name
+        if Path(script).stem.lower() == stem:
+            return name
+    return None
+
+
 def main(argv):
     if not argv or argv[0] in ("list", "-h", "--help"):
         show_list(); return 0
-    name = ALIASES.get(argv[0], argv[0])
-    if name not in JOBS:
-        print(f"Unknown job '{argv[0]}'."); show_list(); return 2
+    name = resolve_job(argv[0])
+    if name is None:
+        close = [j for j in JOBS if any(w in j for w in argv[0].lower().replace("_", "-").removesuffix(".py").split("-") if len(w) > 2)]
+        print(f"Unknown job '{argv[0]}'." + (f"  Did you mean: {', '.join(close[:6])}?" if close else ""))
+        print("Run 'runag list' to see all jobs.")
+        return 2
     if name in CONFIRM and "--yes" not in argv:
         if input(f"'{name}' places live orders. Type YES to continue: ").strip() != "YES":
             print("Cancelled."); return 1

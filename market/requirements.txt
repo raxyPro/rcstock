@@ -3,3 +3,4 @@ pandas
 numpy
 mysql-connector-python
 requests
+breeze-connect

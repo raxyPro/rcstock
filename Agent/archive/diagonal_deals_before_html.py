@@ -1,5 +1,5 @@
 """
-diagonal_scanner.py
+deals/diagonal_deals.py   (runag diagonal-deals ...)
 ────────────────────────────────────────────────────────────────
 Diagonal Spread Scanner — RCPro Ventures LLP
 
@@ -15,22 +15,22 @@ RUN COMMANDS
 ────────────────────────────────────────────────────────────────
 
   # Today's data — current expiry pair
-  python diagonal_scanner.py --short-expiry 2026-05-26 --long-expiry 2026-06-30
+  runag diagonal-deals --short-expiry 2026-05-26 --long-expiry 2026-06-30
 
   # Historical backrun — pick any past date + the expiries active on that date
-  python diagonal_scanner.py --as-of 2026-04-15 --short-expiry 2026-04-24 --long-expiry 2026-05-29
+  runag diagonal-deals --as-of 2026-04-15 --short-expiry 2026-04-24 --long-expiry 2026-05-29
 
   # Single symbol check on a past date
-  python diagonal_scanner.py --as-of 2026-03-10 --short-expiry 2026-03-27 --long-expiry 2026-04-24 --sym NIFTY
+  runag diagonal-deals --as-of 2026-03-10 --short-expiry 2026-03-27 --long-expiry 2026-04-24 --sym NIFTY
 
   # Large-cap / index — tighter filters
-  python diagonal_scanner.py --short-expiry 2026-05-26 --long-expiry 2026-06-30 --min-oi 1000 --min-vol 200 --min-prem 20 --max-debit 75
+  runag diagonal-deals --short-expiry 2026-05-26 --long-expiry 2026-06-30 --min-oi 1000 --min-vol 200 --min-prem 20 --max-debit 75
 
   # Stocks — relaxed filters
-  python diagonal_scanner.py --short-expiry 2026-05-26 --long-expiry 2026-06-30 --min-oi 200 --min-vol 25 --min-prem 5 --max-debit 90
+  runag diagonal-deals --short-expiry 2026-05-26 --long-expiry 2026-06-30 --min-oi 200 --min-vol 25 --min-prem 5 --max-debit 90
 
   # Show more rows on screen
-  python diagonal_scanner.py --short-expiry 2026-05-26 --long-expiry 2026-06-30 --top 20
+  runag diagonal-deals --short-expiry 2026-05-26 --long-expiry 2026-06-30 --top 20
 
 ────────────────────────────────────────────────────────────────
 CSV OUTPUT  (diagonals_SE<short>_LE<long>_AOD<as-of>_<ts>.csv)

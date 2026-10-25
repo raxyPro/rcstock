@@ -18,6 +18,10 @@ def report(provider_code):
         m = q("""SELECT exchange, board, COUNT(*) stocks, CAST(SUM(on_nse = 0) AS SIGNED) bse_only, MAX(last_seen) refreshed,
                         MAX(source) source FROM listing GROUP BY exchange, board""")
         print("\n== Stock list (search / IPO lists) ==\n" + (m.to_string(index=False) if len(m) else "not loaded - run: market master"))
+        if db.scalar("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='fno_stock'"):
+            f = q("""SELECT COUNT(*) n, MAX(last_seen) refreshed, MAX(source) source FROM fno_stock
+                     WHERE last_seen >= (SELECT MAX(last_seen) FROM fno_stock) - INTERVAL 5 DAY""")
+            print("F&O stocks: " + (f"{int(f.n[0])} (refreshed {f.refreshed[0]}, via {f.source[0]})" if int(f.n[0]) else "not loaded - run: market master"))
     if pid is None:
         print(f"\nprovider '{provider_code}' not used yet - run: market map")
         return

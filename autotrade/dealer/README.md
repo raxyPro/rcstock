@@ -1,3 +1,7 @@
+> **New: database mode.** `dealer/dbdealer.py` runs the trades you define in the **Trader** app (`trader/`),
+> stored in the rcstock database instead of `trades.toml`. See `trader/README.md`. This file describes the
+> older `trades.toml` dealer, which still works as before.
+
 # Dealer - your trade list, executed and supervised
 
 ```

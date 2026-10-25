@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/journal_lib.php';
 
 $sym = strtoupper(trim($_GET['s'] ?? ''));
 $exReq = ($_GET['ex'] ?? '') === 'BSE' ? 'BSE' : null;
@@ -21,12 +22,19 @@ $sid = (int)$sec['security_id'];
 $ex = $sec['exchange'];
 $tracked = (bool)q1('SELECT 1 FROM v_universe WHERE security_id = ?', [$sid]);
 $hasWatch = has_table('watchlist');
-$myLists = $hasWatch ? q("SELECT l.code, l.name, l.kind, w.added_on FROM watchlist_item w JOIN watchlist l USING (watchlist_id)
+$myLists = $hasWatch ? q("SELECT l.code, l.name, l.kind, w.added_on, w.note FROM watchlist_item w JOIN watchlist l USING (watchlist_id)
                           WHERE w.security_id = ? AND w.removed_on IS NULL AND l.active = 1 ORDER BY l.name", [$sid]) : [];
 $manualLists = array_filter(watchlists(), fn($l) => $l['kind'] === 'MANUAL' && !in_array($l['code'], array_column($myLists, 'code'), true));
 $listing = has_table('listing') ? (q('SELECT * FROM listing WHERE exchange = ? AND symbol = ?', [$ex, $sec['symbol']])[0] ?? null) : null;
 $pricedAny = has_prices($sid);
+$firstPrice = $pricedAny ? q1('SELECT MIN(trade_date) FROM price_daily WHERE security_id = ?', [$sid]) : null;
+// prices long before the listing date = traded elsewhere first (e.g. NSE SME, then migrated to the main board)
+$earlier = $firstPrice && !empty($listing['listing_date']) && $firstPrice < date('Y-m-d', strtotime($listing['listing_date'] . ' -30 days'));
 $self = stock_url($sec['symbol'], $ex, ['d' => ($_GET['d'] ?? '') ?: null]);
+$hasJournal = journal_ready();
+if ($hasJournal) journal_settle();
+$notes = $hasJournal ? stock_notes($sid) : [];
+$myTrades = $hasJournal ? journal_trades(null, $sid) : [];
 
 $d = snap_date($_GET['d'] ?? '');
 $d = q1('SELECT MAX(trade_date) FROM price_daily WHERE security_id = ? AND trade_date <= ?', [$sid, $d]) ?? $d;
@@ -41,7 +49,8 @@ $today = end($hist) ?: null;
 $changes = [];
 foreach (PERIODS as $k => $n) {
     $bd = sessions_back($d, $n);
-    $bc = $bd ? q1('SELECT close FROM price_daily WHERE security_id = ? AND trade_date = ?', [$sid, $bd]) : null;
+    // last close on or before the base day (thinly traded stocks don't trade every session)
+    $bc = $bd ? q1('SELECT close FROM price_daily WHERE security_id = ? AND trade_date <= ? ORDER BY trade_date DESC LIMIT 1', [$sid, $bd]) : null;
     $changes[$k] = ($bc && $today) ? ((float)$today['close'] / (float)$bc - 1) * 100 : null;
 }
 
@@ -99,7 +108,8 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
   <section class="head">
     <h1><?= h($sec['symbol']) ?><?= sym_actions($sec['symbol'], $d, $sec['name'], false) ?></h1>
     <p class="nm"><?= h($sec['name']) ?><?= $sec['industry'] ? ', ' . h($sec['industry']) : '' ?>
-      <span class="exch"><?= h($ex) ?><?= ($listing['board'] ?? '') === 'SME' ? ' SME' : '' ?><?= $ex === 'BSE' ? ' only' : '' ?><?= !empty($listing['listing_date']) ? ', listed ' . h(nice_date($listing['listing_date'], 'j M Y')) : '' ?></span></p>
+      <span class="exch"><?= h($ex) ?><?= ($listing['board'] ?? '') === 'SME' ? ' SME' : '' ?><?= $ex === 'BSE' ? ' only' : '' ?><?= !empty($listing['listing_date']) ? ($earlier ? ', main board since ' : ', listed ') . h(nice_date($listing['listing_date'], 'j M Y')) : '' ?><?= $earlier ? '; prices from ' . h(nice_date($firstPrice, 'M Y')) . ' (traded before that, e.g. on NSE SME)' : '' ?></span>
+      <?php if ($sec['sec_type'] === 'EQ'): ?><a class="ext" href="<?= h(screener_url($sec['symbol'], $ex)) ?>" target="_blank" rel="noopener" title="Fundamentals on screener.in (opens a new tab)">Screener ↗</a><?php endif; ?></p>
     <?php if (!$pricedAny): ?>
       <p class="empty">No prices loaded yet.</p>
     <?php elseif ($today): ?>
@@ -110,12 +120,72 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
     <?php if ($pricedAny): ?><dl class="periods">
       <?php foreach ($changes as $k => $c): ?><div><dt><?= PERIOD_NAMES[$k] ?></dt><dd class="<?= tone($c) ?>"><?= pct($c) ?></dd></div><?php endforeach; ?>
     </dl><?php endif; ?>
+    <?php if ($hasJournal): ?>
+    <details class="tradebox"<?= isset($_GET['trade']) ? ' open' : '' ?>>
+      <summary class="btn primary">Trade</summary>
+      <div class="pop"><h3>Buy <?= h($sec['symbol']) ?></h3><?= journal_trade_form($sec, $self . '#h-trades') ?></div>
+    </details>
+    <?php endif; ?>
   </section>
 
   <?php if ($pricedAny): ?>
   <section class="chart-wrap" aria-label="Price chart">
     <?= chart_view('data-inline data-sym="' . h($sec['symbol']) . '" data-d="' . h($d) . '"' . ($ex === 'BSE' ? ' data-ex="BSE"' : '')) ?>
   </section>
+  <?php endif; ?>
+
+  <?php if ($hasJournal): ?>
+  <div class="pair notes-trades">
+    <section aria-labelledby="h-notes">
+      <h2 id="h-notes">Notes</h2>
+      <form method="post" action="act.php" class="noteform">
+        <input type="hidden" name="act" value="note_add"><input type="hidden" name="sid" value="<?= $sid ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-notes">
+        <label class="sr-only" for="note-new">New note</label>
+        <textarea id="note-new" name="note" rows="3" required placeholder="Your view on <?= h($sec['symbol']) ?>: thesis, levels, results, news, what to watch..."></textarea>
+        <button type="submit" class="btn primary">Add note</button>
+      </form>
+      <?php if (!$notes): ?><p class="empty">No notes yet.</p><?php else: ?>
+      <ul class="notes">
+        <?php foreach ($notes as $n): ?>
+          <li>
+            <div class="nhead"><time datetime="<?= h($n['created_at']) ?>"><?= h(date('j M Y, H:i', strtotime($n['created_at']))) ?></time>
+              <?= $n['updated_at'] ? '<span class="sub">edited ' . h(date('j M', strtotime($n['updated_at']))) . '</span>' : '' ?></div>
+            <div class="ntext"><?= nl2br(h($n['note'])) ?></div>
+            <details class="nedit"><summary>Edit</summary>
+              <form method="post" action="act.php" class="noteform">
+                <input type="hidden" name="act" value="note_edit"><input type="hidden" name="nid" value="<?= (int)$n['note_id'] ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-notes">
+                <textarea name="note" rows="4" required><?= h($n['note']) ?></textarea>
+                <button type="submit" class="btn">Save</button>
+              </form>
+              <form method="post" action="act.php">
+                <input type="hidden" name="act" value="note_delete"><input type="hidden" name="nid" value="<?= (int)$n['note_id'] ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-notes">
+                <button type="submit" class="btn warn">Delete note</button>
+              </form>
+            </details>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <?php endif; ?>
+    </section>
+    <section aria-labelledby="h-trades">
+      <h2 id="h-trades">My trades in <?= h($sec['symbol']) ?></h2>
+      <?php if (!$myTrades): ?><p class="empty">None yet. Use the <b>Trade</b> button above.</p><?php else: ?>
+      <ul class="mytrades">
+        <?php foreach ($myTrades as $t): ?>
+          <li class="st-<?= strtolower(h($t['status'])) ?>">
+            <span class="badge"><?= h(ucfirst(strtolower($t['status']))) ?></span>
+            <span><?= $t['status'] === 'PLANNED' ? 'Buy ' . money($t['amount']) . ' at the open of ' . h(nice_date($t['entry_date'], 'j M y'))
+                : number_format((int)$t['qty']) . ' @ ' . num($t['entry_price']) . ' on ' . h(nice_date($t['entry_date'], 'j M y'))
+                  . ($t['status'] === 'CLOSED' ? ', sold @ ' . num($t['exit_price']) . ' on ' . h(nice_date($t['exit_date'], 'j M y')) : '') ?></span>
+            <?php if ($t['pnl'] !== null): ?><span class="<?= tone($t['pnl']) ?> strong"><?= signed_money($t['pnl']) ?> (<?= pct($t['pnl_pct'], 1) ?>)</span><?php endif; ?>
+            <?php if ($t['status'] === 'OPEN'): ?><span class="sub">SL <?= num($t['stop_loss']) ?> · target <?= num($t['target']) ?><?= $t['sl_hit'] ? ' · <b class="down">stop loss hit</b>' : '' ?><?= $t['tgt_hit'] ? ' · <b class="up">target hit</b>' : '' ?></span><?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+      <p><a href="journal.php">Manage in the journal</a></p>
+      <?php endif; ?>
+    </section>
+  </div>
   <?php endif; ?>
 
   <?php if ($pricedAny): ?>
@@ -180,20 +250,37 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
       <?php if ($hasWatch): ?>
       <h2 id="h-wl" class="h-wl">Watchlists</h2>
       <?php if ($myLists): ?>
-      <ul class="tags wl-tags">
-        <?php foreach ($myLists as $l): ?><li><a href="watch.php<?= url(['w' => $l['code']]) ?>"><?= h($l['name']) ?></a><?php if ($l['kind'] === 'MANUAL'): ?><form method="post" action="act.php">
-          <input type="hidden" name="act" value="remove"><input type="hidden" name="w" value="<?= h($l['code']) ?>"><input type="hidden" name="sid" value="<?= $sid ?>"><input type="hidden" name="back" value="<?= h($self) ?>">
-          <button type="submit" class="x" title="Remove from <?= h($l['name']) ?>" aria-label="Remove from <?= h($l['name']) ?>">×</button></form><?php endif; ?></li><?php endforeach; ?>
+      <ul class="wl-mem">
+        <?php foreach ($myLists as $l): ?>
+          <li>
+            <div class="wl-row"><a class="wl-name" href="watch.php<?= url(['w' => $l['code']]) ?>"><?= h($l['name']) ?></a>
+              <span class="sub">since <?= h(nice_date($l['added_on'], 'j M y')) ?><?= $l['kind'] === 'IPO' ? ', automatic' : '' ?></span>
+              <?php if ($l['kind'] === 'MANUAL'): ?><form method="post" action="act.php" class="rm">
+                <input type="hidden" name="act" value="remove"><input type="hidden" name="w" value="<?= h($l['code']) ?>"><input type="hidden" name="sid" value="<?= $sid ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-wl">
+                <button type="submit" class="x" title="Remove from <?= h($l['name']) ?>" aria-label="Remove from <?= h($l['name']) ?>">×</button></form><?php endif; ?></div>
+            <?php if ($l['note']): ?><p class="rmk"><?= nl2br(h($l['note'])) ?></p><?php endif; ?>
+            <details class="nedit"><summary><?= $l['note'] ? 'Edit remark' : 'Add remark' ?></summary>
+              <form method="post" action="act.php" class="noteform">
+                <input type="hidden" name="act" value="wl_note"><input type="hidden" name="w" value="<?= h($l['code']) ?>"><input type="hidden" name="sid" value="<?= $sid ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-wl">
+                <textarea name="note" rows="2" maxlength="255" placeholder="Why it is on this list"><?= h($l['note'] ?? '') ?></textarea>
+                <button type="submit" class="btn">Save remark</button>
+              </form>
+            </details>
+          </li>
+        <?php endforeach; ?>
       </ul>
       <?php else: ?><p class="empty">In no watchlist.</p><?php endif; ?>
-      <?php if ($manualLists): ?>
-      <form method="post" action="act.php" class="addto">
-        <input type="hidden" name="act" value="add"><input type="hidden" name="symbols" value="<?= h($ex . ':' . $sec['symbol']) ?>"><input type="hidden" name="back" value="<?= h($self) ?>">
-        <label for="addto">Add to</label>
-        <select id="addto" name="w"><?php foreach ($manualLists as $l): ?><option value="<?= h($l['code']) ?>"><?= h($l['name']) ?></option><?php endforeach; ?></select>
-        <button type="submit" class="btn">Add</button>
+      <form method="post" action="act.php" class="addto-form" data-newlist>
+        <input type="hidden" name="act" value="add"><input type="hidden" name="symbols" value="<?= h($ex . ':' . $sec['symbol']) ?>"><input type="hidden" name="back" value="<?= h($self) ?>#h-wl">
+        <label>Add to watchlist
+          <select name="w">
+            <?php foreach ($manualLists as $l): ?><option value="<?= h($l['code']) ?>"><?= h($l['name']) ?></option><?php endforeach; ?>
+            <option value="__new"<?= $manualLists ? '' : ' selected' ?>>+ New watchlist…</option>
+          </select></label>
+        <label class="newname">New watchlist name <input type="text" name="new_name" maxlength="80" placeholder="e.g. Breakout candidates"></label>
+        <label>Remark <textarea name="note" rows="2" maxlength="255" placeholder="Why I am adding <?= h($sec['symbol']) ?>"></textarea></label>
+        <button type="submit" class="btn primary">Add</button>
       </form>
-      <?php endif; ?>
       <?php endif; ?>
     </section>
   </div>

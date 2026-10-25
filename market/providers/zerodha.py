@@ -105,6 +105,12 @@ class ZerodhaProvider(MarketDataProvider):
         return pd.DataFrame({"symbol": eq["tradingsymbol"], "name": eq["name"].fillna(eq["tradingsymbol"]),
                              "scrip_code": eq["exchange_token"].astype(str)})
 
+    def list_fno(self):
+        df = self._instruments("NFO")
+        fut = df[(df["segment"] == "NFO-FUT") & (df["instrument_type"] == "FUT")].sort_values("expiry")
+        near = fut.groupby("name", as_index=False).first()          # nearest expiry per underlying
+        return pd.DataFrame({"symbol": near["name"].astype(str).str.strip(), "lot_size": near["lot_size"]})
+
     def _throttle(self):
         wait = HIST_MIN_INTERVAL - (time.time() - self._last_call)
         if wait > 0:

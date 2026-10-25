@@ -62,6 +62,15 @@ class FakeProvider(MarketDataProvider):
         f = settings.MASTER_DIR / "fake_bse_instruments.csv"
         return pd.read_csv(f, dtype=str) if exchange == "BSE" and f.exists() else None
 
+    def list_fno(self):
+        """Test data: the first 60 Nifty 500 stocks have F&O, lot 500."""
+        for f in (settings.INDEX_CSV_DIR / "NIFTY500.csv", settings.INDEX_CSV_DIR / "ind_nifty500list.csv"):
+            if f.exists():
+                df = pd.read_csv(f)
+                col = "Symbol" if "Symbol" in df.columns else "symbol"
+                return pd.DataFrame({"symbol": df[col].astype(str).head(60), "lot_size": 500})
+        return None
+
     def _series(self, token):
         seed = int(hashlib.md5(token.encode()).hexdigest()[:8], 16)
         rng = np.random.default_rng(seed)

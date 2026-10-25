@@ -19,6 +19,10 @@
     market scans --date 2026-09-10 | --from 2026-09-01 --to 2026-10-16 | --only 1,3
     market dumpdb               write dumpdb.md: all tables, columns, sample rows, query guide
     market web                  start the PHP dashboard at http://localhost:8085
+    market trades               sync trades from ICICI Direct / Dhan / Zerodha into tradeall (last 7 days)
+    market trades --broker dhan --segment fno --from 2026-10-01 --to 2026-10-22
+    market trades dhan fno 2026-10-01 2026-10-22        (same, positional)
+    market trades zerodha --file tradebook.csv          Zerodha history from the Console tradebook CSV
 
 Options: --symbols TCS,INFY   --limit 20   --provider fake   --tf daily,weekly
 """
@@ -72,8 +76,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="market", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["init-db", "login", "universe", "map", "backfill", "daily",
                                         "bars", "weekly", "monthly", "all", "fetch", "status", "dumpdb", "web", "scans",
-                                        "master", "watch"])
-    ap.add_argument("args", nargs="*", help="watch: action and its arguments")
+                                        "master", "watch", "trades"])
+    ap.add_argument("args", nargs="*", help="watch: action and its arguments; trades: BROKER SEGMENT FROM TO")
     ap.add_argument("--full", action="store_true", help="daily: re-download all history; bars: rewrite all rows")
     ap.add_argument("--tf", help="bars: daily,weekly,monthly (default all three)")
     ap.add_argument("--symbols", help="comma separated symbols to limit the run")
@@ -85,14 +89,17 @@ def main(argv=None):
     ap.add_argument("--code", help="watch ipo: list code (default IPO<years>Y)")
     ap.add_argument("--provider", default=settings.PROVIDER)
     ap.add_argument("--date", help="scans: evaluate as of this day (YYYY-MM-DD, default latest)")
-    ap.add_argument("--from", dest="date_from", help="scans: first day of a range")
-    ap.add_argument("--to", dest="date_to", help="scans: last day of a range")
+    ap.add_argument("--from", dest="date_from", help="scans / trades: first day of a range")
+    ap.add_argument("--to", dest="date_to", help="scans / trades: last day of a range")
+    ap.add_argument("--broker", help="trades: icicidirect | dhan | zerodha | all (default all)")
+    ap.add_argument("--segment", help="trades: equity | fno | currency | commodity | all (default all)")
+    ap.add_argument("--file", help="trades: Zerodha Console tradebook CSV to import")
     ap.add_argument("--only", help="scans: priorities to run, e.g. 1,3")
     ap.add_argument("--out", help="dumpdb: output file (default market/dumpdb.md)")
     ap.add_argument("--rows", type=int, default=3, help="dumpdb: sample rows per table")
     ap.add_argument("--port", type=int, default=8085, help="web: port for the PHP dashboard")
     a = ap.parse_args(argv)
-    if a.args and a.command != "watch":
+    if a.args and a.command not in ("watch", "trades"):
         ap.error(f"unexpected arguments: {' '.join(a.args)}")
     setup_logging()
     log = logging.getLogger("market")
@@ -115,6 +122,14 @@ def main(argv=None):
             return 0
         if a.command == "web":
             return run_web(a.port, log)
+        if a.command == "trades":
+            from agents import trades
+            try:
+                return trades.cli(a.args, broker=a.broker, segment=a.segment, date_from=a.date_from,
+                                  date_to=a.date_to, file=a.file)
+            except ValueError as e:
+                log.error("%s", e)
+                return 1
 
         if a.command == "watch" and (a.args[:1] or ["list"])[0].lower() != "load":
             from agents import watchlists
@@ -146,6 +161,8 @@ def main(argv=None):
                 from agents import listings
                 try:
                     listings.refresh(provider, force=a.force)
+                    from agents import fno
+                    fno.refresh(provider)
                 except AuthError:
                     raise
                 except Exception as e:          # never stop the daily run for the stock list

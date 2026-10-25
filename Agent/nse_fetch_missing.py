@@ -3,7 +3,7 @@ Download missing NSE CM and FO UDiFF bhavcopies from nsearchives.
 Saves into the same folder eod_nse.py already searches.
 
 Usage:
-    python nse_fetch_missing.py                  # default range below
+    python nse_fetch_missing.py                  # default: last 10 days to today
     python nse_fetch_missing.py 2026-09-25 2026-10-14
 """
 import sys, time, datetime as dt
@@ -11,7 +11,8 @@ from pathlib import Path
 import requests
 
 DEST = Path(r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles")
-START, END = "2026-09-25", "2026-10-14"
+END = dt.date.today().isoformat()
+START = (dt.date.today() - dt.timedelta(days=10)).isoformat()
 SEGMENTS = {"CM": "cm", "FO": "fo"}
 
 HEADERS = {
@@ -49,7 +50,8 @@ def main():
         ymd = d.strftime("%Y%m%d")
         for seg, path in SEGMENTS.items():
             name = f"BhavCopy_NSE_{seg}_0_0_0_{ymd}_F_0000.csv.zip"
-            target = DEST / name
+            target = DEST / d.strftime("%Y") / name   # year folder, as eod_nse.py expects
+            target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists() and target.stat().st_size > 0:
                 skipped.append(name)
                 continue

@@ -1,0 +1,31 @@
+https://www.rcpro.in/app/ic.php?apisession=57355107
+C:\Users\Hp\Dropbox\AppDev\rcstock\autotrade>set BREEZE_API_SECRET=820E21)x636e422~9261L30e0~0s1kMB
+
+C:\Users\Hp\Dropbox\AppDev\rcstock\autotrade>set BREEZE_API_KEY=y6W095C7=29181$pJ480750n6`b1334z
+
+C:\Users\Hp\Dropbox\AppDev\rcstock\autotrade>p breeze_check
+
+C:\Users\Hp\Dropbox\AppDev\rcstock\autotrade>python breeze_check.py
+API key     : set (32 chars)
+API secret  : set (32 chars)
+Session tok : '57355107'
+Public IP   : 49.47.70.6  <- must match the static IP registered with ICICI
+HTTP status : 200
+Raw reply   : {"Success":{"exg_trade_date":{"NSE":"15-Oct-2026","BSE":"15-Oct-2026","FNO":"15-Oct-2026","NDX":"19-May-2025"},"exg_status":{"NSE":"C","BSE":"C","FNO":"Y","NDX":"X"},"segments_allowed":{"Trading":"Y","Equity":"Y","Derivatives":"Y","Currency":"N"},"idirect_userid":"AH687070","session_token":"QUg2ODcwNzA6MzUyNDMzNTc=","idirect_user_name":"RAMPAL SINGH CHAUHAN","idirect_ORD_TYP":"N","idirect_lastlogin_time":"15-Oct-2026 08:35:45","mf_holding_mode_popup_flg":"Y","commodity_exchange_status":"N","commodity_trade_date":"15-Oct-2026","commodity_allowed":"C"},"Status":200,"Error":null}
+
+C:\Users\Hp\Dropbox\AppDev\rcstock\autotrade>p run
+
+
+
+
+git clone https://github.com/raxyPro/rcstock .
+
+SET BREEZE_API_KEY=y6W095C7=29181$pJ480750n6`b1334z
+SET BREEZE_API_SECRET=820E21)x636e422~9261L30e0~0s1kMB
+SET BREEZE_SESSION_TOKEN=57455468
+
+SET DHAN_CLIENT_ID=1105636174
+SET DHAN_ACCESS_TOKEN=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ1c2VyUmVnaW9uIjoiUjEiLCJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzkyNzY1NjcwLCJpYXQiOjE3OTI2NzkyNzAsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.vH5n8mLSCb660Fi0dG2Wxthv807XpvmHptZkcf99sHFIiur4lru_f4XGygBtZm4Aop11P9lp3h5Tlg5ZDuVlPw
+
+SET KITE_API_KEY=hb4rrbxswkiygmqu 
+SET KITE_ACCESS_TOKEN=OBTtv7ndTmTFgEkpejCvcYwQrxnTaBks

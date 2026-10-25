@@ -4,10 +4,14 @@ Run jobs through one entry point:
 
 ```
 runag list                  # all jobs
+runag ic-token <token>      # daily ICICI Breeze login
 runag eod                   # load NSE bhavcopy
 runag trade-sync 2026-10-01 2026-10-14
-runag cal-deals
+runag cal-deals             # deal scanners -> HTML in output/deals/
+runag bt-sma15 --tf 1h      # Nifty SMA crossover backtest -> HTML in output/backtest/
 ```
+
+**Full command reference with options and examples: [COMMANDS.md](COMMANDS.md)**
 
 Jobs that place live orders (`credit-spread`, `iron-condor`) ask you to type YES (or pass `--yes`).
 Every run is logged to `logs/run_agent.log`. Scripts can still be run directly, e.g. `python ingest/eod_nse.py`.
@@ -17,13 +21,14 @@ Secrets: `Agent/.env` (Dhan, Breeze, remote SSH) and `rcstock/.env` (DB_PASS, LI
 | Folder | What lives here |
 |---|---|
 | `ingest/` | Load market data & trade books into MySQL (NSE bhavcopy, Dhan, ICICI Breeze, Yahoo, Downloads sweep) |
-| `scanners/` | Deal finders & reports (calendar, diagonal, cash-fut, OI/option chain, smart-money, EOD screens) |
+| `deals/` | F&O deal finders: calendar, single-symbol calendar, ATM spreads, cash-fut, option sell/buy, hedged futures, long straddles; shared helpers in `dealkit.py`; `deals/excel/` has the Excel deal viewer |
+| `scanners/` | Reports & screens (OI/option chain, smart-money, EOD screens, one-stock) |
 | `review/` | Trade / option position P&L review |
 | `trading/` | Live & automated trading (credit-spread bot, iron condor, day agent) + their state files |
-| `backtest/` | Strategy backtests (straddle, SMA, SIP, CSP, H&S) |
+| `backtest/` | Strategy backtests (SMA crossover on any timeframe, straddle, SIP, CSP, H&S) |
 | `web/` | Flask apps: `oc_viewer/` (option chain), `runner/` (day-task file viewer), `backtest_viewer.py` |
 | `common/` | Shared helpers used by several scripts (`trade_cost.py`) |
-| `tools/` | Utilities (zip builder, PDF tests, Excel deal viewer) |
+| `tools/` | Utilities (ICICI Breeze token refresh, zip builder, PDF tests) |
 | `notebooks/` | Jupyter notebooks |
 | `docs/` | Notes, prompts, schema SQL, process docs |
 | `data/` | Small reference data (query.sql, notes.sqlite) |
@@ -50,18 +55,19 @@ Optional `.env` overrides: `DOWNLOAD_DIR`, `NSE_FILES_DIR`, `TRADING_DIR`.
 | `agent_feed_live.py` | `ingest/live_feed.py` |
 | `agent_tool_flsort.py` | `ingest/download_sort.py` |
 | `bt/agent_bhav.py` | `ingest/bhav.py` |
-| `fodeals/cal_deals.py` | `scanners/cal_deals.py` |
-| `fodeals/cash_fut_deals.py` | `scanners/cash_fut_deals.py` |
-| `fodeals/find_fut_deals.py` | `scanners/fut_deals.py` |
-| `fodeals/fo_cal_deals.py` | `scanners/diagonal_deals.py` |
+| `fodeals/cal_deals.py` | `deals/cal_deals.py` |
+| `fodeals/cash_fut_deals.py` | `deals/cash_fut_deals.py` |
+| `fodeals/find_fut_deals.py` | `deals/fut_deals.py` |
+| `fodeals/fo_cal_deals.py` | `deals/diagonal_deals.py` |
 | `fodeals/fo_report_oc.py` | `scanners/oc_report.py` |
-| `fodeals/sym_deals.py` | `scanners/sym_deals.py` |
+| `fodeals/sym_deals.py` | `deals/sym_deals.py` |
 | `fodeals/agent_fo_daily_report2.py` | `scanners/smart_money_report.py` |
 | `agent_eod.py` | `scanners/eod_screens.py` |
 | `agent_one_stock.py` | `scanners/one_stock.py` |
 | `agent_ic_ld.py` | `scanners/ic_live_spreads.py` |
 | `agent_fo_trd.py` | `scanners/fo_trade_check.py` |
 | `nifty_report.py` | `scanners/nifty_report.py` |
+| `tools/fo_deal_viewer.xlsm`, `docs/prompt_fo_deals.txt` | `deals/excel/` |
 | `agent_trade_rev.py` | `review/trade_review.py` |
 | `agent_op_rev.py` | `review/option_review.py` |
 | `auto_trade.py` | `trading/credit_spread_bot.py` |

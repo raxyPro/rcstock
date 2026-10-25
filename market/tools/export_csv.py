@@ -36,7 +36,8 @@ MYSQL = {
 # Zerodha data: prices, instrument tokens, load status, detected splits / bonuses
 ZERODHA_TABLES = ["provider", "security_map", "price_daily", "sync_state", "corp_action"]
 # what the prices hang on: stock master, NSE index lists, NSE / BSE stock lists, your watchlists
-REFERENCE_TABLES = ["security", "index_master", "index_membership", "listing", "watchlist", "watchlist_item"]
+REFERENCE_TABLES = ["security", "index_master", "index_membership", "listing", "watchlist", "watchlist_item",
+                    "fno_stock"]
 TABLES = REFERENCE_TABLES + ZERODHA_TABLES
 
 NULL = r"\N"

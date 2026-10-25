@@ -1,1 +1,4 @@
 breeze-connect
+flask
+mysql-connector-python
+requests

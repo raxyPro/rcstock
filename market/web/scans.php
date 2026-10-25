@@ -3,8 +3,10 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
 const VARIANT = ['HIGH_3M' => '3M', 'HIGH_6M' => '6M', 'HIGH_12M' => '12M', 'HIGH_ALL' => 'All-time',
-                 'RSI_GFS' => '', 'SMA50_ALIGN' => ''];
+                 'RSI_GFS' => 'M>60 W>60 D<40', 'RSI_D80' => 'D>80', 'SMA50_ALIGN' => ''];
 const TF_NAME = ['D' => 'Daily', 'W' => 'Weekly', 'M' => 'Monthly'];
+// sections folded away until clicked (the choice is remembered per browser): "In more than one scan" and these priorities
+const FOLDED_PRIORITIES = [6];
 
 $hasTables = (int)q1("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'scan_result'");
 if (!$hasTables) fail_page('No scans yet', 'Run <code>market init-db</code> and then <code>market scans</code>, then reload this page.');
@@ -38,7 +40,7 @@ $indices = indices();
 
 $defs = q('SELECT * FROM scan_definition ORDER BY priority, sort_order');
 $defBy = array_column($defs, null, 'scan_code');
-$prioName = [1 => 'New highs', 2 => '50 SMA support', 3 => 'RSI grandfather-father-son',
+$prioName = [1 => 'New highs', 2 => '50 SMA support', 3 => 'RSI',
              4 => '50 SMA alignment', 5 => '50 SMA cross', 6 => 'Long lower shadow'];
 
 $res = q("SELECT r.*, s.symbol, s.name, s.industry, s.exchange FROM scan_result r JOIN security s USING (security_id)
@@ -83,8 +85,8 @@ function detail_text(string $code, array $x): string
         str_starts_with($code, 'HIGH_') => 'Previous high ' . $n($x['prev_high'] ?? 0),
         str_starts_with($code, 'SMA50_SUPPORT') => 'Low ' . $sgn($x['low_vs_sma_pct'] ?? 0) . ' from the 50 SMA (' . $n($x['sma50'] ?? 0) . ')',
         $code === 'RSI_GFS' => 'RSI monthly ' . $n($x['rsi_m'] ?? 0, 1) . ', weekly ' . $n($x['rsi_w'] ?? 0, 1)
-            . '; daily crossed 40 ' . ((int)($x['sessions_ago'] ?? 0) === 0 ? 'today' : (int)$x['sessions_ago'] . ' session' . ((int)$x['sessions_ago'] === 1 ? '' : 's') . ' ago')
-            . ' (' . $n($x['rsi_d_prev'] ?? 0, 1) . ' to ' . $n($x['rsi_d_cross'] ?? ($x['rsi_d'] ?? 0), 1) . '), now ' . $n($x['rsi_d'] ?? 0, 1),
+            . ', daily ' . $n($x['rsi_d'] ?? 0, 1),
+        $code === 'RSI_D80' => 'Daily RSI ' . $n($x['rsi_d'] ?? 0, 1),
         $code === 'SMA50_ALIGN' => 'Monthly ' . $sgn($x['m_close_vs_sma'] ?? 0) . ' and weekly ' . $sgn($x['w_close_vs_sma'] ?? 0)
             . ' above the 50 SMA; daily crossed ' . $n($x['d_sma50'] ?? 0),
         str_starts_with($code, 'SMA50_CROSS') => 'Closed ' . $sgn($x['close_vs_sma_pct'] ?? 0) . ' above the 50 SMA (' . $n($x['sma50'] ?? 0) . ')',
@@ -148,7 +150,8 @@ $stockLink = fn(string $sym, ?string $ex = null) => stock_url($sym, $ex, ['d' =>
 
   <?php if ($multi): ?>
   <section class="confluence" aria-labelledby="h-multi">
-    <h2 id="h-multi">In more than one scan</h2>
+    <details class="fold" data-fold="multi">
+    <summary class="fold-sum"><h2 id="h-multi">In more than one scan</h2><span class="fold-n"><?= count($multi) ?> stocks</span><span class="fold-hint"></span></summary>
     <ul>
       <?php foreach ($multi as $sid => $m): ?>
         <li><a href="<?= h($stockLink($m['row']['symbol'], $m['row']['exchange'])) ?>"><?= h($m['row']['symbol']) ?></a><?= sym_actions($m['row']['symbol'], $d, $m['row']['name'], true, $m['row']['exchange']) ?>
@@ -157,15 +160,18 @@ $stockLink = fn(string $sym, ?string $ex = null) => stock_url($sym, $ex, ['d' =>
         </li>
       <?php endforeach; ?>
     </ul>
+    </details>
   </section>
   <?php endif; ?>
 
   <?php foreach ($prioName as $p => $name):
       $rowsP = $groups[$p] ?? [];
       $pdefs = array_filter($defs, fn($x) => (int)$x['priority'] === $p); ?>
+  <?php $fold = in_array($p, FOLDED_PRIORITIES, true); ?>
   <section class="scan" id="p<?= $p ?>" aria-labelledby="h-p<?= $p ?>">
+    <?php if ($fold): ?><details class="fold" data-fold="p<?= $p ?>"><summary class="fold-sum"><h2 id="h-p<?= $p ?>"><span class="pn"><?= $p ?></span><?= h($name) ?></h2><span class="fold-n"><?= count($rowsP) ?> stocks</span><span class="fold-hint"></span></summary><?php endif; ?>
     <div class="scan-head">
-      <h2 id="h-p<?= $p ?>"><span class="pn"><?= $p ?></span><?= h($name) ?></h2>
+      <?php if (!$fold): ?><h2 id="h-p<?= $p ?>"><span class="pn"><?= $p ?></span><?= h($name) ?></h2><?php endif; ?>
       <p><?php foreach ($pdefs as $df): ?><span class="rule"><?= count($pdefs) > 1 ? '<b>' . h(variant_label($df['scan_code'])) . ':</b> ' : '' ?><?= h($df['description']) ?>.</span> <?php endforeach; ?></p>
     </div>
     <?php if (!$rowsP): ?>
@@ -198,11 +204,12 @@ $stockLink = fn(string $sym, ?string $ex = null) => stock_url($sym, $ex, ['d' =>
     </table>
     </div>
     <?php endif; ?>
+    <?php if ($fold): ?></details><?php endif; ?>
   </section>
   <?php endforeach; ?>
 </main>
 <footer class="wrap foot">
-  Showing <?= h($sel['name']) ?><?= $sel['category'] === 'WATCH' ? ' (the stocks in this watchlist today)' : ' members (today\'s NSE lists, also used for past dates)' ?>. Scan on this day ran
+  Showing <?= h($sel['name']) ?><?= $sel['category'] === 'WATCH' ? ' (the stocks in this watchlist today)' : (in_array($sel['category'], ['ALL', 'FNO'], true) ? ' (stocks tracked today)' : ' members (today\'s NSE lists, also used for past dates)') ?>. Scan on this day ran
   <?= h(date('j M Y H:i', strtotime($runBy[$d]['run_at']))) ?> over <?= (int)$runBy[$d]['securities'] ?> stocks.
   Rules live in <code>agents/scans.py</code>.
 </footer>

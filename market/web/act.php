@@ -67,6 +67,9 @@ function fill_ipo(array $wl): ?array
 
 $act = $_POST['act'] ?? '';
 $pdo = db();
+if (preg_match('/^(note|trade)_/', $act)) {        // stock notes and trade journal: their own module
+    require __DIR__ . '/journal_act.php';
+}
 
 switch ($act) {
     case 'track': {   // from search: start tracking a stock -> My searches (or the chosen manual list)
@@ -84,6 +87,19 @@ switch ($act) {
         exit;
     }
     case 'add': {
+        $newName = mb_substr(trim((string)($_POST['new_name'] ?? '')), 0, 80);
+        if (($_POST['w'] ?? '') === '__new' || $newName !== '') {        // create the list on the way
+            if ($newName === '') back_to('watch.php', 'Give the new watchlist a name.');
+            $same = q1("SELECT code FROM watchlist WHERE active = 1 AND kind = 'MANUAL' AND LOWER(name) = LOWER(?)", [$newName]);
+            if ($same) {
+                $_POST['w'] = $same;
+            } else {
+                $code = unique_code($newName, 'MANUAL', 0, false);
+                q("INSERT INTO watchlist (code, name, kind) VALUES (?, ?, 'MANUAL')", [$code, $newName]);
+                $_POST['w'] = $code;
+            }
+        }
+        $remark = (string)($_POST['note'] ?? '');
         $wl = list_by_code((string)($_POST['w'] ?? ''));
         if (!$wl) back_to('watch.php', 'That watchlist no longer exists.');
         if ($wl['kind'] !== 'MANUAL') back_to('watch.php' . url(['w' => $wl['code']]), $wl['name'] . ' is filled automatically, add stocks to a list of your own.');
@@ -93,18 +109,28 @@ switch ($act) {
         foreach (array_slice($tokens, 0, 200) as $t) {
             $hit = resolve_stock($t);
             if (!$hit) { $missing[] = $t; continue; }
-            if (wl_put((int)$wl['watchlist_id'], $hit[0], 'web')) {
+            if (wl_put((int)$wl['watchlist_id'], $hit[0], 'web', $remark)) {
                 $added[] = explode(':', $hit[1])[1];
                 $waiting = $waiting || !has_prices($hit[0]);
             } else {
                 $already[] = explode(':', $hit[1])[1];
             }
         }
-        $msg = ($added ? 'Added ' . implode(', ', $added) . '.' : 'Nothing added.')
-            . ($already ? ' Already in the list: ' . implode(', ', $already) . '.' : '')
+        $msg = ($added ? 'Added ' . implode(', ', $added) . ' to ' . $wl['name'] . '.' : ($already && trim($remark) !== '' ? '' : 'Nothing added.'))
+            . ($already ? ' Already in ' . $wl['name'] . ': ' . implode(', ', $already) . (trim($remark) !== '' ? ' (remark updated)' : '') . '.' : '')
             . ($missing ? ' Not found on NSE or BSE: ' . implode(', ', $missing) . '.' : '')
             . ($waiting ? ' ' . LOAD_HINT : '');
         back_to('watch.php' . url(['w' => $wl['code']]), $msg);
+    }
+    case 'wl_note': {           // edit the remark of a stock in a list
+        $wl = list_by_code((string)($_POST['w'] ?? ''));
+        $sid = (int)($_POST['sid'] ?? 0);
+        if ($wl && $sid) {
+            $n = mb_substr(trim((string)($_POST['note'] ?? '')), 0, 255);
+            q('UPDATE watchlist_item SET note = ? WHERE watchlist_id = ? AND security_id = ? AND removed_on IS NULL', [$n === '' ? null : $n, (int)$wl['watchlist_id'], $sid]);
+            back_to('watch.php' . url(['w' => $wl['code']]), 'Remark ' . ($n === '' ? 'removed' : 'saved') . '.');
+        }
+        back_to('watch.php');
     }
     case 'remove': {
         $wl = list_by_code((string)($_POST['w'] ?? ''));

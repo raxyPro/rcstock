@@ -275,6 +275,57 @@ CREATE TABLE IF NOT EXISTS watchlist_item (
   CONSTRAINT fk_wi_sec  FOREIGN KEY (security_id) REFERENCES security(security_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------- stocks with futures and options on NSE ----------------
+CREATE TABLE IF NOT EXISTS fno_stock (
+  symbol    VARCHAR(40)  NOT NULL PRIMARY KEY COMMENT 'NSE symbol of the underlying stock',
+  lot_size  INT UNSIGNED NULL COMMENT 'lot size of the nearest futures contract',
+  source    VARCHAR(20)  NULL COMMENT 'provider (Kite NFO list) | nse (fo_mktlots.csv)',
+  last_seen DATE         NOT NULL COMMENT 'last refresh that listed it, older than the newest = no longer in F&O'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------- stock notes and trade journal (entered in the dashboard) ----------------
+CREATE TABLE IF NOT EXISTS stock_note (
+  note_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  security_id INT UNSIGNED NOT NULL,
+  note        TEXT         NOT NULL,
+  created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NULL,
+  KEY ix_note_sec (security_id, created_at),
+  CONSTRAINT fk_note_sec FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS journal_trade (
+  trade_id     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  security_id  INT UNSIGNED  NOT NULL,
+  status       VARCHAR(9)    NOT NULL DEFAULT 'OPEN' COMMENT 'PLANNED (waiting for the open of the entry day) | OPEN | CLOSED | CANCELLED',
+  amount       DECIMAL(14,2) NOT NULL COMMENT 'money to invest',
+  entry_date   DATE          NOT NULL COMMENT 'buy day (moved to the next trading day if no trading that day)',
+  entry_price  DECIMAL(14,4) NULL     COMMENT 'default = open price of the entry day',
+  qty          INT UNSIGNED  NULL     COMMENT 'whole shares = FLOOR(amount / entry_price)',
+  stop_loss    DECIMAL(14,4) NULL,
+  target       DECIMAL(14,4) NULL,
+  entry_reason TEXT          NULL,
+  exit_date    DATE          NULL,
+  exit_price   DECIMAL(14,4) NULL,
+  exit_reason  TEXT          NULL,
+  created_at   DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY ix_jt_status (status, entry_date),
+  KEY ix_jt_sec (security_id),
+  CONSTRAINT fk_jt_sec FOREIGN KEY (security_id) REFERENCES security(security_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS journal_event (
+  event_id   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  trade_id   INT UNSIGNED NOT NULL,
+  event_date DATE         NOT NULL,
+  kind       VARCHAR(8)   NOT NULL COMMENT 'PLAN | OPEN | ADJUST | NOTE | CLOSE | CANCEL',
+  detail     TEXT         NULL,
+  created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  KEY ix_je_trade (trade_id, event_id),
+  CONSTRAINT fk_je_trade FOREIGN KEY (trade_id) REFERENCES journal_trade(trade_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------- views for dashboards ----------------
 -- universe = current members of active indices + the indices themselves + stocks in active watchlists
 CREATE OR REPLACE VIEW v_universe AS
@@ -328,3 +379,46 @@ SELECT r.scan_date, d.priority, r.scan_code, d.name AS scan_name, d.timeframe, s
 FROM scan_result r
 JOIN scan_definition d ON d.scan_code = r.scan_code
 JOIN security s        ON s.security_id = r.security_id;
+
+-- ---------------- trades from all brokers (market trades) ----------------
+-- One row per fill (Dhan, Zerodha) or per order and day (ICICI gives order-level rows).
+-- Re-syncing a trade that is already here only refreshes the brokerage / tax columns.
+CREATE TABLE IF NOT EXISTS tradeall (
+  id             BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  broker         VARCHAR(12)   NOT NULL COMMENT 'ICICI, DHAN, ZERODHA',
+  account        VARCHAR(30)   NOT NULL DEFAULT '' COMMENT 'broker client id',
+  segment        VARCHAR(10)   NOT NULL COMMENT 'EQUITY, FNO, CURRENCY, COMMODITY',
+  exchange       VARCHAR(10)   NOT NULL COMMENT 'NSE, BSE, NFO, BFO, CDS, MCX',
+  trade_date     DATE          NOT NULL,
+  trade_time     DATETIME      NULL     COMMENT 'exchange fill time when the broker gives it',
+  order_id       VARCHAR(40)   NOT NULL,
+  trade_id       VARCHAR(40)   NOT NULL DEFAULT '' COMMENT 'exchange trade id, blank for order-level rows (ICICI)',
+  symbol         VARCHAR(40)   NOT NULL COMMENT 'underlying or stock, in the broker code (ICICI uses its own codes e.g. RELIND)',
+  trading_symbol VARCHAR(80)   NULL     COMMENT 'full contract name as the broker shows it',
+  isin           CHAR(12)      NULL,
+  instrument     VARCHAR(4)    NOT NULL COMMENT 'EQ, FUT, CE, PE',
+  expiry         DATE          NULL,
+  strike         DECIMAL(14,2) NULL,
+  side           VARCHAR(4)    NOT NULL COMMENT 'BUY, SELL',
+  qty            DECIMAL(16,2) NOT NULL,
+  price          DECIMAL(14,4) NOT NULL,
+  trade_value    DECIMAL(18,2) NOT NULL COMMENT 'qty x price',
+  product        VARCHAR(20)   NULL     COMMENT 'CNC, MIS, NRML, MARGIN, INTRADAY ... as the broker names it',
+  order_type     VARCHAR(20)   NULL,
+  brokerage      DECIMAL(12,2) NULL,
+  stt            DECIMAL(12,2) NULL,
+  exch_charges   DECIMAL(12,2) NULL     COMMENT 'exchange transaction charges',
+  sebi_fee       DECIMAL(12,2) NULL,
+  gst            DECIMAL(12,2) NULL,
+  stamp_duty     DECIMAL(12,2) NULL,
+  taxes_total    DECIMAL(12,2) NULL     COMMENT 'taxes as one amount when the broker does not split them (ICICI)',
+  total_charges  DECIMAL(12,2) NULL     COMMENT 'brokerage + all taxes and charges',
+  source         VARCHAR(8)    NOT NULL DEFAULT 'API' COMMENT 'API or CSV',
+  raw_json       TEXT          NULL     COMMENT 'the broker row as received',
+  created_at     DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_trade (broker, exchange, order_id, trade_id),
+  KEY ix_trade_date (trade_date),
+  KEY ix_symbol (symbol, trade_date),
+  KEY ix_broker_seg (broker, segment, trade_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

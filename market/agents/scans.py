@@ -34,8 +34,9 @@ SCANS = [
     ("SMA50_SUPPORT_D", 2, "D", "50 SMA support, daily", "Low touches the 50 SMA (within 0.5%), body stays above it, lower shadow >= body"),
     ("SMA50_SUPPORT_W", 2, "W", "50 SMA support, weekly", "Running weekly bar: low touches the weekly 50 SMA, body above it, lower shadow >= body"),
     ("SMA50_SUPPORT_M", 2, "M", "50 SMA support, monthly", "Running monthly bar: low touches the monthly 50 SMA, body above it, lower shadow >= body"),
-    ("RSI_GFS", 3, None, "RSI grandfather-father-son",
-     "Monthly and weekly RSI > 60 on the last completed month and week; daily RSI crossed up through 40 in the last 5 sessions and is still above 40"),
+    ("RSI_GFS", 3, None, "RSI strong bullish (M>60, W>60, D<40)",
+     "Monthly and weekly RSI above 60 on the last completed month and week, daily RSI below 40 on the scan day (pullback in a strong trend)"),
+    ("RSI_D80", 3, "D", "Daily RSI above 80", "Daily RSI 14 above 80 on the scan day (very strong momentum)"),
     ("SMA50_ALIGN", 4, None, "50 SMA alignment", "Monthly and weekly close above their 50 SMA, daily close crosses above the daily 50 SMA"),
     ("SMA50_CROSS_D", 5, "D", "50 SMA cross, daily", "Daily close crosses from below to above the daily 50 SMA"),
     ("SMA50_CROSS_W", 5, "W", "50 SMA cross, weekly", "Weekly close crosses from below to above the weekly 50 SMA"),
@@ -44,13 +45,13 @@ SCANS = [
     ("LONG_LOWER_W", 6, "W", "Long lower shadow, weekly", "Running weekly bar: lower shadow >= 2x body and >= 60% of its range"),
     ("LONG_LOWER_M", 6, "M", "Long lower shadow, monthly", "Running monthly bar: lower shadow >= 2x body and >= 60% of its range"),
 ]
-PRIORITY_NAMES = {1: "New highs", 2: "50 SMA support", 3: "RSI grandfather-father-son",
+PRIORITY_NAMES = {1: "New highs", 2: "50 SMA support", 3: "RSI",
                   4: "50 SMA alignment", 5: "50 SMA cross", 6: "Long lower shadow"}
 HIGH_LOOKBACK = {"HIGH_3M": 63, "HIGH_6M": 126, "HIGH_12M": 252}
 SUPPORT_TOL = 0.005
-GFS_TREND_RSI = 60        # grandfather (monthly) and father (weekly) RSI must be above this
-GFS_DAILY_LEVEL = 40      # son: daily RSI crosses up through this level ...
-GFS_CROSS_WINDOW = 5      # ... within the last N sessions (including the scan day) and stays above it
+GFS_TREND_RSI = 60        # strong bullish: monthly and weekly RSI above this (last completed bars) ...
+GFS_DAILY_MAX = 40        # ... and daily RSI below this on the scan day
+RSI_D_HIGH = 80           # RSI_D80: daily RSI above this
 
 
 # ------------------------------------------------------------------ bar rules (j = bar index)
@@ -111,7 +112,7 @@ def bar_complete(t, next_day, tf):
 
 
 def gfs(D, i, W, M, t, next_day):
-    """RSI grandfather-father-son. Returns metrics or None."""
+    """RSI strong bullish: monthly > 60 and weekly > 60 (last completed bars), daily < 40 today."""
     jm = len(M["rsi14"]) - (1 if bar_complete(t, next_day, "M") else 2)
     jw = len(W["rsi14"]) - (1 if bar_complete(t, next_day, "W") else 2)
     if jm < 0 or jw < 0:
@@ -119,14 +120,10 @@ def gfs(D, i, W, M, t, next_day):
     rm, rw = M["rsi14"][jm], W["rsi14"][jw]
     if np.isnan(rm) or np.isnan(rw) or rm <= GFS_TREND_RSI or rw <= GFS_TREND_RSI:
         return None
-    r = D["rsi14"]
-    if np.isnan(r[i]) or r[i] <= GFS_DAILY_LEVEL:
+    rd = D["rsi14"][i]
+    if np.isnan(rd) or rd >= GFS_DAILY_MAX:
         return None
-    for k in range(i, max(i - GFS_CROSS_WINDOW, 0), -1):        # most recent cross in the window
-        if not np.isnan(r[k - 1]) and r[k - 1] <= GFS_DAILY_LEVEL < r[k]:
-            return {"rsi_m": round(rm, 1), "rsi_w": round(rw, 1), "rsi_d_prev": round(r[k - 1], 1),
-                    "rsi_d_cross": round(r[k], 1), "rsi_d": round(r[i], 1), "sessions_ago": i - k}
-    return None
+    return {"rsi_m": round(rm, 1), "rsi_w": round(rw, 1), "rsi_d": round(rd, 1)}
 
 
 # ------------------------------------------------------------------ bars as of a date
@@ -193,6 +190,8 @@ def evaluate_security(daily, dates, only=None):
             r = gfs(D, i, W, M, t, d["trade_date"][i + 1] if i + 1 < len(d) else None)
             if r:
                 hits.append(("RSI_GFS", r))
+        if want(3) and not np.isnan(D["rsi14"][i]) and D["rsi14"][i] > RSI_D_HIGH:
+            hits.append(("RSI_D80", {"rsi_d": round(D["rsi14"][i], 1)}))
         if need_wm and want(4):
             if above_sma50(M, jm) and above_sma50(W, jw) and sma50_cross_up(D, i):
                 hits.append(("SMA50_ALIGN", {"m_close_vs_sma": round((M["close"][jm] / M["sma50"][jm] - 1) * 100, 1),

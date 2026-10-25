@@ -104,11 +104,23 @@ if ($partial) $pats = array_values(array_filter($pats, fn($p) => $p['t'] !== $la
 foreach ($pats as &$p) $p['p'] = pattern_label($p['p']);
 unset($p);
 
+// main-board listing inside the history (e.g. migrated from NSE SME): marked on the chart
+$events = [];
+if (has_table('listing')) {
+    $ld = q1('SELECT listing_date FROM listing WHERE exchange = ? AND symbol = ?', [$sec['exchange'], $sec['symbol']]);
+    if ($ld && $bars[0]['t'] < date('Y-m-d', strtotime($ld . ' -30 days')) && $ld <= $lastBar['last']) {
+        foreach ($bars as $b) {
+            if ($b['last'] >= $ld) { $events[] = ['t' => $b['t'], 'text' => 'Main board ' . date('j M Y', strtotime($ld))]; break; }
+        }
+    }
+}
+
 foreach ($bars as &$b) unset($b['last']);
 unset($b);
 
 json_out([
     'symbol' => $sec['symbol'], 'name' => $sec['name'], 'industry' => $sec['industry'],
     'tf' => $tf, 'asof' => $d, 'partial' => $partial,
-    'bars' => $bars, 'sma' => $sma, 'rsi' => $rsi, 'patterns' => $pats,
+    'bars' => $bars, 'sma' => $sma, 'rsi' => $rsi, 'patterns' => $pats, 'events' => $events,
+    'screener' => $sec['sec_type'] === 'EQ' ? screener_url($sec['symbol'], $sec['exchange']) : null,
 ]);

@@ -1,5 +1,7 @@
 # rcstock market — data → dashboard system (stage 1: cash database)
 
+Everything it does is listed in `FEATURES.md` (with a change log); every command is in `COMMANDS.md`.
+
 Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/100/150, Smallcap 50/100/250, Microcap 250 and all NSE sectoral indices**,
 8 years of daily candles, **weekly and monthly bars**, **SMA + RSI(14)** and **19 candlestick patterns** on all three timeframes. Zerodha Kite is the first provider.
 
@@ -87,6 +89,10 @@ Reversal patterns require the matching prior trend (close before the pattern vs 
 | `scan_definition`, `scan_result`, `scan_run` | deal scanners, hits per day (as of that day), scan runs |
 | `listing` | every NSE / NSE SME / BSE stock with ISIN and NSE listing date (search, IPO lists) |
 | `watchlist`, `watchlist_item` | watchlists and their stocks (removed_on NULL = in the list) |
+| `fno_stock` | stocks with futures & options and their lot size |
+| `stock_note` | your notes per stock |
+| `journal_trade`, `journal_event` | your trades (planned / open / closed / cancelled) and every change to them |
+| `tradeall` | your trades from ICICI Direct, Dhan and Zerodha, all segments, with charges (`market trades`) |
 | `v_universe`, `v_daily_ind`, `v_weekly_ind`, `v_monthly_ind`, `v_candle_patterns`, `v_scan_results` | dashboard-ready views (price + indicators + % vs each SMA) |
 
 Examples
@@ -111,7 +117,7 @@ Needs PHP 8.1+ on PATH with `extension=pdo_mysql` enabled in php.ini. It reads t
 - **Market page**: pick any trading day (arrows step one session; the date box jumps anywhere) and a period
   (1D, 1W, 1M, 3M, 1Y). Shows breadth, sector tiles coloured by their move, and top gainers / losers with
   volume vs 20-day average, RSI, distance from the 200 DMA and the day's candle patterns.
-- **Universe**: Nifty 500, Nifty 50, any sector or any of your watchlists - click a sector tile or use the drop-down.
+- **Universe**: All stocks, Nifty 500, Nifty 50, any sector or any of your watchlists - click a sector tile or use the drop-down.
 - **Watchlists page**: each list with 1D / 1M / 3M / 1Y change, change since listing (IPO lists) or since added,
   distance from the 52-week high, RSI daily / weekly / monthly, above or below the 50 SMA on each timeframe and
   recent scan hits; sort by any column, add and remove stocks, create lists.
@@ -138,7 +144,7 @@ month looks exactly as it did then. One day takes about 30 s for the Nifty 500.
 |---|---|---|
 | 1 | New highs: 3M, 6M, 12M, all-time | Day's high above the highest high of the previous 63 / 126 / 252 sessions, or of all stored history (data from 2018, needs 1 year of history) |
 | 2 | 50 SMA support (D / W / M) | Low touches the 50 SMA (within 0.5%), body stays above it, lower shadow >= body |
-| 3 | RSI grandfather-father-son | Monthly and weekly RSI > 60 on the last completed month / week; daily RSI crossed up through 40 in the last 5 sessions and is still above 40 |
+| 3 | RSI: strong bullish / daily > 80 | **M>60 W>60 D<40**: monthly and weekly RSI > 60 on the last completed month / week and daily RSI < 40 on the scan day (pullback in a strong trend). **D>80**: daily RSI > 80 |
 | 4 | 50 SMA alignment | Monthly and weekly close above their 50 SMA, daily close crosses above the daily 50 SMA |
 | 5 | 50 SMA cross (D / W / M) | Close crosses from below to above the 50 SMA |
 | 6 | Long lower shadow (D / W / M) | Lower shadow >= 2x body and >= 60% of the candle's range |
@@ -151,6 +157,12 @@ that appear in more than one scan at the top. Stock pages list their scan hits o
 `market dumpdb` writes `dumpdb.md`: every table and view with columns, keys, row counts, value lists,
 sample rows, relationships and ready-to-use SQL recipes (gainers/losers, sector performance, patterns,
 chart data). Re-run it after schema changes. Options: `--out file.md`, `--rows 5`.
+
+## Your trades from all brokers
+`market trades` copies trades from ICICI Direct, Dhan and Zerodha into `tradeall`
+(e.g. `market trades dhan fno 2026-10-01 2026-10-22`). Keys come from environment variables -
+`BREEZE_API_KEY` / `BREEZE_API_SECRET` / `BREEZE_SESSION_TOKEN`, `DHAN_CLIENT_ID` / `DHAN_ACCESS_TOKEN`,
+`KITE_API_KEY` (+ `KITE_ACCESS_TOKEN` or `market login`). Details and options in `COMMANDS.md`.
 
 ## Adding another broker later
 Write `providers/<broker>.py` implementing `list_instruments()` and `_get_daily_chunk()` (see `providers/base.py`),

@@ -90,7 +90,12 @@ know each stock's listing date:
 A company on both exchanges is kept once, as its NSE stock (matched by ISIN). The lists are downloaded once a
 day (`MASTER_REFRESH_DAYS`) and saved in `data\master\`; if a download fails the saved copy is used, and a file
 you save there by hand with the same name works too. Afterwards every IPO watchlist is recalculated.
-`market all` runs it after `universe`.
+
+It also refreshes the **F&O stock list** (table `fno_stock`: every stock with futures and options, and its lot
+size) from Kite's F&O contracts; without a Kite login it uses NSE's `fo_mktlots.csv` (downloaded, or saved by hand
+in `data\master\`). This feeds the *F&O stocks* universe and the F&O filter in Reports.
+
+`market all` and `market fetch` run it after `universe`.
 
 | Option | Effect |
 |---|---|
@@ -180,7 +185,7 @@ up to that day only, so a past scan shows what you would have seen that evening.
 |---|---|
 | 1 | New high: 3 months, 6 months, 12 months, all-time |
 | 2 | 50 SMA support (daily, weekly, monthly) |
-| 3 | RSI grandfather-father-son: monthly and weekly RSI > 60 (last completed month / week), daily RSI crossed up through 40 in the last 5 sessions and still above 40 |
+| 3 | RSI: strong bullish = monthly and weekly RSI > 60 (last completed month / week) and daily RSI < 40; and daily RSI > 80 |
 | 4 | 50 SMA alignment: monthly and weekly above 50 SMA, daily crosses above it |
 | 5 | 50 SMA cross (daily, weekly, monthly) |
 | 6 | Long lower shadow (daily, weekly, monthly) |
@@ -228,10 +233,18 @@ PATH with `extension=pdo_mysql` enabled in php.ini.
 | `--port 9000` | use another port |
 
 Pages: **Market** (gainers / losers, breadth, sectors for any day), **Scans** (scan hits for any scanned
-day), **Watchlists** and the **stock page**. The search box at the top (press `/`) finds any NSE or BSE stock;
-one that isn't tracked yet is added to My searches. The Universe menu on Market and Scans includes your
-watchlists. Every symbol has a copy button and a chart button (candlesticks with
+day), **Watchlists**, **Journal** (your trades: open, planned, closed; manage stop loss / target, close with a
+reason), **Reports** (see below) and the **stock page** (with your notes and the **Trade** button). The search box at the top (press `/`) finds any NSE or BSE stock;
+one that isn't tracked yet is added to My searches. The Universe menu on Market and Scans offers All stocks,
+F&O stocks, every index and your watchlists. Every symbol has a copy button and a chart button (candlesticks with
 Daily / Weekly / Monthly, the 50 SMA by default and the other SMAs one click away).
+
+### Reports (dashboard)
+The **Reports** page lists the reports; each one is a file in `web\reports\` (`_registry.php` lists them).
+
+| Report | What it shows |
+|---|---|
+| Monthly performance | Heatmap of every stock's monthly move (close to close, or biggest swing from the previous close), the number of months that moved ≥ the big-move threshold either way, average move, biggest up / down month and how much the coming calendar month has moved in past years. For long-straddle shortlists; *F&O stocks* universe or *F&O stocks only* filter, 6–36 months, any end month, CSV download. |
 
 ### `market dumpdb`
 Writes `dumpdb.md`: every table and view with columns, keys, row counts, value lists, sample rows and
@@ -241,6 +254,77 @@ ready-to-use SQL, for building other front ends. Re-run it after schema changes.
 |---|---|
 | `--out C:\path\file.md` | write somewhere else |
 | `--rows 5` | sample rows per table (default 3) |
+
+---
+
+## Trades from all brokers
+
+### `market trades`
+Copies your trades from **ICICI Direct**, **Dhan** and **Zerodha** into one table, `tradeall`, in the `rcstock`
+database. New trades are inserted. A trade that is already there keeps everything as it is except the brokerage /
+tax columns, which are refreshed (a blank value from the broker never wipes a stored one), so it is safe to re-run
+any range as often as you like.
+
+```
+market trades                                                  all brokers, all segments, last 7 days
+market trades --broker dhan --segment fno --from 2026-10-01 --to 2026-10-22
+market trades dhan fno 2026-10-01 2026-10-22                   same, positional (any order of broker / segment)
+market trades icicidirect equity 01-Oct-26                     from 1 Oct to today
+market trades --segment equity --from 2026-04-01               every broker, cash trades only
+market trades zerodha --file tradebook-AB1234-FO.csv           Zerodha history from the Console tradebook
+```
+
+| Option | Values | Default |
+|---|---|---|
+| `--broker` | `icicidirect` (or `icici`, `breeze`), `dhan`, `zerodha` (or `kite`), `all` | `all` |
+| `--segment` | `equity` (or `eq`, `cash`), `fno` (or `fo`), `currency`, `commodity`, `all` | `all` |
+| `--from`, `--to` | `2026-10-01`, `01-10-2026` or `01-Oct-26` | last 7 days to today |
+| `--file` | Zerodha Console tradebook CSV (Reports → Tradebook → download) | - |
+
+Keys are read from environment variables; a real environment variable wins over the same name in `.env`:
+
+| Broker | Variables | Notes |
+|---|---|---|
+| ICICI Direct | `BREEZE_API_KEY`, `BREEZE_API_SECRET`, `BREEZE_SESSION_TOKEN` | session token is valid for one day: log in at api.icicidirect.com/apiuser/login and copy the `apisession` value |
+| Dhan | `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN` | access token from web.dhan.co → Profile → DhanHQ Trading APIs |
+| Zerodha | `KITE_API_KEY`, `KITE_ACCESS_TOKEN` | if `KITE_ACCESS_TOKEN` is empty the session from `market login` is used |
+
+Setting them for one Command Prompt window: `set DHAN_ACCESS_TOKEN=...` then run `market trades`.
+
+What each broker gives:
+
+| Broker | Rows | History | Charges |
+|---|---|---|---|
+| ICICI Direct | one per order and day (no trade id) | any range (fetched 30 days at a time) | brokerage + taxes as one amount (`taxes_total`) |
+| Dhan | one per fill | any range | brokerage, STT, exchange, SEBI, GST, stamp duty |
+| Zerodha | one per fill | **API: today only.** Earlier days: `--file` with the Console tradebook | API: from Kite's contract-note calculator, split over the order's fills; CSV: none |
+
+ICICI supports equity and F&O here; currency / commodity are skipped. ICICI stores its own stock codes
+(`RELIND`, `CNXBAN`), Dhan and Zerodha the exchange symbols - `symbol` is always the underlying for F&O.
+
+Output: one line per broker - trades fetched, new, already there, and how many of those had different charges.
+If one broker fails (expired token, missing key) the others still run; the run is logged in `job_log`
+as `trades` (OK / PARTIAL / ERROR) and the command ends with code 1.
+
+```
+Trade sync 01-Oct-2026 .. 22-Oct-2026 | brokers: ICICI, DHAN, ZERODHA | segments: EQUITY, FNO, CURRENCY, COMMODITY
+
+  Broker    Fetched    New  Existing  Charges chg  Segments / message
+  ICICI           3      3        0            0  EQUITY 1, FNO 2  (0.6s)
+  DHAN            0      0        0            0  FAILED: access refused (401) - DHAN_ACCESS_TOKEN expired or wrong ...
+  ZERODHA         2      2        0            0  EQUITY 1, FNO 1  (0.4s)
+```
+
+Useful queries:
+```sql
+-- all trades in a month, every broker
+SELECT broker, trade_date, symbol, instrument, expiry, strike, side, qty, price, total_charges
+FROM tradeall WHERE trade_date BETWEEN '2026-10-01' AND '2026-10-31' ORDER BY trade_date, trade_time;
+
+-- charges per broker and segment
+SELECT broker, segment, COUNT(*) trades, SUM(trade_value) turnover, SUM(total_charges) charges
+FROM tradeall GROUP BY broker, segment;
+```
 
 ---
 
@@ -281,6 +365,9 @@ Then, in a market folder whose `.env` has `DB_NAME` set to that database: `marke
 |---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | MySQL login (database `rcstock`, user `raxst`) |
 | `KITE_API_KEY`, `KITE_API_SECRET` | from your Kite Connect app |
+| `KITE_ACCESS_TOKEN`, `KITE_USER_ID` | optional for `market trades`; empty = use the `market login` session |
+| `BREEZE_API_KEY`, `BREEZE_API_SECRET`, `BREEZE_SESSION_TOKEN` | ICICI Direct keys for `market trades` (token changes daily) |
+| `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN` | Dhan keys for `market trades` |
 | `PROVIDER` | `zerodha` (default) or `fake` |
 | `HISTORY_YEARS` | years of daily history to load (default 8) |
 | `DELTA_LOOKBACK_DAYS` | days re-checked by `market daily` (default 15) |
