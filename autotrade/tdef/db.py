@@ -23,9 +23,13 @@ from pathlib import Path
 
 AUTOTRADE = Path(__file__).resolve().parents[1]
 RCSTOCK = AUTOTRADE.parent
-ENV_FILES = [AUTOTRADE / ".env", RCSTOCK / "market" / ".env", AUTOTRADE / "terminal" / ".env"]
+sys.path.insert(0, str(AUTOTRADE))
+from envfile import MAIN_ENV, read as read_env  # noqa: E402  (autotrade\.env - the first source)
 
-COMMANDS = ("new", "verify", "enter", "exit")
+OLD_ENV_FILES = [RCSTOCK / "market" / ".env", AUTOTRADE / "terminal" / ".env"]   # still read, after everything else
+ENV_FILES = [MAIN_ENV] + OLD_ENV_FILES
+
+COMMANDS = ("new", "verify", "enter", "stop", "exit")
 STATES = ("draft", "verified", "invalid", "entering", "in_position", "exiting", "closed", "failed")
 # which command the trader may send in each state
 ALLOWED = {
@@ -82,11 +86,12 @@ def _windows_var(name: str) -> str:
 
 
 def setting(name: str, default: str = "") -> str:
-    """Environment -> Windows user/system variable -> autotrade/.env -> market/.env -> terminal/.env."""
-    v = os.environ.get(name, "").strip() or _windows_var(name)
+    """autotrade/.env FIRST -> environment -> Windows user/system variable -> market/.env -> terminal/.env.
+    Read again on every call, so an edit to the .env file is picked up without a restart."""
+    v = read_env(MAIN_ENV).get(name, "") or os.environ.get(name, "").strip() or _windows_var(name)
     if v:
         return v
-    for f in ENV_FILES:
+    for f in OLD_ENV_FILES:
         v = _read_env_file(f).get(name, "")
         if v:
             return v
@@ -101,13 +106,15 @@ def breeze_credentials(db: "DB | None" = None) -> dict:
 
     Session token, first found wins:
       1. a token pasted in the Trader today        (td_control breeze_token; yesterday's is ignored)
-      2. Windows user / system variable            (setx - read live from the registry)
-      3. autotrade/.env, market/.env, terminal/.env
-      4. this process's environment                (a SET typed before the dealer started - may be old)
-    Key and secret: 2, 3, 4 in the same order.
+      2. autotrade/.env                            (the main settings file)
+      3. Windows user / system variable            (setx - read live from the registry)
+      4. market/.env, terminal/.env                (older files)
+      5. this process's environment                (a SET typed before the dealer started - may be old)
+    Key and secret: 2 to 5 in the same order.
     """
     out = {}
-    files = [(f.name if f.parent.name != "terminal" else "terminal/.env", _read_env_file(f)) for f in ENV_FILES]
+    main = read_env(MAIN_ENV)
+    files = [("market/.env" if f.parent.name == "market" else "terminal/.env", _read_env_file(f)) for f in OLD_ENV_FILES]
     for var in BREEZE_VARS:
         val, src = "", ""
         if var == "BREEZE_SESSION_TOKEN" and db is not None:
@@ -118,6 +125,8 @@ def breeze_credentials(db: "DB | None" = None) -> dict:
                     val, src = ctl["breeze_token"], f"trader ({at[11:16]})"
             except Exception:  # noqa: BLE001
                 pass
+        if not val and main.get(var):
+            val, src = main[var], "autotrade/.env"
         if not val:
             v = _windows_var(var)
             if v:
@@ -166,7 +175,7 @@ SCHEMA = [
       account         VARCHAR(8)    NOT NULL DEFAULT 'ic' COMMENT 'ic (ICICI) | dhan',
       def_json        LONGTEXT      NOT NULL COMMENT 'trade definition the dealer reads; editable until the trade is entered',
       exec_json       LONGTEXT      NULL     COMMENT 'written by the dealer: verify, entry orders, position, exit',
-      command         VARCHAR(8)    NOT NULL DEFAULT 'new' COMMENT 'new | verify | enter | exit',
+      command         VARCHAR(8)    NOT NULL DEFAULT 'new' COMMENT 'new | verify | enter | stop | exit',
       command_status  VARCHAR(8)    NOT NULL DEFAULT 'done' COMMENT 'pending | working | done | failed',
       state           VARCHAR(12)   NOT NULL DEFAULT 'draft' COMMENT 'draft | verified | invalid | entering | in_position | exiting | closed | failed',
       message         VARCHAR(500)  NULL     COMMENT 'last word from the dealer',
@@ -204,6 +213,11 @@ SCHEMA = [
       cycle       BIGINT       NULL,
       brokers     VARCHAR(300) NULL COMMENT 'JSON: login state per broker',
       message     VARCHAR(500) NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
+    """CREATE TABLE IF NOT EXISTS td_snapshot (
+      name        VARCHAR(30)  NOT NULL PRIMARY KEY COMMENT 'pos_icici | pos_dhan',
+      data        LONGTEXT     NULL COMMENT 'JSON written by the dealer: {at, ok, error, rows}',
+      at          DATETIME     NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
     """CREATE TABLE IF NOT EXISTS td_control (
       ckey        VARCHAR(20)  NOT NULL PRIMARY KEY,
@@ -301,8 +315,12 @@ class DB:
         if r["state"] == "exiting" and r["command_status"] == "failed":
             r["allowed"] = ["exit"]                       # an exit that failed can be sent again
         if r["command_status"] in ("pending", "working"):
-            # while the dealer is busy: only an exit (or cancelling a command it has not picked up yet)
-            r["allowed"] = (["new"] if r["command_status"] == "pending" else []) + (["exit"] if "exit" in r["allowed"] else [])
+            # while the dealer is busy: only an exit (or cancelling a command it has not picked up yet),
+            # and Stop for an entry that is waiting or placing orders
+            busy = ["new"] if r["command_status"] == "pending" else []
+            if r["command_status"] == "working" and (r["command"] == "enter" or r["state"] == "entering"):
+                busy.append("stop")
+            r["allowed"] = busy + (["exit"] if "exit" in r["allowed"] else [])
         r["editable"] = r["state"] in EDITABLE and r["command_status"] not in ("pending", "working")
         r["deletable"] = r["state"] in DELETABLE and r["command_status"] not in ("pending", "working")
         return r
@@ -471,6 +489,21 @@ class DB:
             c.execute("INSERT INTO td_control (ckey, cval, updated_at) VALUES (%s,%s,%s) "
                       "ON DUPLICATE KEY UPDATE cval = VALUES(cval), updated_at = VALUES(updated_at)",
                       (key, None if value is None else str(value), now()))
+
+    def save_snapshot(self, name: str, data: dict):
+        with self.cur() as c:
+            c.execute("INSERT INTO td_snapshot (name, data, at) VALUES (%s,%s,%s) "
+                      "ON DUPLICATE KEY UPDATE data = VALUES(data), at = VALUES(at)", (name, jdump(data), now()))
+
+    def snapshot(self, name: str) -> dict | None:
+        with self.cur(commit=False) as c:
+            c.execute("SELECT data, at FROM td_snapshot WHERE name = %s", (name,))
+            r = c.fetchone()
+        if not r:
+            return None
+        d = jload(r["data"]) or {}
+        d["saved_at"] = r["at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("at") else None
+        return d
 
     @staticmethod
     def host() -> str:

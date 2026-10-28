@@ -17,4 +17,10 @@ const REPORTS = [
         'blurb' => 'Every trade you created in the journal: status, entry, stop loss, target, exit, P&L, R, days held and '
                  . 'your reasons, with totals and win rate. Filter by status, dates and stock; CSV download.',
     ],
+    'sma50' => [
+        'file'  => 'sma50.php',
+        'title' => '50 SMA cross trades',
+        'blurb' => 'Pick a stock: every trade from a 50 SMA bullish cross to the next bearish cross on the daily, weekly and '
+                 . 'monthly charts, the top run, and how the big winners looked at the cross. Saved by date; Refresh to recalculate.',
+    ],
 ];

@@ -308,12 +308,13 @@ def retry_leg(sid, n):
     return done(svc.retry_leg(sid, n))
 
 
-ENV_FILE = HERE / ".env"
+ENV_FILE = envcfg.MAIN_ENV                      # autotrade\.env - "Save to .env" writes here
+OLD_ENV_FILE = HERE / ".env"                    # the older terminal-only file, still read last
 
 
 def breeze_values() -> dict[str, tuple[str, str]]:
-    """{field: (value, source)} - environment variables first (see envcfg.py for the order)."""
-    return envcfg.resolve(ENV_FILE, svc.config if svc else None)
+    """{field: (value, source)} - autotrade/.env first (see envcfg.py for the order)."""
+    return envcfg.resolve(OLD_ENV_FILE, svc.config if svc else None)
 
 
 def auto_connect():

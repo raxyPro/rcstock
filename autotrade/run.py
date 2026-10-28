@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 os.chdir(HERE)  # logs/, state/ and STOP live next to run.py
 
+import envfile  # noqa: E402
+envfile.load()                 # autotrade\.env first: its values win over SET / setx
 import settings as cfg  # noqa: E402
 from broker.paper_broker import PaperBroker  # noqa: E402
 from core.clock import IST, Clock, SimClock  # noqa: E402

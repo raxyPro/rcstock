@@ -25,6 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import envfile  # noqa: E402
+envfile.load()                 # autotrade\.env first: its values win over SET / setx
 from broker.base import BrokerError, Contract, OrderError  # noqa: E402
 from broker.breeze_broker import LIMITER, BreezeBroker, last_http  # noqa: E402
 

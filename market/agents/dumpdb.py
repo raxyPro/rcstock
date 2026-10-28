@@ -41,6 +41,8 @@ ABOUT = {
     "stock_note": "Your notes per stock, written on the stock page.",
     "journal_trade": "Your trades from the dashboard: PLANNED (waiting for the entry day open), OPEN, CLOSED, CANCELLED. qty = FLOOR(amount / entry_price).",
     "journal_event": "History of every trade: PLAN, OPEN, ADJUST (stop loss / target moved), NOTE, CLOSE, CANCEL.",
+    "sma_cross_run": "Saved 50 SMA cross analyses (Reports > 50 SMA cross trades): one row per stock and data date, summary per timeframe as JSON.",
+    "sma_cross_trade": "Trades of each saved 50 SMA cross analysis: tf D/W/M, entry on the bullish cross close, exit on the bearish cross close (NULL = running), return, best/worst, entry conditions.",
     "watchlist_item": "Stocks in each watchlist. removed_on NULL = in the list now. Stocks in an active list are part of v_universe.",
     "v_daily_ind": "price_daily + security + indicator_daily + % distance from each SMA.",
     "v_weekly_ind": "price_weekly + indicators + % distance from each SMA.",

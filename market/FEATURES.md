@@ -119,6 +119,19 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 - Totals: trades by status, total / open / booked P&L, win rate, average win and loss, average days held.
 - Filters: status, date range on created / entry / exit date, stock; CSV download.
 
+**50 SMA cross trades** (`reports\sma50.php`, calculation in `reports\sma50_lib.php`) - how to catch the big run
+- Pick one stock (type-ahead of tracked stocks, or **50 SMA trades** on a stock page). Rule: buy on the close that
+  crosses above the 50 SMA, sell on the first close back below it; done on the daily, weekly and monthly charts.
+- Per timeframe: the **top trade** (dates, prices, length, best point, deepest dip, entry conditions), win rate,
+  average trade, average win / loss, average and longest hold, all trades compounded vs buy & hold.
+- **How the big winners started**: the top quarter of trades vs the rest, compared on the cross bar: RSI 14,
+  % above the SMA, SMA rising, volume vs 20 bars, weekly / monthly close above its own 50 SMA (last completed bar,
+  no look-ahead), earlier crosses in 20 bars (choppiness). Plain-language pointers where they differ.
+- Every trade listed (newest or best first); the open trade is marked **running** and valued at the last close.
+- Results are **saved by data date** (tables `sma_cross_run`, `sma_cross_trade`): opening a stock shows the saved
+  result, calculating only when there is none for the latest prices. **Refresh** recalculates; a menu shows earlier
+  saved dates. CSV download of all trades.
+
 ## 7. Notes and trade journal (module: `web\journal_lib.php`, `journal_act.php`, `journal.php`)
 
 **Stock notes** - on every stock page: write dated notes (thesis, levels, results, news), edit or delete them.
@@ -171,6 +184,12 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 - One broker failing doesn't stop the others; every run is logged in `job_log`.
 
 ## Change log
+
+**2026-10-27**
+- Report: **50 SMA cross trades** for one stock (daily / weekly / monthly), top trade, winners-vs-rest entry
+  conditions, saved results by date with Refresh; link from the stock page.
+- Charts: no more jumping / flicker when the mouse moves over a chart. The price line above the chart (date,
+  O H L C, SMA, RSI, patterns) has a fixed height so it never pushes the chart, and it updates at most once per frame.
 
 **2026-10-25**
 - Report: **Trades** - every trade created in the journal with totals, filters and CSV.

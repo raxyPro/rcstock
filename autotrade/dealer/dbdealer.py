@@ -15,6 +15,11 @@ Commands per trade (set in the trader):
     enter   place the orders (bought legs first; verifies again if the last verify is older than 15 min);
             all legs filled -> 'in_position'. If a leg fails, the filled legs are closed again -> 'failed'
     exit    close every open leg (sold legs are bought back first) -> 'closed' with the P&L
+    stop    while entering: cancel the working orders, keep what filled ('in_position' with that, or back
+            to 'verified' if nothing filled)
+
+It also reads your open positions and holdings at ICICI and Dhan for the trader's Broker positions panel;
+Close there makes a one-leg closing trade ('flat', live dealer only) that ends 'closed'.
 
 While in position it keeps the open P&L up to date and applies the trade's own exits:
 close-eod squares off at 15:15, sl- / tgt- close the trade on the combined P&L.
@@ -29,6 +34,7 @@ import math
 import os
 import random
 import sys
+import re
 import time
 import traceback
 from pathlib import Path
@@ -55,6 +61,30 @@ MTM_EVERY = 60                          # seconds between P&L updates for trades
 TICK = 0.05
 INDEX_LOTS = {"NIFTY": 65, "BANKNIFTY": 30, "FINNIFTY": 60, "MIDCPNIFTY": 120, "NIFTYNXT50": 25}
 IC_CODES = {"NIFTY": "NIFTY", "BANKNIFTY": "CNXBAN", "FINNIFTY": "NIFFIN", "MIDCPNIFTY": "NIFSEL"}
+IC_NAMES = {v: k for k, v in IC_CODES.items()}
+POS_EVERY_OPEN, POS_EVERY_SHUT = 60, 600  # seconds between broker position reads (market open / shut)
+
+
+def num(v, default=0.0) -> float:
+    try:
+        return float(str(v).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def any_date(v) -> str | None:
+    """'29-Dec-2026', '29-Dec-26', '2026-12-29', '2026-12-29T06:00:00.000Z' -> '2026-12-29'."""
+    t = str(v or "").strip()
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", t)
+    if m:
+        return m.group(1)
+    m = re.match(r"(\d{1,2})-([A-Za-z]{3})-(\d{2}|\d{4})\b", t)
+    if m:
+        try:
+            return dt.datetime.strptime("-".join(m.groups()), "%d-%b-%Y" if len(m.group(3)) == 4 else "%d-%b-%y").date().isoformat()
+        except ValueError:
+            return None
+    return None
 
 
 def ts(t: dt.datetime | None = None) -> str:
@@ -102,6 +132,20 @@ class LegError(Exception):
     """A problem with one leg (bad contract, no quote ...)."""
 
 
+class BrokerDown(LegError):
+    """The broker's server did not answer properly (HTTP 5xx, blank / non-JSON reply, timeout).
+    Says nothing about the trade itself, so it never makes a trade invalid."""
+
+
+TRANSIENT_WORDS = ("http 5", "expecting value", "no http response", "no response", "timed out", "timeout",
+                   "connection", "temporarily", "unavailable", "bad gateway", "gateway", "empty body")
+
+
+def is_transient(text: str) -> bool:
+    t = str(text).lower()
+    return any(w in t for w in TRANSIENT_WORDS) and not is_auth_error(t)
+
+
 # ============================================================================ market access
 class Instr:
     """One leg's contract, in the shape the ICICI code wants."""
@@ -128,6 +172,8 @@ class Instr:
                 "strike_price": str(int(self.strike) if float(self.strike).is_integer() else self.strike)}
 
     def ic_product(self, close: str) -> str:
+        if self.leg.get("product"):                 # closing a position: same product as the position
+            return str(self.leg["product"]).lower()
         if self.segment == "equity":
             return "margin" if close == "eod" else "cash"
         return "options" if self.segment == "option" else "futures"
@@ -142,6 +188,13 @@ def is_auth_error(text: str) -> bool:
     return any(w in t for w in AUTH_WORDS)
 
 
+def quiet_sdk():
+    """The Breeze SDK sets its own loggers to DEBUG when imported and logs every reply - funds with the
+    bank account, quotes, orders - into the dealer's console and log. Keep only its warnings and errors."""
+    for name in ("APILogger", "WebsocketLogger"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 class IcMarket:
     """ICICI Breeze: quotes for every account, orders for ac-ic. Uses the rate-limited BreezeBroker.
     Any reply that says the session is no longer valid marks it dead; the dealer then logs in again."""
@@ -150,14 +203,17 @@ class IcMarket:
         self.b = _Watch(broker.b, self)
         self._codes: dict[str, str] = {}
         self.dead = ""
+        self._last_call = 0.0
 
     def code_for(self, symbol: str) -> str:
         if symbol in IC_CODES:
             return IC_CODES[symbol]
         if symbol not in self._codes:
             try:
-                r = self.b.get_names(exchange_code="NSE", stock_code=symbol)
+                r = self._call(f"stock code {symbol}", lambda: self.b.get_names(exchange_code="NSE", stock_code=symbol))
                 code = (r or {}).get("isec_stock_code")
+            except BrokerDown:
+                raise
             except Exception:  # noqa: BLE001
                 code = None
             if not code:
@@ -165,9 +221,38 @@ class IcMarket:
             self._codes[symbol] = code
         return self._codes[symbol]
 
+    GAP = 0.5                      # seconds between ICICI calls: back-to-back quotes get HTTP 503
+    TRIES = 4                      # a server error is tried again after 1, 2 and 4 seconds
+
+    def _call(self, what: str, fn):
+        """One ICICI call, spaced from the previous one, retried on a server error (not on a real answer)."""
+        last = ""
+        for i in range(self.TRIES):
+            wait = self._last_call + self.GAP - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                r = fn()
+                err = (r or {}).get("Error") if isinstance(r, dict) else "no response"
+                if not (err and is_transient(err)) and r is not None:
+                    return r
+                last = str(err)
+            except Exception as e:  # noqa: BLE001
+                if not is_transient(str(e)):
+                    raise
+                last = str(e)
+            finally:
+                self._last_call = time.time()
+            if i < self.TRIES - 1:
+                time.sleep(2 ** i)
+        m = re.search(r"HTTP (\d{3})", last)
+        raise BrokerDown(f"ICICI server not responding{' (HTTP ' + m.group(1) + ')' if m else ''} on {what} "
+                         f"after {self.TRIES} tries - nothing wrong with the trade, try again shortly")
+
     def quote(self, ins: Instr) -> dict:
         prod = "cash" if ins.segment == "equity" else ("options" if ins.segment == "option" else "futures")
-        r = self.b.get_quotes(stock_code=ins.code, exchange_code=ins.exchange, product_type=prod, **ins.breeze_args())
+        r = self._call(f"quote {ins.label}", lambda: self.b.get_quotes(
+            stock_code=ins.code, exchange_code=ins.exchange, product_type=prod, **ins.breeze_args()))
         rows = (r or {}).get("Success") or []
         if (r or {}).get("Status") != 200 or not rows:
             raise LegError(f"no quote for {ins.label}: {(r or {}).get('Error') or 'empty'} - check the expiry / strike")
@@ -180,6 +265,62 @@ class IcMarket:
         if q["ltp"] <= 0:
             raise LegError(f"{ins.label}: quote is 0 - not traded")
         return q
+
+    def positions(self) -> list[dict]:
+        """Open positions (F&O and today's cash), one row each, quantity != 0."""
+        r = self._call("positions", lambda: self.b.get_portfolio_positions())
+        if (r or {}).get("Status") != 200 and (r or {}).get("Error"):
+            if "no data" in str(r["Error"]).lower():
+                return []
+            raise LegError(f"positions: {r['Error']}")
+        out = []
+        for raw in (r or {}).get("Success") or []:
+            x = {str(k).lower(): v for k, v in raw.items()}
+            qty = int(num(x.get("quantity")))
+            if not qty:
+                continue
+            exch = str(x.get("exchange_code", "")).upper()
+            right = str(x.get("right", "")).lower()
+            ptype = str(x.get("product_type", "")).lower()
+            seg = "equity" if exch in ("NSE", "BSE") else ("future" if "fut" in ptype or right == "others" else "option")
+            sign = -1 if str(x.get("action", "buy")).lower().startswith("s") else 1
+            code = str(x.get("stock_code", "")).upper()
+            avg, ltp = num(x.get("average_price")), num(x.get("ltp")) or num(x.get("price"))
+            if seg == "option":
+                product = "options"
+            elif seg == "future":
+                product = "futures"
+            else:
+                product = ptype if ptype in ("margin", "cash", "mtf", "eatm") else "margin"
+            out.append({"kind": "position", "icici_code": code, "symbol": IC_NAMES.get(code, code), "segment": seg,
+                        "expiry": any_date(x.get("expiry_date")) if seg != "equity" else None,
+                        "strike": num(x.get("strike_price")) if seg == "option" else None,
+                        "right": ("call" if right.startswith("c") else "put") if seg == "option" else None,
+                        "product": product, "net_qty": sign * qty, "avg": avg, "ltp": ltp or None,
+                        "pnl": round((ltp - avg) * sign * qty, 2) if ltp else None})
+        return out
+
+    def holdings(self) -> list[dict]:
+        """Delivery holdings on NSE."""
+        r = self._call("holdings", lambda: self.b.get_portfolio_holdings(exchange_code="NSE", from_date="", to_date="",
+                                                                          stock_code="", portfolio_type=""))
+        if (r or {}).get("Status") != 200 and (r or {}).get("Error"):
+            if "no data" in str(r["Error"]).lower():
+                return []
+            raise LegError(f"holdings: {r['Error']}")
+        out = []
+        for raw in (r or {}).get("Success") or []:
+            x = {str(k).lower(): v for k, v in raw.items()}
+            qty = int(num(x.get("quantity")))
+            if qty <= 0:
+                continue
+            code = str(x.get("stock_code", "")).upper()
+            avg = num(x.get("average_price"))
+            ltp = num(x.get("current_market_price")) or num(x.get("ltp"))
+            out.append({"kind": "holding", "icici_code": code, "symbol": code, "segment": "equity", "expiry": None,
+                        "strike": None, "right": None, "product": "cash", "net_qty": qty, "avg": avg,
+                        "ltp": ltp or None, "pnl": round((ltp - avg) * qty, 2) if ltp else None})
+        return out
 
     def place(self, ins: Instr, action: str, qty: int, price: float, close: str, tag: str) -> str:
         r = self.b.place_order(stock_code=ins.code, exchange_code=ins.exchange, product=ins.ic_product(close),
@@ -316,6 +457,7 @@ class DbDealer:
         self._dhan = None
         self._dhan_error = ""
         self._dhan_next_try = 0.0
+        self._pos_at = 0.0
         self._sim = SimQuotes() if mode == "sim" else None
         self._paper = None
         self._instr: dict[tuple, Instr] = {}
@@ -352,6 +494,7 @@ class DbDealer:
                 self._ic_tried_token = c["token"]
                 try:
                     from broker.breeze_broker import BreezeBroker
+                    quiet_sdk()
                     new = IcMarket(BreezeBroker(c["key"], c["secret"], c["token"], 30, 80, 4800))
                     switched = self._ic is not None
                     if switched:
@@ -397,12 +540,16 @@ class DbDealer:
                 self._ic.dead = str(e)[:120]
 
     def dhan(self):
-        if self.mode != "live":
+        """Dhan session: orders only in live mode; paper and live both read your Dhan positions with it."""
+        if self.mode == "sim":
             return None
         if self._dhan is None and time.time() >= self._dhan_next_try:
             try:
                 from dhan_market import DhanMarket
-                self._dhan = DhanMarket(setting("DHAN_CLIENT_ID"), setting("DHAN_ACCESS_TOKEN"))
+                cid, tok = setting("DHAN_CLIENT_ID"), setting("DHAN_ACCESS_TOKEN")
+                if not cid or not tok:
+                    raise RuntimeError("DHAN_CLIENT_ID / DHAN_ACCESS_TOKEN not set")
+                self._dhan = DhanMarket(cid, tok)
                 self._dhan_error = ""
             except Exception as e:  # noqa: BLE001
                 self._dhan_error = str(e)[:300]
@@ -416,7 +563,7 @@ class DbDealer:
         if ic is None and self.mode == "live" and self.dhan() is not None:
             return DhanQuotes(self._dhan)                        # needs Dhan's market-data plan
         if ic is None:
-            raise LegError(f"no quotes: {self._ic_error or 'ICICI not connected'}")
+            raise BrokerDown(f"no quotes - ICICI not connected: {self._ic_error or 'no session'}")
         return ic
 
     def executor(self, account: str):
@@ -441,21 +588,23 @@ class DbDealer:
             return {"ic": "sim - no broker", "dhan": "sim - no broker"}
         out = {"ic": f"connected · token {mask(self._ic_token)} from {self._ic_token_source}" if self._ic
                else (self._ic_error or "not connected yet")}
-        out["dhan"] = ("connected" if self._dhan else (self._dhan_error or "not used yet")) if self.mode == "live" \
-            else "paper - orders simulated"
+        out["dhan"] = ("connected" if self._dhan else (self._dhan_error or "not used yet")) + \
+            ("" if self.mode == "live" else " (positions only - paper orders simulated)")
         return out
 
     def instr(self, leg: dict) -> Instr:
-        k = (leg["symbol"], leg["segment"], leg.get("expiry"), leg.get("strike"), leg.get("right"))
+        k = (leg["symbol"], leg["segment"], leg.get("expiry"), leg.get("strike"), leg.get("right"), leg.get("icici_code"))
         if k not in self._instr:
             if self.mode == "sim":
                 code = leg["symbol"]
+            elif leg.get("icici_code"):
+                code = leg["icici_code"]                             # closing an ICICI position: its own code
             elif self.ic() is not None:
                 code = self.ic().code_for(leg["symbol"])
             elif self.mode == "live" and self.dhan() is not None:
                 code = leg["symbol"]                                 # Dhan works from the NSE symbol
             else:
-                raise LegError(f"no quotes: {self._ic_error or 'ICICI not connected'}")
+                raise BrokerDown(f"no quotes - ICICI not connected: {self._ic_error or 'no session'}")
             self._instr[k] = Instr(leg, code)
         return self._instr[k]
 
@@ -512,6 +661,8 @@ class DbDealer:
                     self.db.set_control("wake", 0)
                     self._ic_resolve_at = 0          # e.g. a token was just pasted: look at once
                     return
+                if ctl.get("pos_refresh") == "1":
+                    return
                 with self.db.cur(commit=False) as c:
                     c.execute("SELECT 1 FROM td_trade WHERE command_status = 'pending' LIMIT 1")
                     if c.fetchone():
@@ -547,6 +698,10 @@ class DbDealer:
                     log.error("%s: %s\n%s", row["tcode"], e, traceback.format_exc())
                     self.db.event(row["tcode"], "dealer", "error", f"{type(e).__name__}: {e}")
                     self.db.dealer_save(row["tcode"], message=f"dealer error: {e}")
+            try:
+                self.positions_sync(now)
+            except Exception as e:  # noqa: BLE001
+                log.error("positions: %s", e)
             active = sum(1 for r in rows if r["state"] in ("entering", "in_position", "exiting"))
             msg = f"{len(rows)} trade(s) to watch, {active} active" + (" - PAUSED (no new commands)" if paused else "")
         except Exception as e:  # noqa: BLE001
@@ -556,12 +711,150 @@ class DbDealer:
                      cycle=self.cycle, message=msg[:500], brokers=self.broker_state(), stopped_at=None)
         log.info("cycle %d %s | %s", self.cycle, phase, msg)
 
+    # -------------------------------------------------------------- broker positions (for the trader)
+    def positions_sync(self, now: dt.datetime, force: bool = False):
+        """Read open positions and holdings from ICICI and Dhan into td_snapshot (pos_icici, pos_dhan).
+        Every minute while the market is open, every 10 minutes otherwise, and at once when the trader asks."""
+        asked = self.db.control().get("pos_refresh") == "1"
+        every = POS_EVERY_OPEN if market_open(now) else POS_EVERY_SHUT
+        if not (force or asked or time.time() - self._pos_at >= every):
+            return
+        self._pos_at = time.time()
+        if asked:
+            self.db.set_control("pos_refresh", 0)
+        for name, read in (("pos_icici", self._read_icici), ("pos_dhan", self._read_dhan)):
+            snap = {"at": ts(), "mode": self.mode, "ok": False, "error": "", "rows": []}
+            try:
+                snap["rows"] = read()
+                snap["ok"] = True
+            except Exception as e:  # noqa: BLE001
+                snap["error"] = str(e)[:300]
+            self.db.save_snapshot(name, snap)
+
+    def _rows(self, broker: str, rows: list[dict]) -> list[dict]:
+        out = []
+        for r in rows:
+            seg = r["segment"]
+            label_leg = {"symbol": r["symbol"], "segment": seg, "expiry": r.get("expiry"),
+                         "strike": r.get("strike"), "right": r.get("right")}
+            try:
+                label = leg_label(label_leg)
+            except Exception:  # noqa: BLE001
+                label = r.get("trading_symbol") or r["symbol"]
+            ident = r.get("icici_code") if broker == "ic" else r.get("security_id")
+            pid = "|".join(str(x or "") for x in (broker, r["kind"], ident, seg, r.get("expiry"), r.get("strike"),
+                                                  r.get("right"), r.get("product")))
+            out.append({**r, "id": pid, "broker": broker, "label": label,
+                        "side": "long" if r["net_qty"] > 0 else "short", "qty": abs(int(r["net_qty"]))})
+        return out
+
+    def _read_icici(self) -> list[dict]:
+        if self.mode == "sim":
+            raise RuntimeError("the dealer runs in sim mode - start a paper or live dealer to read ICICI")
+        ic = self.ic()
+        if ic is None:
+            raise RuntimeError(f"ICICI not connected: {self._ic_error or 'no session'}")
+        return self._rows("ic", ic.positions() + ic.holdings())
+
+    def _read_dhan(self) -> list[dict]:
+        if self.mode == "sim":
+            raise RuntimeError("the dealer runs in sim mode - start a paper or live dealer to read Dhan")
+        dh = self.dhan()
+        if dh is None:
+            raise RuntimeError(f"Dhan not connected: {self._dhan_error or 'no session'}")
+        return self._rows("dhan", dh.positions() + dh.holdings())
+
+    # -------------------------------------------------------------- stop an entry
+    def _last_look(self, acct, ins: Instr, L: dict):
+        """After cancelling an entry order, read it once more: a fill that came in before the cancel counts."""
+        t = L.get("task") or {}
+        if isinstance(acct, PaperExec) or not t.get("order_id"):
+            return
+        try:
+            st, avg, filled, text = acct.order(t["order_id"]) if hasattr(acct, "contract") else acct.order(ins, t["order_id"])
+        except Exception as e:  # noqa: BLE001
+            t["last_error"] = str(e)[:200]
+            return
+        new_fill = max(0, filled - t.get("counted", 0))
+        if new_fill:
+            px = avg or t["price_sent"]
+            L["avg"] = round(((L["avg"] or 0) * L["filled"] + px * new_fill) / (L["filled"] + new_fill), 4)
+            L["filled"] += new_fill
+            t["counted"] = filled
+        t["broker_status"] = text
+
+    def do_stop(self, row: dict, d: dict, ex: dict):
+        """Stop an entry: cancel its working orders and keep what is already filled.
+        Nothing filled -> back to verified (or draft). Something filled -> in_position with just that."""
+        tc = row["tcode"]
+        en = ex.get("entry") or {}
+        flat = bool(d.get("flat"))
+        if row["state"] != "entering" or not en.get("legs"):
+            self.db.dealer_save(tc, command_status="done", message="entry stopped before any order was placed")
+            self.db.event(tc, "dealer", "command", "entry stopped - no order had been placed")
+            return
+        if en.get("unwinding"):
+            self.db.dealer_save(tc, command="enter", command_status="working",
+                                message="cannot stop: the failed entry is being unwound (closing the filled legs)")
+            return
+        acct = self.executor(d["account"])
+        for x in en["legs"]:
+            t = x.get("task")
+            if t and t.get("status") == "open" and t.get("order_id"):
+                ins = self.instr(next(y for y in d["legs"] if y["leg"] == x["leg"]))
+                cancel(acct, ins, t["order_id"])
+                t["status"] = "cancelled"
+                self._last_look(acct, ins, x)
+                self.db.event(tc, "dealer", "order", f"leg {x['leg']} order {t['order_id']} cancelled (stop)")
+        en["stopped_at"] = ts()
+        filled = [x for x in en["legs"] if x["filled"] > 0]
+        detail = ", ".join(f"leg {x['leg']} {x['filled']}/{x['qty']}" for x in en["legs"])
+        if not filled:
+            state = "failed" if flat else ("verified" if (ex.get("verify") or {}).get("ok") else "draft")
+            msg = "stopped - orders cancelled, nothing was filled"
+            self.db.dealer_save(tc, execution=ex, state=state, command_status="done", message=msg)
+            self.db.event(tc, "dealer", "exit", msg)
+            return
+        if flat:
+            self._flat_done(tc, d, ex, en, f"partly closed (stopped): {detail}")
+            return
+        en["done_at"] = ts()
+        ex["position"] = {"entered_at": en["done_at"], "stopped": True, "legs": [
+            {"leg": x["leg"], "label": x["label"], "side": x["side"], "qty": x["filled"], "avg": x["avg"]} for x in filled]}
+        ex["position"]["entry_net"] = round(sum((-1 if x["side"] == "buy" else 1) * x["avg"] * x["filled"] for x in filled), 2)
+        msg = f"entry stopped - in position with what filled ({detail}); Exit closes it"
+        self.db.dealer_save(tc, execution=ex, state="in_position", command_status="done", message=msg, pnl=0)
+        self.db.event(tc, "dealer", "fill", msg, ex["position"])
+
+    def _flat_done(self, tc: str, d: dict, ex: dict, en: dict, msg: str):
+        """A closing trade (made by Close in the trader's broker positions) is finished: no position of its own."""
+        src = d.get("source") or {}
+        pnl = None
+        if src.get("avg"):
+            pnl = round(sum((x["avg"] - src["avg"]) * x["filled"] * (1 if x["side"] == "sell" else -1)
+                            for x in en["legs"] if x["filled"]), 2)
+        fills = ", ".join(f"{x['side'].upper()} {x['filled']} {x['label']} @ {x['avg']}" for x in en["legs"] if x["filled"])
+        full = f"{msg}: {fills}" + (f" - P&L vs the position's average ₹{pnl:,.0f}" if pnl is not None else "")
+        en["done_at"] = ts()
+        self.db.dealer_save(tc, execution=ex, state="closed", command_status="done", message=full[:500], pnl=pnl)
+        self.db.event(tc, "dealer", "exit", full)
+        self._pos_at = 0                                         # show the broker's new positions soon
+
     # -------------------------------------------------------------- per trade
     def process(self, row: dict, now: dt.datetime, paused: bool):
         tc = row["tcode"]
         d = row["definition"]
         ex = row["execution"] or {}
         state, cmd, cst = row["state"], row["command"], row["command_status"]
+
+        # closing a real broker position is only ever done by a live dealer
+        if d.get("live_only") and self.mode != "live" and state not in ("closed", "failed"):
+            if cst == "pending" and self.db.claim(tc, cmd):
+                msg = (f"not done: this closes a real {'ICICI' if d['account'] == 'ic' else 'Dhan'} position and needs a "
+                       f"LIVE dealer (this one is {self.mode}) - start a live dealer, then send Enter again")
+                self.db.dealer_save(tc, state="failed" if state != "entering" else None, command_status="failed", message=msg)
+                self.db.event(tc, "dealer", "warn", msg)
+            return
 
         # a position entered by a different kind of dealer is not touched (paper vs live)
         if state in ("entering", "in_position", "exiting") and row.get("mode") and not self.same_world(row["mode"]):
@@ -572,7 +865,7 @@ class DbDealer:
             return
 
         if cst == "pending":
-            if paused and cmd != "exit":
+            if paused and cmd not in ("exit", "stop"):
                 return                                          # paused: only exits go through
             if not self.db.claim(tc, cmd):
                 return
@@ -586,6 +879,9 @@ class DbDealer:
                 return
             if cmd == "exit":
                 self.start_exit(row, d, ex, reason="exit command")
+                return
+            if cmd == "stop":
+                self.do_stop(row, d, ex)
                 return
             self.db.dealer_save(tc, command_status="done", message="nothing to do")
             return
@@ -616,6 +912,10 @@ class DbDealer:
                 q = self.quotes().quote(ins)
                 v["quote"] = q
                 v["checks"].append(f"quote {q['ltp']} (bid {q['bid']} / ask {q['ask']})")
+            except BrokerDown as e:
+                v["problems"].append(str(e))
+                res["broker_down"] = str(e)
+                continue
             except Exception as e:  # noqa: BLE001
                 v["problems"].append(str(e))
                 continue
@@ -635,6 +935,9 @@ class DbDealer:
                 qty = L.get("qty") or (math.floor(L["amount"] / price) if L.get("amount") and price else 0)
                 if L.get("amount"):
                     v["checks"].append(f"amt {L['amount']:,.0f} / price {price} = {qty} shares")
+            elif d.get("flat"):                                # closing a broker position: its exact quantity
+                lot, qty = None, int(L["qty"])
+                v["checks"].append(f"closing {qty} of the broker position")
             else:
                 lot = self.lot_size(L["symbol"])
                 if d["account"] == "dhan" and self.mode == "live":
@@ -685,6 +988,14 @@ class DbDealer:
     def do_verify(self, row: dict, d: dict, ex: dict):
         tc = row["tcode"]
         v = self.verify_legs(d)
+        if not v["ok"] and v.get("broker_down"):
+            # the broker is down, not the trade: keep its state and the last good verify
+            msg = "not checked: " + v["broker_down"].replace("try again shortly", "send Verify again shortly")
+            if "send Verify again" not in msg:
+                msg += " - send Verify again once it is connected"
+            self.db.dealer_save(tc, command_status="failed", message=msg)
+            self.db.event(tc, "dealer", "warn", msg, v)
+            return
         ex["verify"] = v
         ex["verify_rev"] = row["def_rev"]
         net = v["net_value"]
@@ -714,6 +1025,12 @@ class DbDealer:
         if not v or not v.get("ok") or ex.get("verify_rev") != row["def_rev"] or age > VERIFY_MAX_AGE \
                 or v.get("mode") != self.mode:
             v = self.verify_legs(d)
+            if not v["ok"] and v.get("broker_down"):
+                note = "enter: waiting for ICICI (" + v["broker_down"][:120] + ") - trying again next cycle"
+                if row.get("message") != note:
+                    self.db.dealer_save(tc, message=note)
+                    self.db.event(tc, "dealer", "warn", note + " (" + "; ".join(v["problems"])[:200] + ")")
+                return                                         # command stays 'working': retried next cycle
             ex["verify"], ex["verify_rev"] = v, row["def_rev"]
             self.db.event(tc, "dealer", "verify", "verified again before entry" if v["ok"] else
                           "verify before entry failed: " + "; ".join(v["problems"]), v)
@@ -789,6 +1106,9 @@ class DbDealer:
                                     message=f"entry failed: leg {failed['leg']}: {failed['task'].get('error')}")
             return
         if all(x["filled"] >= x["qty"] for x in en["legs"]):
+            if d.get("flat"):
+                self._flat_done(tc, d, ex, en, "position closed")
+                return
             en["done_at"] = ts()
             ex["position"] = {"entered_at": en["done_at"], "legs": [
                 {"leg": x["leg"], "label": x["label"], "side": x["side"], "qty": x["filled"], "avg": x["avg"]} for x in en["legs"]]}

@@ -1,11 +1,12 @@
 """
 Where the Breeze login values come from, in this order (first one found wins, per variable):
 
-  1. this process's environment      - SET in the same Command Prompt, or set before the app started
-  2. Windows user variables          - registry HKCU\\Environment (setx, or System Properties > User variables)
-  3. Windows system variables        - registry HKLM\\...\\Session Manager\\Environment
-  4. terminal\\.env                   - SET KEY=value lines (written by "Save to .env" on the page)
-  5. key / secret saved with "Remember"
+  1. autotrade\\.env                  - the main settings file for all autotrade modules ("Save to .env" writes here)
+  2. this process's environment      - SET in the same Command Prompt, or set before the app started
+  3. Windows user variables          - registry HKCU\\Environment (setx, or System Properties > User variables)
+  4. Windows system variables        - registry HKLM\\...\\Session Manager\\Environment
+  5. terminal\\.env                   - the older terminal-only file
+  6. key / secret saved with "Remember"
 
 Reading the registry directly means a variable set with setx or System Properties is picked up even when the
 app was started from a window that was opened before the variable was set (such windows never see it).
@@ -15,6 +16,11 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
+import envfile  # noqa: E402  (autotrade\.env)
+
+MAIN_ENV = envfile.MAIN_ENV
 
 FIELDS = {"api_key": "BREEZE_API_KEY", "api_secret": "BREEZE_API_SECRET", "session_token": "BREEZE_SESSION_TOKEN"}
 VARS = tuple(FIELDS.values())
@@ -73,6 +79,7 @@ def resolve(env_path: Path, saved: dict | None = None) -> dict[str, tuple[str, s
     """{field: (value, source)} - source is '' when nothing was found."""
     saved = saved or {}
     layers = [
+        ("autotrade .env", {k: v for k, v in envfile.read().items() if k in VARS}),
         ("environment", {v: os.environ.get(v, "").strip() for v in VARS}),
         ("Windows user variable", windows_user_vars()),
         ("Windows system variable", windows_system_vars()),
@@ -91,8 +98,11 @@ def resolve(env_path: Path, saved: dict | None = None) -> dict[str, tuple[str, s
     return out
 
 
-def save_env_file(values: dict[str, str], path: Path) -> None:
-    """Write BREEZE_* lines into the .env file, keeping any other lines (comments, Dhan, Kite ...)."""
+def save_env_file(values: dict[str, str], path: Path = MAIN_ENV) -> None:
+    """Write BREEZE_* lines into autotrade\\.env, keeping every other line (DB, Dhan, comments ...)."""
+    if Path(path) == MAIN_ENV or not Path(path).exists():
+        envfile.update(values, MAIN_ENV)
+        return
     lines = path.read_text(encoding="utf-8-sig").splitlines() if path.exists() else [
         "REM Breeze Terminal - read by app.py. Not in git (.env is in rcstock\\.gitignore).",
         "REM Windows environment variables BREEZE_* take priority over this file."]

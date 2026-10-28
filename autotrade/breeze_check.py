@@ -10,6 +10,10 @@ from urllib.parse import unquote
 
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import envfile  # noqa: E402
+envfile.load()                 # autotrade\.env first: its values win over SET / setx
+
 key = os.environ.get("BREEZE_API_KEY", "").strip()
 secret = os.environ.get("BREEZE_API_SECRET", "").strip()
 token = os.environ.get("BREEZE_SESSION_TOKEN", "").strip()

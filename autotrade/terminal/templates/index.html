@@ -34,18 +34,18 @@
         <label>Session token (today) <span class="src" data-src="session_token"></span><input id="session_token" autocomplete="off" spellcheck="false" placeholder="paste from the login page"></label>
       </div>
       <div class="row gap">
-        <label class="check" title="After a successful login, write all three values to terminal\.env so the next start connects by itself">
+        <label class="check" title="After a successful login, write all three values to autotrade\.env so the next start connects by itself">
           <input type="checkbox" id="save-env"> Also save to .env</label>
         <label class="check"><input type="checkbox" id="remember"> Remember key &amp; secret on this computer</label>
         <a id="login-link" target="_blank" rel="noopener" hidden>Get today's session token &rarr;</a>
         <span class="muted small" id="key-source"></span>
         <span class="grow"></span>
-        <button id="btn-env" class="ghost" title="Re-read the BREEZE_* environment variables (and terminal\.env)">Reload variables</button>
+        <button id="btn-env" class="ghost" title="Re-read the BREEZE_* environment variables (autotrade\.env first)">Reload variables</button>
         <button id="btn-connect" class="primary">Connect</button>
       </div>
-      <p class="muted small">The key and secret are kept in <code>{{ data_dir }}</code> only when "Remember" is ticked. The fields are filled from the
-        environment variables BREEZE_API_KEY / BREEZE_API_SECRET / BREEZE_SESSION_TOKEN (Windows user or system variables, read straight
-        from Windows, then terminal\.env), re-read each time the page loads or you press Reload variables. A blank field also falls back
+      <p class="muted small">The key and secret are kept in <code>{{ data_dir }}</code> only when "Remember" is ticked. The fields are filled from
+        BREEZE_API_KEY / BREEZE_API_SECRET / BREEZE_SESSION_TOKEN: first <code>autotrade\.env</code>, then the environment and Windows user or
+        system variables, then the older terminal\.env, re-read each time the page loads or you press Reload variables. A blank field also falls back
         to its variable when you connect.</p>
     </div>
     <div id="conn-info" hidden>

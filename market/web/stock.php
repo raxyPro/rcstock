@@ -109,7 +109,8 @@ $member = q("SELECT i.code, i.name FROM index_membership m JOIN index_master i U
     <h1><?= h($sec['symbol']) ?><?= sym_actions($sec['symbol'], $d, $sec['name'], false) ?></h1>
     <p class="nm"><?= h($sec['name']) ?><?= $sec['industry'] ? ', ' . h($sec['industry']) : '' ?>
       <span class="exch"><?= h($ex) ?><?= ($listing['board'] ?? '') === 'SME' ? ' SME' : '' ?><?= $ex === 'BSE' ? ' only' : '' ?><?= !empty($listing['listing_date']) ? ($earlier ? ', main board since ' : ', listed ') . h(nice_date($listing['listing_date'], 'j M Y')) : '' ?><?= $earlier ? '; prices from ' . h(nice_date($firstPrice, 'M Y')) . ' (traded before that, e.g. on NSE SME)' : '' ?></span>
-      <?php if ($sec['sec_type'] === 'EQ'): ?><a class="ext" href="<?= h(screener_url($sec['symbol'], $ex)) ?>" target="_blank" rel="noopener" title="Fundamentals on screener.in (opens a new tab)">Screener ↗</a><?php endif; ?></p>
+      <?php if ($sec['sec_type'] === 'EQ'): ?><a class="ext" href="<?= h(screener_url($sec['symbol'], $ex)) ?>" target="_blank" rel="noopener" title="Fundamentals on screener.in (opens a new tab)">Screener ↗</a><?php endif; ?>
+      <?php if ($pricedAny): ?><a class="ext" href="reports.php<?= h(url(['r' => 'sma50', 'sym' => $sec['symbol'], 'ex' => $ex === 'BSE' ? 'BSE' : null])) ?>" title="Every 50 SMA cross trade for this stock">50 SMA trades</a><?php endif; ?></p>
     <?php if (!$pricedAny): ?>
       <p class="empty">No prices loaded yet.</p>
     <?php elseif ($today): ?>

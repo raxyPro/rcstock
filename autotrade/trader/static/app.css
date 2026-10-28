@@ -92,3 +92,11 @@ table.kv td { padding: 2px 10px 2px 0; font-size: 12px; vertical-align: top; }
 .breeze { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
 .breeze .bad { color: var(--sell); font-weight: 600; } .breeze .good { color: var(--buy); font-weight: 600; }
 .w300 { width: 320px; max-width: 100%; }
+button.cmd-stop { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+.live-tag { background: var(--sell-bg); color: var(--sell); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+.bad { color: var(--sell); }
+.help-drawer { width: min(860px, 100%); z-index: 45; }
+.help-body h3 { margin: 16px 0 6px; } .help-body p, .help-body ul, .help-body ol { margin: 6px 0; } .help-body li { margin: 3px 0; }
+.help-body table.kv td { padding: 4px 14px 4px 0; font-size: 13px; } .help-body table.kv td:first-child { white-space: nowrap; }
+.ex-table code { white-space: normal; word-break: break-word; }
+.top-right { display: flex; gap: 10px; align-items: center; }

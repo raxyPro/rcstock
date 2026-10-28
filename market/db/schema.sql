@@ -326,6 +326,39 @@ CREATE TABLE IF NOT EXISTS journal_event (
   CONSTRAINT fk_je_trade FOREIGN KEY (trade_id) REFERENCES journal_trade(trade_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------- report: 50 SMA cross trades per stock (saved per data date) ----------------
+CREATE TABLE IF NOT EXISTS sma_cross_run (
+  run_id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  security_id INT UNSIGNED NOT NULL,
+  asof        DATE         NOT NULL COMMENT 'last daily price used',
+  computed_at DATETIME     NOT NULL,
+  summary     TEXT         NULL COMMENT 'JSON: per timeframe totals',
+  UNIQUE KEY uq_scr (security_id, asof)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sma_cross_trade (
+  run_id        INT UNSIGNED  NOT NULL,
+  tf            CHAR(1)       NOT NULL COMMENT 'D / W / M',
+  seq           SMALLINT UNSIGNED NOT NULL,
+  entry_date    DATE          NOT NULL COMMENT 'bar that closed above the 50 SMA (bullish cross)',
+  entry_price   DECIMAL(14,4) NOT NULL COMMENT 'close of that bar',
+  exit_date     DATE          NULL     COMMENT 'bar that closed below the 50 SMA, NULL = still running',
+  exit_price    DECIMAL(14,4) NULL,
+  last_price    DECIMAL(14,4) NOT NULL COMMENT 'exit price, or the latest close for a running trade',
+  bars          SMALLINT UNSIGNED NOT NULL COMMENT 'bars held (sessions / weeks / months)',
+  ret_pct       DECIMAL(9,2)  NOT NULL,
+  max_up_pct    DECIMAL(9,2)  NULL COMMENT 'highest high during the trade vs entry',
+  max_dn_pct    DECIMAL(9,2)  NULL COMMENT 'lowest low during the trade vs entry',
+  rsi_entry     DECIMAL(6,2)  NULL,
+  dist_sma_pct  DECIMAL(9,2)  NULL COMMENT 'entry close vs the 50 SMA',
+  sma_slope_pct DECIMAL(9,2)  NULL COMMENT '50 SMA change over the last 5 bars',
+  vol_ratio     DECIMAL(9,2)  NULL COMMENT 'entry bar volume vs the previous 20 bars',
+  wk_above      TINYINT(1)    NULL COMMENT 'last completed week closed above its 50 SMA (daily trades)',
+  mo_above      TINYINT(1)    NULL COMMENT 'last completed month closed above its 50 SMA (daily and weekly trades)',
+  prior_crosses SMALLINT UNSIGNED NULL COMMENT 'bullish crosses in the 20 bars before (choppiness)',
+  PRIMARY KEY (run_id, tf, seq)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------- views for dashboards ----------------
 -- universe = current members of active indices + the indices themselves + stocks in active watchlists
 CREATE OR REPLACE VIEW v_universe AS

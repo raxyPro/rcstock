@@ -12,6 +12,7 @@ They talk through four tables in your **rcstock** database:
 | `td_event` | every step either program took (the Activity log) |
 | `td_dealer` | the dealer's heartbeat: pid, mode, last beat, broker logins |
 | `td_control` | Pause / Stop / interval / wake switches the trader sets for the dealer, and today's pasted ICICI token |
+| `td_snapshot` | the broker positions and holdings the dealer last read from ICICI and Dhan |
 
 The tables are created automatically the first time either program starts.
 
@@ -31,12 +32,26 @@ python dealer\dbdealer.py --mode live   real orders (type LIVE to confirm)
 python dealer\dbdealer.py --mode sim    no broker at all: made-up prices, any time (testing)
 ```
 
-**Database login:** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS`. These come from the environment first, then `rcstock\market\.env` (the same settings the market system uses).
+**Settings file: `autotrade\.env`.** It holds the database login and the broker keys for every autotrade module: the Trader, the dealer, the terminal, `run.py`, `breeze_test.py` and `breeze_check.py`.
 
-**Broker keys:**
-- ICICI: `BREEZE_API_KEY`, `BREEZE_API_SECRET` and `BREEZE_SESSION_TOKEN` (the token changes daily).
-- Dhan: `DHAN_CLIENT_ID` and `DHAN_ACCESS_TOKEN`.
-- Order of lookup for keys: the environment, then your Windows user or system variables (`setx`), then `autotrade\.env`, `market\.env` and `terminal\.env`.
+- **Database:** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`
+- **ICICI:** `BREEZE_API_KEY`, `BREEZE_API_SECRET`, `BREEZE_SESSION_TOKEN` (the token changes daily)
+- **Dhan:** `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN`
+- **Dealer:** `DEALER_MODE` (paper | live | sim), used when the dealer is started without `--mode`
+
+**What wins:** a value filled in `autotrade\.env` wins over everything else:
+- SET in a Command Prompt
+- Windows variables (`setx`)
+- the older `rcstock\market\.env` and `autotrade\terminal\.env`
+
+An empty line is skipped, so those older sources still apply until you fill it in.
+
+**When an edit counts:**
+- The Trader and the dealer re-read the file every time, so an edit counts at once, without a restart.
+- The scripts read it when they start.
+- The terminal's "Also save to .env" now writes into this file and keeps the other lines.
+
+Keep the file private, because it holds passwords and keys.
 
 ### Keeping the ICICI session current (no dealer restart needed)
 
@@ -51,6 +66,11 @@ The dealer takes the session token from the first of these sources that has one:
 While it runs:
 - **It re-reads these sources every 15 seconds.** A new token is logged in at once. It replaces the old session only if the login works, so a mistyped paste never breaks a working session; that failure shows as a warning in Activity.
 - **It notices an expired session.** If ICICI replies "session expired" to any quote or order, or to a check the dealer makes every 10 minutes and at the start of each day, the dealer drops that session. It then logs in with the newest token it can find. If that is the same dead token, it waits for you to paste a new one.
+- **A server error from ICICI is not counted against the trade.** ICICI often answers with an HTTP 503 error page, especially in the evening and at weekends. The dealer spaces its calls 0.5 s apart and tries again after 1, 2 and 4 seconds.
+  - If ICICI is still down after that, a Verify says *not checked*. The trade keeps its state and its last good verify, and you just send Verify again.
+  - An Enter in that situation keeps waiting and tries again on the next cycle.
+  - Only a real answer, such as "No Data Found" for a wrong strike or expiry, marks a trade *invalid*.
+- **The Breeze SDK's own logging is turned down to warnings.** Otherwise it writes every reply, including your funds and bank account, into the dealer window and `dbdealer.log`.
 - **It shows what it is using.** The box shows which token, by its last 3 characters, and where it came from, plus the dealer's own ICICI status. Every login, switch and failure is written to Activity.
 
 ## Writing a trade
@@ -90,6 +110,8 @@ Each tcode is generated **once**. After that you change the trade by editing its
 | **new** | nothing (the **Cancel** button sets this, to withdraw a command the dealer hasn't picked up yet) | unchanged |
 | **Verify** | finds the contract, gets the latest quote, checks the lot size (from `fno_stock`, or built in for indices), works out the quantity from `amt-`, and checks a limit price against the LTP. All of this goes into the execution JSON under `verify`. | `verified`, or `invalid` with the reasons |
 | **Enter** | places the orders (verifies again first if the last check is more than 15 minutes old). Bought legs go first, then sold legs. A market order is sent as a limit 0.5% through the LTP and re-priced every 30 seconds, up to 4 tries. A limit order waits for its price until 15:25. | `in_position`. If any leg fails, the filled legs are closed again and the state is `failed`. |
+| **Stop** (while entering, or while an Enter waits for the market) | cancels the orders still working, then reads each one once more so a fill that came in just before the cancel still counts. Filled legs are **kept**. | nothing filled → back to `verified`. Something filled → `in_position` with just the filled quantity, and **Exit** closes it. |
+| **Stop & close** (Exit while entering) | stops the entry and closes whatever has already filled | `closed` |
 | **Exit** | closes every open leg, buying back sold legs first | `closed`, with the realised P&L |
 
 **While in position**, the dealer keeps the open P&L up to date: every cycle for trades with stop-loss, target or close-eod rules, otherwise once a minute. It exits automatically on `close-eod` at 15:15, or when `sl-` / `tgt-` is reached.
@@ -112,6 +134,32 @@ The panel shows whether the dealer is running and in which mode, its last heartb
 - Only one dealer can run at a time.
 - A trade entered by a paper or sim dealer is never touched by a live dealer, and the other way round.
 - Every place, fill, re-price and error is written to `td_event`, so the Activity log and each trade's Events list show exactly what happened.
+
+## Broker positions
+
+The **Broker positions** panel lists what is really open at each broker, whether or not the Trader placed it:
+- open positions: F&O, and today's cash trades (intraday or delivery)
+- delivery **holdings** at ICICI Direct and at Dhan
+
+Each line shows its product, side, quantity, average price, LTP and P&L.
+
+**How it is read:**
+- The dealer reads the brokers, because it holds the sessions.
+- It reads them every minute while the market is open and every 10 minutes otherwise. **Refresh** asks for a read now.
+- A paper or a live dealer can read the list.
+- The Dhan list needs `DHAN_CLIENT_ID` and `DHAN_ACCESS_TOKEN`.
+
+**Close** a line to close it:
+- It sells a long line or buys back a short one, with the same product as the position (for example ICICI `margin` / `cash` / `options`, Dhan `CNC` / `INTRADAY` / `MARGIN`).
+- You can close all of the quantity or just part of it.
+- The order goes out like any market leg: a limit 0.5% through the LTP, re-priced every 30 s, up to 4 tries.
+- It appears in **Trades** as a closing trade, `x-<symbol>-<time>`, with its own events. It ends `closed`, with the P&L against the position's average.
+
+**Safety rules:**
+- Close places a **real order**. It only works with the dealer running in **LIVE** mode, and a paper dealer refuses to run one.
+- A line that is already being closed can't be closed twice.
+- Close refuses if the list is more than 15 minutes old; press Refresh first.
+- For a part-close of F&O, give a whole number of lots. The broker rejects anything else.
 
 ## Dhan
 

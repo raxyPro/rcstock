@@ -101,7 +101,13 @@
       const panes = this.chart.panes();
       if (panes[1]) { panes[0].setStretchFactor(4.5); panes[1].setStretchFactor(1); }   // price pane ~82% of the height
       this.markers = LW.createSeriesMarkers(this.candles, []);
-      this.chart.subscribeCrosshairMove((p) => this.showLegend(p && p.time ? p.time : null));
+      this.chart.subscribeCrosshairMove((p) => {            // at most one legend update per frame, and only when the bar changes
+        const t = p && p.time ? p.time : null;
+        if (t === this.lastTime && this.legend.childElementCount) return;
+        this.nextTime = t;
+        if (this.frame) return;
+        this.frame = requestAnimationFrame(() => { this.frame = 0; this.showLegend(this.nextTime); });
+      });
       return true;
     }
 

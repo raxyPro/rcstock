@@ -237,6 +237,102 @@ def events():
     return ok(db.events(None, int(request.args.get("after") or 0), int(request.args.get("limit") or 150)))
 
 
+# ------------------------------------------------------------------ broker positions
+POS_MAX_AGE = 15 * 60          # a Close needs positions read within this many seconds
+
+
+def _closing() -> dict:
+    """pos id -> the closing trade working on it (made by Close, not yet closed / failed)."""
+    out = {}
+    for t in db.trades("active"):
+        src = (t["definition"] or {}).get("source") or {}
+        if (t["definition"] or {}).get("flat") and src.get("id") and t["state"] not in ("closed", "failed"):
+            out[src["id"]] = {"tcode": t["tcode"], "state": t["state"], "command": t["command"],
+                              "command_status": t["command_status"], "message": t["message"]}
+    return out
+
+
+@app.get("/api/positions")
+def positions():
+    snaps = {k: db.snapshot(n) for k, n in (("icici", "pos_icici"), ("dhan", "pos_dhan"))}
+    for v in snaps.values():
+        if v:
+            v["age_s"] = round(_age_s(v))
+    return ok({**snaps, "closing": _closing(), "dealer": db.dealer_status()})
+
+
+@app.post("/api/positions/refresh")
+def positions_refresh():
+    db.set_control("pos_refresh", 1)
+    return ok()
+
+
+def _age_s(snap: dict) -> float:
+    import datetime as dt
+    try:
+        return (dt.datetime.now() - dt.datetime.strptime(snap.get("at", ""), "%Y-%m-%d %H:%M:%S")).total_seconds()
+    except ValueError:
+        return 1e9
+
+
+@app.post("/api/positions/close")
+def positions_close():
+    """Close one broker position (or part of it): makes a one-leg closing trade and sends Enter.
+    The live dealer places it like any order (limit through the LTP, re-priced), and the trade ends 'closed'."""
+    import datetime as dt
+    import re
+    b = body()
+    pid = str(b.get("id") or "")
+    broker = pid.split("|", 1)[0]
+    if broker not in ("ic", "dhan"):
+        raise DBError("unknown position - refresh the list")
+    snap = db.snapshot("pos_icici" if broker == "ic" else "pos_dhan") or {}
+    p = next((r for r in snap.get("rows") or [] if r["id"] == pid), None)
+    if not p:
+        raise DBError("that position is not in the latest list any more - refresh")
+    age = _age_s(snap)
+    if age > POS_MAX_AGE:
+        raise DBError(f"the position list is {age / 60:.0f} min old - press Refresh, then Close")
+    st = db.dealer_status() or {}
+    if not st.get("running") or st.get("mode") != "live":
+        raise DBError("closing a real position needs the dealer running in LIVE mode "
+                      f"(now: {'stopped' if not st.get('running') else st.get('mode')}) - start a live dealer first")
+    if pid in _closing():
+        raise DBError(f"already being closed by {_closing()[pid]['tcode']}")
+    try:
+        qty = int(b.get("qty") or p["qty"])
+    except (TypeError, ValueError):
+        raise DBError("qty must be a whole number") from None
+    if not 0 < qty <= p["qty"]:
+        raise DBError(f"qty must be 1..{p['qty']}")
+    side = "sell" if p["side"] == "long" else "buy"
+    leg = {"leg": 1, "side": side, "symbol": p["symbol"], "segment": p["segment"], "expiry": p.get("expiry"),
+           "strike": p.get("strike"), "right": p.get("right"), "qty": qty, "lots": None, "amount": None,
+           "order": "market", "price": 0, "product": p.get("product")}
+    if broker == "ic":
+        leg["icici_code"] = p.get("icici_code")
+    else:
+        leg["dhan_security_id"], leg["dhan_segment"] = p.get("security_id"), p.get("dhan_segment")
+    name = "ICICI" if broker == "ic" else "Dhan"
+    desc = f"close {name} {p['kind']}: {side.upper()} {qty} {p['label']} ({p.get('product')}) at market"
+    d = {"tcode": "", "description": desc, "account": broker, "close": "wait", "sl": None, "target": None, "legs": [leg],
+         "flat": True, "live_only": True,
+         "source": {k: p.get(k) for k in ("id", "broker", "kind", "label", "side", "qty", "avg", "ltp", "product")}
+         | {"read_at": snap.get("at")},
+         "warnings": [], "generated_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "parser": "close-position"}
+    validate(d)
+    base = re.sub(r"[^a-z0-9]+", "-", f"x-{p['symbol']}-{dt.datetime.now():%H%M%S}".lower()).strip("-")[:36]
+    tc, n = base, 1
+    while db.exists(tc):
+        n += 1
+        tc = f"{base}-{n}"
+    d["tcode"] = tc
+    db.create(tc, desc, d)
+    db.set_command(tc, "enter")
+    db.set_control("wake", 1)
+    return ok({"tcode": tc, "description": desc})
+
+
 def main():
     ap = argparse.ArgumentParser(description="Trader")
     ap.add_argument("--port", type=int, default=5100)

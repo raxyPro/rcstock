@@ -38,6 +38,7 @@ class ScripMaster:
     def __init__(self, text: str | None = None, path: Path | None = None):
         self.eq: dict[str, dict] = {}
         self.fo: dict[tuple, dict] = {}
+        self.by_id: dict[str, dict] = {}       # security id -> {symbol, segment, expiry, strike, right, lot}
         if text is None:
             text = (path or self.cached_path()).read_text(encoding="utf-8-sig", errors="replace")
         self._load(text)
@@ -78,14 +79,21 @@ class ScripMaster:
                    "lot": _int(r.get("SEM_LOT_UNITS")), "tick": _float(r.get("SEM_TICK_SIZE")) or 0.05}
             if seg == "E" and inst in ("EQUITY", "") and r.get("SEM_SERIES", "EQ") in ("EQ", "BE", ""):
                 self.eq.setdefault(tsym, row)
+                self.by_id[row["security_id"]] = {"symbol": tsym, "segment": "equity", "expiry": None, "strike": None,
+                                                  "right": None, "lot": 1}
             elif seg == "D" and inst in ("OPTSTK", "OPTIDX", "FUTSTK", "FUTIDX"):
                 under = tsym.split("-")[0]
                 exp = r.get("SEM_EXPIRY_DATE", "")[:10]
                 if inst.startswith("FUT"):
                     self.fo[(under, "future", exp, 0.0, "")] = row
+                    self.by_id[row["security_id"]] = {"symbol": under, "segment": "future", "expiry": exp,
+                                                      "strike": None, "right": None, "lot": row["lot"]}
                 else:
                     right = {"CE": "call", "PE": "put"}.get(r.get("SEM_OPTION_TYPE", "").upper(), "")
-                    self.fo[(under, "option", exp, round(_float(r.get("SEM_STRIKE_PRICE")) or 0, 2), right)] = row
+                    strike = round(_float(r.get("SEM_STRIKE_PRICE")) or 0, 2)
+                    self.fo[(under, "option", exp, strike, right)] = row
+                    self.by_id[row["security_id"]] = {"symbol": under, "segment": "option", "expiry": exp,
+                                                      "strike": strike, "right": right, "lot": row["lot"]}
 
     def find(self, leg: dict) -> dict:
         sym = leg["symbol"].upper()
@@ -154,10 +162,15 @@ class DhanMarket:
         return f"connected (available {d.get('availabelBalance', d.get('availableBalance', '?'))})" if isinstance(d, dict) else "connected"
 
     def contract(self, leg: dict) -> dict:
+        if leg.get("dhan_security_id"):              # closing a Dhan position: its own security id
+            return {"security_id": str(leg["dhan_security_id"]), "trading_symbol": leg.get("symbol"),
+                    "exchange_segment": leg.get("dhan_segment") or ("NSE_EQ" if leg["segment"] == "equity" else "NSE_FNO")}
         return self.scrips.find(leg)
 
     @staticmethod
     def product(leg: dict, close: str) -> str:
+        if leg.get("product"):                       # closing a position: same product as the position
+            return str(leg["product"]).upper()
         if close == "eod":
             return "INTRADAY"
         return "CNC" if leg["segment"] == "equity" else "MARGIN"
@@ -194,11 +207,68 @@ class DhanMarket:
         except DhanError as e:
             log.warning("cancel %s: %s", order_id, e)
 
+    def _instrument(self, r: dict) -> dict:
+        """Symbol / segment / expiry / strike / right of a position or holding row, from the scrip master
+        by security id, else from the row itself (tradingSymbol like NIFTY-Dec2026-21000-PE)."""
+        sid = str(r.get("securityId") or "")
+        try:
+            known = self.scrips.by_id.get(sid)
+        except Exception:  # noqa: BLE001  (scrip master not downloadable)
+            known = None
+        if known:
+            return dict(known)
+        tsym = str(r.get("tradingSymbol") or "").upper()
+        seg_code = str(r.get("exchangeSegment") or r.get("exchange") or "NSE_EQ").upper()
+        if "FNO" not in seg_code:
+            return {"symbol": tsym, "segment": "equity", "expiry": None, "strike": None, "right": None, "lot": 1}
+        opt = str(r.get("drvOptionType") or "").upper()
+        exp = str(r.get("drvExpiryDate") or "")[:10] or None
+        if opt in ("CALL", "PUT"):
+            return {"symbol": tsym.split("-")[0], "segment": "option", "expiry": exp,
+                    "strike": _float(r.get("drvStrikePrice")), "right": opt.lower(), "lot": None}
+        return {"symbol": tsym.split("-")[0], "segment": "future", "expiry": exp, "strike": None, "right": None, "lot": None}
+
     def positions(self) -> list[dict]:
+        """Open positions for the day (netQty != 0), one row each."""
         d = self._call("GET", "/positions")
         rows = d if isinstance(d, list) else (d.get("data") or [])
-        return [{"security_id": str(r.get("securityId")), "qty": _int(r.get("netQty")) or 0,
-                 "symbol": r.get("tradingSymbol"), "product": r.get("productType")} for r in rows]
+        out = []
+        for r in rows:
+            net = _int(r.get("netQty")) or 0
+            if not net:
+                continue
+            ins = self._instrument(r)
+            avg = _float(r.get("buyAvg") if net > 0 else r.get("sellAvg")) or _float(r.get("costPrice")) or 0.0
+            upl = _float(r.get("unrealizedProfit"))
+            ltp = round(avg + upl / net, 2) if upl is not None and net else None
+            out.append({**ins, "kind": "position", "security_id": str(r.get("securityId")),
+                        "dhan_segment": r.get("exchangeSegment"), "product": r.get("productType"),
+                        "net_qty": net, "avg": avg, "ltp": ltp, "pnl": upl, "trading_symbol": r.get("tradingSymbol")})
+        return out
+
+    def holdings(self) -> list[dict]:
+        """Delivery holdings (bought on earlier days)."""
+        try:
+            d = self._call("GET", "/holdings")
+        except DhanError as e:
+            if "no holding" in str(e).lower() or "DH-1111" in str(e):    # Dhan answers 'no holdings' as an error
+                return []
+            raise
+        rows = d if isinstance(d, list) else (d.get("data") or [])
+        out = []
+        for r in rows:
+            qty = _int(r.get("availableQty"))
+            qty = qty if qty is not None else (_int(r.get("totalQty")) or 0)
+            if qty <= 0:
+                continue
+            ins = self._instrument({**r, "exchangeSegment": "NSE_EQ"})
+            avg = _float(r.get("avgCostPrice")) or 0.0
+            ltp = _float(r.get("lastTradedPrice") or r.get("ltp"))
+            out.append({**ins, "kind": "holding", "security_id": str(r.get("securityId")), "dhan_segment": "NSE_EQ",
+                        "product": "CNC", "net_qty": qty, "avg": avg, "ltp": ltp,
+                        "pnl": round((ltp - avg) * qty, 2) if ltp else None, "trading_symbol": r.get("tradingSymbol"),
+                        "total_qty": _int(r.get("totalQty"))})
+        return out
 
     def ltp(self, contract: dict) -> float:
         """Needs Dhan's market-data plan; the dealer uses ICICI quotes first."""

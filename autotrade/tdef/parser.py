@@ -281,7 +281,8 @@ def _parse_leg(raw: str, n: int, trade: dict, warnings: list[str], today: dt.dat
 
 
 # ------------------------------------------------------------------ validation (also for hand-edited JSON)
-LEG_KEYS = {"leg", "side", "symbol", "segment", "expiry", "strike", "right", "qty", "lots", "amount", "order", "price"}
+LEG_KEYS = {"leg", "side", "symbol", "segment", "expiry", "strike", "right", "qty", "lots", "amount", "order", "price",
+            "product", "icici_code", "dhan_security_id", "dhan_segment"}   # the last four: closing a broker position
 
 
 def validate(d: dict) -> dict:
