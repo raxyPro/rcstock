@@ -76,6 +76,31 @@ Validation
 Messages per day: `file not found - run nse_fetch_missing.py`, `skipped - listed in tblfiles but not in tblfo`,
 `FAILED: <error>`, `(moved from Downloads)`. `set EOD_VERBOSE=1` before the run shows the old detailed log.
 
+**After the NSE files, two more steps run:**
+1. **Universe:** `market universe` refreshes the Nifty 50 and Nifty 500 member lists (`market\data\index_csv\`). A saved list younger than 7 days is reused, so on most days this only reads files.
+2. **Yahoo:** `tblyahoo` is brought up to date for:
+   - the **key indices**: NIFTY, BANKNIFTY, FINNIFTY, NIFTY500, INDIAVIX and the sector indices (`KEY_INDICES` in `ingest/eod_nse.py`)
+   - **every current member** of the index lists in `YAHOO_INDEX_LISTS`, default `NIFTY50,NIFTY500` (it can be set in `Agent\.env`)
+   - `EXTRA_SYMBOLS`
+
+**How the Yahoo step works:**
+- **Joining and leaving:** a stock that joins an index gets its full history the first time. One that leaves keeps its old rows and is no longer updated.
+- **Batches:** downloads are grouped by each symbol's last stored day, 100 tickers per request.
+- **Last day re-read:** the last stored day is fetched again, so a candle saved during market hours is corrected.
+- **Names:** `BAJAJ-AUTO` is stored as `BAJAJ_AUTO`, as before.
+
+```
+Universe  NIFTY50 50 (list of 27-Oct-2026), NIFTY500 500 (list of 27-Oct-2026)  (2.1s)
+Yahoo  514 symbols -> tblyahoo
+     511 symbols  +1 day(s)  to 29-Oct-2026   NIFTY, BANKNIFTY, FINNIFTY, ... (+505)
+       2 symbols  +2 day(s)  to 29-Oct-2026   TCS, M5
+  513 updated, 0 already up to date, 1 failed  (8.4s)
+```
+
+`no data from Yahoo: X` lists the symbols Yahoo returned nothing for, usually a renamed ticker or one Yahoo does not carry.
+
+Switches: `runag eod --yahoo-only` runs just the universe and Yahoo steps, `runag eod --no-yahoo` runs just the NSE files, and `--no-universe` skips the list refresh.
+
 **`python nse_fetch_missing.py [START END]`** (not a runag job) — downloads NSE CM + FO UDiFF bhavcopies into
 `OneDrive\Data\nseFiles\<year>\`. Default range: last 10 days. Example: `python nse_fetch_missing.py 2026-10-15 2026-10-20`.
 A 404 means a holiday or the file is not published yet.

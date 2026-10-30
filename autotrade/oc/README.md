@@ -11,6 +11,7 @@ double-click oc\oc.bat          ->  http://localhost:8090/oc.php
 | Page | What it is |
 |---|---|
 | `oc.php` | **Option chain + backtest.** All the expiries of a symbol on any past date, on one page. You can trade from it, step through the days and see the P&L. |
+| `oc_strategy.php` | **Strategy test.** Sell at the open, buy back at the close, on every day of the expiries you tick, at ATM, ATM±1, ATM±2 … (the *strategy test →* link on the chain page) |
 | `oc_live.php` | the live chain snapshot (table `oc_live`) |
 | `oc_order.php` | the ICICI F&O trade book (table `ictradefo`) with entry/exit tagging |
 
@@ -34,17 +35,19 @@ All three pages read **`autotrade\.env`**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_
 ## How to backtest
 
 1. **Choose a symbol and a date.** Use ◀ / ▶ or the ← → keys for the previous / next trading day, or type a date to jump to it.
-   - The strip shows the spot, every future, and every expiry trading that day. Click expiries to show or hide them; **near 4** is the default.
-   - **Chains** shows one chain per expiry: OI with bars, change in OI, volume and price. The ATM row is highlighted and ITM is shaded.
-   - **Strike × expiry** shows one table, strikes down and expiries across, with the CE and PE price for each. It is the view for calendars.
+   - The strip shows the spot and every expiry trading that day. Click expiries to show or hide them; **near 4** is the default.
+   - **Futures** is the table at the top. It always lists every futures expiry, with Open, Close, **Chng** (Close − Open, the intraday move), Chng %, basis (future − spot), OI and volume.
+   - **Chains** shows one chain per expiry: OI with bars, change in OI, volume, and **Open | Close | Chng** for calls and for puts. The ATM row is highlighted and ITM is shaded.
+   - **Strike × expiry** shows one table, strikes down and expiries across, with Open | Close | Chng of the CE and the PE for each. It is the view for calendars.
    - **Strikes ±N** sets how many strikes around the ATM are shown.
    - **Close / LTP** picks which bhavcopy price is used: the closing price, or the last traded price.
 2. **Build a trade.**
-   - Hover a price and press **B** (buy) or **S** (sell) to add that leg to the Ticket.
-   - Or click a future in the strip.
-   - Or use **Calendar spread**: type, strike (ATM by default), near and far expiry, lots, and long or short. It shows the net debit or credit, then **Add to ticket**.
-   - In the ticket you can flip buy/sell, change lots, or type a different fill price. The default is that day's price.
-3. **Place it.** **Place** saves the trade with that date as its entry day. To roll, choose **add to #N** to put new legs into an open trade, for example selling the next weekly after the near leg has expired.
+   - Hover a price, in the futures table or a chain, and press **B** (buy) or **S** (sell) to add that leg to the Ticket.
+   - **Every leg fills at the Open by default**, whichever price you clicked. The **fill at Open | at Close** switch changes every leg, and each leg has its own *fill at* choice (Open, Close, or a price you type).
+   - The ticket shows the net debit or credit, and what the legs would make **by that day's close**, which is the intraday result of a trade placed at the open.
+   - You can also flip buy/sell and change lots in the ticket.
+3. **Place it.** **Place** saves the trade with that date as its entry day. A leg placed at the open shows a small **O** after its entry price.
+   - On its entry day the trade's P&L is its intraday result, Open → Close. To roll, choose **add to #N** to put new legs into an open trade, for example selling the next weekly after the near leg has expired.
 4. **Step forward.** With ▶ or →, every trade is valued again on the new day.
    - **Each leg** shows its entry price, its price that day, and its P&L. **Each trade** shows its total, split into realised and open.
    - A leg past its expiry is valued at its expiry-day price (the settlement) and marked *expired*.
@@ -56,6 +59,34 @@ All three pages read **`autotrade\.env`**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_
 
 P&L is **gross**: lots × lot size × price change, with no brokerage or taxes. Prices are end-of-day bhavcopy prices, so a fill is the day's close (or LTP), not an intraday price.
 
+## Strategy test: sell at the open, buy back at the close (`oc_strategy.php`)
+
+**What it does:** for every expiry you tick, on **every day that expiry traded**:
+1. It finds the ATM strike at the open.
+2. For offset *k* it **sells** the call *k* strikes above ATM and the put *k* strikes below ATM, at the **open**.
+3. It buys both back at the **close**.
+
+Offset 0 is the ATM straddle; offsets 1, 2 … are strangles that many listed strikes out. There is no start or end date: the expiries decide the days.
+
+| Setting | |
+|---|---|
+| Symbol | any F&O symbol |
+| Expiries | **every expiry of the symbol in the database**, by year. Each shows how many days it traded, **M** marks a monthly (one with a future), and a dashed outline means it is still trading. Tick as many as you like. **monthly / weekly / all expired / last 3 monthly / none** are quick picks, and **↻** reads the list again. The list is cached until new data arrives, so only the first look at a symbol is slow. |
+| Strikes from ATM | test ATM to ATM+N side by side |
+| ATM at the open | **call ≈ put at the open**: the strike, within 5% of the previous close, where the call and put opened at the closest premiums. It uses only what was known at the open. Or the strike nearest the previous day's close. Or nearest the day's close, which uses hindsight and is only for comparison. |
+| Lots per leg / Charges ₹ per leg | size, and brokerage + taxes per leg for the round trip |
+| Skip if days to expiry < | e.g. 1 leaves out expiry days |
+| Buy back at | the close, or the LTP |
+
+When two chosen expiries trade on the same day, each is a separate trade that day (an *expiry-day*).
+
+**Results:**
+- **Results by strike**: one row per offset, with total, win rate, average per day, worst day and max drawdown for CE + PE, CE only and PE only. The best total is underlined.
+- **Click a row** to see that offset's equity curve (CE + PE, CE, PE), its results by days to expiry, **by expiry** and by weekday, and **every day**: strikes, open and close prices, P&L and the running total. Each date links to that day's chain.
+- **download CSV** saves the day-by-day table.
+
+P&L per leg = (open − close) × lot × lots − charges. A leg with no trade at the open that day is left out, and so is a day without the chosen expiry; the skipped days are listed.
+
 ## Files
 
 | File | |
@@ -63,4 +94,5 @@ P&L is **gross**: lots × lot size × price change, with no brokerage or taxes. 
 | `oc_lib.php` | settings from `autotrade\.env`, MySQL connection, table lookup across databases |
 | `oc_api.php` | JSON API: dates, symbols, chain, trades, P&L path, place / close / delete |
 | `oc.php` | the backtest page |
+| `oc_strategy.php` | the strategy test page |
 | `oc.bat` | starts the server and opens the page |

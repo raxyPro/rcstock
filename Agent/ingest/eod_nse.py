@@ -11,6 +11,8 @@ import srv_mysql as sdata
 import yfinance as yf
 
 import srv_config as cfg
+import subprocess
+import sys
 import time
 import warnings
 # pandas warns on every read_sql with a raw mysql connection; the reads work fine.
@@ -38,6 +40,75 @@ NSE_FILES_DIR = os.getenv("NSE_FILES_DIR", r"C:\Users\Hp\ramsc-od\OneDrive\Data\
 
 conn = sdata.getConn()
 
+
+
+# ---------- Yahoo symbol list: key indices + the members of the market universe's index lists ----------
+MARKET_DIR = agent_env.RCSTOCK_DIR / "market"
+INDEX_CSV_DIR = MARKET_DIR / "data" / "index_csv"          # written by  market universe
+YAHOO_INDEX_LISTS = [c.strip().upper() for c in os.getenv("YAHOO_INDEX_LISTS", "NIFTY50,NIFTY500").split(",") if c.strip()]
+# tblyahoo name -> Yahoo ticker. Names kept as they were so the existing history continues.
+KEY_INDICES = {
+    "NIFTY": "^NSEI",
+    "BANKNIFTY": "^NSEBANK",
+    "FINNIFTY": "NIFTY_FIN_SERVICE.NS",
+    "NIFTY500": "^CRSLDX",
+    "INDIAVIX": "^INDIAVIX",
+    "NIFTY_AUTO": "^CNXAUTO",
+    "NIFTY_IT": "^CNXIT",
+    "NIFTY_FMCG": "^CNXFMCG",
+    "NIFTY_METAL": "^CNXMETAL",
+    "NIFTY_PHARMA": "^CNXPHARMA",
+    "NIFTY_PSU_BANK": "^CNXPSUBANK",
+    "NIFTY_REALTY": "^CNXREALTY",
+    "NIFTY_ENERGY": "^CNXENERGY",
+}
+EXTRA_SYMBOLS = {"DIXON": "DIXON.NS"}                       # always fetched, whether or not in an index list
+YAHOO_BATCH = 100                                           # tickers per Yahoo request
+
+
+def refresh_universe(codes=YAHOO_INDEX_LISTS):
+    """Bring the index member lists up to date with the market module (market universe).
+    It keeps a saved list for 7 days, so on most days this only reads files."""
+    script = MARKET_DIR / "run.py"
+    if not script.exists():
+        print(f"Universe  market\\run.py not found - using the saved lists in {INDEX_CSV_DIR}")
+        return
+    t0 = time.time()
+    r = subprocess.run([sys.executable, str(script), "universe", "--index", ",".join(codes)], cwd=str(MARKET_DIR),
+                       capture_output=True, text=True)
+    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+    for l in lines:
+        log("   market:", l)
+    parts = []
+    for c in codes:
+        f = INDEX_CSV_DIR / f"{c}.csv"
+        if f.exists():
+            n = max(0, sum(1 for _ in open(f, encoding="utf-8-sig")) - 1)
+            parts.append(f"{c} {n} (list of {datetime.fromtimestamp(f.stat().st_mtime):%d-%b-%Y})")
+        else:
+            parts.append(f"{c} no list")
+    status = "" if r.returncode == 0 else "  - market universe failed: " + (lines[-1] if lines else f"exit {r.returncode}")
+    print(f"Universe  {', '.join(parts)}  ({time.time() - t0:.1f}s){status}")
+
+
+def yahoo_universe():
+    """{tblyahoo name: Yahoo ticker} = key indices + members of YAHOO_INDEX_LISTS + EXTRA_SYMBOLS."""
+    syms = dict(KEY_INDICES)
+    for code in YAHOO_INDEX_LISTS:
+        f = INDEX_CSV_DIR / f"{code}.csv"
+        if not f.exists():
+            print(f"  {code}: no member list in {INDEX_CSV_DIR} - run  market universe")
+            continue
+        df = pd.read_csv(f)
+        col = next((c for c in df.columns if str(c).strip().lower() == "symbol"), None)
+        if col is None:
+            continue
+        for sym in df[col].dropna().astype(str).str.strip().str.upper():
+            if sym and not sym.startswith("DUMMY"):
+                syms.setdefault(sym.replace("-", "_"), f"{sym}.NS")   # BAJAJ-AUTO -> BAJAJ_AUTO (as before)
+    for k, v in EXTRA_SYMBOLS.items():
+        syms.setdefault(k, v)
+    return syms
 
 
 STAGE_FO_TABLE = "rctemp.tblfo"
@@ -461,77 +532,50 @@ class NseMysqlAgent:
 
     
         
-    def _fetch_yahoo_data(self, symbol, start_date=None):
-        try:
-            if start_date:
-                df = yf.download(symbol, start=start_date, auto_adjust=False, progress=False)
-            else:
-                df = yf.download(symbol, period="max", auto_adjust=False, progress=False)
-        except Exception as e:
-            print(f"Yahoo fetch failed for {symbol}: {e}")
-            return pd.DataFrame()
-
-        if df.empty:
-            print(f"No data returned for {symbol}")
-            return pd.DataFrame()
-
-        df = df.copy().reset_index()
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = ["_".join([str(c) for c in col if c]) for col in df.columns]
-
-        rename_map = {}
-        for col in df.columns:
-            col_str = str(col).lower()
-            if col_str.startswith("date"):
-                rename_map[col] = "dt"
-            elif col_str.startswith("open"):
-                rename_map[col] = "opn"
-            elif col_str.startswith("high"):
-                rename_map[col] = "hgh"
-            elif col_str.startswith("low"):
-                rename_map[col] = "low"
-            elif col_str.startswith("close"):
-                rename_map[col] = "cls"
-            elif col_str.startswith("adj close"):
-                continue
-            elif col_str.startswith("volume"):
-                rename_map[col] = "vol"
-
-        df = df.rename(columns=rename_map)
-        for required in ["dt", "opn", "hgh", "low", "cls", "vol"]:
-            if required not in df.columns:
-                df[required] = None
-
-        df["dt"] = pd.to_datetime(df["dt"], errors="coerce").dt.date
-        for c in ["opn", "hgh", "low", "cls", "vol"]:
-            if c in df.columns:
-                df[c] = pd.to_numeric(df[c], errors="coerce")
-        df = df.dropna(subset=["dt", "cls"], how="any")
-        df = df[["dt", "opn", "hgh", "low", "cls", "vol"]]
-        return df
-
     @staticmethod
-    def _get_last_yahoo_dt(cnx, sym: str):
-        with cnx.cursor() as cur:
-            cur.execute("SELECT MAX(dt) FROM tblyahoo WHERE sym=%s", (sym,))
-            row = cur.fetchone()
-            return row[0] if row and row[0] else None
-
-    @staticmethod
-    def _get_latest_yahoo_trade_dt(symbol: str):
-        try:
-            df = yf.download(symbol, period="7d", interval="1d", auto_adjust=False, progress=False)
-        except Exception as e:
-            print(f"Yahoo latest-date fetch failed for {symbol}: {e}")
-            return None
+    def _yahoo_frame(df: pd.DataFrame) -> pd.DataFrame:
+        """yfinance OHLCV frame (one ticker) -> dt, opn, hgh, low, cls, vol."""
         if df is None or df.empty:
-            return None
+            return pd.DataFrame(columns=["dt", "opn", "hgh", "low", "cls", "vol"])
+        df = df.copy()
+        if isinstance(df.columns, pd.MultiIndex):           # (Price, Ticker) from a one-ticker download
+            df.columns = [c[0] for c in df.columns]
         df = df.reset_index()
-        if "Date" in df.columns:
-            dt = pd.to_datetime(df["Date"], errors="coerce").dt.date.max()
-        else:
-            dt = pd.to_datetime(df.iloc[:, 0], errors="coerce").dt.date.max()
-        return dt
+        names = {"date": "dt", "datetime": "dt", "open": "opn", "high": "hgh", "low": "low", "close": "cls", "volume": "vol"}
+        df = df.rename(columns={c: names[str(c).lower()] for c in df.columns if str(c).lower() in names})
+        for col in ["dt", "opn", "hgh", "low", "cls", "vol"]:
+            if col not in df.columns:
+                df[col] = None
+        df["dt"] = pd.to_datetime(df["dt"], errors="coerce").dt.date
+        for col in ["opn", "hgh", "low", "cls", "vol"]:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        df = df.dropna(subset=["dt", "cls"])
+        df["vol"] = df["vol"].fillna(0).astype("int64")
+        df = df.astype(object).where(pd.notna(df), None)  # NaN -> NULL for MySQL
+        return df[["dt", "opn", "hgh", "low", "cls", "vol"]]
+
+    def _yahoo_download(self, tickers, start=None):
+        """One yfinance call for many tickers -> {ticker: frame}. start=None means the full history."""
+        kw = dict(auto_adjust=False, progress=False, group_by="ticker", threads=True)
+        try:
+            raw = yf.download(list(tickers), start=start, **kw) if start else yf.download(list(tickers), period="max", **kw)
+        except Exception as e:  # noqa: BLE001
+            print(f"    Yahoo download failed: {e}")
+            return {}
+        out = {}
+        if raw is None or raw.empty:
+            return out
+        for t in tickers:
+            try:
+                if isinstance(raw.columns, pd.MultiIndex):
+                    lv0 = raw.columns.get_level_values(0)
+                    sub = raw[t] if t in lv0 else raw.xs(t, level=1, axis=1)
+                else:                                          # a single ticker came back flat
+                    sub = raw
+                out[t] = self._yahoo_frame(sub.dropna(how="all"))
+            except KeyError:
+                out[t] = self._yahoo_frame(None)
+        return out
 
     @staticmethod
     def _upsert_yahoo(cnx, sym: str, df: pd.DataFrame):
@@ -556,107 +600,67 @@ class NseMysqlAgent:
         return len(rows)
 
     def refresh_yahoo_data(self, symbols=None):
-        symbols = symbols or {
-
-            # =========================
-            # INDICES
-            # =========================
-            "NIFTY": "^NSEI",
-            "BANKNIFTY": "^NSEBANK",
-            "NIFTY_AUTO": "^CNXAUTO",
-            "NIFTY_IT": "^CNXIT",
-            "NIFTY_FMCG": "^CNXFMCG",
-            "NIFTY_METAL": "^CNXMETAL",
-            "NIFTY_PHARMA": "^CNXPHARMA",
-            "NIFTY_PSU_BANK": "^CNXPSUBANK",
-
-            # =========================
-            # NIFTY 50 STOCKS
-            # =========================
-            "ADANIENT": "ADANIENT.NS",
-            "ADANIPORTS": "ADANIPORTS.NS",
-            "APOLLOHOSP": "APOLLOHOSP.NS",
-            "ASIANPAINT": "ASIANPAINT.NS",
-            "AXISBANK": "AXISBANK.NS",
-            "BAJAJ_AUTO": "BAJAJ-AUTO.NS",
-            "BAJFINANCE": "BAJFINANCE.NS",
-            "BAJAJFINSV": "BAJAJFINSV.NS",
-            "BPCL": "BPCL.NS",
-            "BHARTIARTL": "BHARTIARTL.NS",
-            "BRITANNIA": "BRITANNIA.NS",
-            "CIPLA": "CIPLA.NS",
-            "COALINDIA": "COALINDIA.NS",
-            "DIVISLAB": "DIVISLAB.NS",
-            "DRREDDY": "DRREDDY.NS",
-            "EICHERMOT": "EICHERMOT.NS",
-            "GRASIM": "GRASIM.NS",
-            "HCLTECH": "HCLTECH.NS",
-            "HDFCBANK": "HDFCBANK.NS",
-            "HDFCLIFE": "HDFCLIFE.NS",
-            "HEROMOTOCO": "HEROMOTOCO.NS",
-            "HINDALCO": "HINDALCO.NS",
-            "HINDUNILVR": "HINDUNILVR.NS",
-            "ICICIBANK": "ICICIBANK.NS",
-            "INDUSINDBK": "INDUSINDBK.NS",
-            "INFY": "INFY.NS",
-            "ITC": "ITC.NS",
-            "JSWSTEEL": "JSWSTEEL.NS",
-            "KOTAKBANK": "KOTAKBANK.NS",
-            "LT": "LT.NS",
-            "LTIM": "LTIM.NS",
-            "MARUTI": "MARUTI.NS",
-            "NESTLEIND": "NESTLEIND.NS",
-            "NTPC": "NTPC.NS",
-            "ONGC": "ONGC.NS",
-            "POWERGRID": "POWERGRID.NS",
-            "RELIANCE": "RELIANCE.NS",
-            "SBIN": "SBIN.NS",
-            "SUNPHARMA": "SUNPHARMA.NS",
-            "TATACONSUM": "TATACONSUM.NS",
-            "TATAMOTORS": "TMPV.NS",
-            "TATASTEEL": "TATASTEEL.NS",
-            "TCS": "TCS.NS",
-            "TECHM": "TECHM.NS",
-            "TITAN": "TITAN.NS",
-            "ULTRACEMCO": "ULTRACEMCO.NS",
-            "UPL": "UPL.NS",
-            "WIPRO": "WIPRO.NS",
-
-            # =========================
-            # YOUR EXISTING CUSTOM
-            # =========================
-            "DIXON": "DIXON.NS"
-        }
+        """Daily candles from Yahoo into tblyahoo. Default list: key indices + current members of
+        YAHOO_INDEX_LISTS (market universe) + EXTRA_SYMBOLS."""
+        symbols = symbols or yahoo_universe()
         if not self.db.ensure_yahoo_table():
             return False
+        items = list(symbols.items()) if isinstance(symbols, dict) else [(t.replace("^", ""), t) for t in symbols]
+        t0 = time.time()
 
         with self.db.get_con() as cnx:
-            if isinstance(symbols, dict):
-                items = symbols.items()
-            else:
-                items = [(s.replace("^", ""), s) for s in symbols]
+            with cnx.cursor() as cur:
+                cur.execute("SELECT sym, MAX(dt) FROM tblyahoo GROUP BY sym")
+                last = {r[0]: r[1] for r in cur.fetchall()}
+            have = [(s_, t) for s_, t in items if last.get(s_)]
+            new = [(s_, t) for s_, t in items if not last.get(s_)]
+            print(f"Yahoo  {len(items)} symbols -> tblyahoo")
 
-            for clean_sym, symbol in items:
-                last_dt = self._get_last_yahoo_dt(cnx, clean_sym)
-                latest_dt = self._get_latest_yahoo_trade_dt(symbol)
+            frames = {}
+            # symbols with history: grouped by their last stored day (read again, so a part-day candle from a
+            # run during market hours is corrected), YAHOO_BATCH tickers per request
+            groups = {}
+            for s_, t in have:
+                groups.setdefault(last[s_], []).append(t)
+            for start, tickers in sorted(groups.items()):
+                for i in range(0, len(tickers), YAHOO_BATCH):
+                    chunk = tickers[i:i + YAHOO_BATCH]
+                    log(f"  from {start}: {len(chunk)} symbols")
+                    frames.update(self._yahoo_download(chunk, start=start))
+            if new:                                            # never loaded: the full history
+                print(f"  {len(new)} new symbol(s): loading their full history (first time only)")
+                for i in range(0, len(new), 25):
+                    frames.update(self._yahoo_download([t for _, t in new[i:i + 25]]))
 
-                if latest_dt and last_dt and latest_dt <= last_dt:
-                    print(f"Yahoo {clean_sym}: up-to-date (last dt {last_dt})")
+            updated, current, failed = [], 0, []
+            for s_, t in items:
+                df = frames.get(t)
+                if df is None or df.empty:
+                    failed.append(s_)
                     continue
+                if last.get(s_):
+                    df = df[df["dt"] >= last[s_]]
+                new_days = int((df["dt"] > last[s_]).sum()) if last.get(s_) else len(df)
+                self._upsert_yahoo(cnx, s_, df)
+                if new_days:
+                    updated.append((s_, new_days, df["dt"].max()))
+                else:
+                    current += 1
 
-                start_date = None
-                if last_dt:
-                    start_date = last_dt + timedelta(days=1)
-
-                print(f"Yahoo {clean_sym}: fetching from {start_date or 'max'}")
-                df = self._fetch_yahoo_data(symbol, start_date=start_date)
-                if df.empty:
-                    print(f"Skipped {symbol}: no new data")
-                    continue
-
-                inserted = self._upsert_yahoo(cnx, clean_sym, df)
-                print(f"Upserted {inserted} rows for {clean_sym}")
-        return True
+        if len(updated) > 15 and not VERBOSE:                  # the usual day: everything moved one day on
+            by = {}
+            for s_, n, to in updated:
+                by.setdefault((n, to), []).append(s_)
+            for (n, to), names in sorted(by.items(), key=lambda kv: -len(kv[1])):
+                more = f" ... (+{len(names) - 6})" if len(names) > 6 else ""
+                print(f"    {len(names):>4} symbols  +{n:,} day(s)  to {fmt_d(to)}   {', '.join(names[:6])}{more}")
+        else:
+            for s_, n, to in updated:
+                print(f"    {s_:<16} +{n:>5,} day(s)  to {fmt_d(to)}")
+        if failed:
+            print(f"    no data from Yahoo: {', '.join(failed)}")
+        print(f"  {len(updated)} updated, {current} already up to date, {len(failed)} failed  ({time.time() - t0:.1f}s)")
+        return not failed
 
     def report_recent_counts(self):
         with self.db.get_con() as cnx:
@@ -777,22 +781,24 @@ def processNSEFiles(ftype):
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Daily EOD load: NSE CM + FO bhavcopies, then Yahoo daily candles (tblyahoo).")
+    ap.add_argument("--yahoo-only", action="store_true", help="only the Yahoo update")
+    ap.add_argument("--no-yahoo", action="store_true", help="only the NSE CM / FO files")
+    ap.add_argument("--no-universe", action="store_true", help="do not refresh the index member lists first")
+    a = ap.parse_args()
 
-    n=True
-    if n:
+    if not a.yahoo_only:
         print(f"NSE EOD ingest | CM from {fmt_d(start_date)}, FO from {fmt_d(FO_START)}, to {fmt_d(end_date)}\n")
         processNSEFiles("CM")
         processNSEFiles("FO")
         validate_data()
-    
-    
-    y=False
-    if y:
-        agent = NseMysqlAgent()
-        res= agent.refresh_yahoo_data()
-        print(res)
-        agent.report_recent_counts()
-    else:
-        log("not Processing Yahoo")
 
-    
+    if not a.no_yahoo:
+        print()
+        if not a.no_universe:
+            refresh_universe()
+        agent = NseMysqlAgent()
+        agent.refresh_yahoo_data()
+        if VERBOSE:
+            agent.report_recent_counts()

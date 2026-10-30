@@ -73,6 +73,17 @@ function bt(string $t): string
     return '`' . str_replace('`', '', oc_main_db()) . "`.`$t`";
 }
 
+/** Does oc_bt_leg have the entry_fill column? (read from information_schema, cached; $refresh re-reads) */
+function has_fill_col(bool $refresh = false): bool
+{
+    static $has = null;
+    if ($has === null || $refresh) {
+        $has = (bool)oc_q1('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?',
+            [oc_main_db(), 'oc_bt_leg', 'entry_fill'], false);
+    }
+    return $has;
+}
+
 function ensure_schema(): void
 {
     static $done = false;
@@ -99,10 +110,23 @@ function ensure_schema(): void
         lot        INT          NOT NULL COMMENT 'lot size on the entry day',
         entry_dt   DATE         NOT NULL,
         entry_px   DECIMAL(12,2) NOT NULL,
+        entry_fill VARCHAR(6)   NULL COMMENT 'opn | cls | custom - which price the entry used',
         exit_dt    DATE         NULL,
         exit_px    DECIMAL(12,2) NULL,
         KEY ix_ocbt_leg (trade_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='legs of oc_bt_trade'");
+    // oc_bt_leg made by the first version has no entry_fill column: add it; if that is not allowed, run without it
+    if (!has_fill_col()) {
+        foreach (["ADD COLUMN entry_fill VARCHAR(6) NULL AFTER entry_px", "ADD COLUMN IF NOT EXISTS entry_fill VARCHAR(6) NULL"] as $alter) {
+            try {
+                $pdo->exec('ALTER TABLE ' . bt('oc_bt_leg') . ' ' . $alter);
+                break;
+            } catch (Throwable $e) {
+                $GLOBALS['fill_col_error'] = $e->getMessage();
+            }
+        }
+        has_fill_col(true);
+    }
 }
 
 // ------------------------------------------------------------------ market data
@@ -126,9 +150,9 @@ function trading_dates(): array
 }
 
 /** Price of one contract on a day: [price, as_of_date, flag]  flag: '' | 'stale' | 'expired' | 'none' */
-function price_on(string $sym, string $expdt, float $stk, string $opt, string $dt, string $since = '0000-00-00'): array
+function price_on(string $sym, string $expdt, float $stk, string $opt, string $dt, string $since = '0000-00-00', string $col = ''): array
 {
-    $b = basis();
+    $b = in_array($col, ['opn', 'cls', 'lst'], true) ? $col : basis();
     $useDt = $dt > $expdt ? $expdt : $dt;
     $flag = $dt > $expdt ? 'expired' : '';
     $strike = strtoupper($opt) === 'XX' ? '' : ' AND stk = :stk';
@@ -155,6 +179,33 @@ function lot_on(string $sym, string $expdt, string $dt): int
     return (int)($v ?: 0);
 }
 
+/** Every expiry of a symbol in tblfo with its first / last day, number of days and whether it has a future (monthly).
+ *  One pass over the symbol's rows, so the answer is cached in the temp folder until tblfo gets a newer day. */
+function sym_expiries(string $sym, bool $fresh = false): array
+{
+    $latest = (string)oc_q1('SELECT MAX(dt) FROM ' . fo());
+    $dir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'oc_cache';
+    $file = $dir . DIRECTORY_SEPARATOR . 'exp_' . preg_replace('/[^A-Z0-9_-]/', '_', $sym) . '_' . md5(fo() . $latest) . '.json';
+    if (!$fresh && is_file($file)) {
+        $j = json_decode((string)file_get_contents($file), true);
+        if (is_array($j)) return $j;
+    }
+    $rows = oc_q('SELECT expdt, MIN(dt) AS first, MAX(dt) AS last, COUNT(DISTINCT dt) AS days,
+                         MAX(CASE WHEN UPPER(opt) IN (\'XX\',\'FUT\') THEN 1 ELSE 0 END) AS fut,
+                         MAX(CASE WHEN UPPER(opt) IN ' . CE_SET . ' THEN 1 ELSE 0 END) AS opt
+                  FROM ' . fo() . ' WHERE sym = ? GROUP BY expdt ORDER BY expdt', [$sym]);
+    $out = [];
+    foreach ($rows as $r) {
+        if (!(int)$r['opt']) continue;                         // futures-only expiry
+        $out[] = ['expdt' => substr((string)$r['expdt'], 0, 10), 'first' => substr((string)$r['first'], 0, 10),
+            'last' => substr((string)$r['last'], 0, 10), 'days' => (int)$r['days'], 'monthly' => (bool)(int)$r['fut'],
+            'live' => substr((string)$r['expdt'], 0, 10) > substr($latest, 0, 10)];
+    }
+    if (!is_dir($dir)) @mkdir($dir, 0777, true);
+    @file_put_contents($file, json_encode($out));
+    return $out;
+}
+
 // ------------------------------------------------------------------ trades with P&L
 function leg_value(array $L, string $sym, string $dt): array
 {
@@ -163,7 +214,7 @@ function leg_value(array $L, string $sym, string $dt): array
     $entry = (float)$L['entry_px'];
     $out = ['id' => (int)$L['id'], 'side' => $L['side'], 'expdt' => substr((string)$L['expdt'], 0, 10), 'stk' => (float)$L['stk'],
         'opt' => $L['opt'], 'lots' => (int)$L['lots'], 'lot' => (int)$L['lot'], 'qty' => $qty,
-        'entry_dt' => substr((string)$L['entry_dt'], 0, 10), 'entry_px' => $entry,
+        'entry_dt' => substr((string)$L['entry_dt'], 0, 10), 'entry_px' => $entry, 'entry_fill' => $L['entry_fill'] ?? null,
         'exit_dt' => $L['exit_dt'] ? substr((string)$L['exit_dt'], 0, 10) : null,
         'exit_px' => $L['exit_px'] !== null ? (float)$L['exit_px'] : null];
     if ($out['entry_dt'] > $dt) {                               // entered after the day being viewed
@@ -338,6 +389,124 @@ try {
         out(['trade' => $tid, 'rows' => $outRows]);
     }
 
+    // ---------------------------------------------------------------- strategy test: sell at the open, buy back at the close
+    // GET ?a=expiries&sym=NIFTY        every expiry of the symbol in the data: first / last day traded, days, monthly (has a future)
+    if ($a === 'expiries') {
+        $sym = strtoupper(trim((string)($_GET['sym'] ?? '')));
+        if ($sym === '') fail('sym missing');
+        out(sym_expiries($sym, ($_GET['fresh'] ?? '') === '1'));
+    }
+
+    // GET ?a=strat&sym=NIFTY&exps=2026-11-25,2026-12-30&offsets=5&atm=parity|prev|close&lots=1&cost=0&mindte=0[&basis=lst]
+    // every day each chosen expiry traded: sell CE at ATM+k and PE at ATM-k at the open, buy back at the close
+    if ($a === 'strat') {
+        $sym = strtoupper(trim((string)($_GET['sym'] ?? '')));
+        if ($sym === '') fail('sym missing');
+        $want = array_values(array_unique(array_filter(array_map('trim', explode(',', (string)($_GET['exps'] ?? ''))),
+            static fn($e) => (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $e))));
+        if (!$want) fail('choose at least one expiry');
+        sort($want);
+        $info = [];
+        foreach (sym_expiries($sym) as $e) $info[$e['expdt']] = $e;
+        $missing = array_values(array_diff($want, array_keys($info)));
+        if ($missing) fail("$sym has no options expiring " . implode(', ', $missing));
+        $maxOff = max(0, min(15, (int)($_GET['offsets'] ?? 5)));
+        $atmMode = in_array($_GET['atm'] ?? '', ['parity', 'prev', 'close'], true) ? $_GET['atm'] : 'parity';
+        $lots = max(1, (int)($_GET['lots'] ?? 1));
+        $cost = max(0.0, (float)($_GET['cost'] ?? 0));          // rupees per leg, round trip
+        $minDte = max(0, (int)($_GET['mindte'] ?? 0));
+        $exitCol = basis();                                    // cls (close) or lst (LTP)
+        $from = min(array_map(static fn($e) => $info[$e]['first'], $want));
+        $to = max(array_map(static fn($e) => $info[$e]['last'], $want));
+        $all = trading_dates();
+        $i0 = array_search($from, $all, true);
+        $prevDay = ($i0 !== false && $i0 > 0) ? $all[$i0 - 1] : $from;
+        $prevOf = [];
+        foreach ($all as $i => $d) $prevOf[$d] = $i > 0 ? $all[$i - 1] : null;
+        $dte = static fn(string $e, string $d) => (int)round((strtotime($e) - strtotime($d)) / 86400);
+
+        // 1. the days each chosen expiry traded
+        $in = implode(',', array_fill(0, count($want), '?'));
+        $pairs = [];
+        foreach (oc_q('SELECT dt, expdt FROM ' . fo() . " WHERE sym = ? AND dt BETWEEN ? AND ? AND expdt IN ($in) AND UPPER(opt) IN " . CE_SET
+            . ' GROUP BY dt, expdt ORDER BY dt, expdt', array_merge([$sym, $from, $to], $want)) as $r) {
+            $d = substr((string)$r['dt'], 0, 10);
+            $e = substr((string)$r['expdt'], 0, 10);
+            if ($dte($e, $d) >= $minDte) $pairs[] = [$d, $e];
+        }
+        if (count($pairs) > 4000) fail('that is ' . count($pairs) . ' expiry-days - choose fewer expiries (at most 4000 per run)');
+
+        // 2. their chains, and the spot of every day (for the previous close)
+        $rows = [];
+        foreach (array_chunk($pairs, 150) as $chunk) {
+            $q = implode(',', array_fill(0, count($chunk), '(?,?)'));
+            $args = [$sym, $chunk[0][0], end($chunk)[0]];
+            foreach ($chunk as [$d, $e]) { $args[] = $d; $args[] = $e; }
+            foreach (oc_q("SELECT dt, expdt, stk, UPPER(opt) AS opt, lot, opn, cls, lst, cash FROM " . fo()
+                . " WHERE sym = ? AND dt BETWEEN ? AND ? AND (dt, expdt) IN ($q) AND (UPPER(opt) IN " . CE_SET . ' OR UPPER(opt) IN ' . PE_SET . ')',
+                $args) as $r) {
+                $key = substr((string)$r['dt'], 0, 10) . '|' . substr((string)$r['expdt'], 0, 10);
+                $o = in_array($r['opt'], ['CE', 'C', 'CALL'], true) ? 'ce' : 'pe';
+                $rows[$key]['lot'] = (int)$r['lot'];
+                if ($r['cash'] !== null && (float)$r['cash'] > 0) $rows[$key]['spot'] = (float)$r['cash'];
+                $rows[$key]['k'][(string)(float)$r['stk']][$o] = ['opn' => (float)$r['opn'], 'ex' => $r[$exitCol] !== null ? (float)$r[$exitCol] : (float)$r['cls']];
+            }
+        }
+        $spotOf = [];
+        foreach (oc_q('SELECT dt, MAX(cash) AS cash FROM ' . fo() . ' WHERE sym = ? AND dt BETWEEN ? AND ? GROUP BY dt', [$sym, $prevDay, $to]) as $r) {
+            $spotOf[substr((string)$r['dt'], 0, 10)] = $r['cash'] !== null ? (float)$r['cash'] : null;
+        }
+
+        // 3. each expiry-day: ATM at the open, sell CE at ATM+k and PE at ATM-k at the open, buy back at the close
+        $out = [];
+        $skipped = [];
+        foreach ($pairs as [$d, $e]) {
+            $key = "$d|$e";
+            if (empty($rows[$key]['k'])) { $skipped[] = [$d, $e, 'no chain']; continue; }
+            $chain = $rows[$key]['k'];
+            $stks = array_map('floatval', array_keys($chain));
+            sort($stks);
+            $prevSpot = $prevOf[$d] !== null ? ($spotOf[$prevOf[$d]] ?? null) : null;
+            $spot = $rows[$key]['spot'] ?? ($spotOf[$d] ?? null);
+            $atm = null;
+            $how = $atmMode;
+            if ($atmMode === 'parity') {                           // strike where call and put opened closest to each other
+                $best = null;
+                foreach ($stks as $k) {
+                    if ($prevSpot && abs($k - $prevSpot) > 0.05 * $prevSpot) continue;   // only strikes near the market
+                    $c = $chain[(string)$k]['ce']['opn'] ?? 0;
+                    $p = $chain[(string)$k]['pe']['opn'] ?? 0;
+                    if ($c > 0 && $p > 0 && ($best === null || abs($c - $p) < $best)) { $best = abs($c - $p); $atm = $k; }
+                }
+                if ($atm === null) $how = 'prev';
+            }
+            if ($atm === null) {
+                $ref = $how === 'close' ? $spot : ($prevSpot ?? $spot);
+                if ($ref === null) { $skipped[] = [$d, $e, 'no spot price']; continue; }
+                foreach ($stks as $k) if ($atm === null || abs($k - $ref) < abs($atm - $ref)) $atm = $k;
+            }
+            $ai = array_search($atm, $stks, true);
+            $lot = $rows[$key]['lot'] ?: 1;
+            $qty = $lot * $lots;
+            $offs = [];
+            for ($o = 0; $o <= $maxOff; $o++) {
+                $leg = static function (?float $k, string $side) use ($chain, $qty, $cost) {
+                    if ($k === null) return null;
+                    $x = $chain[(string)$k][$side] ?? null;
+                    if (!$x || !($x['opn'] > 0) || $x['ex'] === null) return ['stk' => $k, 'opn' => $x['opn'] ?? null, 'ex' => $x['ex'] ?? null, 'pnl' => null];
+                    return ['stk' => $k, 'opn' => $x['opn'], 'ex' => $x['ex'], 'pnl' => round(($x['opn'] - $x['ex']) * $qty - $cost, 2)];
+                };
+                $offs[] = ['ce' => $leg($stks[$ai + $o] ?? null, 'ce'), 'pe' => $leg($stks[$ai - $o] ?? null, 'pe')];
+            }
+            $out[] = ['dt' => $d, 'expdt' => $e, 'dte' => $dte($e, $d), 'spot' => $spot, 'prev_spot' => $prevSpot,
+                'atm' => $atm, 'atm_by' => $how, 'lot' => $lot, 'qty' => $qty, 'offsets' => $offs];
+        }
+        usort($out, static fn($x, $y) => [$x['dt'], $x['expdt']] <=> [$y['dt'], $y['expdt']]);
+        out(['sym' => $sym, 'exps' => $want, 'expiry_info' => array_map(static fn($e) => $info[$e], $want), 'atm' => $atmMode,
+            'lots' => $lots, 'cost' => $cost, 'mindte' => $minDte, 'exit' => $exitCol, 'max_offset' => $maxOff,
+            'from' => $from, 'to' => $to, 'days' => $out, 'skipped' => $skipped]);
+    }
+
     // ---------------------------------------------------------------- writes
     if ($method !== 'POST') fail("unknown action '$a'", 404);
     ensure_schema();
@@ -361,12 +530,16 @@ try {
             if ($lots <= 0) fail("leg $n: lots must be 1 or more");
             if ($exp < $dt) fail("leg $n: expiry $exp is before the entry day $dt");
             $stk = $opt === 'XX' ? 0.0 : (float)($L['stk'] ?? 0);
-            [$px, $asOf, $flag] = price_on($sym, $exp, $stk, $opt, $dt);
+            $fill = in_array($L['fill'] ?? '', ['opn', 'cls', 'custom'], true) ? $L['fill'] : 'cls';
+            [$px, $asOf, $flag] = price_on($sym, $exp, $stk, $opt, $dt, '0000-00-00', $fill === 'opn' ? 'opn' : '');
+            if ($fill === 'opn' && !($px > 0)) {                  // no trade at the open: the close
+                [$px, $asOf, $flag] = price_on($sym, $exp, $stk, $opt, $dt);
+            }
             if ($px === null) fail("leg $n: no price for $sym $exp " . ($opt === 'XX' ? 'FUT' : "$stk $opt") . " on $dt");
             $given = isset($L['px']) && $L['px'] !== '' && $L['px'] !== null ? (float)$L['px'] : $px;
             if ($given <= 0) fail("leg $n: price must be > 0");
             $lot = lot_on($sym, $exp, $dt) ?: 1;
-            $clean[] = [$side, $exp, $stk, $opt, $lots, $lot, $dt, $given];
+            $clean[] = [$side, $exp, $stk, $opt, $lots, $lot, $dt, $given, $fill];
         }
         $main->beginTransaction();
         $tid = (int)($in['trade_id'] ?? 0);
@@ -379,10 +552,16 @@ try {
             $st->execute([mb_substr($name, 0, 60), $sym, $dt, mb_substr((string)($in['note'] ?? ''), 0, 300) ?: null]);
             $tid = (int)$main->lastInsertId();
         }
-        $st = $main->prepare('INSERT INTO ' . bt('oc_bt_leg') . ' (trade_id, side, expdt, stk, opt, lots, lot, entry_dt, entry_px) VALUES (?,?,?,?,?,?,?,?,?)');
-        foreach ($clean as $c) $st->execute(array_merge([$tid], $c));
+        if (has_fill_col()) {
+            $st = $main->prepare('INSERT INTO ' . bt('oc_bt_leg') . ' (trade_id, side, expdt, stk, opt, lots, lot, entry_dt, entry_px, entry_fill) VALUES (?,?,?,?,?,?,?,?,?,?)');
+            foreach ($clean as $c) $st->execute(array_merge([$tid], $c));
+        } else {                                                  // could not add the column: everything works, the O / C tag is not kept
+            $st = $main->prepare('INSERT INTO ' . bt('oc_bt_leg') . ' (trade_id, side, expdt, stk, opt, lots, lot, entry_dt, entry_px) VALUES (?,?,?,?,?,?,?,?,?)');
+            foreach ($clean as $c) $st->execute(array_merge([$tid], array_slice($c, 0, 8)));
+        }
         $main->commit();
-        out(['trade_id' => $tid, 'legs' => count($clean)]);
+        out(['trade_id' => $tid, 'legs' => count($clean), 'fill_saved' => has_fill_col(),
+            'fill_note' => has_fill_col() ? null : 'could not add column entry_fill to oc_bt_leg (' . ($GLOBALS['fill_col_error'] ?? 'no ALTER right') . ')']);
     }
 
     if ($a === 'close_leg' || $a === 'close_trade') {

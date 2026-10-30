@@ -21,7 +21,7 @@ AGENT_DIR = Path(__file__).resolve().parent
 # job name: (script, description)
 JOBS = {
     # --- ingest: load data into MySQL ---
-    "eod":            ("ingest/eod_nse.py",           "Load NSE CM/FO bhavcopy files into MySQL, report missing days"),
+    "eod":            ("ingest/eod_nse.py",           "NSE CM/FO bhavcopies -> MySQL, missing days; index lists (market universe); Yahoo daily: key indices + Nifty 50/500 -> tblyahoo"),
     "trade-sync":     ("ingest/trade_book_sync.py",   "Fetch ICICI + Dhan trade books -> ic_all_trade  (args: FROM TO)"),
     "dhan-eod":       ("ingest/dhan_eod.py",          "Download Dhan daily candles, integrity report, upload to tblcm"),
     "dhan-trades":    ("ingest/dhan_trades.py",       "Pull Dhan trade book to CSV"),

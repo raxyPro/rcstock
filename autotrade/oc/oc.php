@@ -74,6 +74,8 @@ header.top { position: sticky; top: 0; z-index: 30; background: var(--card); bor
 table.oc { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.oc th, table.oc td { padding: 3px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 table.oc th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; background: var(--soft); position: sticky; top: 0; }
+table.oc td.gl { border-left: 2px solid var(--line); }
+td.px.op { font-weight: 500; color: var(--muted); }
 table.oc td.k { text-align: center; font-weight: 700; background: var(--soft2); }
 table.oc td.c { background: var(--call); } table.oc td.p { background: var(--put); }
 table.oc td.c.itm, table.oc td.p.itm { background: var(--itm); }
@@ -89,7 +91,7 @@ td.c .oih { margin-left: auto; }
 .oih { display: block; height: 3px; border-radius: 2px; background: currentColor; opacity: .35; margin-top: 1px; }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
 .error { margin: 12px 14px; padding: 10px 12px; border-radius: 8px; background: var(--sell-bg); color: var(--sell); font-weight: 600; }
-.legrow { display: grid; grid-template-columns: 46px 1fr 58px 84px 22px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.legrow { display: grid; grid-template-columns: 46px 1fr 44px 70px 90px 22px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .legrow input { width: 100%; padding: 3px 5px; }
 .sidebtn { font-weight: 700; padding: 2px 0; width: 46px; }
 .sidebtn.buy { background: var(--buy-bg); color: var(--buy); border-color: var(--buy); } .sidebtn.sell { background: var(--sell-bg); color: var(--sell); border-color: var(--sell); }
@@ -132,6 +134,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); 
 <header class="top">
   <div class="bar">
     <span class="brand">Option chain · backtest</span>
+    <a href="oc_strategy.php" id="stratLink" class="small" style="color:var(--accent);text-decoration:none" title="test sell-at-open / buy-back-at-close over many days">strategy test →</a>
     <span class="grp"><label for="symIn">Symbol</label><input id="symIn" list="symList" autocomplete="off" spellcheck="false"><datalist id="symList"></datalist></span>
     <span class="grp"><label for="dt">Date</label>
       <button id="prevDt" title="previous trading day (←)">◀</button>
@@ -157,30 +160,16 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); 
   <aside class="side">
     <section class="card">
       <div class="card-h"><h2>Ticket</h2><span class="muted small" id="tkDate"></span><span class="grow"></span>
+        <span class="seg" id="tkFill" title="price every leg fills at (each leg can be changed below)"><button data-f="opn" class="on">fill at Open</button><button data-f="cls">at Close</button></span>
         <button class="ghost tiny" id="tkClear">clear</button></div>
       <div class="card-b">
-        <div id="tkLegs"><div class="muted small">Hover a price in the chain and press <b class="pos">B</b> or <b class="neg">S</b>, or build a calendar below.</div></div>
+        <div id="tkLegs"><div class="muted small">Hover a price in the chain and press <b class="pos">B</b> or <b class="neg">S</b>. Legs fill at the <b>Open</b>; switch a leg (or all, above) to Close if you want.</div></div>
         <div class="row small" id="tkTotals"></div>
         <div class="row">
           <input id="tkName" placeholder="trade name (optional)" class="grow" maxlength="60">
           <select id="tkInto" title="place as a new trade, or add the legs to an open trade (a roll)"><option value="0">new trade</option></select>
           <button class="primary" id="tkPlace" disabled>Place</button>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-h"><h2>Calendar spread</h2><span class="muted small">same strike, two expiries</span></div>
-      <div class="card-b">
-        <div class="calb">
-          <div><label>Type</label><select id="cbOpt"><option>CE</option><option>PE</option></select></div>
-          <div><label>Strike</label><select id="cbStk"></select></div>
-          <div><label>Lots</label><input id="cbLots" type="number" min="1" value="1"></div>
-          <div><label>Near (sell)</label><select id="cbNear"></select></div>
-          <div><label>Far (buy)</label><select id="cbFar"></select></div>
-          <div><label>Direction</label><select id="cbDir"><option value="long">long: sell near, buy far</option><option value="short">short: buy near, sell far</option></select></div>
-        </div>
-        <div class="row"><span id="cbInfo" class="small muted grow"></span><button id="cbAdd">Add to ticket</button></div>
       </div>
     </section>
 
@@ -193,6 +182,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); 
       </div>
     </section>
     <p class="muted small" style="padding:0 4px">Keys: <kbd>←</kbd> <kbd>→</kbd> previous / next day. P&amp;L is gross (no charges), at bhavcopy prices.
+      A trade filled at the Open shows its intraday result (Open → Close) on its entry day.
       A leg past its expiry is valued at its expiry-day price.</p>
   </aside>
 </div>
@@ -202,7 +192,8 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); 
 "use strict";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const API = "oc_api.php";
-const S = { dates: [], sym: "", dt: "", chain: null, view: "chains", n: 10, basis: "cls", expOn: null, ticket: [], trades: [], scope: "sym", paths: {} };
+const S = { dates: [], sym: "", dt: "", chain: null, view: "chains", n: 10, basis: "cls", expOn: null, ticket: [], trades: [], scope: "sym", paths: {}, fill: "opn" };
+const FILL = { opn: "Open", cls: "Close", custom: "typed" };
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f2 = v => v === null || v === undefined || isNaN(v) ? "-" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -238,6 +229,8 @@ async function boot() {
   S.basis = store.get("basis", "cls");
   S.scope = store.get("scope", "sym");
   S.ticket = store.get("ticket", []);
+  S.fill = "opn";                                        // always start at the Open
+  S.ticket.forEach(L => { if (L.fill !== "custom") L.fill = "opn"; });   // a ticket kept from an earlier visit too (typed prices stay)
   syncSegs();
   let meta;
   try { meta = await api("meta"); } catch (e) { $("#strip").innerHTML = `<span class="neg">${esc(e.message)}</span>`; return; }
@@ -253,6 +246,7 @@ function syncSegs() {
   $$("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
   $$("#basisSeg button").forEach(b => b.classList.toggle("on", b.dataset.b === S.basis));
   $$("#trScope button").forEach(b => b.classList.toggle("on", b.dataset.s === S.scope));
+  $$("#tkFill button").forEach(b => b.classList.toggle("on", b.dataset.f === S.fill));
 }
 
 // ------------------------------------------------------------------ date + symbol
@@ -281,11 +275,11 @@ async function loadAll() {
 async function loadChain() {
   if (!S.sym) { $("#chains").innerHTML = `<div class="empty">No symbols on this date.</div>`; return; }
   try { S.chain = await api("chain", { sym: S.sym, dt: S.dt }); }
-  catch (e) { S.chain = null; $("#chains").innerHTML = `<div class="empty">${esc(e.message)}</div>`; renderStrip(); renderCal(); return; }
+  catch (e) { S.chain = null; $("#chains").innerHTML = `<div class="empty">${esc(e.message)}</div>`; renderStrip(); return; }
   const exps = S.chain.expiries.map(e => e.expdt);
   const saved = store.get("exp." + S.sym, null);                   // remember which expiries you look at, per symbol (by distance)
   if (!S.expOn || S.expOn.sym !== S.sym) S.expOn = { sym: S.sym, n: saved ?? Math.min(4, exps.length), pick: null };
-  renderStrip(); renderChains(); renderCal(); renderTicket();
+  renderStrip(); renderChains(); renderTicket();
 }
 
 // ------------------------------------------------------------------ strip: spot, futures, expiry chips
@@ -300,7 +294,6 @@ function renderStrip() {
   const vis = new Set(visibleExpiries().map(e => e.expdt));
   $("#strip").innerHTML =
     `<span class="chip">Spot <b>${f2(c.spot)}</b></span>` +
-    c.futures.map(f => `<span class="chip fut" data-fut="${f.expdt}" title="click: add this future to the ticket (buy)">FUT ${dmy(f.expdt)} <b>${f2(f.px)}</b></span>`).join("") +
     `<span class="muted small" style="margin-left:6px">expiries:</span>` +
     c.expiries.map(e => `<span class="chip exp ${vis.has(e.expdt) ? "on" : ""}" data-exp="${e.expdt}" title="${e.dte} days to expiry · lot ${e.lot}">${dmy(e.expdt)} <span class="small">${e.dte}d</span></span>`).join("") +
     `<button class="ghost tiny" id="expAll">all</button><button class="ghost tiny" id="expNear">near 4</button>`;
@@ -311,7 +304,6 @@ function renderStrip() {
   });
   $("#expAll").onclick = () => { S.expOn = { sym: S.sym, n: 0, pick: null }; store.set("exp." + S.sym, 0); renderStrip(); renderChains(); };
   $("#expNear").onclick = () => { S.expOn = { sym: S.sym, n: 4, pick: null }; store.set("exp." + S.sym, 4); renderStrip(); renderChains(); };
-  $$("#strip [data-fut]").forEach(ch => ch.onclick = () => addLeg({ side: "buy", expdt: ch.dataset.fut, stk: 0, opt: "XX" }));
 }
 
 // ------------------------------------------------------------------ chains
@@ -320,14 +312,36 @@ function windowRows(e) {
   const i = Math.max(0, e.rows.findIndex(r => r.stk === e.atm));
   return e.rows.slice(Math.max(0, i - S.n), i + S.n + 1);
 }
-function pxCell(e, r, opt, cls) {
-  const x = opt === "CE" ? r.ce : r.pe;
-  if (!x) return `<td class="${cls} px">-</td>`;
-  const key = legKey({ expdt: e.expdt, opt, stk: r.stk });
-  const inT = S.ticket.some(L => legKey(L) === key);
-  const tip = `${opt} ${r.stk} ${dmy(e.expdt)}\nclose ${f2(x.cls)} · ltp ${f2(x.lst)}\nO ${f2(x.opn)} H ${f2(x.hgh)} L ${f2(x.low)}\nOI ${f0(x.oi)} (${x.chg_oi > 0 ? "+" : ""}${f0(x.chg_oi)}) · vol ${f0(x.vol)}`;
-  return `<td class="${cls} px ${inT ? "in-ticket" : ""}" title="${esc(tip)}"><span class="bs"><button class="b" data-leg="buy|${e.expdt}|${opt}|${r.stk}">B</button>` +
-    `<button class="s" data-leg="sell|${e.expdt}|${opt}|${r.stk}">S</button></span>${f2(x.px)}</td>`;
+const priceName = () => S.basis === "lst" ? "LTP" : "Close";
+function bsCell(x, cls, leg, field) {
+  // one price cell with hover B / S buttons; field: "opn" (fills at the open) or "px" (the close / LTP)
+  if (!x || x[field] === null || x[field] === undefined || (field === "opn" && !(x.opn > 0))) return `<td class="${cls}">-</td>`;
+  const fill = field === "opn" ? "opn" : "cls";
+  const inT = field === "px" && S.ticket.some(L => legKey(L) === legKey(leg));
+  const d = `${leg.expdt}|${leg.opt}|${leg.stk}|${fill}`;
+  const tip = `${leg.opt === "XX" ? "FUT" : leg.opt + " " + leg.stk} ${dmy(leg.expdt)} - B / S adds it to the ticket at the ${S.fill === "opn" ? "open" : "close"}\n` +
+    `O ${f2(x.opn)} H ${f2(x.hgh)} L ${f2(x.low)} C ${f2(x.cls)} · LTP ${f2(x.lst)}\nOI ${f0(x.oi)} (${x.chg_oi > 0 ? "+" : ""}${f0(x.chg_oi)}) · vol ${f0(x.vol)}`;
+  return `<td class="${cls} px ${field === "px" ? "cl" : "op"} ${inT ? "in-ticket" : ""}" title="${esc(tip)}"><span class="bs"><button class="b" data-leg="buy|${d}">B</button>` +
+    `<button class="s" data-leg="sell|${d}">S</button></span>${f2(x[field])}</td>`;
+}
+const chg = x => x && x.opn > 0 && x.px !== null ? x.px - x.opn : null;
+function chgCell(x, cls) {
+  const v = chg(x);
+  if (v === null) return `<td class="${cls}">-</td>`;
+  const pct = x.opn ? ` title="${(100 * v / x.opn).toFixed(1)}% of the open"` : "";
+  return `<td class="${cls} ${pn(v)}"${pct}>${v > 0 ? "+" : ""}${f2(v)}</td>`;
+}
+function futCard(c) {
+  if (!c.futures.length) return "";
+  return `<section class="card"><div class="card-h"><h2>Futures</h2><span class="muted small">every expiry · hover Open or ${priceName()} for <b class="pos">B</b> / <b class="neg">S</b></span></div>
+    <div class="scroll"><table class="oc"><thead><tr><th style="text-align:left">Expiry</th><th>Days</th><th>Lot</th><th>Open</th><th>${priceName()}</th><th>Chng</th><th>Chng %</th>
+    <th title="future minus spot">Basis</th><th>OI</th><th>Chg OI</th><th>Volume</th></tr></thead><tbody>` +
+    c.futures.map(f => {
+      const leg = { expdt: f.expdt, opt: "XX", stk: 0 }, v = chg(f), dte = Math.round((new Date(f.expdt) - new Date(c.dt)) / 864e5);
+      return `<tr><td style="text-align:left"><b>${dmy(f.expdt)}</b></td><td>${dte}</td><td>${f0(f.lot)}</td>${bsCell(f, "", leg, "opn")}${bsCell(f, "", leg, "px")}
+        ${chgCell(f, "")}<td class="${pn(v)}">${v === null ? "-" : (100 * v / f.opn).toFixed(2) + "%"}</td>
+        <td class="${pn(f.px - c.spot)}">${c.spot ? f2(f.px - c.spot) : "-"}</td><td>${kOi(f.oi)}</td><td class="${pn(f.chg_oi)}">${kOi(f.chg_oi)}</td><td>${kOi(f.vol)}</td></tr>`;
+    }).join("") + `</tbody></table></div></section>`;
 }
 function renderChains() {
   const c = S.chain; if (!c) return;
@@ -339,49 +353,60 @@ function renderChains() {
     const stks = [...new Set(exps.flatMap(e => windowRows(e).map(r => r.stk)))].sort((a, b) => a - b);
     const atm = exps[0].atm;
     const byE = Object.fromEntries(exps.map(e => [e.expdt, Object.fromEntries(e.rows.map(r => [r.stk, r]))]));
-    $("#chains").innerHTML = `<section class="card"><div class="card-h"><h2>${esc(c.sym)} · ${dmy(c.dt)}</h2><span class="muted small">CE and PE ${S.basis === "lst" ? "LTP" : "close"}
-      for each expiry · hover a price for <b class="pos">B</b> / <b class="neg">S</b></span></div><div class="scroll"><table class="oc"><thead>
-      <tr><th></th>${exps.map(e => `<th colspan="2" style="text-align:center">${dmy(e.expdt)} <span class="small">${e.dte}d · lot ${e.lot}</span></th>`).join("")}</tr>
-      <tr><th style="text-align:center">Strike</th>${exps.map(() => `<th class="gc">CE</th><th class="gp">PE</th>`).join("")}</tr></thead><tbody>` +
+    $("#chains").innerHTML = futCard(c) + `<section class="card"><div class="card-h"><h2>${esc(c.sym)} · ${dmy(c.dt)}</h2><span class="muted small">Open, ${priceName()}
+      and Chng (${priceName()} − Open) of CE and PE for each expiry · hover Open or ${priceName()} for <b class="pos">B</b> / <b class="neg">S</b></span></div><div class="scroll"><table class="oc"><thead>
+      <tr><th></th>${exps.map(e => `<th colspan="6" style="text-align:center;border-left:2px solid var(--line)">${dmy(e.expdt)} <span class="small">${e.dte}d · lot ${e.lot}</span></th>`).join("")}</tr>
+      <tr><th></th>${exps.map(() => `<th colspan="3" class="gc" style="border-left:2px solid var(--line)">CE</th><th colspan="3" class="gp">PE</th>`).join("")}</tr>
+      <tr><th style="text-align:center">Strike</th>${exps.map(() => `<th style="border-left:2px solid var(--line)">Open</th><th>${priceName()}</th><th>Chng</th><th>Open</th><th>${priceName()}</th><th>Chng</th>`).join("")}</tr></thead><tbody>` +
       stks.map(k => `<tr class="${k === atm ? "atm" : ""}"><td class="k">${f0(k)}</td>` + exps.map(e => {
         const r = byE[e.expdt][k];
-        if (!r) return `<td class="c">-</td><td class="p">-</td>`;
-        return pxCell(e, r, "CE", "c" + (spot && k < spot ? " itm" : "")) + pxCell(e, r, "PE", "p" + (spot && k > spot ? " itm" : ""));
+        if (!r) return `<td class="c" style="border-left:2px solid var(--line)">-</td><td class="c">-</td><td class="c">-</td><td class="p">-</td><td class="p">-</td><td class="p">-</td>`;
+        const ci = "c" + (spot && k < spot ? " itm" : ""), pi = "p" + (spot && k > spot ? " itm" : "");
+        const ce = { expdt: e.expdt, opt: "CE", stk: k }, pe = { expdt: e.expdt, opt: "PE", stk: k };
+        return bsCell(r.ce, ci + " gl", ce, "opn") + bsCell(r.ce, ci, ce, "px") + chgCell(r.ce, ci) + bsCell(r.pe, pi, pe, "opn") + bsCell(r.pe, pi, pe, "px") + chgCell(r.pe, pi);
       }).join("") + `</tr>`).join("") + `</tbody></table></div></section>`;
   } else {
-    $("#chains").innerHTML = exps.map(e => {
+    $("#chains").innerHTML = futCard(c) + exps.map(e => {
       const rows = windowRows(e);
       const maxOi = Math.max(1, ...rows.flatMap(r => [r.ce?.oi || 0, r.pe?.oi || 0]));
       const bar = v => `<span class="oih" style="width:${Math.round(100 * (v || 0) / maxOi)}%"></span>`;
       const pcr = e.ce_oi ? (e.pe_oi / e.ce_oi).toFixed(2) : "-";
       return `<section class="card"><div class="card-h"><div class="exph"><span class="big">${dmy(e.expdt)}</span>
         <span class="muted small">${e.dte} days · lot ${e.lot} · ATM ${f0(e.atm)} · PCR ${pcr}</span></div></div>
-        <div class="scroll"><table class="oc"><thead><tr><th colspan="4" class="gc">Calls</th><th></th><th colspan="4" class="gp">Puts</th></tr>
-        <tr><th>OI</th><th>Chg OI</th><th>Volume</th><th>${S.basis === "lst" ? "LTP" : "Close"}</th><th style="text-align:center">Strike</th>
-        <th>${S.basis === "lst" ? "LTP" : "Close"}</th><th>Volume</th><th>Chg OI</th><th>OI</th></tr></thead><tbody>` +
+        <div class="scroll"><table class="oc"><thead><tr><th colspan="6" class="gc">Calls</th><th></th><th colspan="6" class="gp">Puts</th></tr>
+        <tr><th>OI</th><th>Chg OI</th><th>Volume</th><th>Open</th><th>${priceName()}</th><th title="${priceName()} minus Open (intraday)">Chng</th><th style="text-align:center">Strike</th>
+        <th title="${priceName()} minus Open (intraday)">Chng</th><th>${priceName()}</th><th>Open</th><th>Volume</th><th>Chg OI</th><th>OI</th></tr></thead><tbody>` +
         rows.map(r => {
           const ci = spot && r.stk < spot ? " itm" : "", pi = spot && r.stk > spot ? " itm" : "";
           return `<tr class="${r.stk === e.atm ? "atm" : ""}">
             <td class="c${ci}">${kOi(r.ce?.oi)}${bar(r.ce?.oi)}</td><td class="c${ci} ${pn(r.ce?.chg_oi)}">${kOi(r.ce?.chg_oi)}</td><td class="c${ci}">${kOi(r.ce?.vol)}</td>
-            ${pxCell(e, r, "CE", "c" + ci)}<td class="k">${f0(r.stk)}</td>${pxCell(e, r, "PE", "p" + pi)}
+            ${bsCell(r.ce, "c" + ci, { expdt: e.expdt, opt: "CE", stk: r.stk }, "opn")}${bsCell(r.ce, "c" + ci, { expdt: e.expdt, opt: "CE", stk: r.stk }, "px")}${chgCell(r.ce, "c" + ci)}
+            <td class="k">${f0(r.stk)}</td>
+            ${chgCell(r.pe, "p" + pi)}${bsCell(r.pe, "p" + pi, { expdt: e.expdt, opt: "PE", stk: r.stk }, "px")}${bsCell(r.pe, "p" + pi, { expdt: e.expdt, opt: "PE", stk: r.stk }, "opn")}
             <td class="p${pi}">${kOi(r.pe?.vol)}</td><td class="p${pi} ${pn(r.pe?.chg_oi)}">${kOi(r.pe?.chg_oi)}</td><td class="p${pi}">${kOi(r.pe?.oi)}${bar(r.pe?.oi)}</td></tr>`;
         }).join("") + `</tbody></table></div></section>`;
     }).join("");
   }
   $$("#chains [data-leg]").forEach(b => b.onclick = ev => {
     ev.stopPropagation();
-    const [side, expdt, opt, stk] = b.dataset.leg.split("|");
-    addLeg({ side, expdt, opt, stk: +stk });
+    const [side, expdt, opt, stk, fill] = b.dataset.leg.split("|");
+    addLeg({ side, expdt, opt, stk: +stk, fill });
   });
 }
 
 // ------------------------------------------------------------------ ticket
-function chainPx(L) {
+function chainRow(L) {
   const c = S.chain; if (!c) return null;
-  if (L.opt === "XX") { const f = c.futures.find(x => x.expdt === L.expdt); return f ? f.px : null; }
+  if (L.opt === "XX") return c.futures.find(x => x.expdt === L.expdt) || null;
   const e = c.expiries.find(x => x.expdt === L.expdt); if (!e) return null;
-  const r = e.rows.find(x => x.stk === Number(L.stk)); const x = r && (L.opt === "CE" ? r.ce : r.pe);
-  return x ? x.px : null;
+  const r = e.rows.find(x => x.stk === Number(L.stk));
+  return (r && (L.opt === "CE" ? r.ce : r.pe)) || null;
+}
+// fill "opn" -> the day's open (falls back to the close when the contract did not trade at the open)
+function chainPx(L, fill = L.fill || S.fill) {
+  const x = chainRow(L); if (!x) return null;
+  if (fill === "opn") return x.opn > 0 ? x.opn : x.px;
+  return x.px;
 }
 function lotOf(L) {
   const c = S.chain; if (!c) return 1;
@@ -390,79 +415,61 @@ function lotOf(L) {
 }
 function addLeg(L) {
   if (S.ticket.length && S.ticket[0].sym !== S.sym) { S.ticket = []; toast("ticket cleared - it held another symbol"); }
-  const px = chainPx(L);
+  const fill = S.fill;                                   // every new leg starts at the ticket's fill (Open unless you switched)
+  const px = chainPx(L, fill);
   if (px === null) { toast("no price for that contract today", true); return; }
-  const same = S.ticket.find(x => legKey(x) === legKey(L) && x.side === L.side);
+  const x = chainRow(L);
+  if (fill === "opn" && !(x && x.opn > 0)) toast("no open price for that contract today - using the close");
+  const same = S.ticket.find(y => legKey(y) === legKey(L) && y.side === L.side && y.fill === fill);
   if (same) same.lots += L.lots || 1;
-  else S.ticket.push({ sym: S.sym, side: L.side, expdt: L.expdt, stk: L.opt === "XX" ? 0 : Number(L.stk), opt: L.opt, lots: L.lots || 1, px, auto: true });
+  else S.ticket.push({ sym: S.sym, side: L.side, expdt: L.expdt, stk: L.opt === "XX" ? 0 : Number(L.stk), opt: L.opt, lots: L.lots || 1, px, fill });
   saveTicket(); renderTicket(); renderChains();
 }
 function saveTicket() { store.set("ticket", S.ticket); }
 function renderTicket() {
   // prices follow the day being viewed unless you typed one
-  S.ticket.forEach(L => { if (L.auto && L.sym === S.sym) { const p = chainPx(L); if (p !== null) L.px = p; } });
+  S.ticket.forEach(L => {
+    if (!L.fill) L.fill = L.auto === false ? "custom" : "opn";                  // tickets saved by the earlier version
+    if (L.fill !== "custom" && L.sym === S.sym) { const p = chainPx(L); if (p !== null) L.px = p; }
+  });
   const T = S.ticket;
   $("#tkPlace").disabled = !T.length;
-  if (!T.length) { $("#tkLegs").innerHTML = `<div class="muted small">Hover a price in the chain and press <b class="pos">B</b> or <b class="neg">S</b>, or build a calendar below.</div>`; $("#tkTotals").innerHTML = ""; return; }
-  $("#tkLegs").innerHTML = `<div class="legrow small muted"><span>side</span><span>contract</span><span>lots</span><span>price</span><span></span></div>` +
+  if (!T.length) { $("#tkLegs").innerHTML = `<div class="muted small">Hover a price in the chain and press <b class="pos">B</b> or <b class="neg">S</b>. Legs fill at the <b>Open</b>; switch a leg (or all, above) to Close if you want.</div>`; $("#tkTotals").innerHTML = ""; return; }
+  $("#tkLegs").innerHTML = `<div class="legrow small muted"><span>side</span><span>contract</span><span>lots</span><span>fill at</span><span>price</span><span></span></div>` +
     T.map((L, i) => `<div class="legrow"><button class="sidebtn ${L.side}" data-flip="${i}">${L.side.toUpperCase()}</button>
       <span><b>${esc(L.sym)}</b> ${esc(legLabel(L))} <span class="muted small">×${lotOf(L)}</span></span>
-      <input type="number" min="1" value="${L.lots}" data-lots="${i}"><input type="number" step="0.05" value="${L.px}" data-px="${i}" title="fill price (today's price; type to override)">
+      <input type="number" min="1" value="${L.lots}" data-lots="${i}">
+      <select data-fill="${i}">${Object.entries(FILL).map(([k, v]) => `<option value="${k}" ${L.fill === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <input type="number" step="0.05" value="${L.px}" data-px="${i}" title="fill price - the day's ${FILL[L.fill] || ""} price; type to use your own">
       <button class="ghost tiny" data-rm="${i}" title="remove">✕</button></div>`).join("");
   const net = T.reduce((a, L) => a + (L.side === "buy" ? -1 : 1) * L.px * L.lots * lotOf(L), 0);
-  $("#tkTotals").innerHTML = `<span>${T.length} leg(s) · ${net < 0 ? "debit (you pay)" : "credit (you receive)"} <b class="${pn(net)}">${rs(net)}</b></span>`;
+  // what the ticket would make by the day's close: the intraday result of a trade placed at the open
+  const toClose = T.reduce((a, L) => { const c = chainPx(L, "cls"); return c === null ? a : a + (L.side === "buy" ? 1 : -1) * (c - L.px) * L.lots * lotOf(L); }, 0);
+  const allClose = T.every(L => L.fill === "cls");
+  $("#tkTotals").innerHTML = `<span>${T.length} leg(s) · ${net < 0 ? "debit (you pay)" : "credit (you receive)"} <b class="${pn(net)}">${rs(net)}</b></span>` +
+    (allClose ? "" : `<span>· by the ${priceName().toLowerCase()} of ${dmy(S.dt)}: <b class="${pn(toClose)}">${rs(toClose)}</b></span>`);
   $$("[data-flip]").forEach(b => b.onclick = () => { const L = T[+b.dataset.flip]; L.side = L.side === "buy" ? "sell" : "buy"; saveTicket(); renderTicket(); });
   $$("[data-rm]").forEach(b => b.onclick = () => { T.splice(+b.dataset.rm, 1); saveTicket(); renderTicket(); renderChains(); });
   $$("[data-lots]").forEach(inp => inp.onchange = () => { T[+inp.dataset.lots].lots = Math.max(1, parseInt(inp.value) || 1); saveTicket(); renderTicket(); });
-  $$("[data-px]").forEach(inp => inp.onchange = () => { const L = T[+inp.dataset.px]; L.px = parseFloat(inp.value) || L.px; L.auto = false; saveTicket(); renderTicket(); });
+  $$("[data-px]").forEach(inp => inp.onchange = () => { const L = T[+inp.dataset.px]; L.px = parseFloat(inp.value) || L.px; L.fill = "custom"; saveTicket(); renderTicket(); });
+  $$("[data-fill]").forEach(sel => sel.onchange = () => { T[+sel.dataset.fill].fill = sel.value; saveTicket(); renderTicket(); renderChains(); });
 }
 $("#tkClear").onclick = () => { S.ticket = []; saveTicket(); renderTicket(); renderChains(); };
+$$("#tkFill button").forEach(b => b.onclick = () => {
+  S.fill = b.dataset.f; syncSegs();
+  S.ticket.forEach(L => { L.fill = S.fill; });                                  // every leg, typed prices included
+  saveTicket(); renderTicket(); renderChains();
+});
 $("#tkPlace").onclick = async () => {
   const into = +$("#tkInto").value;
   try {
     const r = await api("place", {}, { sym: S.sym, dt: S.dt, name: $("#tkName").value.trim(), trade_id: into || undefined,
-      legs: S.ticket.map(L => ({ side: L.side, expdt: L.expdt, stk: L.stk, opt: L.opt, lots: L.lots, px: L.px })) });
-    toast(into ? `added ${r.legs} leg(s) to trade #${into}` : `trade #${r.trade_id} placed on ${dmy(S.dt)} - step forward with → to see its P&L`);
+      legs: S.ticket.map(L => ({ side: L.side, expdt: L.expdt, stk: L.stk, opt: L.opt, lots: L.lots, px: L.px, fill: L.fill })) });
+    toast(into ? `added ${r.legs} leg(s) to trade #${into}` : `trade #${r.trade_id} placed on ${dmy(S.dt)} - its P&L below is to the day's ${priceName().toLowerCase()}; step forward with → for the next days`);
     S.ticket = []; saveTicket(); $("#tkName").value = ""; renderTicket(); renderChains(); loadTrades();
   } catch (e) { toast(e.message, true); }
 };
 
-// ------------------------------------------------------------------ calendar builder
-function renderCal() {
-  const c = S.chain;
-  const ex = c ? c.expiries : [];
-  const keep = (sel, opts) => { const v = sel.value; sel.innerHTML = opts; if ([...sel.options].some(o => o.value === v)) sel.value = v; };
-  keep($("#cbNear"), ex.map(e => `<option value="${e.expdt}">${dmy(e.expdt)} (${e.dte}d)</option>`).join(""));
-  keep($("#cbFar"), ex.map(e => `<option value="${e.expdt}">${dmy(e.expdt)} (${e.dte}d)</option>`).join(""));
-  if (ex.length > 1 && $("#cbFar").value === $("#cbNear").value) $("#cbFar").value = ex[Math.min(ex.length - 1, ex.findIndex(e => e.expdt === $("#cbNear").value) + 1)].expdt;
-  const near = ex.find(e => e.expdt === $("#cbNear").value);
-  const stks = near ? near.rows.map(r => r.stk) : [];
-  const prev = $("#cbStk").value;
-  $("#cbStk").innerHTML = stks.map(k => `<option value="${k}">${f0(k)}${near && k === near.atm ? " (ATM)" : ""}</option>`).join("");
-  $("#cbStk").value = stks.includes(+prev) && S.expOn && S.expOn.sym === S.sym && $("#cbStk").dataset.sym === S.sym ? prev : String(near ? near.atm : "");
-  $("#cbStk").dataset.sym = S.sym;
-  calInfo();
-}
-function calLegs() {
-  const opt = $("#cbOpt").value, stk = +$("#cbStk").value, near = $("#cbNear").value, far = $("#cbFar").value, lots = Math.max(1, +$("#cbLots").value || 1);
-  const long = $("#cbDir").value === "long";
-  return [{ side: long ? "sell" : "buy", expdt: near, opt, stk, lots }, { side: long ? "buy" : "sell", expdt: far, opt, stk, lots }];
-}
-function calInfo() {
-  if (!S.chain || !$("#cbNear").value) { $("#cbInfo").textContent = ""; return; }
-  if ($("#cbNear").value >= $("#cbFar").value) { $("#cbInfo").innerHTML = `<span class="neg">far must be after near</span>`; return; }
-  const [a, b] = calLegs(), pa = chainPx(a), pb = chainPx(b);
-  if (pa === null || pb === null) { $("#cbInfo").innerHTML = `<span class="neg">no price for one of the legs</span>`; return; }
-  const net = (a.side === "buy" ? -pa : pa) + (b.side === "buy" ? -pb : pb);
-  $("#cbInfo").innerHTML = `near ${f2(pa)} · far ${f2(pb)} · ${net < 0 ? "debit" : "credit"} <b class="${pn(net)}">${f2(Math.abs(net))}</b>/unit = ${rs(net * a.lots * lotOf(a))}`;
-}
-["#cbOpt", "#cbStk", "#cbFar", "#cbLots", "#cbDir"].forEach(s => $(s).onchange = calInfo);
-$("#cbNear").onchange = () => renderCal();
-$("#cbAdd").onclick = () => {
-  if ($("#cbNear").value >= $("#cbFar").value) { toast("the far expiry must be after the near one", true); return; }
-  calLegs().forEach(addLeg);
-  if (!$("#tkName").value) $("#tkName").value = `cal ${$("#cbStk").value} ${$("#cbOpt").value} ${dmy($("#cbNear").value)}/${dmy($("#cbFar").value)}`;
-};
 
 // ------------------------------------------------------------------ trades
 async function loadTrades() {
@@ -487,7 +494,7 @@ function renderTrades() {
         <td class="l"><b class="${L.side === "buy" ? "pos" : "neg"}">${L.side === "buy" ? "B" : "S"}</b> ${esc(legLabel(L))}
           ${L.status === "closed" ? `<span class="st closed" title="closed on ${dmy(L.exit_dt)} at ${f2(L.exit_px)}">closed ${L.exit_dt.slice(8, 10)}-${MON[+L.exit_dt.slice(5, 7) - 1]}</span>` : L.status === "expired" ? `<span class="st expired">expired</span>` : ""}
           ${L.flag === "stale" ? `<span class="flag" title="no trade on this day - last price from ${dmy(L.px_dt)}">stale</span>` : ""}</td>
-        <td>${L.lots}×${L.lot}</td><td title="entered ${dmy(L.entry_dt)}">${f2(L.entry_px)}</td><td>${f2(L.px)}</td><td class="${pn(L.pnl)}">${rs(L.pnl)}</td>
+        <td>${L.lots}×${L.lot}</td><td title="entered ${dmy(L.entry_dt)}${L.entry_fill ? " at the " + (FILL[L.entry_fill] || L.entry_fill).toLowerCase() : ""}">${f2(L.entry_px)}${L.entry_fill && L.entry_fill !== "custom" ? `<span class="muted small"> ${L.entry_fill === "opn" ? "O" : "C"}</span>` : ""}</td><td>${f2(L.px)}</td><td class="${pn(L.pnl)}">${rs(L.pnl)}</td>
         <td>${L.status === "closed" ? `<button class="ghost tiny" data-reopen="${L.id}" title="undo the close">undo</button>` :
           `<button class="ghost tiny" data-closeleg="${L.id}" title="close this leg at ${dmy(S.dt)} prices">close</button>`}
           <button class="ghost tiny" data-delleg="${L.id}" title="delete this leg">✕</button></td></tr>`).join("") + `</table></div>
