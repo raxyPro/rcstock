@@ -1,0 +1,25 @@
+{
+    "ic-rax": {
+        "token": "57545402",
+        "date": "2026-11-02",
+        "time": "16:44:02",
+        "client_code": "AH687070",
+        "client_name": "RAMPAL SINGH CHAUHAN"
+    },
+    "zerodha-rax": {
+        "token": "zbqsDQrsH9mAyfnCMy2kBdoTy1E5NiNF",
+        "date": "2026-11-02",
+        "time": "16:48:19",
+        "expires": "2026-11-03T06:00:00",
+        "client_code": "PD2119",
+        "client_name": "Rita Singh"
+    },
+    "dhan-rax": {
+        "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ1c2VyUmVnaW9uIjoiUjEiLCJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzkzNzA0ODMzLCJpYXQiOjE3OTM2MTg0MzMsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.UvS_VGMBZjRy3i8VTtaBd4YkNhOyehTq0ghcJE0BGbiTqr8FXxoWY4E_VGNZ4wTvOUdLwbnCfk39zvpd5vC5jg",
+        "date": "2026-11-02",
+        "time": "16:50:33",
+        "expires": "2026-11-03T16:50:33",
+        "client_code": "1105636174",
+        "client_name": ""
+    }
+}

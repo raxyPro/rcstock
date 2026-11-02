@@ -9,10 +9,13 @@ Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/10
 1. `python -m pip install -r requirements.txt`
 2. In MySQL as root run `db\setup_user.sql` (first replace `CHANGE_ME` with raxst's password).
    Skip if database `rcstock` and user `raxst` already exist.
-3. Copy `.env.example` to `.env` and fill `DB_PASS`, `KITE_API_KEY`, `KITE_API_SECRET`
-   (from developers.kite.trade → your app; the paid Connect plan is needed for historical data).
+3. Copy `.env.example` to `.env` and fill `DB_PASS`. Zerodha uses the shared broker library in `..\libs`:
+   its keys go in `libs\.env` (`ZERODHA_RAX_API_KEY`, `ZERODHA_RAX_API_SECRET`, from developers.kite.trade →
+   your app; the paid Connect plan is needed for historical data). The `libs` folder must sit next to `market`
+   (or set `RCSTOCK_LIBS`).
 4. `market init-db`
-5. `market login` → log in to Zerodha, paste the redirect URL it asks for.
+5. In `rcstock\libs` run `login.bat zerodha-rax` → log in to Zerodha, paste the redirect URL it asks for
+   (the only Zerodha login; market has no login command).
 6. `market all` → loads index members, maps them to Kite, backfills 8 years, builds bars, indicators and patterns.
    First run ≈ 550 securities × 2 requests ≈ 7–10 minutes.
 7. `market status` → check nothing is missing.
@@ -20,7 +23,7 @@ Broker-independent daily price database for **Nifty 500 + Nifty 50, Midcap 50/10
 ## Daily / weekly routine
 | When | Command |
 |---|---|
-| Every trading day after 15:45 | `market login` then `market all` (one PC), or `market fetch` + export / import + `market bars` + `market scans` (download on the server, process offline - see COMMANDS.md) |
+| Every trading day after 15:45 | `libs\login.bat zerodha-rax` then `market all` (one PC), or `market fetch` + export / import + `market bars` + `market scans` (download on the server, process offline - see COMMANDS.md) |
 | Once a week (e.g. Saturday) | `market daily --full` (re-downloads all history — safety net) |
 
 `all` = universe → master → map → daily → bars → scans. `market bars` builds bars, indicators and patterns on its own
@@ -147,7 +150,7 @@ month looks exactly as it did then. One day takes about 30 s for the Nifty 500.
 | 3 | RSI: strong bullish / daily > 80 | **M>60 W>60 D<40**: monthly and weekly RSI > 60 on the last completed month / week and daily RSI < 40 on the scan day (pullback in a strong trend). **D>80**: daily RSI > 80 |
 | 4 | 50 SMA alignment | Monthly and weekly close above their 50 SMA, daily close crosses above the daily 50 SMA |
 | 5 | 50 SMA cross (D / W / M) | Close crosses from below to above the 50 SMA |
-| 6 | Long lower shadow (D / W / M) | Lower shadow >= 2x body and >= 60% of the candle's range |
+| 6 | Hammer (D / W / M) | Lower shadow >= 2x body, upper shadow <= 15% of the range, not a doji, after a 5-bar fall; either colour |
 
 Each rule is one short function in `agents/scans.py`; change a threshold and re-run `market scans` for the days you want.
 The dashboard's **Scans** page shows the results for any scanned day, per index or sector, with the stocks
@@ -162,7 +165,7 @@ chart data). Re-run it after schema changes. Options: `--out file.md`, `--rows 5
 `market trades` copies trades from ICICI Direct, Dhan and Zerodha into `tradeall`
 (e.g. `market trades dhan fno 2026-10-01 2026-10-22`). Keys come from environment variables -
 `BREEZE_API_KEY` / `BREEZE_API_SECRET` / `BREEZE_SESSION_TOKEN`, `DHAN_CLIENT_ID` / `DHAN_ACCESS_TOKEN`,
-`KITE_API_KEY` (+ `KITE_ACCESS_TOKEN` or `market login`). Details and options in `COMMANDS.md`.
+Zerodha uses the `rcstock\libs` session from `libs\login.bat zerodha-rax`. Details and options in `COMMANDS.md`.
 
 ## Adding another broker later
 Write `providers/<broker>.py` implementing `list_instruments()` and `_get_daily_chunk()` (see `providers/base.py`),

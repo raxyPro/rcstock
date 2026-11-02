@@ -1,0 +1,11 @@
+
+DSC Login 556955
+3645 8305 9754
+
+Rita AADHAR M AADHAR APP PIN 556955
+
+57525739
+http://127.0.0.1:5055/breeze/profiles?api_key=P3ZEkZlctPkawPX5pMlobcM5c5DpfT8w
+http://127.0.0.1:5055/breeze/ic-rax/funds?api_key=P3ZEkZlctPkawPX5pMlobcM5c5DpfT8w
+
+

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breeze Terminal{% if demo %} (demo){% endif %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Breeze <span>Terminal</span>{% if demo %}<em class="demo-tag">DEMO</em>{% endif %}</div>
+  <div class="top-right">
+    <span id="conn-pill" class="pill off">Not connected</span>
+    <label class="switch" title="Dry run: orders are logged, not sent to ICICI">
+      <input type="checkbox" id="dry-run"><span class="slider"></span><b id="dry-label">DRY RUN</b>
+    </label>
+    <span id="api-count" class="muted small"></span>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================ connection -->
+  <section class="card" id="connection">
+    <div class="card-head">
+      <h2>Connection</h2>
+      <button class="ghost" id="conn-toggle">Connect</button>
+    </div>
+    <div id="conn-form" hidden>
+      <div class="row gap wrap">
+        <label class="inline-l">ICICI profile
+          <select id="profile" title="profiles from rcstock\libs\broker.config"></select></label>
+        <span id="profile-state" class="small"></span>
+        <span class="grow"></span>
+        <button id="btn-env" class="ghost" title="read the profiles and today's logins again (after login.bat)">Refresh</button>
+        <button id="btn-connect" class="primary">Connect</button>
+      </div>
+      <div id="login-box" class="login-box" hidden>
+        <p><b id="lb-profile"></b> is not logged in today. Log in from <code>rcstock\libs</code> first:</p>
+        <ul>
+          <li>in a Command Prompt run <code id="lb-cmd"></code>, then press <b>Refresh</b> and <b>Connect</b>, or</li>
+          <li><a id="lb-link" target="_blank" rel="noopener">get today's token &rarr;</a>, paste it (or the whole URL with
+            <code>apisession=…</code>) and press <b>Log in</b>. This runs the same libs login, so every program sees it.</li>
+        </ul>
+        <div class="row gap"><input id="lb-token" placeholder="today's session token, or the redirect URL" autocomplete="off" spellcheck="false" style="min-width:320px">
+          <button id="btn-login" class="primary">Log in</button></div>
+      </div>
+      <p class="muted small">Accounts come from <code>rcstock\libs\broker.config</code> (keys in <code>libs\.env</code>); the daily login is
+        <code>libs\login.bat &lt;profile&gt;</code>, saved in <code>libs\broker_session.json</code>. The terminal keeps no keys.</p>
+    </div>
+    <div id="conn-info" hidden>
+      <div class="tiles" id="cust-tiles"></div>
+      <div class="row gap wrap">
+        <div class="kv-block"><h3>Client</h3><table class="kv" id="cust-kv"></table></div>
+        <div class="kv-block"><h3>Funds <button class="ghost tiny" id="btn-funds">refresh</button></h3><table class="kv" id="funds-kv"></table></div>
+      </div>
+      <div class="row"><span class="grow"></span><button class="ghost danger" id="btn-disconnect">Disconnect</button></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ tabs -->
+  <nav class="tabs" id="tabs">
+    <button data-tab="positions" class="on">Open positions</button>
+    <button data-tab="trades">Trades</button>
+    <button data-tab="orders">Orders</button>
+    <button data-tab="stock">Stock</button>
+    <button data-tab="strategies">Strategies <span id="strat-count" class="badge" hidden></span></button>
+    <button data-tab="analysis">Analysis</button>
+  </nav>
+
+  <section class="tab card" id="tab-positions">
+    <div class="toolbar">
+      <button id="pos-refresh">Refresh</button>
+      <label class="check"><input type="checkbox" id="pos-auto"> auto (15s)</label>
+      <span class="grow"></span>
+      <span id="pos-total" class="big"></span>
+      <button id="pos-close" class="danger" disabled>Close selected</button>
+    </div>
+    <div class="scroll"><table class="grid" id="pos-table"></table></div>
+    <p class="muted small" id="pos-note"></p>
+  </section>
+
+  <section class="tab card" id="tab-trades" hidden>
+    <div class="toolbar">
+      <label>From <input type="date" id="tr-from"></label>
+      <label>To <input type="date" id="tr-to"></label>
+      <label>Segment <select id="tr-exch"><option value="NFO">F&amp;O (NFO)</option><option value="NSE">Cash (NSE)</option></select></label>
+      <button id="tr-load" class="primary" title="Fetch the trade book from ICICI and save new trades to the local database">Fetch from ICICI &amp; save</button>
+      <button id="tr-db" title="Show what is saved locally - no ICICI call">Show saved</button>
+      <label class="check"><input type="checkbox" id="tr-untagged"> without tcode only</label>
+      <button class="ghost" id="tr-newtc">+ New tcode</button>
+      <span class="exp-box" title="Save order id → tcode for every tagged trade, so the mapping is never lost">
+        <select id="tr-exp-fmt"><option value="csv">CSV</option><option value="json">JSON</option><option value="txt">TXT</option></select><button class="ghost" id="tr-export">Export tcodes</button></span>
+      <button class="ghost" id="tr-import" title="Restore tags from an exported CSV / JSON / TXT file">Import tcodes</button>
+      <input type="file" id="tr-import-file" accept=".csv,.json,.txt" hidden>
+      <span class="grow"></span>
+      <input id="tr-filter" placeholder="filter e.g. NIFTY" class="w140">
+    </div>
+    <div class="muted small" id="tr-saved"></div>
+    <div class="tiles" id="tr-summary"></div>
+    <div class="scroll"><table class="grid" id="tr-table"></table></div>
+  </section>
+
+  <section class="tab card" id="tab-orders" hidden>
+    <div class="toolbar">
+      <label>From <input type="date" id="or-from"></label>
+      <label>To <input type="date" id="or-to"></label>
+      <label>Segment <select id="or-exch"><option value="NFO">F&amp;O</option><option value="NSE">Cash</option><option value="ALL">Both</option></select></label>
+      <button id="or-load" class="primary">Show orders</button>
+      <label class="check"><input type="checkbox" id="or-open"> open only</label>
+      <label class="check"><input type="checkbox" id="or-auto"> auto (10s)</label>
+    </div>
+    <div class="scroll"><table class="grid" id="or-table"></table></div>
+  </section>
+
+  <section class="tab card" id="tab-stock" hidden>
+    <div class="toolbar">
+      <label>Stock code (NSE) <input id="st-symbol" class="w120" placeholder="SBIN / NIFTY"></label>
+      <button id="st-lookup">Find ICICI code</button>
+      <label>ICICI code <input id="st-code" class="w120" placeholder="STABAN"></label>
+      <button id="st-load" class="primary">Load</button>
+      <span class="muted small" id="st-name"></span>
+      <span class="grow"></span>
+      <span id="st-recent" class="recent"></span>
+    </div>
+    <div id="st-body" hidden>
+      <div class="stock-head">
+        <div class="cash-card" id="st-cash"></div>
+        <div class="lot-box">
+          <label>Lot size <input id="st-lot" type="number" min="1" class="w80"></label>
+          <button class="ghost tiny" id="st-lot-save">save</button>
+          <button id="st-refresh-all" class="ghost">Refresh everything</button>
+          <button id="st-strats" class="ghost tiny"></button>
+        </div>
+      </div>
+
+      <div class="sub-head"><h3>Futures</h3><button class="ghost tiny" data-refresh="futures">refresh</button><span class="muted small" id="st-fut-time"></span></div>
+      <div class="scroll"><table class="grid" id="st-futures"></table></div>
+
+      <div class="sub-head">
+        <h3>Option chain</h3>
+        <button class="ghost tiny" data-refresh="expiries">re-check expiries</button>
+        <span class="grow"></span>
+        <label class="small">Strikes <select id="st-window"><option value="8">ATM ± 8</option><option value="15" selected>ATM ± 15</option><option value="25">ATM ± 25</option><option value="999">all</option></select></label>
+      </div>
+      <div class="expiries" id="st-expiries"></div>
+      <div class="row gap small"><span id="st-chain-time" class="muted"></span><button class="ghost tiny" id="st-chain-refresh" hidden>refresh this chain</button></div>
+      <div class="scroll chain-wrap"><table class="grid chain" id="st-chain"></table></div>
+    </div>
+  </section>
+
+  <section class="tab card" id="tab-strategies" hidden>
+    <div class="toolbar">
+      <button id="sg-refresh">Refresh</button>
+      <label>Stock <select id="sg-stock"></select></label>
+      <label class="check"><input type="checkbox" id="sg-auto" checked> auto-update open orders (5s)</label>
+      <span class="grow"></span>
+      <span class="muted small">Build a strategy on the Stock tab with the B / S buttons.</span>
+    </div>
+    <div id="sg-list"></div>
+  </section>
+  <section class="tab card" id="tab-analysis" hidden>
+    <div class="toolbar">
+      <button id="an-refresh">Refresh</button>
+      <label>Status <select id="an-status"><option value="">all</option></select></label>
+      <label>Type <select id="an-type"><option value="">all</option></select></label>
+      <input id="an-filter" placeholder="search code / symbol / notes" class="w200">
+      <span class="grow"></span>
+      <button class="primary" id="an-new">+ New tcode</button>
+      <button class="ghost" id="an-params-btn">Types &amp; statuses</button>
+      <button class="ghost" id="an-lower" title="Convert every existing tcode (and the trades tagged with it) to lower case">Make all tcodes lower case</button>
+    </div>
+    <div class="params" id="an-params" hidden>
+      <div><h3>Types</h3><div class="chips" id="pm-type"></div>
+        <span class="row gap"><input id="pm-type-new" placeholder="add a type" class="w200"><button class="tiny" data-addparam="tcode_type">add</button></span></div>
+      <div><h3>Statuses</h3><div class="chips" id="pm-status"></div>
+        <span class="row gap"><input id="pm-status-new" placeholder="add a status" class="w200"><button class="tiny" data-addparam="tcode_status">add</button></span></div>
+    </div>
+    <div class="tiles" id="an-summary"></div>
+    <div class="scroll"><table class="grid" id="an-table"></table></div>
+    <p class="muted small">P&amp;L per instrument: realised = matched qty &times; (avg sell &minus; avg buy); open legs are valued at the
+      last price seen (from the trade book or the Open positions tab). Net = realised + open &minus; brokerage &minus; taxes.
+      Data: <code id="an-dbpath"></code></p>
+  </section>
+</main>
+
+<!-- ============================================================ strategy builder -->
+<aside class="builder" id="builder" hidden>
+  <div class="builder-head">
+    <b>Strategy builder</b> <span class="tc" id="bd-stock"></span>
+    <input id="bd-name" placeholder="strategy name" class="w200">
+    <span id="bd-editing" class="muted small"></span>
+    <span id="bd-others" class="small"></span>
+    <span class="grow"></span>
+    <span id="bd-net" class="big"></span>
+    <button class="ghost tiny" id="bd-min">hide</button>
+  </div>
+  <div class="builder-body">
+    <div class="scroll"><table class="grid" id="bd-table"></table></div>
+    <div class="row gap">
+      <button class="ghost" id="bd-clear">Clear</button>
+      <button class="ghost" id="bd-ltp">Set prices to LTP</button>
+      <span class="grow"></span>
+      <button id="bd-save">Save</button>
+      <button class="primary" id="bd-place">Save &amp; place</button>
+    </div>
+  </div>
+</aside>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="row gap"><span class="grow"></span><button class="ghost" id="modal-no">Cancel</button><button class="primary" id="modal-yes">OK</button></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

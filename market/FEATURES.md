@@ -8,7 +8,9 @@ Updated with every enhancement - the change log is at the end.
 **Broker-independent design**
 - Our own `security_id` everywhere; broker ids live only in `security_map`. Changing broker = a new provider
   file + a new `market map`, nothing else.
-- Providers: Zerodha Kite Connect (live), `fake` (offline test data, can simulate a bonus).
+- Providers: Zerodha Kite Connect (live) through the shared broker library `rcstock\libs\srvZerodha.py`
+  (keys, login and session in libs; log in with `libs\login.bat zerodha-rax`, market has no login command), `fake` (offline test data,
+  can simulate a bonus).
 
 **Universe** (what gets loaded, analysed and scanned)
 - Index members from niftyindices.com: Nifty 50, Nifty 500, Midcap 50 / 100 / 150, Smallcap 50 / 100 / 250,
@@ -61,7 +63,7 @@ day, so past days can be scanned and compared (`--date`, `--from` / `--to`, `--o
 | 3 | RSI | **Strong bullish**: monthly and weekly RSI > 60 (last completed bars) and daily RSI < 40. **Daily RSI > 80** |
 | 4 | 50 SMA alignment | Monthly and weekly close above the 50 SMA, daily close crosses above it |
 | 5 | 50 SMA cross | Close crosses above the 50 SMA (daily, weekly, monthly) |
-| 6 | Long lower shadow | Lower shadow >= 2x body and >= 60% of the range (daily, weekly, monthly) |
+| 6 | Hammer | Lower shadow >= 2x body, upper shadow <= 15% of the range, not a doji, after a fall (close 1 bar ago < close 6 bars ago); either colour; daily, running weekly, running monthly |
 
 ## 4. Watchlists and search
 
@@ -93,8 +95,8 @@ day, so past days can be scanned and compared (`--date`, `--from` / `--to`, `--o
   watchlist membership (add / remove), exchange and listing date.
 - **Search** (`/` key): any NSE or BSE stock by symbol, name or BSE scrip code.
 - **One-click copy** of any symbol; **candlestick chart** in a popup or on the stock page: Daily / Weekly /
-  Monthly (keys D, W, M), 50 SMA by default with 20 / 100 / 200 one click away (remembered), volume, RSI 14 and
-  pattern markers; follows the page's as-of date.
+  Monthly (keys D, W, M), 50 SMA by default with 20 / 100 / 200 one click away (remembered), volume and RSI 14
+  (no candlestick-pattern markers on the candles); follows the page's as-of date.
 - **Screener ↗** link in the chart popup and on the stock page: opens the stock's screener.in page in a new tab
   (NSE symbol; BSE scrip code for BSE-only stocks).
 
@@ -118,6 +120,12 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
   or exit, P&L (₹ and %), R, days held, why in and why out.
 - Totals: trades by status, total / open / booked P&L, win rate, average win and loss, average days held.
 - Filters: status, date range on created / entry / exit date, stock; CSV download.
+
+**ATH candidates** (`reports\ath.php`)
+- Stocks whose close is within 10% (choose 5 / 10 / 15 / 20%) of their all-time high (highest high stored up to the date).
+- Columns: stock, close, % gain of each of the last 5 calendar months (the current month so far, dashed), 5-month gain,
+  the all-time high and its date, and the distance from it. Closest to the high first; sort by 5-month gain or stock.
+- Any universe (default all stocks) and any date; CSV download.
 
 **50 SMA cross trades** (`reports\sma50.php`, calculation in `reports\sma50_lib.php`) - how to catch the big run
 - Pick one stock (type-ahead of tracked stocks, or **50 SMA trades** on a stock page). Rule: buy on the close that
@@ -156,7 +164,7 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 
 ## 8. Operations
 
-- **Daily run on one PC**: `market login` then `market all`.
+- **Daily run on one PC**: `libs\login.bat zerodha-rax` then `market all`.
 - **Download on the server, process offline**: `market fetch` (download only) →
   `python tools\export_csv.py --since last` → copy the folder → `python tools\import_csv.py <folder>` →
   `market bars`, `market scans`.
@@ -184,6 +192,26 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 - One broker failing doesn't stop the others; every run is logged in `job_log`.
 
 ## Change log
+
+**2026-11-02**
+- Charts: candlestick-pattern markers (red / green arrows, grey dots) removed from the candles; patterns are
+  still listed in the info line above the chart for the bar under the mouse.
+- Scan priority 6 **Long lower shadow** replaced by **Hammer** (daily, weekly, monthly): Lower shadow >= 2x body, upper shadow <= 15% of the range, not a doji, after a fall (close 1 bar ago < close 6 bars ago); either colour; daily, running weekly, running monthly. Same rule
+  as the HAMMER candle pattern on the charts. Old long-lower-shadow hits are deleted by the next `market scans`.
+
+**2026-10-31 (report)**
+- Report: **ATH candidates** - stocks within 10% of their all-time high with the last 5 monthly gains, the
+  all-time high and the distance from it.
+
+**2026-10-31 (scan)**
+- Scan priority 7 (near all-time high) added and then removed again; the **ATH candidates** report replaces it.
+  `market scans` deletes the stored hits of removed scans.
+
+**2026-10-31**
+- Zerodha now goes through the shared broker library `rcstock\libs\srvZerodha.py`; market's own Kite code,
+  `KITE_*` keys, `.kite_token.json` and the `market login` command are removed. Log in only from the libs folder
+  (`login.bat zerodha-rax`); that one Kite login serves market, `market trades` and the libs tools. Instrument lists are cached daily in `libs\.cache`.
+  New settings `ZERODHA_PROFILE` (default `zerodha-rax`) and `RCSTOCK_LIBS` (default `..\libs`).
 
 **2026-10-27**
 - Report: **50 SMA cross trades** for one stock (daily / weekly / monthly), top trade, winners-vs-rest entry

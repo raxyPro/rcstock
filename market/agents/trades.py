@@ -11,7 +11,8 @@ brokerage / tax columns, which are refreshed (an empty value never overwrites a 
 Keys come from environment variables (real environment first, then market/.env):
     ICICI Direct  BREEZE_API_KEY, BREEZE_API_SECRET, BREEZE_SESSION_TOKEN (daily)
     Dhan          DHAN_CLIENT_ID, DHAN_ACCESS_TOKEN
-    Zerodha       KITE_API_KEY, KITE_ACCESS_TOKEN (daily; if not set, the session from `market login` is used)
+    Zerodha       no keys here: the shared broker library rcstock/libs (profile ZERODHA_PROFILE, default zerodha-rax;
+                  keys in libs/.env, daily login with  libs\\login.bat zerodha-rax)
 
 Zerodha's API only returns TODAY's trades. For earlier days download the tradebook CSV from
 Zerodha Console (Reports > Tradebook) and import it with --file.
@@ -277,25 +278,32 @@ def _dhan_row(x):
 
 
 # ---------------------------------------------------------------- Zerodha
+def _zerodha_user():
+    """Zerodha client id saved with the libs login (empty if unknown)."""
+    try:
+        from providers import zerodha
+        zerodha.libs()
+        import broker_cfg
+        return (broker_cfg.get_session(settings.ZERODHA_PROFILE, today_only=False) or {}).get("client_code") or ""
+    except Exception:
+        return ""
+
+
 def _kite():
+    """Raw KiteConnect object + client id, from the shared libs session (rcstock/libs/srvZerodha.py)."""
+    from providers import zerodha
+    from providers.base import AuthError
     try:
-        from kiteconnect import KiteConnect
-    except ImportError as e:
-        raise BrokerError("ZERODHA: kiteconnect not installed - python -m pip install kiteconnect") from e
-    (api_key,) = _env("KITE_API_KEY", broker="ZERODHA")
-    token = os.environ.get("KITE_ACCESS_TOKEN", "").strip()
-    user = os.environ.get("KITE_USER_ID", "").strip()
-    if not token and settings.KITE_TOKEN_FILE.exists():
-        saved = json.loads(settings.KITE_TOKEN_FILE.read_text(encoding="utf-8"))
-        token, user = saved.get("access_token", ""), user or saved.get("user_id") or ""
-    if not token:
-        raise BrokerError("ZERODHA: set KITE_ACCESS_TOKEN or run  market login")
-    k = KiteConnect(api_key=api_key)
-    k.set_access_token(token)
+        srv = zerodha.client()
+    except AuthError as e:
+        raise BrokerError(f"ZERODHA: {e}") from e
+    except RuntimeError as e:                    # libs folder / kiteconnect missing
+        raise BrokerError(f"ZERODHA: {e}") from e
+    k = srv.kite
     try:
-        user = user or k.profile().get("user_id", "")
+        user = k.profile().get("user_id", "") or _zerodha_user()     # also checks the session is still live
     except Exception as e:
-        raise BrokerError(f"ZERODHA: session expired ({e}) - run  market login  or refresh KITE_ACCESS_TOKEN") from e
+        raise BrokerError(f"ZERODHA: session expired ({e}) - {zerodha.login_hint()}") from e
     return k, user
 
 
@@ -395,9 +403,7 @@ def read_zerodha_csv(path, segments, start, end):
     if not need <= set(df.columns):
         raise BrokerError(f"ZERODHA: {Path(path).name} is not a Console tradebook - missing "
                           f"{', '.join(sorted(need - set(df.columns)))}")
-    user = os.environ.get("KITE_USER_ID", "")
-    if not user and settings.KITE_TOKEN_FILE.exists():
-        user = json.loads(settings.KITE_TOKEN_FILE.read_text(encoding="utf-8")).get("user_id") or ""
+    user = _zerodha_user()
     seg_map = {"EQ": "EQUITY", "FO": "FNO", "CDS": "CURRENCY", "COM": "COMMODITY", "MCX": "COMMODITY"}
     rows = []
     for x in df.to_dict("records"):

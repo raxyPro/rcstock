@@ -10,6 +10,8 @@ You profit if the price moves more than the total premium in either direction.
 For every F&O symbol it takes the strike nearest spot that has both a CE and a PE,
 and reports cost, breakevens, the move needed and an approximate implied volatility.
   - Top N cheapest stock straddles (cost as % of spot, lowest first)
+  - Top N costliest stock straddles (highest first) - the richest premiums, i.e. where a
+    straddle seller collects the most
   - Index straddles (NIFTY, BANKNIFTY ...) in their own table
   - The ATM straddle for every F&O stock
 Writes an HTML report + CSV to output/deals/.
@@ -129,7 +131,9 @@ def main():
     stocks = s[~s["is_index"]].sort_values("sym")
     indices = s[s["is_index"]].sort_values(rank_col)
     pool = s if a.with_index else stocks
-    top = pool[pool["liquid"] == "Yes"].sort_values(rank_col).head(a.top)
+    liquid = pool[pool["liquid"] == "Yes"]
+    top = liquid.sort_values(rank_col).head(a.top)
+    costly = liquid.sort_values(rank_col, ascending=False).head(a.top)
     med_cost = stocks["cost_pct"].median() if len(stocks) else np.nan
     med_iv = stocks["iv"].median() if len(stocks) else np.nan
 
@@ -139,6 +143,8 @@ def main():
           f"(liquid = OI >= {a.min_oi:,} and volume >= {a.min_vol:,} on both legs)")
     print(f"\nTop {a.top} cheapest by {rank_txt}{' (stocks + indices)' if a.with_index else ' (stocks)'}")
     dk.console_table(top, CONSOLE, a.top)
+    print(f"\nTop {a.top} costliest by {rank_txt}{' (stocks + indices)' if a.with_index else ' (stocks)'}")
+    dk.console_table(costly, CONSOLE, a.top)
     if len(indices) and not a.with_index:
         print("\nIndices")
         dk.console_table(indices, CONSOLE, len(indices))
@@ -149,7 +155,9 @@ def main():
     s.drop(columns=["dist"], errors="ignore").sort_values(["is_index", "sym"]).to_csv(
         dk.OUT_DIR / f"straddle_deals_{tag}.csv", index=False)
     sections = [dk.section(f"Top {a.top} cheapest long straddles - {rank_txt}"
-                           f"{' (stocks and indices)' if a.with_index else ' (stocks)'}", dk.table(top, COLS))]
+                           f"{' (stocks and indices)' if a.with_index else ' (stocks)'}", dk.table(top, COLS)),
+                dk.section(f"Top {a.top} costliest ATM straddles - {rank_txt}"
+                           f"{' (stocks and indices)' if a.with_index else ' (stocks)'}", dk.table(costly, COLS))]
     if len(indices) and not a.with_index:
         sections.append(dk.section("Index straddles", dk.table(indices, COLS)))
     sections.append(dk.section(f"ATM straddle for every F&O stock ({len(stocks)})",
@@ -161,7 +169,8 @@ def main():
         kpis=[("Trade date", tdt), ("Expiry", expdt), ("Days to expiry", days),
               ("F&O stocks", len(stocks)), ("Indices", len(indices)),
               ("Median stock cost", f"{med_cost:.2f}% of spot"), ("Median approx IV", f"{med_iv:.1f}%"),
-              ("Cheapest", "-" if top.empty else f"{top.iloc[0]['sym']} {top.iloc[0]['cost_pct']:.2f}%")],
+              ("Cheapest", "-" if top.empty else f"{top.iloc[0]['sym']} {top.iloc[0]['cost_pct']:.2f}%"),
+              ("Costliest", "-" if costly.empty else f"{costly.iloc[0]['sym']} {costly.iloc[0]['cost_pct']:.2f}%")],
         sections=sections,
         footer=("ATM strike = the strike nearest spot that has both a CE and a PE. Straddle = CE + PE premium; "
                 "cost / lot = straddle &times; lot = the most you can lose if the price is exactly at the strike at expiry.<br>"
@@ -169,7 +178,9 @@ def main():
                 "Approx IV % = straddle / (0.8 &times; spot &times; &radic;(days/365)) - a quick estimate for comparing how "
                 "expensive straddles are across stocks, not an exact implied volatility. Decay / day / lot = cost per lot "
                 "/ days to expiry (average time decay if nothing moves).<br>"
-                f"Top list: only straddles with OI &ge; {a.min_oi:,} and volume &ge; {a.min_vol:,} on both legs "
+                "Costliest list: the richest ATM premiums - expensive to buy, and the most premium for a straddle "
+                "seller (who carries unlimited risk).<br>"
+                f"Top lists: only straddles with OI &ge; {a.min_oi:,} and volume &ge; {a.min_vol:,} on both legs "
                 "(the 'Liquid' column in the full table). End-of-day closing prices; brokerage and taxes not included."),
     )
     dk.finish(path, a.no_open)

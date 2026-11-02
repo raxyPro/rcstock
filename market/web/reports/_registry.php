@@ -17,6 +17,12 @@ const REPORTS = [
         'blurb' => 'Every trade you created in the journal: status, entry, stop loss, target, exit, P&L, R, days held and '
                  . 'your reasons, with totals and win rate. Filter by status, dates and stock; CSV download.',
     ],
+    'ath' => [
+        'file'  => 'ath.php',
+        'title' => 'ATH candidates',
+        'blurb' => 'Stocks closing within 10% (5-20%) of their all-time high: close, each of the last 5 months\' % gain, '
+                 . '5-month gain, the all-time high and its date, and the distance from it. Any universe and date; CSV.',
+    ],
     'sma50' => [
         'file'  => 'sma50.php',
         'title' => '50 SMA cross trades',

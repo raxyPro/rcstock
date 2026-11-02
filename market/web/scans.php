@@ -41,7 +41,7 @@ $indices = indices();
 $defs = q('SELECT * FROM scan_definition ORDER BY priority, sort_order');
 $defBy = array_column($defs, null, 'scan_code');
 $prioName = [1 => 'New highs', 2 => '50 SMA support', 3 => 'RSI',
-             4 => '50 SMA alignment', 5 => '50 SMA cross', 6 => 'Long lower shadow'];
+             4 => '50 SMA alignment', 5 => '50 SMA cross', 6 => 'Hammer'];
 
 $res = q("SELECT r.*, s.symbol, s.name, s.industry, s.exchange FROM scan_result r JOIN security s USING (security_id)
           JOIN scan_definition sd ON sd.scan_code = r.scan_code
@@ -90,7 +90,8 @@ function detail_text(string $code, array $x): string
         $code === 'SMA50_ALIGN' => 'Monthly ' . $sgn($x['m_close_vs_sma'] ?? 0) . ' and weekly ' . $sgn($x['w_close_vs_sma'] ?? 0)
             . ' above the 50 SMA; daily crossed ' . $n($x['d_sma50'] ?? 0),
         str_starts_with($code, 'SMA50_CROSS') => 'Closed ' . $sgn($x['close_vs_sma_pct'] ?? 0) . ' above the 50 SMA (' . $n($x['sma50'] ?? 0) . ')',
-        str_starts_with($code, 'LONG_LOWER') => 'Lower shadow ' . $n($x['lower_shadow_pct_of_range'] ?? 0, 0) . '% of the range',
+        str_starts_with($code, 'HAMMER') => (!empty($x['green']) ? 'Green' : 'Red') . ' hammer: lower shadow ' . $n($x['lower_x_body'] ?? 0, 1)
+            . 'x the body, upper shadow ' . $n($x['upper_pct_of_range'] ?? 0, 0) . '% of the range; fell ' . $sgn($x['fall_pct'] ?? 0) . ' over the 5 bars before',
         default => '',
     };
 }

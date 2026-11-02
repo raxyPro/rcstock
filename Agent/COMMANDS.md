@@ -121,7 +121,7 @@ Common options: `--date YYYY-MM-DD`, `--sym NIFTY,RELIANCE`, `--top N`, `--no-op
 | `cash-fut-deals` | Buy cash + sell future (basis / cash-carry) deals |
 | `opt-deals` | Option SELL deals (highest premium per day, n% OTM) and BUY deals (cheapest near spot) |
 | `fut-opt-deals` | Future hedged with a bought option: BUY fut + PE, SELL fut + CE, ranked by cheapest hedge |
-| `straddle-deals` | Long straddles (buy ATM CE + PE): top 10 cheapest, index straddles, and the ATM straddle for every F&O stock |
+| `straddle-deals` | Long straddles (buy ATM CE + PE): top 10 cheapest, top 10 costliest, index straddles, and the ATM straddle for every F&O stock |
 | `fut-deals` | Not a ranking: downloads ICICI live option chains to `temp/ic/` |
 
 ### cal-deals
@@ -219,8 +219,8 @@ runag straddle-deals --rank lot              cheapest by cost per lot
 runag straddle-deals --with-index --top 20   rank indices together with stocks
 runag straddle-deals --min-oi 500 --min-vol 50
 ```
-Per symbol the ATM strike is the one nearest spot that has both a CE and a PE. Report: top N cheapest stock
-straddles (default by cost as % of spot, only legs with OI >= `--min-oi` and volume >= `--min-vol`),
+Per symbol the ATM strike is the one nearest spot that has both a CE and a PE. Report: top N cheapest and
+top N costliest stock straddles (default by cost as % of spot, only legs with OI >= `--min-oi` and volume >= `--min-vol`),
 index straddles in their own table, then the ATM straddle for every F&O stock (with a Liquid column).
 Columns: CE, PE, straddle, cost % of spot, cost per lot, lower / upper breakeven, move down / up % to
 break even, approx IV % (straddle / (0.8 × spot × √(days/365))), decay per day per lot, min OI / volume.

@@ -37,9 +37,10 @@ DB_USE_PURE = env("DB_USE_PURE", "1") != "0"
 
 # --- data provider ---
 PROVIDER = env("PROVIDER", "zerodha")          # zerodha | fake
-KITE_API_KEY = env("KITE_API_KEY", "")
-KITE_API_SECRET = env("KITE_API_SECRET", "")
-KITE_TOKEN_FILE = BASE_DIR / ".kite_token.json"
+# Zerodha goes through the shared broker library rcstock/libs (srvZerodha.py): keys in libs/.env,
+# profile in libs/broker.config, daily session in libs/broker_session.json (log in with libs\\login.bat zerodha-rax).
+LIBS_DIR = Path(env("RCSTOCK_LIBS", str(BASE_DIR.parent / "libs"))).resolve()
+ZERODHA_PROFILE = env("ZERODHA_PROFILE", "zerodha-rax")
 
 # --- history / update rules ---
 HISTORY_YEARS = int(env("HISTORY_YEARS", "8"))

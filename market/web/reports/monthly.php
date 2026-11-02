@@ -171,7 +171,7 @@ return [
     <noscript><button>Show</button></noscript>
     <a class="btn" href="<?= h(mp_url($P, ['csv' => 1])) ?>">Download CSV</a>
   </form>
-  <?php if (!$hasFno): ?><p class="note">No F&amp;O list yet: run <code>market master</code> (with <code>market login</code> done) to load NSE's F&amp;O stocks.</p><?php endif; ?>
+  <?php if (!$hasFno): ?><p class="note">No F&amp;O list yet: run <code>market master</code> (after the Zerodha login: <code>libs\login.bat zerodha-rax</code>) to load NSE's F&amp;O stocks.</p><?php endif; ?>
 </section>
 <p class="rep-scope"><?= count($rows) ?> stocks in <?= h($P['sel']['name'] ?? '') ?><?= $P['fo'] ? ', F&amp;O only' : '' ?>,
   <?= h(date('M Y', strtotime($P['win'][0]))) ?> to <?= h(date('M Y', strtotime(end($P['win'])))) ?>.

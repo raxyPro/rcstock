@@ -152,12 +152,7 @@
       }
       this.renderSmaButtons();
       this.rsi.setData(data.rsi.map((v, i) => (v === null ? { time: data.bars[i].t } : { time: data.bars[i].t, value: v })));
-      const marks = data.patterns.map((p) => ({
-        time: p.t, position: p.dir === "BEAR" ? "aboveBar" : "belowBar",
-        shape: p.dir === "BULL" ? "arrowUp" : p.dir === "BEAR" ? "arrowDown" : "circle",
-        color: p.dir === "BULL" ? this.colors.gain : p.dir === "BEAR" ? this.colors.loss : this.colors.muted,
-        size: 0.8, text: "",
-      }));
+      const marks = [];                                               // candle-pattern markers removed (2026-11-02)
       (data.events || []).forEach((e) => marks.push({ time: e.t, position: "aboveBar", shape: "square",
         color: this.colors.accent, size: 1, text: e.text }));            // e.g. main-board listing after NSE SME
       marks.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));

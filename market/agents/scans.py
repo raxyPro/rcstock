@@ -41,12 +41,12 @@ SCANS = [
     ("SMA50_CROSS_D", 5, "D", "50 SMA cross, daily", "Daily close crosses from below to above the daily 50 SMA"),
     ("SMA50_CROSS_W", 5, "W", "50 SMA cross, weekly", "Weekly close crosses from below to above the weekly 50 SMA"),
     ("SMA50_CROSS_M", 5, "M", "50 SMA cross, monthly", "Monthly close crosses from below to above the monthly 50 SMA"),
-    ("LONG_LOWER_D", 6, "D", "Long lower shadow, daily", "Lower shadow >= 2x body and >= 60% of the day's range"),
-    ("LONG_LOWER_W", 6, "W", "Long lower shadow, weekly", "Running weekly bar: lower shadow >= 2x body and >= 60% of its range"),
-    ("LONG_LOWER_M", 6, "M", "Long lower shadow, monthly", "Running monthly bar: lower shadow >= 2x body and >= 60% of its range"),
+    ("HAMMER_D", 6, "D", "Hammer, daily", "Lower shadow >= 2x body, upper shadow <= 15% of the range, not a doji, after a fall (close 1 bar ago below close 6 bars ago); any colour"),
+    ("HAMMER_W", 6, "W", "Hammer, weekly", "Running weekly bar: hammer shape (lower shadow >= 2x body, upper <= 15% of range, not a doji) after 5 falling weeks"),
+    ("HAMMER_M", 6, "M", "Hammer, monthly", "Running monthly bar: hammer shape (lower shadow >= 2x body, upper <= 15% of range, not a doji) after 5 falling months"),
 ]
 PRIORITY_NAMES = {1: "New highs", 2: "50 SMA support", 3: "RSI",
-                  4: "50 SMA alignment", 5: "50 SMA cross", 6: "Long lower shadow"}
+                  4: "50 SMA alignment", 5: "50 SMA cross", 6: "Hammer"}
 HIGH_LOOKBACK = {"HIGH_3M": 63, "HIGH_6M": 126, "HIGH_12M": 252}
 SUPPORT_TOL = 0.005
 GFS_TREND_RSI = 60        # strong bullish: monthly and weekly RSI above this (last completed bars) ...
@@ -78,15 +78,22 @@ def sma50_cross_up(b, j):
     return None
 
 
-def long_lower_shadow(b, j):
+def hammer(b, j):
+    """Hammer (same rule as analytics/candles.py): lower shadow >= 2x body, upper shadow <= 15% of the range,
+    body > 10% of the range (not a doji), after a downtrend (close 1 bar ago < close 6 bars ago). Any colour."""
+    if j < 6:
+        return None
     o, h, l, c = b["open"][j], b["high"][j], b["low"][j], b["close"][j]
     rng = h - l
     if rng <= 0:
         return None
-    body, lower = abs(c - o), min(o, c) - l
-    if lower >= 2 * body and lower >= 0.6 * rng:
-        return {"lower_shadow_pct_of_range": round(lower / rng * 100, 1)}
-    return None
+    body, lower, upper = abs(c - o), min(o, c) - l, h - max(o, c)
+    if body <= 0.1 * rng or lower < 2 * body or upper > 0.15 * rng:
+        return None
+    if not b["close"][j - 1] < b["close"][j - 6]:
+        return None
+    return {"lower_x_body": round(lower / body, 1), "upper_pct_of_range": round(upper / rng * 100, 1),
+            "fall_pct": round((b["close"][j - 1] / b["close"][j - 6] - 1) * 100, 1), "green": bool(c > o)}
 
 
 def above_sma50(b, j):
@@ -184,8 +191,8 @@ def evaluate_security(daily, dates, only=None):
                 r = sma50_cross_up(b, j)
                 if r: hits.append((f"SMA50_CROSS_{tf}", r))
             if want(6):
-                r = long_lower_shadow(b, j)
-                if r: hits.append((f"LONG_LOWER_{tf}", r))
+                r = hammer(b, j)
+                if r: hits.append((f"HAMMER_{tf}", r))
         if need_wm and want(3):
             r = gfs(D, i, W, M, t, d["trade_date"][i + 1] if i + 1 < len(d) else None)
             if r:
@@ -214,6 +221,10 @@ def _dates(day=None, start=None, end=None):
 
 
 def _store_definitions(cur):
+    codes = [c for c, *_ in SCANS]                  # scans removed from SCANS disappear with their stored hits
+    marks = ",".join(["%s"] * len(codes))
+    cur.execute(f"DELETE FROM scan_result WHERE scan_code NOT IN ({marks})", codes)
+    cur.execute(f"DELETE FROM scan_definition WHERE scan_code NOT IN ({marks})", codes)
     db.upsert(cur, "scan_definition", ["scan_code", "priority", "timeframe", "name", "description", "sort_order"],
               [(c, p, tf, n, desc, i) for i, (c, p, tf, n, desc) in enumerate(SCANS)])
 
@@ -257,8 +268,9 @@ def run(day=None, start=None, end=None, only=None, batch=60):
                                        "rsi_d", "details"], rows)
         secs_n = len(secs)
         el = round(time.time() - t0, 1)
-        for t in dates:
-            n = sum(1 for r in rows if r[0] == t)
+        for t in dates:                                   # all stored hits of the day (also right with --only)
+            cur.execute("SELECT COUNT(*) FROM scan_result WHERE scan_date=%s", (t,))
+            n = cur.fetchone()[0]
             db.upsert(cur, "scan_run", ["scan_date", "run_at", "securities", "hits", "seconds"],
                       [(t, datetime.now().replace(microsecond=0), secs_n, n, el)])
     by_code = {}

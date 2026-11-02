@@ -1,7 +1,8 @@
 """rcstock market data system - command line.
 
+Zerodha login is done in rcstock\\libs (login.bat zerodha-rax) before the download commands.
+
     market init-db              create tables/views in the rcstock database
-    market login                daily Zerodha login (access token expires every morning)
     market universe             load index members from niftyindices.com (re-downloads weekly; --force = now)
     market master               load the list of every NSE / NSE SME / BSE stock (search + IPO watchlists)
     market watch                watchlists: list | show CODE | new CODE "Name" | add CODE TCS,INFY | remove CODE TCS
@@ -74,7 +75,7 @@ def run_web(port, log):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="market", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["init-db", "login", "universe", "map", "backfill", "daily",
+    ap.add_argument("command", choices=["init-db", "universe", "map", "backfill", "daily",
                                         "bars", "weekly", "monthly", "all", "fetch", "status", "dumpdb", "web", "scans",
                                         "master", "watch", "trades"])
     ap.add_argument("args", nargs="*", help="watch: action and its arguments; trades: BROKER SEGMENT FROM TO")
@@ -141,9 +142,6 @@ def main(argv=None):
             return 0
 
         provider = get_provider(a.provider)
-        if a.command == "login":
-            provider.login()
-            return 0
         if a.command == "status":
             from agents import status
             status.report(provider.code)

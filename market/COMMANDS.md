@@ -14,10 +14,11 @@ Downloading needs Zerodha; everything after it can run on any copy of the databa
 
 **On the server (production database), every trading day after 15:45**
 ```
-market login
+..\libs\login.bat zerodha-rax
 market fetch
 python tools\export_csv.py --since last
 ```
+Zerodha login is done only in `rcstock\libs` (`login.bat zerodha-rax`); market has no login command.
 `fetch` = index lists → NSE/BSE stock lists and IPO lists → Kite mapping → new prices (plus split/bonus re-downloads).
 The export writes only what changed since the previous export into `exports\rcstock_<date>_<time>\`.
 
@@ -32,7 +33,7 @@ Copy the export folder across (Dropbox, USB) first; with no folder given, the im
 `exports\`. If the laptop reaches the server's MariaDB directly, skip export / import and point its `.env` at the
 server instead.
 
-**Everything on one PC:** `market login` then `market all` (= fetch + bars + scans).
+**Everything on one PC:** `libs\login.bat zerodha-rax` then `market all` (= fetch + bars + scans).
 
 | When | Run |
 |---|---|
@@ -41,7 +42,7 @@ server instead.
 | Check a database connection | `python tools\dbcheck.py` |
 
 ---|---|
-| Every trading day after 15:45 | `market login` then `market all` |
+| Every trading day after 15:45 | `libs\login.bat zerodha-rax` then `market all` |
 | Once a week (e.g. Saturday) | `market daily --full` |
 | To look at the results | `market web` |
 
@@ -54,10 +55,15 @@ Creates or upgrades all tables and views in the `rcstock` database. It is safe t
 deletes prices. Run it once at the start and again after an update that adds tables (it also upgrades old
 layouts; if views were created by another MySQL user it prints the exact `DROP VIEW` line to run as root).
 
-### `market login`
-Daily Zerodha login. Opens the Kite login page; after logging in, paste the address you land on
-(it contains `request_token=...`). The session is saved in `.kite_token.json` and lasts until about
-6 AM the next day. Every command that talks to Kite fails with "run: market login" when it has expired.
+### Zerodha login (in `rcstock\libs`, not in market)
+Log in once a day from the libs folder: `cd rcstock\libs` then `login.bat zerodha-rax`. It opens the Kite login
+page; after logging in, paste the address you land on (it contains `request_token=...`). The session is saved in
+`libs\broker_session.json` and lasts until about 6 AM the next day. Market has no login command; every market
+command that talks to Kite fails with "log in from the libs folder: login.bat zerodha-rax" when it has expired.
+
+Market has no Zerodha code or keys of its own: the Kite calls go through `libs\srvZerodha.py`, the API key and
+secret are in `libs\.env` (`ZERODHA_RAX_API_KEY`, `ZERODHA_RAX_API_SECRET`) and the profile is in
+`libs\broker.config`. Kite's instrument lists are cached once a day in `libs\.cache`.
 
 ---
 
@@ -116,7 +122,7 @@ ids (`BSE:WPIL`) or BSE scrip codes (`505872`).
 | `market watch drop IDEAS` | delete a list (loaded prices stay in the database) |
 | `market watch ipo --years 3` | create `IPO3Y`: every NSE main-board stock listed in the last 3 years; it is refilled by every `market master`, and stocks older than 3 years drop out |
 | `market watch ipo --years 3 --sme` | the same including NSE SME listings (code `SMEIPO3Y`) |
-| `market watch load` | load what new stocks need right away: map, backfill the ones without prices, build bars (needs `market login`) |
+| `market watch load` | load what new stocks need right away: map, backfill the ones without prices, build bars (needs the Zerodha login: `libs\login.bat zerodha-rax`) |
 
 The dashboard search adds any stock it doesn't track yet to the list `SEARCHED` ("My searches").
 
@@ -188,7 +194,7 @@ up to that day only, so a past scan shows what you would have seen that evening.
 | 3 | RSI: strong bullish = monthly and weekly RSI > 60 (last completed month / week) and daily RSI < 40; and daily RSI > 80 |
 | 4 | 50 SMA alignment: monthly and weekly above 50 SMA, daily crosses above it |
 | 5 | 50 SMA cross (daily, weekly, monthly) |
-| 6 | Long lower shadow (daily, weekly, monthly) |
+| 6 | Hammer: lower shadow >= 2x body, upper <= 15% of range, after a 5-bar fall; any colour (daily, running weekly, running monthly) |
 
 | Option | Effect |
 |---|---|
@@ -209,7 +215,7 @@ that talks to Zerodha when the processing happens on another copy (see the daily
 
 ### `market all`
 Runs `universe` → `master` → `map` → `daily` → `bars` → `scans` in that order. If the stock list can't be
-refreshed the run carries on with the saved one. Run it after `market login` on every
+refreshed the run carries on with the saved one. Run it after `libs\login.bat zerodha-rax` on every
 trading day after 15:45. Takes a few minutes.
 
 | Option | Effect |
@@ -246,6 +252,7 @@ The **Reports** page lists the reports; each one is a file in `web\reports\` (`_
 |---|---|
 | Monthly performance | Heatmap of every stock's monthly move (close to close, or biggest swing from the previous close), the number of months that moved ≥ the big-move threshold either way, average move, biggest up / down month and how much the coming calendar month has moved in past years. For long-straddle shortlists; *F&O stocks* universe or *F&O stocks only* filter, 6–36 months, any end month, CSV download. |
 | Trades | Every trade created in the journal with totals, filters and CSV. |
+| ATH candidates | Stocks closing within 10% (5–20%) of their all-time high: close, each of the last 5 months' % gain, 5-month gain, the all-time high with its date, and the distance from it. Any universe and date, CSV download. |
 | 50 SMA cross trades | Pick a stock: every trade from a 50 SMA bullish cross to the next bearish cross on daily, weekly and monthly charts, the top trade, and how the big winners looked at the cross. Saved by data date; **Refresh** recalculates (run `market init-db` once to add its tables, or the page creates them). |
 
 ### `market dumpdb`
@@ -289,7 +296,7 @@ Keys are read from environment variables; a real environment variable wins over 
 |---|---|---|
 | ICICI Direct | `BREEZE_API_KEY`, `BREEZE_API_SECRET`, `BREEZE_SESSION_TOKEN` | session token is valid for one day: log in at api.icicidirect.com/apiuser/login and copy the `apisession` value |
 | Dhan | `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN` | access token from web.dhan.co → Profile → DhanHQ Trading APIs |
-| Zerodha | `KITE_API_KEY`, `KITE_ACCESS_TOKEN` | if `KITE_ACCESS_TOKEN` is empty the session from `market login` is used |
+| Zerodha | none here | uses the `rcstock\libs` Zerodha profile (`ZERODHA_PROFILE`, default `zerodha-rax`) and its session from `libs\login.bat zerodha-rax` |
 
 Setting them for one Command Prompt window: `set DHAN_ACCESS_TOKEN=...` then run `market trades`.
 
@@ -366,8 +373,8 @@ Then, in a market folder whose `.env` has `DB_NAME` set to that database: `marke
 | Setting | Meaning |
 |---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | MySQL login (database `rcstock`, user `raxst`) |
-| `KITE_API_KEY`, `KITE_API_SECRET` | from your Kite Connect app |
-| `KITE_ACCESS_TOKEN`, `KITE_USER_ID` | optional for `market trades`; empty = use the `market login` session |
+| `ZERODHA_PROFILE` | Zerodha profile in `libs\broker.config` (default `zerodha-rax`); Kite keys live in `libs\.env` |
+| `RCSTOCK_LIBS` | the `rcstock\libs` folder, only if it is not next to `market` (default `..\libs`) |
 | `BREEZE_API_KEY`, `BREEZE_API_SECRET`, `BREEZE_SESSION_TOKEN` | ICICI Direct keys for `market trades` (token changes daily) |
 | `DHAN_CLIENT_ID`, `DHAN_ACCESS_TOKEN` | Dhan keys for `market trades` |
 | `PROVIDER` | `zerodha` (default) or `fake` |
