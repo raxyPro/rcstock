@@ -23,7 +23,7 @@ runag <job> --help         show that job's options
 
 ```
 runag ic-token <apisession>          1. refresh ICICI Breeze login (once a day, needed by Breeze jobs)
-python nse_fetch_missing.py          2. download missing NSE bhavcopies (last 10 days by default)
+python ..\libs\nse_fetch_missing.py 2. download missing NSE bhavcopies (last 10 days by default)
 runag eod                            3. load them into MySQL and validate
 runag cal-deals                      4. then any deal scanner / report
 ```
@@ -73,7 +73,7 @@ Validation
   FO  complete   01-Jan-2026 .. 20-Oct-2026  (199 trading days)
 ```
 
-Messages per day: `file not found - run nse_fetch_missing.py`, `skipped - listed in tblfiles but not in tblfo`,
+Messages per day: `file not found - run python libs\nse_fetch_missing.py`, `skipped - listed in tblfiles but not in tblfo`,
 `FAILED: <error>`, `(moved from Downloads)`. `set EOD_VERBOSE=1` before the run shows the old detailed log.
 
 **After the NSE files, two more steps run:**
@@ -101,8 +101,8 @@ Yahoo  514 symbols -> tblyahoo
 
 Switches: `runag eod --yahoo-only` runs just the universe and Yahoo steps, `runag eod --no-yahoo` runs just the NSE files, and `--no-universe` skips the list refresh.
 
-**`python nse_fetch_missing.py [START END]`** (not a runag job) — downloads NSE CM + FO UDiFF bhavcopies into
-`OneDrive\Data\nseFiles\<year>\`. Default range: last 10 days. Example: `python nse_fetch_missing.py 2026-10-15 2026-10-20`.
+**`python libs\nse_fetch_missing.py [START END]`** (in `rcstock\libs` since 2-Nov-2026; not a runag job; `python nse_fetch_missing.py` in the Agent folder still works) — downloads NSE CM + FO UDiFF bhavcopies into
+`OneDrive\Data\nseFiles\<year>\`. Default range: last 10 days. Example: `python libs\nse_fetch_missing.py 2026-10-15 2026-10-20`.
 A 404 means a holiday or the file is not published yet.
 
 ---

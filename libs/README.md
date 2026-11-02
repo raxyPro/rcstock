@@ -23,6 +23,7 @@ Older libraries were moved to `archive30Oct26\` on 30-Oct-2026 and are being bro
 | `api_breeze.*` / `api_dhan.*` / `api_zerodha.*` / `api_yahoo.*` | REST APIs (ports 5055 / 5056 / 5057 / 5058) |
 | `api_test_base.py`, `test_api_breeze.py`, `test_api_dhan.py`, `test_api_zerodha.py`, `test_api_yahoo.py` | Remote API tests (read-only, never place orders) |
 | `.cache\` | Daily Dhan scrip master and Kite instrument lists (auto-downloaded) |
+| `nse_fetch_missing.py` | Downloads missing NSE CM + FO bhavcopies (UDiFF zips) to `OneDrive\Data\nseFiles\<year>\`: `python libs\nse_fetch_missing.py [START END]`, default last 10 days. `runag eod` then loads them. |
 
 ## Setup
 

@@ -757,7 +757,7 @@ def processNSEFiles(ftype):
             shutil.move(p1, p2)
             note = "  (moved from Downloads)"
         if not os.path.exists(p2):
-            print(f"{label}  file not found - run nse_fetch_missing.py")
+            print(f"{label}  file not found - run  python libs\\nse_fetch_missing.py")
             continue
 
         t0 = time.time()
