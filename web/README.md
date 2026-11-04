@@ -42,6 +42,7 @@ All three pages read **`web\.env`**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS` 
    - **Strike × expiry** shows one table, strikes down and expiries across, with Open | Close | Chng of the CE and the PE for each. It is the view for calendars.
    - **Strikes ±N** sets how many strikes around the ATM are shown.
    - **Close / LTP** picks which bhavcopy price is used: the closing price, or the last traded price.
+   - **📋 Copy for chat** (right end of the expiry strip) copies the futures and the chain of every expiry shown, strikes ±N, as Markdown tables: OI, Chg OI, Vol, Open, Close, LTP and Chg for CE and PE, plus a summary line per expiry (PCR, total OI, max-OI call and put strikes over the full chain). Paste it into a chat for analysis.
 2. **Build a trade.**
    - Hover a price, in the futures table or a chain, and press **B** (buy) or **S** (sell) to add that leg to the Ticket.
    - **Every leg fills at the Open by default**, whichever price you clicked. The **fill at Open | at Close** switch changes every leg, and each leg has its own *fill at* choice (Open, Close, or a price you type).
@@ -116,13 +117,56 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
   High / low P&L use each leg's day high / low, so they are the best / worst case (legs may not peak together).
 - **Review**: followed the plan (yes / no), execution score (1-5 stars) and lesson learned.
 - **List**: filters by status, strategy, broker, start-date and end-date range, free-text search (name, symbol, lesson,
-  tags); KPIs; **CSV** (one row per trade) and **Export all** - one click downloads a zip with three CSVs for the trades
-  shown (trades, legs, daily journal with the auto remark and your remark). Opens straight in Excel.
+  tags); KPIs.
 - **Insights**: strategy leaderboard (win %, booked / open P&L, avg win / loss, profit factor, days held, profit given
   back from the peak), P&L by month with cumulative line, top winners / worst losers, plan vs no-plan, by leg type,
   broker, tag and symbol.
 - **Lessons & notes**: every lesson and daily remark in one searchable place.
+- **Diary**: one rich-text page per day. Headings, bold / italic / underline / strike, text colour and highlight, bullet
+  and numbered lists, indent, quote, code, links (Ctrl+K), line, the time (⏱), and pictures - paste a screenshot
+  straight in (large ones are scaled to 1400 px and kept inside the page). Saves by itself a second after you stop
+  typing (Ctrl+S saves at once); an emptied page is deleted. Calendar (days with a page are blue), ‹ › or Alt+← / Alt+→
+  for the previous / next day, date picker, and a search across all pages.
+- **Portfolio** (cash stocks): add each trade - date, broker, symbol, Buy / Sell, qty, avg price, trade ref, note.
+  Holdings are worked out automatically with **weighted average cost**: a buy re-averages, a sell books
+  realised P&L = (sell price − avg) × qty and leaves the average unchanged. Shown per broker (buttons at the top, with the
+  open-holding count) or all brokers together: invested, current value and unrealised P&L at the latest close in the
+  market module's `price_daily`, day's change, realised P&L, weight; closed positions on a tick box; click a holding to
+  see its trades; edit / delete any trade (✕ asks once more).
+  **Broker `RAX` = adjustment entry** (opening balance, transfer, bonus / split as a Buy at price 0, corrections): it
+  changes qty and average like a buy, a RAX sell takes shares out at the average cost **without** realised P&L, and
+  "Adjusts the holding at" picks the broker whose holding it changes (blank = its own "RAX adj" group).
+  A holding sold below zero is flagged "sold > held"; a stock with no price in the market DB is counted at cost.
 
-**Data**: tables `tbltradelog`, `tbltradelog_leg`, `tbltradelog_day` in rcstock (created on first use). F&O prices from
+- **⤓ Export** (top bar, any tab): writes everything to a folder -
+  `diary\YYYY-MM-DD.html` (one page per diary day, opens in a browser with its formatting and pictures),
+  `trades\<start date>_<name>_id<N>.json` (one file per trade: the trade, its legs and its daily journal),
+  `portfolio.json` (portfolio trades + positions per broker) and `export.json` (when / what).
+  Folder: `TRADE_DATA_DIR` in `web\.env` (default `C:\Users\Hp\ramsc-od\OneDrive\Data\appdata\trade`); you can type
+  another one in the dialog (remembered in that browser). Exporting again rewrites only files that changed and removes
+  the diary / trade files of days or trades deleted in the app; other files in the folder are never touched.
+
+**Data**: tables `tbltradelog`, `tbltradelog_leg`, `tbltradelog_day`, `tbltradediary` (diary) and `tblportfolio_txn`
+(portfolio trades) in rcstock (created on first use). F&O prices from
 `tblfo`; cash prices from the market module's `security` + `price_daily`. Files: `trade.php` (page), `trade_api.php`
 (JSON API), `trade_lib.php` (tables + daily P&L engine). P&L ignores brokerage and taxes.
+
+## Backtests (`bt.php`)
+
+`bt.php` is the hub: start a backtest, and list / open / compare / rename / delete saved runs. Each backtest is its own page `bt-<code>.php`, listed in `BT_TYPES` in `bt_lib.php`.
+Every run is saved in `DB_NAME` (rcstock): `bt_run` (parameters and summary, JSON) and `bt_trade` (each trade, with its legs and day-by-day path), created on first use.
+
+| File | |
+|---|---|
+| `bt.php` | the hub and its JSON (`?a=runs`, `?a=run&id=`, POST `rename` / `delete`); `bt.php?run=N`, `bt.php?compare=3,5` |
+| `bt_lib.php` | tables, expiries, saving, summary stats, shared style |
+| `bt_view.js` | the result view: KPIs, equity curve, by exit reason / weekday / expiry, every trade with its days, CSV, compare |
+| `bt-ss.php` | **short straddle / strangle** |
+
+**bt-ss.php · short straddle / strangle**
+- Entry at the open. ATM = call ≈ put at the open (or nearest previous close). **Sell** the CE *n* strikes above and the PE *n* below ATM (0 = straddle); **hedge** *h* > 0 buys the CE / PE *h* strikes beyond them.
+- Credit = sold − bought premium at the open. **SL %** and **PT %** are % of that credit (0 = off).
+- SL checked on: **High / Low by direction** (default: the worse of the underlying at its day high, with calls at their high and puts at their low, or at its day low), **extreme** (every sold leg at its high, bought at its low, at once), or **close only**. It fills at the SL level; a later day that opens beyond it fills at the open (*SL-gap*). PT exits at the close.
+- **Intraday**: every day, open → close. **Hold to expiry**: one trade per expiry from its first day, exit at the expiry close; after SL / PT it waits for the next expiry.
+- Days: **chosen expiries** (each from the day after the previous expiry; the previous monthly for a monthly), or **current week / current month** for every day From–To.
+- P&L = (credit − exit value) × lot × lots − charges per leg × legs. End-of-day bhavcopy prices.

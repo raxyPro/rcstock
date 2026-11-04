@@ -146,6 +146,48 @@ function oc_q1(string $sql, array $p = [], bool $fo = true)
     return $v === false ? null : $v;
 }
 
+/**
+ * The underlying's close from tblcm (NSE cash bhavcopy) per day: [dt => ['cls' => float, 'ss' => 'EQ' | '']].
+ * Series EQ first; else a row with a blank series (loaded from Dhan, which also covers indices such as NIFTY).
+ * Returns [] when tblcm is not found; oc_cash_table() tells whether it exists.
+ */
+function oc_cash(string $sym, string $from, string $to): array
+{
+    $t = oc_cash_table();
+    if ($t === null) return [];
+    $out = [];
+    foreach (oc_q("SELECT dt, ss, cls FROM $t WHERE sym = ? AND dt BETWEEN ? AND ? AND cls > 0 AND (ss = 'EQ' OR ss = '' OR ss IS NULL)",
+        [$sym, $from, $to]) as $r) {
+        $d = substr((string)$r['dt'], 0, 10);
+        $ss = trim((string)($r['ss'] ?? ''));
+        if (isset($out[$d]) && $out[$d]['ss'] === 'EQ') continue;          // EQ wins over a blank series
+        $out[$d] = ['cls' => (float)$r['cls'], 'ss' => $ss];
+    }
+    return $out;
+}
+
+function oc_cash_table(): ?string
+{
+    try {
+        return oc_table('tblcm', false);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/** Spot per day: the tblcm close where found, else the F&O underlying ($fo). Returns [spot by day, source by day ('cm' | 'fo')]. */
+function oc_spot_merge(string $sym, array $fo, string $from, string $to): array
+{
+    $src = array_map(static fn() => 'fo', $fo);
+    foreach (oc_cash($sym, $from, $to) as $d => $x) {
+        $fo[$d] = $x['cls'];
+        $src[$d] = 'cm';
+    }
+    ksort($fo);
+    ksort($src);
+    return [$fo, $src];
+}
+
 function h($s): string
 {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');

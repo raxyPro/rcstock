@@ -1,0 +1,32 @@
+2026-03-06 OPEN #1 entry CE 24500 sell 2026-03-30 @501.70 buy 2026-05-26 @922.50 debit 420.80 score 0.65
+2026-03-06 OPEN #2 entry PE 24600 sell 2026-03-30 @491.10 buy 2026-05-26 @647.55 debit 156.45 score 1.21
+2026-03-09 CLOSE #1 move CE 24500 value 429.05 vs debit 420.80 net Rs 284
+2026-03-09 CLOSE #2 move PE 24600 value 190.25 vs debit 156.45 net Rs 1,927
+2026-05-08 OPEN #3 entry PE 24200 sell 2026-05-26 @315.45 buy 2026-07-28 @569.65 debit 254.20 score 0.51
+2026-05-11 CLOSE #3 move PE 24200 value 223.50 vs debit 254.20 net Rs -2,220
+2026-05-11 OPEN #4 re-centre PE 23800 sell 2026-05-26 @311.85 buy 2026-07-28 @588.40 debit 276.55 score 0.56
+2026-05-12 CLOSE #4 move PE 23800 value 227.85 vs debit 276.55 net Rs -3,394
+2026-06-01 OPEN #5 entry CE 23500 sell 2026-06-30 @382.15 buy 2026-08-25 @745.05 debit 362.90 score 0.44
+2026-06-01 OPEN #6 entry PE 23500 sell 2026-06-30 @407.55 buy 2026-08-25 @561.80 debit 154.25 score 0.87
+2026-06-02 CLOSE #5 move CE 23500 value 368.95 vs debit 362.90 net Rs 155
+2026-06-02 CLOSE #6 move PE 23500 value 159.30 vs debit 154.25 net Rs 126
+2026-06-08 OPEN #7 entry PE 23200 sell 2026-06-30 @380.45 buy 2026-08-25 @565.80 debit 185.35 score 0.77
+2026-06-09 CLOSE #7 move PE 23200 value 202.55 vs debit 185.35 net Rs 920
+2026-06-09 OPEN #8 re-centre PE 23300 sell 2026-06-30 @310.00 buy 2026-08-25 @514.35 debit 204.35 score 0.56
+2026-06-10 CLOSE #8 move PE 23300 value 198.10 vs debit 204.35 net Rs -605
+2026-06-11 OPEN #9 entry CE 23200 sell 2026-06-30 @314.60 buy 2026-08-25 @721.80 debit 407.20 score 0.45
+2026-06-12 CLOSE #9 move CE 23200 value 397.85 vs debit 407.20 net Rs -863
+2026-07-08 OPEN #10 entry CE 23800 sell 2026-07-28 @383.60 buy 2026-09-29 @813.60 debit 430.00 score 0.33
+2026-07-08 OPEN #11 entry PE 23900 sell 2026-07-28 @310.40 buy 2026-09-29 @475.75 debit 165.35 score 0.72
+2026-07-09 CLOSE #10 move CE 23800 value 423.65 vs debit 430.00 net Rs -653
+2026-07-09 CLOSE #11 move PE 23900 value 189.95 vs debit 165.35 net Rs 1,416
+2026-07-13 OPEN #12 entry PE 24200 sell 2026-07-28 @225.60 buy 2026-09-29 @427.85 debit 202.25 score 0.39
+2026-07-14 CLOSE #12 move PE 24200 value 187.75 vs debit 202.25 net Rs -1,129
+2026-09-30 OPEN #13 entry CE 22700 sell 2026-10-27 @315.25 buy 2026-12-29 @701.10 debit 385.85 score 0.43
+2026-09-30 OPEN #14 entry PE 22800 sell 2026-10-27 @346.85 buy 2026-12-29 @455.65 debit 108.80 score 1.04
+2026-10-01 CLOSE #13 move CE 22700 value 363.85 vs debit 385.85 net Rs -1,638
+2026-10-01 CLOSE #14 move PE 22800 value 111.20 vs debit 108.80 net Rs -49
+2026-10-08 OPEN #15 entry CE 22200 sell 2026-10-27 @357.50 buy 2026-12-29 @758.95 debit 401.45 score 0.42
+2026-10-08 OPEN #16 entry PE 22350 sell 2026-10-27 @316.90 buy 2026-12-29 @486.30 debit 169.40 score 0.64
+2026-10-09 CLOSE #15 move CE 22200 value 404.80 vs debit 401.45 net Rs -34
+2026-10-09 CLOSE #16 move PE 22350 value 202.61 vs debit 169.40 net Rs 1,983

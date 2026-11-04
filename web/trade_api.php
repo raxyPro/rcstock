@@ -1,9 +1,11 @@
 <?php
 /**
  * Trade log API (JSON) for trade.php.   GET/POST ?a=<action>
- *   meta | list | get | csv | export | insights | notes
+ *   meta | list | get | insights | notes | export_info | export_run (app-level export to the TRADE_DATA_DIR folder)
  *   save_trade | delete_trade | save_leg | close_leg | reopen_leg | delete_leg | day_remark | rebuild
  *   fo_syms | expiries | chain | quote | cash_search
+ *   diary_get | diary_save | diary_list               trade diary, one page per day
+ *   pf | pf_txns | pf_save | pf_delete                portfolio of cash stocks (weighted average cost, RAX = adjustment)
  */
 declare(strict_types=1);
 
@@ -40,6 +42,10 @@ function date_arg(string $k): ?string
     return $v;
 }
 function num_arg(string $k): ?float { $v = arg($k, ''); return ($v === '' || $v === null) ? null : (float)str_replace(',', '', (string)$v); }
+/** Queries on the main database (rcstock) connection - diary and portfolio. */
+function mq(string $sql, array $p = []): array { return oc_q($sql, $p, false); }
+function mq1(string $sql, array $p = []) { return oc_q1($sql, $p, false); }
+function mx(string $sql, array $p = []): void { oc_pdo(false)->prepare($sql)->execute($p); }
 
 function trade_row(int $id): array
 {
@@ -231,80 +237,16 @@ try {
         $rows = list_trades();
         out(['rows' => $rows, 'summary' => summarize($rows), 'refreshed' => $n, 'latest' => tl_latest()]);
 
-    case 'csv':
-        tl_refresh_open();
-        $rows = list_trades();
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="tradelog_' . date('Ymd') . '.csv"');
-        $f = fopen('php://output', 'w');
-        fputcsv($f, ['Trade', 'Broker', 'Strategy', 'Tags', 'Status', 'Start', 'End', 'Days', 'Legs', 'Symbols', 'P&L', 'Peak P&L', 'Worst P&L', 'Capital', 'Return %', 'Followed plan', 'Rating', 'Lesson', 'Description']);
-        foreach ($rows as $r) {
-            fputcsv($f, [$r['name'], $r['broker'], $r['strategy'], $r['tags'], $r['status'], $r['start_dt'], $r['end_dt'], $r['days'], $r['legs'], $r['syms'],
-                $r['pl'], $r['pl_high'], $r['pl_low'], $r['capital'], $r['ret'], $r['followed_plan'] === null ? '' : ($r['followed_plan'] ? 'yes' : 'no'), $r['rating'], $r['lesson'], $r['description']]);
-        }
-        exit;
+    case 'export_info':
+        out(['dir' => tl_export_dir(), 'from_env' => oc_setting('TRADE_DATA_DIR') !== '']);
 
-    case 'export':
-        // one click: trades + legs + daily journal for the trades in the current filter, as a zip of 3 CSVs
-        // (one combined CSV with three sections if PHP's zip extension is off)
+    case 'export_run':
+        // app-level export to a folder: diary\<date>.html, trades\<start>_<name>_id<N>.json, portfolio.json, export.json
+        $dir = rtrim((string)arg('dir'), "\\/ ");
+        if ($dir === '') $dir = tl_export_dir();
+        if (!preg_match('#^([A-Za-z]:[\\\\/]|[\\\\/])#', $dir)) fail('Give the full folder path, e.g. C:\\Users\\Hp\\...\\trade');
         tl_refresh_open();
-        $rows = list_trades();
-        $ids = array_map(static fn($r) => (int)$r['id'], $rows);
-        $in = $ids ? implode(',', $ids) : '0';
-        $names = array_column($rows, 'name', 'id');
-        $legs = oc_q("SELECT * FROM $LG WHERE trade_id IN ($in) ORDER BY trade_id, entry_dt, id", [], false);
-        $days = oc_q("SELECT * FROM $DY WHERE trade_id IN ($in) ORDER BY trade_id, dt", [], false);
-        $yn = static fn($v) => $v === null ? '' : ((int)$v ? 'yes' : 'no');
-        $sheets = [
-            'trades' => [['Trade ID', 'Trade', 'Broker', 'Strategy', 'Tags', 'Status', 'Start', 'End', 'Days', 'Legs', 'Open legs', 'Symbols',
-                'P&L', 'Peak P&L', 'Worst P&L', 'Capital', 'Return %', 'Max loss', 'Target', 'Followed plan', 'Rating', 'Lesson', 'Description', 'Created']],
-            'legs' => [['Trade ID', 'Trade', 'Leg ID', 'Leg', 'Type', 'Side', 'Symbol', 'Expiry', 'Strike', 'Option', 'Lots', 'Lot size', 'Qty',
-                'Entry date', 'Entry price', 'Exit date', 'Exit price', 'Last date', 'Last price', 'P&L', 'Status', 'Remark']],
-            'daily' => [['Trade ID', 'Trade', 'Date', 'Open P&L', 'High P&L', 'Low P&L', 'Close P&L', 'Day P&L', 'Best leg', 'Weakest leg', 'Underlying', 'Auto remark', 'My remark']],
-        ];
-        foreach ($rows as $r) {
-            $sheets['trades'][] = [$r['id'], $r['name'], $r['broker'], $r['strategy'], $r['tags'], $r['status'], $r['start_dt'], $r['end_dt'], $r['days'],
-                $r['legs'], $r['open_legs'], $r['syms'], $r['pl'], $r['pl_high'], $r['pl_low'], $r['capital'], $r['ret'], $r['max_loss'], $r['target'],
-                $yn($r['followed_plan']), $r['rating'], $r['lesson'], $r['description'], $r['created_at']];
-        }
-        foreach ($legs as $L) {
-            $sheets['legs'][] = [$L['trade_id'], $names[$L['trade_id']] ?? '', $L['id'], substr(tl_leg_label($L), 2), ['CASH' => 'Cash', 'FUT' => 'Future', 'OPT' => 'Option'][$L['kind']],
-                $L['side'] === 'B' ? 'Buy' : 'Sell', $L['sym'], $L['expdt'], $L['stk'], $L['kind'] === 'OPT' ? $L['opt'] : '', $L['lots'], $L['lot'], $L['qty'],
-                $L['entry_dt'], $L['entry_px'], $L['exit_dt'], $L['exit_px'], $L['last_dt'], $L['last_px'], $L['pl'], $L['exit_dt'] ? 'Closed' : 'Open', $L['remark']];
-        }
-        foreach ($days as $d) {
-            $sheets['daily'][] = [$d['trade_id'], $names[$d['trade_id']] ?? '', $d['dt'], $d['open_pl'], $d['high_pl'], $d['low_pl'], $d['close_pl'], $d['day_pl'],
-                $d['best_leg'], $d['worst_leg'], $d['underlying'], $d['auto_remark'], $d['my_remark']];
-        }
-        $csv = static function (array $data): string {
-            $f = fopen('php://temp', 'w+');
-            fwrite($f, "\xEF\xBB\xBF");                                     // BOM so Excel shows ₹ and names correctly
-            foreach ($data as $row) fputcsv($f, $row);
-            rewind($f);
-            $s = stream_get_contents($f);
-            fclose($f);
-            return $s;
-        };
-        $stamp = date('Ymd_His');
-        if (class_exists('ZipArchive')) {
-            $tmp = tempnam(sys_get_temp_dir(), 'tlx');
-            $z = new ZipArchive();
-            $z->open($tmp, ZipArchive::OVERWRITE);
-            foreach ($sheets as $n => $data) $z->addFromString("tradelog_{$n}_$stamp.csv", $csv($data));
-            $z->close();
-            header('Content-Type: application/zip');
-            header("Content-Disposition: attachment; filename=\"tradelog_export_$stamp.zip\"");
-            header('Content-Length: ' . filesize($tmp));
-            readfile($tmp);
-            unlink($tmp);
-        } else {
-            header('Content-Type: text/csv; charset=utf-8');
-            header("Content-Disposition: attachment; filename=\"tradelog_export_$stamp.csv\"");
-            $out = "\xEF\xBB\xBF";
-            foreach ($sheets as $n => $data) $out .= '### ' . strtoupper($n) . "\n" . substr($csv($data), 3) . "\n";
-            echo $out;
-        }
-        exit;
+        out(tl_export($dir));
 
     case 'get':
         $id = (int)arg('id');
@@ -514,6 +456,150 @@ try {
         $q = strtoupper((string)arg('q'));
         out(oc_q("SELECT symbol, name FROM $sec WHERE active = 1 AND sec_type = 'EQ' AND (symbol LIKE ? OR name LIKE ?)
             ORDER BY (symbol = ?) DESC, (symbol LIKE ?) DESC, symbol LIMIT 15", ["$q%", "%$q%", $q, "$q%"]));
+
+    // -------------------------------------------------------------- diary (one page per day)
+    case 'diary_get':
+        $DI = tl_t('tbltradediary');
+        $dt = date_arg('dt') ?? date('Y-m-d');
+        $r = mq("SELECT dt, html, words, updated_at FROM $DI WHERE dt = ?", [$dt]);
+        out(['dt' => $dt, 'html' => $r ? (string)$r[0]['html'] : '', 'words' => $r ? (int)$r[0]['words'] : 0,
+            'updated_at' => $r ? (string)$r[0]['updated_at'] : null,
+            'prev' => mq1("SELECT MAX(dt) FROM $DI WHERE dt < ?", [$dt]), 'next' => mq1("SELECT MIN(dt) FROM $DI WHERE dt > ?", [$dt])]);
+
+    case 'diary_save':
+        $DI = tl_t('tbltradediary');
+        $dt = date_arg('dt') ?? fail('dt is required');
+        $html = (string)arg('html');
+        $html = preg_replace('#<(script|style|iframe|object|embed)\b.*?</\1>#is', '', $html);
+        $html = preg_replace('#\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
+        $html = preg_replace('#(href|src)\s*=\s*(["\']?)\s*javascript:#i', '$1=$2#', $html);
+        $plain = trim(preg_replace('/\s+/u', ' ', (string)arg('plain')));
+        if ($plain === '' && stripos($html, '<img') === false) {
+            mx("DELETE FROM $DI WHERE dt = ?", [$dt]);
+            out(['dt' => $dt, 'deleted' => true, 'words' => 0]);
+        }
+        $words = $plain === '' ? 0 : count(preg_split('/\s+/u', $plain));
+        mx("INSERT INTO $DI (dt, html, plain, words) VALUES (?, ?, ?, ?)
+              ON DUPLICATE KEY UPDATE html = VALUES(html), plain = VALUES(plain), words = VALUES(words)", [$dt, $html, $plain, $words]);
+        out(['dt' => $dt, 'words' => $words, 'updated_at' => mq1("SELECT updated_at FROM $DI WHERE dt = ?", [$dt])]);
+
+    case 'diary_list':
+        $DI = tl_t('tbltradediary');
+        $month = preg_match('/^\d{4}-\d{2}$/', (string)arg('month')) ? (string)arg('month') : date('Y-m');
+        $days = array_map(static fn($r) => substr((string)$r['dt'], 0, 10),
+            mq("SELECT dt FROM $DI WHERE dt BETWEEN ? AND LAST_DAY(?)", ["$month-01", "$month-01"]));
+        $q = (string)arg('q');
+        $rows = $q !== ''
+            ? mq("SELECT dt, plain, words FROM $DI WHERE plain LIKE ? ORDER BY dt DESC LIMIT 100", ['%' . $q . '%'])
+            : mq("SELECT dt, plain, words FROM $DI ORDER BY dt DESC LIMIT 40");
+        $snip = static function (string $t) use ($q): string {
+            if ($q === '' || ($i = mb_stripos($t, $q)) === false) return mb_substr($t, 0, 140);
+            $s = max(0, $i - 50);
+            return ($s > 0 ? '…' : '') . mb_substr($t, $s, 150);
+        };
+        out(['month' => $month, 'days' => $days, 'total' => (int)mq1("SELECT COUNT(*) FROM $DI"),
+            'rows' => array_map(static fn($r) => ['dt' => substr((string)$r['dt'], 0, 10), 'snippet' => $snip((string)$r['plain']), 'words' => (int)$r['words']], $rows)]);
+
+    // -------------------------------------------------------------- portfolio (cash stocks)
+    case 'pf':
+        $PF = tl_t('tblportfolio_txn');
+        $txns = mq("SELECT * FROM $PF");
+        $P = pf_positions($txns);
+        $want = (string)arg('broker');
+        $agg = [];
+        foreach ($P as $bucket => $syms) {
+            if ($want !== '' && strcasecmp($want, $bucket) !== 0) continue;
+            foreach ($syms as $sym => $p) {
+                $g = &$agg[$sym];
+                $g ??= ['sym' => $sym, 'qty' => 0.0, 'cost' => 0.0, 'realised' => 0.0, 'brokers' => [], 'short' => false, 'first_dt' => $p['first_dt'], 'last_dt' => $p['last_dt'], 'trades' => 0];
+                $g['qty'] += $p['qty'];
+                $g['cost'] += $p['qty'] * $p['avg'];
+                $g['realised'] += $p['realised'];
+                $g['short'] = $g['short'] || $p['short'];
+                $g['trades'] += $p['buys'] + $p['sells'] + $p['adj'];
+                if ($p['first_dt'] < $g['first_dt']) $g['first_dt'] = $p['first_dt'];
+                if ($p['last_dt'] > $g['last_dt']) $g['last_dt'] = $p['last_dt'];
+                if (abs($p['qty']) > 1e-9) $g['brokers'][] = ['broker' => $bucket, 'qty' => $p['qty'], 'avg' => $p['avg']];
+                unset($g);
+            }
+        }
+        $hold = []; $closed = [];
+        $K = ['cost' => 0.0, 'value' => 0.0, 'unreal' => 0.0, 'realised' => 0.0, 'day' => 0.0, 'unpriced' => 0, 'ltp_dt' => null];
+        foreach ($agg as $g) {
+            $K['realised'] += $g['realised'];
+            if (abs($g['qty']) < 1e-9) { $closed[] = $g + ['qty' => 0]; continue; }
+            $g['avg'] = $g['cost'] / $g['qty'];
+            $l = pf_ltp($g['sym']);
+            $g['ltp'] = $l['c'] ?? null; $g['ltp_dt'] = $l['dt'] ?? null;
+            if ($l) {
+                $g['value'] = $g['qty'] * $l['c'];
+                $g['unreal'] = $g['value'] - $g['cost'];
+                $g['unreal_pct'] = $g['cost'] != 0 ? $g['unreal'] / abs($g['cost']) * 100 : null;
+                $g['day'] = $l['pc'] !== null ? $g['qty'] * ($l['c'] - $l['pc']) : null;
+                $g['day_pct'] = $l['pc'] ? ($l['c'] / $l['pc'] - 1) * 100 : null;
+                $K['value'] += $g['value']; $K['unreal'] += $g['unreal']; $K['day'] += $g['day'] ?? 0;
+                if ($K['ltp_dt'] === null || $l['dt'] > $K['ltp_dt']) $K['ltp_dt'] = $l['dt'];
+            } else {
+                $g['value'] = $g['unreal'] = $g['unreal_pct'] = $g['day'] = $g['day_pct'] = null;
+                $K['unpriced']++;
+                $K['value'] += $g['cost'];                       // no price: count it at cost
+            }
+            $K['cost'] += $g['cost'];
+            $hold[] = $g;
+        }
+        foreach ($hold as &$g) $g['weight'] = $K['value'] ? (($g['value'] ?? $g['cost']) / $K['value'] * 100) : null;
+        unset($g);
+        usort($hold, static fn($a, $b) => ($b['value'] ?? $b['cost']) <=> ($a['value'] ?? $a['cost']));
+        usort($closed, static fn($a, $b) => strcmp($b['last_dt'], $a['last_dt']));
+        $K['count'] = count($hold);
+        $K['unreal_pct'] = $K['cost'] ? $K['unreal'] / abs($K['cost']) * 100 : null;
+        $buckets = [];
+        foreach ($P as $bucket => $syms) {
+            $buckets[] = ['broker' => $bucket, 'open' => count(array_filter($syms, static fn($p) => abs($p['qty']) > 1e-9))];
+        }
+        usort($buckets, static fn($a, $b) => strcasecmp($a['broker'], $b['broker']));
+        $names = ['ICICI', 'Dhan', 'Zerodha'];
+        foreach ($txns as $t) foreach ([$t['broker'], $t['adj_broker']] as $b) if ($b !== '' && strtoupper($b) !== PF_ADJ) $names[] = $b;
+        $names = array_values(array_unique($names, SORT_REGULAR));
+        out(['kpi' => $K, 'rows' => $hold, 'closed' => $closed, 'buckets' => $buckets, 'brokers' => $names, 'txns' => count($txns)]);
+
+    case 'pf_txns':
+        $PF = tl_t('tblportfolio_txn');
+        $w = []; $p = [];
+        if (($s = strtoupper((string)arg('sym'))) !== '') { $w[] = 'sym = ?'; $p[] = $s; }
+        if (($b = (string)arg('broker')) !== '') {
+            $w[] = $b === PF_ADJ ? "(broker = 'RAX' AND adj_broker = '')" : "(broker = ? OR (broker = 'RAX' AND adj_broker = ?))";
+            if ($b !== PF_ADJ) { $p[] = $b; $p[] = $b; }
+        }
+        if (($q = (string)arg('q')) !== '') { $w[] = '(sym LIKE ? OR ref LIKE ? OR note LIKE ?)'; array_push($p, "%$q%", "%$q%", "%$q%"); }
+        out(mq("SELECT * FROM $PF" . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY dt DESC, id DESC LIMIT 2000', $p));
+
+    case 'pf_save':
+        $PF = tl_t('tblportfolio_txn');
+        $id = (int)arg('id', 0);
+        $broker = trim((string)arg('broker'));
+        if (strtoupper($broker) === PF_ADJ || stripos($broker, 'RAX ') === 0) $broker = PF_ADJ;
+        $f = ['dt' => date_arg('dt') ?? fail('Date is required'), 'sym' => strtoupper(trim((string)arg('sym'))),
+            'side' => strtoupper((string)arg('side')) === 'S' ? 'S' : 'B', 'qty' => num_arg('qty'), 'price' => num_arg('price') ?? 0.0,
+            'ref' => mb_substr((string)arg('ref'), 0, 80), 'broker' => mb_substr($broker, 0, 40),
+            'adj_broker' => $broker === PF_ADJ ? mb_substr(trim((string)arg('adj_broker')), 0, 40) : '', 'note' => mb_substr((string)arg('note'), 0, 255)];
+        if ($f['sym'] === '') fail('Symbol is required');
+        if ($f['broker'] === '') fail('Broker is required');
+        if (!$f['qty'] || $f['qty'] <= 0) fail('Qty must be more than 0');
+        if ($f['price'] < 0) fail('Avg price cannot be negative');
+        if ($f['price'] == 0 && $broker !== PF_ADJ) fail('Avg price is required (0 is allowed only for a RAX adjustment, e.g. bonus shares)');
+        if (strtoupper($f['adj_broker']) === PF_ADJ) $f['adj_broker'] = '';
+        if ($id) {
+            mx("UPDATE $PF SET dt=:dt, sym=:sym, side=:side, qty=:qty, price=:price, ref=:ref, broker=:broker, adj_broker=:adj_broker, note=:note WHERE id=:id", binds($f + ['id' => $id]));
+        } else {
+            mx("INSERT INTO $PF (dt, sym, side, qty, price, ref, broker, adj_broker, note) VALUES (:dt,:sym,:side,:qty,:price,:ref,:broker,:adj_broker,:note)", binds($f));
+            $id = (int)$pdo->lastInsertId();
+        }
+        out(['id' => $id]);
+
+    case 'pf_delete':
+        mx('DELETE FROM ' . tl_t('tblportfolio_txn') . ' WHERE id = ?', [(int)arg('id')]);
+        out(true);
 
     default:
         fail("Unknown action $a");

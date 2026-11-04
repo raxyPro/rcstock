@@ -112,6 +112,88 @@ function tl_setup(): void
         updated_at  DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         PRIMARY KEY (trade_id, dt)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='daily P&L and remarks of tbltradelog'");
+    $pdo->exec('CREATE TABLE IF NOT EXISTS ' . tl_t('tbltradediary') . " (
+        dt         DATE         NOT NULL PRIMARY KEY,
+        html       MEDIUMTEXT   NULL COMMENT 'the page (rich text, pasted images inline)',
+        plain      MEDIUMTEXT   NULL COMMENT 'plain text copy - for search',
+        words      INT          NOT NULL DEFAULT 0,
+        created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='trade diary - one page per day (web/trade.php)'");
+    $pdo->exec('CREATE TABLE IF NOT EXISTS ' . tl_t('tblportfolio_txn') . " (
+        id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        dt         DATE          NOT NULL,
+        sym        VARCHAR(40)   NOT NULL,
+        side       ENUM('B','S') NOT NULL,
+        qty        DECIMAL(16,4) NOT NULL COMMENT 'shares, always positive',
+        price      DECIMAL(14,4) NOT NULL DEFAULT 0 COMMENT 'average price of the trade',
+        ref        VARCHAR(80)   NOT NULL DEFAULT '' COMMENT 'trade / order reference',
+        broker     VARCHAR(40)   NOT NULL COMMENT 'RAX = adjustment entry',
+        adj_broker VARCHAR(40)   NOT NULL DEFAULT '' COMMENT 'RAX only: the broker holding it adjusts (blank = own RAX bucket)',
+        note       VARCHAR(255)  NOT NULL DEFAULT '',
+        created_at DATETIME      DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        KEY ix_pf_sym (sym), KEY ix_pf_broker (broker), KEY ix_pf_dt (dt)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='portfolio trades, cash stocks (web/trade.php)'");
+}
+
+// ------------------------------------------------------------------ portfolio (cash stocks, weighted average cost)
+
+const PF_ADJ = 'RAX';
+
+/** The broker a transaction counts under: its own, or for a RAX adjustment the broker it adjusts. */
+function pf_bucket(array $t): string
+{
+    if (strtoupper((string)$t['broker']) === PF_ADJ) return $t['adj_broker'] !== '' ? (string)$t['adj_broker'] : PF_ADJ;
+    return (string)$t['broker'];
+}
+
+/**
+ * Positions per broker and symbol from the transactions, in date order, weighted average cost:
+ *   buy        avg = (qty x avg + q x price) / (qty + q)
+ *   sell       realised += (price - avg) x q, avg unchanged (back to 0 when the holding is gone)
+ *   RAX buy    same as a buy (opening balance, transfer in, bonus / split at price 0) - not a trade
+ *   RAX sell   takes the qty out at the average cost - no realised P&L
+ * Returns [bucket][sym] => [qty, avg, realised, buys, sells, adj, first_dt, last_dt, short (sold more than held)].
+ */
+function pf_positions(array $txns): array
+{
+    usort($txns, static fn($a, $b) => [$a['dt'], (int)$a['id']] <=> [$b['dt'], (int)$b['id']]);
+    $P = [];
+    foreach ($txns as $t) {
+        $b = pf_bucket($t);
+        $s = (string)$t['sym'];
+        $p = &$P[$b][$s];
+        $p ??= ['qty' => 0.0, 'avg' => 0.0, 'realised' => 0.0, 'buys' => 0, 'sells' => 0, 'adj' => 0, 'first_dt' => $t['dt'], 'last_dt' => $t['dt'], 'short' => false];
+        $q = (float)$t['qty'];
+        $px = (float)$t['price'];
+        $adj = strtoupper((string)$t['broker']) === PF_ADJ;
+        $p['last_dt'] = $t['dt'];
+        if ($p['qty'] <= 1e-9 && $p['qty'] >= -1e-9) $p['first_dt'] = $t['dt'];
+        if ($adj) $p['adj']++; elseif ($t['side'] === 'B') $p['buys']++; else $p['sells']++;
+        if ($t['side'] === 'B') {
+            $new = $p['qty'] + $q;
+            $p['avg'] = $new > 1e-9 ? ($p['qty'] * $p['avg'] + $q * $px) / $new : 0.0;
+            $p['qty'] = $new;
+        } else {
+            if ($q > $p['qty'] + 1e-9) $p['short'] = true;
+            if (!$adj) $p['realised'] += ($px - $p['avg']) * $q;
+            $p['qty'] -= $q;
+            if (abs($p['qty']) < 1e-9) { $p['qty'] = 0.0; $p['avg'] = 0.0; }
+        }
+        unset($p);
+    }
+    return $P;
+}
+
+/** Last two closes of a cash symbol from the market module: [dt, close, prev_close] or null. */
+function pf_ltp(string $sym): ?array
+{
+    $sid = tl_security_id($sym);
+    if (!$sid || !tl_mkt('price_daily')) return null;
+    $r = oc_q('SELECT trade_date AS dt, close AS c FROM ' . tl_mkt('price_daily') . ' WHERE security_id = ? ORDER BY trade_date DESC LIMIT 2', [$sid]);
+    if (!$r) return null;
+    return ['dt' => substr((string)$r[0]['dt'], 0, 10), 'c' => (float)$r[0]['c'], 'pc' => isset($r[1]) ? (float)$r[1]['c'] : null];
 }
 
 // ------------------------------------------------------------------ data dates and lookups
@@ -383,4 +465,137 @@ function tl_refresh_open(): int
     $ids = oc_q('SELECT id FROM ' . tl_t('tbltradelog') . " WHERE status = 'OPEN' AND (data_dt IS NULL OR data_dt < ?)", [$latest], false);
     foreach ($ids as $r) tl_rebuild((int)$r['id']);
     return count($ids);
+}
+
+// ------------------------------------------------------------------ app-level export to a folder
+
+const TL_EXPORT_DEFAULT = 'C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\appdata\\trade';
+
+/** Export folder: TRADE_DATA_DIR in web\.env, else the default. */
+function tl_export_dir(): string
+{
+    return rtrim(oc_setting('TRADE_DATA_DIR', TL_EXPORT_DEFAULT), "\\/ ");
+}
+
+/** Numbers stored as DECIMAL come back as strings - make them numbers in the JSON (text columns stay text). */
+function tl_json_row(array $r): array
+{
+    static $text = ['name', 'broker', 'strategy', 'description', 'tags', 'lesson', 'sym', 'opt', 'remark', 'ref', 'note', 'my_remark', 'auto_remark',
+        'best_leg', 'worst_leg', 'underlying', 'label', 'adj_broker', 'kind', 'side', 'status'];
+    foreach ($r as $k => $v) {
+        if (is_string($v) && !in_array($k, $text, true) && is_numeric($v)) $r[$k] = $v + 0;
+    }
+    return $r;
+}
+
+/** A safe file-name part (Windows): letters, digits, - and _ only. */
+function tl_slug(string $s): string
+{
+    $s = trim(preg_replace('/[^A-Za-z0-9]+/', '-', $s), '-');
+    return substr($s !== '' ? $s : 'trade', 0, 60);
+}
+
+/** Write a file only when its content changed (keeps OneDrive / Dropbox quiet). Returns 'new' | 'updated' | 'same'. */
+function tl_put(string $file, string $data): string
+{
+    $old = is_file($file) ? file_get_contents($file) : null;
+    if ($old === $data) return 'same';
+    if (file_put_contents($file, $data) === false) throw new RuntimeException("Could not write $file");
+    return $old === null ? 'new' : 'updated';
+}
+
+/** Remove the files in $dir that match $pattern and were not written in this run (only the export's own files). */
+function tl_prune(string $dir, string $pattern, array $keep): int
+{
+    $n = 0;
+    foreach (scandir($dir) ?: [] as $f) {
+        if (preg_match($pattern, $f) && !isset($keep[$f]) && is_file($dir . DIRECTORY_SEPARATOR . $f)) {
+            if (@unlink($dir . DIRECTORY_SEPARATOR . $f)) $n++;
+        }
+    }
+    return $n;
+}
+
+function tl_mkdir(string $d): void
+{
+    if (!is_dir($d) && !@mkdir($d, 0777, true) && !is_dir($d)) throw new RuntimeException("Could not create the folder $d");
+}
+
+/**
+ * Export everything to $root:
+ *   diary\YYYY-MM-DD.html               one page per diary day (opens in a browser, pictures included)
+ *   trades\<start>_<name>_id<N>.json    one file per trade: the trade, its legs and its daily journal
+ *   portfolio.json                      portfolio trades + positions per broker (weighted average cost)
+ *   export.json                         when and what was exported
+ * Files are rewritten only when they changed; diary / trade files for days / trades no longer in the app are removed.
+ */
+function tl_export(string $root): array
+{
+    $S = DIRECTORY_SEPARATOR;
+    $J = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
+    tl_mkdir($root);
+    $count = static fn() => ['new' => 0, 'updated' => 0, 'same' => 0, 'removed' => 0, 'files' => 0];
+    $res = ['dir' => $root, 'diary' => $count(), 'trades' => $count(), 'portfolio' => null];
+
+    // diary
+    $dd = $root . $S . 'diary';
+    tl_mkdir($dd);
+    $keep = [];
+    foreach (oc_q('SELECT dt, html, words, updated_at FROM ' . tl_t('tbltradediary') . ' ORDER BY dt', [], false) as $r) {
+        $dt = substr((string)$r['dt'], 0, 10);
+        $title = date('l, d-M-Y', strtotime($dt));
+        $page = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            . '<title>Diary ' . $dt . "</title>\n<style>body{max-width:860px;margin:24px auto;padding:0 16px;font:15px/1.6 'Segoe UI',system-ui,Arial,sans-serif;color:#18202b}"
+            . 'h1.d{font-size:22px;margin:0 0 4px}.m{color:#6b7684;font-size:12px;margin-bottom:18px}img{max-width:100%;height:auto;border-radius:6px}'
+            . 'blockquote{margin:.4em 0;padding:4px 12px;border-left:3px solid #2f6fde;background:#f0f3f7}td,th{border:1px solid #e3e7ed;padding:4px 8px}'
+            . "table{border-collapse:collapse}pre{background:#f0f3f7;padding:8px 10px;border-radius:6px;white-space:pre-wrap}</style></head>\n<body>\n"
+            . '<h1 class="d">' . htmlspecialchars($title) . "</h1>\n<div class=\"m\">Trade diary · " . (int)$r['words'] . ' words · last edited ' . htmlspecialchars((string)$r['updated_at']) . "</div>\n"
+            . (string)$r['html'] . "\n</body></html>\n";
+        $f = "$dt.html";
+        $res['diary'][tl_put($dd . $S . $f, $page)]++;
+        $keep[$f] = true;
+    }
+    $res['diary']['files'] = count($keep);
+    $res['diary']['removed'] = tl_prune($dd, '/^\d{4}-\d{2}-\d{2}\.html$/', $keep);
+
+    // trades
+    $td = $root . $S . 'trades';
+    tl_mkdir($td);
+    $keep = [];
+    $legs = []; $days = [];
+    foreach (oc_q('SELECT * FROM ' . tl_t('tbltradelog_leg') . ' ORDER BY trade_id, entry_dt, id', [], false) as $L) {
+        $L['label'] = substr(tl_leg_label($L), 2);
+        $legs[(int)$L['trade_id']][] = tl_json_row($L);
+    }
+    foreach (oc_q('SELECT * FROM ' . tl_t('tbltradelog_day') . ' ORDER BY trade_id, dt', [], false) as $d) {
+        $d = tl_json_row($d);
+        $d['legs_json'] = $d['legs_json'] ? (json_decode((string)$d['legs_json'], true) ?? $d['legs_json']) : null;
+        $days[(int)$d['trade_id']][] = $d;
+    }
+    foreach (oc_q('SELECT * FROM ' . tl_t('tbltradelog') . ' ORDER BY id', [], false) as $t) {
+        $id = (int)$t['id'];
+        $doc = ['trade' => tl_json_row($t), 'legs' => $legs[$id] ?? [], 'days' => $days[$id] ?? []];
+        $f = ($t['start_dt'] ? substr((string)$t['start_dt'], 0, 10) : 'nodate') . '_' . tl_slug((string)$t['name']) . "_id$id.json";
+        $res['trades'][tl_put($td . $S . $f, json_encode($doc, $J) . "\n")]++;
+        $keep[$f] = true;
+    }
+    $res['trades']['files'] = count($keep);
+    $res['trades']['removed'] = tl_prune($td, '/_id\d+\.json$/', $keep);
+
+    // portfolio
+    $tx = oc_q('SELECT * FROM ' . tl_t('tblportfolio_txn') . ' ORDER BY dt, id', [], false);
+    $pos = [];
+    foreach (pf_positions($tx) as $bucket => $syms) {
+        foreach ($syms as $sym => $p) {
+            $pos[] = ['broker' => $bucket, 'sym' => $sym, 'qty' => $p['qty'], 'avg' => round($p['avg'], 4), 'invested' => round($p['qty'] * $p['avg'], 2),
+                'realised' => round($p['realised'], 2), 'first_dt' => $p['first_dt'], 'last_dt' => $p['last_dt'], 'sold_more_than_held' => $p['short']];
+        }
+    }
+    $pf = ['method' => 'weighted average cost; broker RAX = adjustment entry (adj_broker = the broker it adjusts)',
+        'positions' => $pos, 'trades' => array_map('tl_json_row', $tx)];
+    $res['portfolio'] = ['trades' => count($tx), 'positions' => count($pos), 'file' => tl_put($root . $S . 'portfolio.json', json_encode($pf, $J) . "\n")];
+
+    $res['at'] = date('Y-m-d H:i:s');
+    file_put_contents($root . $S . 'export.json', json_encode(['exported_at' => $res['at'], 'from' => 'rcstock web/trade.php'] + $res, $J) . "\n");
+    return $res;
 }

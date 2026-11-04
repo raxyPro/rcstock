@@ -136,6 +136,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); 
     <span class="brand">Option chain · backtest</span>
     <a href="oc_strategy.php" id="stratLink" class="small" style="color:var(--accent);text-decoration:none" title="test sell-at-open / buy-back-at-close over many days">strategy test →</a>
     <a href="ocr.php" class="small" style="color:var(--accent);text-decoration:none" title="daily OI range report across expiries">OI report →</a>
+    <a href="bt.php" class="small" style="color:var(--accent);text-decoration:none" title="backtests and saved runs">backtests →</a>
     <span class="grp"><label for="symIn">Symbol</label><input id="symIn" list="symList" autocomplete="off" spellcheck="false"><datalist id="symList"></datalist></span>
     <span class="grp"><label for="dt">Date</label>
       <button id="prevDt" title="previous trading day (←)">◀</button>
@@ -289,15 +290,27 @@ function visibleExpiries() {
   if (S.expOn.pick) return ex.filter(e => S.expOn.pick.includes(e.expdt));
   return ex.slice(0, S.expOn.n || ex.length);
 }
+// where the spot came from: tblcm (cash bhavcopy) or the F&O underlying price
+function spotBadge(c) {
+  if (c.spot_src === "tblcm") return `<span class="small pos" style="font-weight:600">✓ tblcm ${c.spot_ss ? esc(c.spot_ss) : "(Dhan)"}</span>`;
+  return `<span class="small neg" style="font-weight:600">✗ ${c.cm_table === false ? "no tblcm table" : "not in tblcm"} · F&amp;O price</span>`;
+}
+function spotTip(c) {
+  if (c.spot_src === "tblcm") return `Cash close from tblcm (series ${c.spot_ss || "blank - Dhan"}) for ${c.dt}` +
+    (c.fo_spot ? `\nF&O underlying price ${f2(c.fo_spot)} (diff ${f2(c.spot - c.fo_spot)})` : "");
+  return c.cm_table === false ? "Table tblcm was not found in FO_DB_NAME / DB_NAME - using the F&O underlying price"
+    : `${S.sym} has no tblcm row (series EQ or blank) for ${c.dt} - using the F&O bhavcopy underlying price`;
+}
 function renderStrip() {
   const c = S.chain;
   if (!c) { $("#strip").innerHTML = `<span class="muted small">no data</span>`; return; }
   const vis = new Set(visibleExpiries().map(e => e.expdt));
   $("#strip").innerHTML =
-    `<span class="chip">Spot <b>${f2(c.spot)}</b></span>` +
+    `<span class="chip" title="${esc(spotTip(c))}">Spot <b>${f2(c.spot)}</b> ${spotBadge(c)}</span>` +
     `<span class="muted small" style="margin-left:6px">expiries:</span>` +
     c.expiries.map(e => `<span class="chip exp ${vis.has(e.expdt) ? "on" : ""}" data-exp="${e.expdt}" title="${e.dte} days to expiry · lot ${e.lot}">${dmy(e.expdt)} <span class="small">${e.dte}d</span></span>`).join("") +
-    `<button class="ghost tiny" id="expAll">all</button><button class="ghost tiny" id="expNear">near 4</button>`;
+    `<button class="ghost tiny" id="expAll">all</button><button class="ghost tiny" id="expNear">near 4</button>` +
+    `<button class="tiny" id="copyChat" style="margin-left:auto" title="copy the futures and the chains of the shown expiries (strikes ±N) as Markdown, to paste into a chat">📋 Copy for chat</button>`;
   $$("#strip [data-exp]").forEach(ch => ch.onclick = () => {
     const cur = visibleExpiries().map(e => e.expdt), x = ch.dataset.exp;
     const pick = cur.includes(x) ? cur.filter(e => e !== x) : [...cur, x].sort();
@@ -305,6 +318,59 @@ function renderStrip() {
   });
   $("#expAll").onclick = () => { S.expOn = { sym: S.sym, n: 0, pick: null }; store.set("exp." + S.sym, 0); renderStrip(); renderChains(); };
   $("#expNear").onclick = () => { S.expOn = { sym: S.sym, n: 4, pick: null }; store.set("exp." + S.sym, 4); renderStrip(); renderChains(); };
+  $("#copyChat").onclick = copyForChat;
+}
+
+// ------------------------------------------------------------------ copy for chat: futures + the shown chains as Markdown
+function chainMarkdown() {
+  const c = S.chain, n = (v, dp = 2) => v === null || v === undefined || isNaN(v) ? "-" : Number(v).toFixed(dp).replace(/\.?0+$/, "") || "0";
+  const i0 = v => v === null || v === undefined || isNaN(v) ? "-" : String(Math.round(v));
+  const sg = v => v === null || v === undefined || isNaN(v) ? "-" : (v > 0 ? "+" : "") + n(v);
+  const dch = x => x && x.opn > 0 && x.cls !== null ? x.cls - x.opn : null;
+  const out = [];
+  out.push(`# ${S.sym} option chain · ${dmy(c.dt)} (${wd(c.dt)})`);
+  out.push(`Spot close: ${n(c.spot)} (${c.spot_src === "tblcm" ? "cash bhavcopy" + (c.spot_ss ? " " + c.spot_ss : "") : "F&O underlying price - no cash bhavcopy row"}) · Source: NSE F&O bhavcopy (EOD) · Chg = Close − Open (intraday) · OI, Chg OI and Volume as reported in the bhavcopy`);
+  out.push(`Strikes: ${S.n ? `ATM ±${S.n}` : "all"} per expiry · Summary lines use the full chain.`);
+  if (c.futures.length) {
+    out.push("", "## Futures", "", "| Expiry | DTE | Lot | Open | High | Low | Close | LTP | Chg | Chg % | Basis | OI | Chg OI | Volume |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    c.futures.forEach(f => {
+      const v = dch(f), dte = Math.round((new Date(f.expdt) - new Date(c.dt)) / 864e5);
+      out.push(`| ${dmy(f.expdt)} | ${dte} | ${f.lot} | ${n(f.opn)} | ${n(f.hgh)} | ${n(f.low)} | ${n(f.cls)} | ${n(f.lst)} | ${sg(v)} | ${v === null ? "-" : sg(100 * v / f.opn) + "%"} | ${c.spot ? sg(f.cls - c.spot) : "-"} | ${i0(f.oi)} | ${i0(f.chg_oi)} | ${i0(f.vol)} |`);
+    });
+  }
+  visibleExpiries().forEach(e => {
+    let ceT = 0, peT = 0, ceMax = null, peMax = null;
+    e.rows.forEach(r => {
+      if (r.ce && r.ce.oi) { ceT += r.ce.oi; if (!ceMax || r.ce.oi > ceMax.oi) ceMax = { stk: r.stk, oi: r.ce.oi }; }
+      if (r.pe && r.pe.oi) { peT += r.pe.oi; if (!peMax || r.pe.oi > peMax.oi) peMax = { stk: r.stk, oi: r.pe.oi }; }
+    });
+    out.push("", `## Expiry ${dmy(e.expdt)} · ${e.dte} days · lot ${e.lot} · ATM ${n(e.atm)}`);
+    out.push(`Summary: PCR (OI) ${ceT ? (peT / ceT).toFixed(2) : "-"} · total CE OI ${i0(ceT)} · total PE OI ${i0(peT)} · max CE OI at ${ceMax ? n(ceMax.stk) + " (" + i0(ceMax.oi) + ")" : "-"} · max PE OI at ${peMax ? n(peMax.stk) + " (" + i0(peMax.oi) + ")" : "-"}`);
+    out.push("", "| CE OI | CE Chg OI | CE Vol | CE Open | CE Close | CE LTP | CE Chg | Strike | PE Chg | PE LTP | PE Close | PE Open | PE Vol | PE Chg OI | PE OI |",
+      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    windowRows(e).forEach(r => {
+      const C = r.ce, P = r.pe, f = (x, k, int) => x ? (int ? i0(x[k]) : n(x[k])) : "-";
+      const stk = r.stk === e.atm ? `**${n(r.stk)} ATM**` : n(r.stk);
+      out.push(`| ${f(C, "oi", 1)} | ${f(C, "chg_oi", 1)} | ${f(C, "vol", 1)} | ${f(C, "opn")} | ${f(C, "cls")} | ${f(C, "lst")} | ${sg(dch(C))} | ${stk} | ${sg(dch(P))} | ${f(P, "lst")} | ${f(P, "cls")} | ${f(P, "opn")} | ${f(P, "vol", 1)} | ${f(P, "chg_oi", 1)} | ${f(P, "oi", 1)} |`);
+    });
+  });
+  return out.join("\n") + "\n";
+}
+async function copyForChat() {
+  const b = $("#copyChat");
+  if (!S.chain) return;
+  const text = chainMarkdown();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch {
+    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    t.remove();
+  }
+  const was = "📋 Copy for chat";
+  b.textContent = ok ? `✓ Copied (${visibleExpiries().length} expiries, ${text.length.toLocaleString()} chars)` : "Copy failed";
+  setTimeout(() => { if ($("#copyChat")) $("#copyChat").textContent = was; }, 2500);
 }
 
 // ------------------------------------------------------------------ chains

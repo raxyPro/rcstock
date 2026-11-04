@@ -3,6 +3,8 @@
  * Trade log - create trades with cash / future / option legs (buy or sell), follow them day by day with an automatic
  * remark plus your own, close legs by hand (the trade closes with its last leg), record lessons and see which
  * strategies work.  Start: trade.bat (or oc.bat) -> http://localhost:8090/trade.php
+ * Diary tab: one rich-text page per day (tbltradediary).  Portfolio tab: cash-stock trades (tblportfolio_txn), holdings worked
+ * out with weighted average cost, per broker and in total; broker RAX = an adjustment entry.
  * Data: tbltradelog, tbltradelog_leg, tbltradelog_day in rcstock; prices from tblfo and the market module's price_daily.
  */
 declare(strict_types=1);
@@ -112,15 +114,47 @@ svg text { fill:var(--muted); font:11px var(--sans); }
 .lesson .lt { white-space:pre-wrap; margin-top:5px; }
 .legx td { font-size:13px; } .legx .lbl { font-weight:600; }
 kbd { font:11px var(--sans); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; color:var(--muted); }
+/* ---- diary */
+.diary { display:grid; grid-template-columns:290px minmax(0,1fr); gap:14px; align-items:start; }
+@media (max-width:900px) { .diary { grid-template-columns:1fr; } }
+.cal { padding:10px 12px; } .cal .ch { display:flex; align-items:center; gap:6px; margin-bottom:6px; } .cal .ch b { flex:1; text-align:center; }
+.cal .g { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+.cal .g span { font-size:11px; color:var(--muted); padding:3px 0; }
+.cal .g a { display:block; padding:5px 0; border-radius:7px; color:var(--ink); position:relative; font-variant-numeric:tabular-nums; font-size:12.5px; }
+.cal .g a:hover { background:var(--soft); text-decoration:none; } .cal .g a.out { visibility:hidden; }
+.cal .g a.has { background:var(--accent-bg); color:var(--accent); font-weight:650; }
+.cal .g a.today { box-shadow:inset 0 0 0 1px var(--muted); } .cal .g a.sel { background:var(--accent); color:#fff; }
+.dlist { max-height:52vh; overflow:auto; } .dlist a { display:block; padding:9px 12px; border-top:1px solid var(--line); color:var(--ink); }
+.dlist a:hover { background:var(--soft); text-decoration:none; } .dlist a.on { background:var(--accent-bg); }
+.dlist .sn { color:var(--muted); font-size:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.dhead { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.dhead h2 { margin:0; font-size:17px; letter-spacing:-.2px; } .dstat { font-size:12px; color:var(--muted); margin-left:auto; }
+.tbar { display:flex; flex-wrap:wrap; gap:2px; padding:6px 8px; border-bottom:1px solid var(--line); background:var(--soft); position:sticky; top:53px; z-index:4; align-items:center; }
+.tbar button { border:0; background:transparent; padding:4px 8px; min-width:30px; border-radius:6px; font-size:13px; }
+.tbar button:hover { background:var(--soft2); } .tbar button.on { background:var(--accent-bg); color:var(--accent); }
+.tbar select { padding:3px 6px; font-size:12.5px; } .tbar i.sep { width:1px; height:20px; background:var(--line); margin:0 4px; }
+.tbar .sw { display:inline-flex; gap:2px; align-items:center; } .tbar .sw b { width:16px; height:16px; border-radius:4px; cursor:pointer; display:inline-block; border:1px solid var(--line); }
+.ed { min-height:62vh; padding:18px 22px; outline:none; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+.ed:empty:before { content:attr(data-ph); color:var(--muted); }
+.ed h1 { font-size:24px; margin:.6em 0 .3em; } .ed h2 { font-size:19px; margin:.6em 0 .3em; } .ed h3 { font-size:16px; margin:.6em 0 .3em; }
+.ed p, .ed div { margin:0 0 .35em; } .ed img { max-width:100%; height:auto; border-radius:6px; border:1px solid var(--line); }
+.ed blockquote { margin:.4em 0; padding:4px 12px; border-left:3px solid var(--accent); background:var(--soft); border-radius:0 6px 6px 0; }
+.ed table { border-collapse:collapse; } .ed td, .ed th { border:1px solid var(--line); padding:4px 8px; }
+.ed pre { background:var(--soft); padding:8px 10px; border-radius:6px; white-space:pre-wrap; } .ed hr { border:0; border-top:1px solid var(--line); margin:12px 0; }
+/* ---- portfolio */
+.pill.adj { background:var(--warn-bg); color:var(--warn); }
+.pfb { display:flex; gap:4px; flex-wrap:wrap; } .pfb button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+table.t tr.sel td { background:var(--accent-bg); }
 .errbox { margin:16px; padding:12px 14px; border-radius:8px; background:var(--neg-bg); color:var(--neg); font-weight:600; }
 </style>
 </head>
 <body>
 <header class="top"><div class="topbar">
   <div class="brand"><i></i>Trade Log</div>
-  <nav class="tabs"><a href="#/" data-tab="list">Trades</a><a href="#/insights" data-tab="insights">Insights</a><a href="#/lessons" data-tab="lessons">Lessons &amp; notes</a></nav>
+  <nav class="tabs"><a href="#/" data-tab="list">Trades</a><a href="#/insights" data-tab="insights">Insights</a><a href="#/lessons" data-tab="lessons">Lessons &amp; notes</a><a href="#/diary" data-tab="diary">Diary</a><a href="#/portfolio" data-tab="portfolio">Portfolio</a></nav>
   <div class="spacer"></div>
   <span class="asof" id="asof"></span>
+  <button id="expBtn" title="Export the diary, every trade and the portfolio to the data folder">⤓ Export</button>
   <button class="ghost" id="themeBtn" title="Light / dark" style="font-size:16px">☾</button>
   <button class="primary" id="newBtn" title="New trade (N)">+ New trade</button>
 </div></header>
@@ -144,7 +178,7 @@ const px = v => N(v) === null ? "–" : Number(v).toLocaleString("en-IN", { maxi
 const inr = (v, sign = true) => { if (N(v) === null) return "–"; const x = Math.round(Number(v)); return (x < 0 ? "−" : (sign && x > 0 ? "+" : "")) + "₹" + Math.abs(x).toLocaleString("en-IN"); };
 const cls = v => N(v) === null ? "" : (Number(v) > 0 ? "pos" : Number(v) < 0 ? "neg" : "");
 const plSpan = (v, extra = "") => `<span class="num ${cls(v)} ${extra}">${inr(v)}</span>`;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const store = { get(k, d) { try { const v = localStorage.getItem("tl." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem("tl." + k, JSON.stringify(v)); } catch (e) {} } };
 const PRESETS = ["Long Straddle","Short Straddle","Long Strangle","Short Strangle","Bull Call Spread","Bear Put Spread","Iron Condor","Iron Fly",
@@ -188,12 +222,15 @@ async function loadMeta() {
   $("#dl-broker").innerHTML = S.meta.brokers.map(s => `<option value="${esc(s)}">`).join("");
 }
 function route() {
+  if (DI.dirty) diarySave();              // leaving / changing a diary page: save what was typed first
   const h = location.hash.replace(/^#\/?/, "");
   const [p, id] = h.split("/");
   $$("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === (p === "t" || !p ? "list" : p)));
   if (p === "t" && id) return viewTrade(+id);
   if (p === "insights") return viewInsights();
   if (p === "lessons") return viewLessons();
+  if (p === "diary") return viewDiary(id);
+  if (p === "portfolio") return viewPortfolio();
   return viewList();
 }
 window.addEventListener("hashchange", route);
@@ -202,7 +239,7 @@ $("#themeBtn").onclick = () => { const r = document.documentElement; const dark 
   r.dataset.theme = dark ? "light" : "dark"; store.set("theme", r.dataset.theme); };
 if (store.get("theme")) document.documentElement.dataset.theme = store.get("theme");
 document.addEventListener("keydown", e => {
-  if (e.target.closest("input,textarea,select,dialog")) return;
+  if (e.target.closest("input,textarea,select,dialog,[contenteditable]")) return;
   if (e.key === "n" || e.key === "N") { e.preventDefault(); tradeDialog(); }
   if (e.key === "/") { const s = $("#f-q"); if (s) { e.preventDefault(); s.focus(); } }
 });
@@ -224,8 +261,6 @@ async function viewList() {
     <label>End <input type="date" id="f-end_from" value="${F.end_from || ""}"> – <input type="date" id="f-end_to" value="${F.end_to || ""}"></label>
     <span class="spacer" style="flex:1"></span>
     <button class="ghost sm" id="f-reset">Reset</button>
-    <button class="sm" id="f-csv" title="One row per trade">CSV</button>
-    <button class="sm primary" id="f-export" title="Trades + legs + daily journal for the trades shown, as CSV files in one zip">⤓ Export all</button>
   </div>
   <div class="card"><div class="tw" id="list"><div class="empty">Loading…</div></div></div>`;
   const apply = () => { store.set("filters", S.filters); loadList(); };
@@ -233,8 +268,6 @@ async function viewList() {
   $$("#f-status button").forEach(b => b.onclick = () => { S.filters.status = b.dataset.v; $$("#f-status button").forEach(x => x.classList.toggle("on", x === b)); apply(); });
   ["strategy","broker","start_from","start_to","end_from","end_to"].forEach(k => $("#f-" + k).onchange = e => { S.filters[k] = e.target.value; apply(); });
   $("#f-reset").onclick = () => { S.filters = { status: "OPEN" }; store.set("filters", S.filters); viewList(); };
-  $("#f-csv").onclick = () => { location.href = API + "?" + new URLSearchParams({ a: "csv", ...S.filters }); };
-  $("#f-export").onclick = () => { location.href = API + "?" + new URLSearchParams({ a: "export", ...S.filters }); toast("Exporting trades, legs and daily journal…"); };
   loadList();
 }
 async function loadList() {
@@ -693,6 +726,414 @@ async function viewLessons() {
   load();
 }
 
+// ------------------------------------------------------------------ diary (one rich-text page per day)
+const DAYN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dObj = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd); };
+const dStr = o => `${o.getFullYear()}-${String(o.getMonth() + 1).padStart(2, "0")}-${String(o.getDate()).padStart(2, "0")}`;
+const addDays = (d, n) => { const o = dObj(d); o.setDate(o.getDate() + n); return dStr(o); };
+const DI = { dt: null, month: null, q: "", dirty: false, timer: null, saving: null, list: null };
+
+/** Keep only safe formatting from pasted / stored HTML. */
+const KEEP = new Set("P BR B STRONG I EM U S STRIKE DEL H1 H2 H3 H4 UL OL LI BLOCKQUOTE A IMG SPAN FONT DIV PRE CODE HR TABLE THEAD TBODY TR TD TH SUB SUP MARK".split(" "));
+const DROP = new Set("SCRIPT STYLE IFRAME OBJECT EMBED META LINK HEAD TITLE FORM INPUT BUTTON SELECT TEXTAREA SVG CANVAS VIDEO AUDIO NOSCRIPT TEMPLATE".split(" "));
+const CSS_OK = /^(color|background-color|text-align|font-weight|font-style|text-decoration(-line)?)$/i;
+function cleanHTML(html) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const walk = el => {
+    for (const n of [...el.childNodes]) {
+      if (n.nodeType === 8) { n.remove(); continue; }
+      if (n.nodeType !== 1) continue;
+      const t = n.tagName;
+      if (DROP.has(t)) { n.remove(); continue; }
+      walk(n);
+      if (!KEEP.has(t)) { n.replaceWith(...n.childNodes); continue; }
+      for (const a of [...n.attributes]) {
+        const k = a.name.toLowerCase(), v = a.value.trim();
+        let ok = false;
+        if (k === "href" && t === "A") ok = /^(https?:|mailto:|#)/i.test(v);
+        else if (k === "src" && t === "IMG") ok = /^(data:image\/|https?:)/i.test(v);
+        else if (k === "alt" || ((k === "colspan" || k === "rowspan") && /^T[DH]$/.test(t)) || (k === "color" && t === "FONT")) ok = true;
+        else if (k === "style") {
+          const keep = v.split(";").map(x => x.trim()).filter(x => x && CSS_OK.test(x.split(":")[0].trim()) && !/url\(|expression/i.test(x));
+          if (keep.length) { n.setAttribute("style", keep.join("; ")); continue; }
+        }
+        if (!ok) n.removeAttribute(a.name);
+      }
+      if (t === "A") { n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener"); }
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
+/** A pasted / chosen picture, scaled down to 1400px wide and stored inside the page. */
+function imageData(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error("Could not read the picture"));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => rej(new Error("Not a picture"));
+      img.onload = () => {
+        const W = 1400;
+        if (img.width <= W && file.size < 350000) return res(fr.result);
+        const k = Math.min(1, W / img.width), c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function diaryStatus(txt) { const s = $("#d-stat"); if (s) s.textContent = txt; }
+async function diarySave() {
+  clearTimeout(DI.timer);
+  const ed = $("#ed");
+  if (!DI.dirty || !ed) return DI.saving;
+  DI.dirty = false;
+  const dt = DI.dt, html = cleanHTML(ed.innerHTML), plain = ed.innerText.replace(/\s+/g, " ").trim();
+  if (html.length > 14e6) toast("This page is very large (pictures) - it may not save. Use smaller pictures.", true);
+  diaryStatus("Saving…");
+  DI.saving = api("diary_save", {}, { dt, html, plain }).then(r => {
+    if (DI.dt === dt) diaryStatus(r.deleted ? "Empty page - nothing saved" : `Saved ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${r.words} words`);
+    diaryMarks(dt, !r.deleted);
+  }).catch(e => { DI.dirty = true; diaryStatus("Not saved!"); toast("Diary not saved: " + e.message, true); });
+  return DI.saving;
+}
+function diaryMarks(dt, has) {           // refresh the calendar dot + side list after a save
+  if (!DI.list) return;
+  const i = DI.list.days.indexOf(dt);
+  if (has && i < 0) DI.list.days.push(dt); else if (!has && i >= 0) DI.list.days.splice(i, 1);
+  diaryLoadList(true);
+}
+window.addEventListener("beforeunload", e => {
+  if (!DI.dirty || !$("#ed")) return;
+  const ed = $("#ed");
+  try { fetch(API + "?a=diary_save", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dt: DI.dt, html: cleanHTML(ed.innerHTML), plain: ed.innerText.replace(/\s+/g, " ").trim() }) }); } catch (x) {}
+  e.preventDefault(); e.returnValue = "";
+});
+
+function renderCal() {
+  const [y, m] = DI.month.split("-").map(Number);
+  const first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;   // weeks start Monday
+  const has = new Set(DI.list ? DI.list.days : []), td = today();
+  let h = "";
+  for (let i = 0; i < lead; i++) h += `<a class="out"></a>`;
+  for (let d = 1; d <= n; d++) {
+    const ds = `${DI.month}-${String(d).padStart(2, "0")}`;
+    h += `<a href="#/diary/${ds}" class="${has.has(ds) ? "has" : ""} ${ds === td ? "today" : ""} ${ds === DI.dt ? "sel" : ""}">${d}</a>`;
+  }
+  $("#cal").innerHTML = `<div class="ch"><button class="ghost sm" id="cm-p" title="Previous month">‹</button><b>${MON[m - 1]} ${y}</b>
+    <button class="ghost sm" id="cm-n" title="Next month">›</button></div>
+    <div class="g">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(x => `<span>${x}</span>`).join("")}${h}</div>`;
+  const mv = k => { const o = new Date(y, m - 1 + k, 1); DI.month = dStr(o).slice(0, 7); diaryLoadList(); };
+  $("#cm-p").onclick = () => mv(-1); $("#cm-n").onclick = () => mv(1);
+}
+async function diaryLoadList(keep = false) {
+  if (!keep || !DI.list || DI.list.month !== DI.month) {
+    try { DI.list = await api("diary_list", { month: DI.month, q: DI.q }); } catch (e) { toast(e.message, true); return; }
+  } else {
+    try { const r = await api("diary_list", { month: DI.month, q: DI.q }); DI.list = r; } catch (e) {}
+  }
+  if (!$("#cal")) return;
+  renderCal();
+  const L = DI.list;
+  $("#d-count").textContent = L.total ? `${L.total} page${L.total === 1 ? "" : "s"}` : "";
+  $("#dlist").innerHTML = L.rows.length ? L.rows.map(r => `<a href="#/diary/${r.dt}" class="${r.dt === DI.dt ? "on" : ""}">
+      <div class="b">${DAYN[dObj(r.dt).getDay()].slice(0, 3)}, ${dmy(r.dt)} <span class="sub" style="float:right">${r.words} w</span></div>
+      <div class="sn">${esc(r.snippet) || "<i>(picture)</i>"}</div></a>`).join("")
+    : `<div class="empty" style="padding:20px">${DI.q ? "Nothing found." : "No pages yet - start writing today."}</div>`;
+}
+
+async function viewDiary(dt) {
+  dt = /^\d{4}-\d{2}-\d{2}$/.test(dt || "") ? dt : today();
+  if (DI.dirty) await diarySave();
+  const fresh = !$("#ed");
+  DI.dt = dt;
+  if (!DI.month || DI.month !== dt.slice(0, 7)) DI.month = dt.slice(0, 7);
+  if (fresh) {
+    $("#app").innerHTML = `<div class="diary">
+      <div><div class="card"><div id="cal" class="cal"></div>
+        <div style="padding:0 12px 10px;display:flex;gap:6px"><button class="sm" id="d-today">Today</button>
+          <input id="d-q" placeholder="Search the diary…" value="${esc(DI.q)}" style="flex:1"></div>
+        <div class="hd" style="border-top:1px solid var(--line)">Pages <span class="sub" id="d-count"></span></div>
+        <div class="dlist" id="dlist"></div></div></div>
+      <div class="card" style="overflow:visible">
+        <div class="dhead"><button class="ghost sm" id="d-prev" title="Previous day (Alt+←)">‹</button><h2 id="d-title"></h2>
+          <button class="ghost sm" id="d-next" title="Next day (Alt+→)">›</button><input type="date" id="d-pick" style="width:140px">
+          <span class="dstat" id="d-stat"></span></div>
+        <div class="tbar" id="tbar">
+          <button data-c="undo" title="Undo (Ctrl+Z)">↶</button><button data-c="redo" title="Redo (Ctrl+Y)">↷</button><i class="sep"></i>
+          <select id="t-block" title="Style"><option value="P">Normal</option><option value="H1">Heading 1</option><option value="H2">Heading 2</option>
+            <option value="H3">Heading 3</option><option value="BLOCKQUOTE">Quote</option><option value="PRE">Code</option></select><i class="sep"></i>
+          <button data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-c="strikeThrough" title="Strike"><s>S</s></button><i class="sep"></i>
+          <span class="sw" title="Text colour">A ${["#18202b","#d7443a","#0f9d63","#2f6fde","#b7791f","#7c5cff"].map(c => `<b data-fc="${c}" style="background:${c}"></b>`).join("")}</span><i class="sep"></i>
+          <span class="sw" title="Highlight">▮ ${["#fff3a3","#c9f2d8","#ffd6d2","#d7e6ff"].map(c => `<b data-hc="${c}" style="background:${c}"></b>`).join("")}<b data-hc="transparent" title="No highlight" style="background:linear-gradient(135deg,#fff 45%,#d7443a 50%,#fff 55%)"></b></span><i class="sep"></i>
+          <button data-c="insertUnorderedList" title="Bullet list">• ≡</button><button data-c="insertOrderedList" title="Numbered list">1. ≡</button>
+          <button data-c="outdent" title="Outdent">⇤</button><button data-c="indent" title="Indent">⇥</button>
+          <button data-c="justifyLeft" title="Align left">⫷</button><button data-c="justifyCenter" title="Centre">≡</button><i class="sep"></i>
+          <button id="t-link" title="Link (Ctrl+K)">🔗</button><button id="t-img" title="Picture (or paste a screenshot)">🖼</button>
+          <button data-c="insertHorizontalRule" title="Line">―</button><button id="t-time" title="Insert the time">⏱</button>
+          <button data-c="removeFormat" title="Clear formatting">⨯</button>
+          <input type="file" id="t-file" accept="image/*" multiple hidden></div>
+        <div class="ed" id="ed" contenteditable="true" spellcheck="true" data-ph="Write about today - the market, your trades, what you felt, what you learned…  (paste screenshots straight in)"></div>
+      </div></div>`;
+    diaryWire();
+  }
+  $("#d-title").textContent = `${DAYN[dObj(dt).getDay()]}, ${dmy(dt)}`;
+  $("#d-pick").value = dt;
+  const ed = $("#ed");
+  ed.contentEditable = "false"; ed.innerHTML = ""; diaryStatus("Loading…");
+  let d; try { d = await api("diary_get", { dt }); } catch (e) { diaryStatus(""); return toast(e.message, true); }
+  if (DI.dt !== dt) return;
+  ed.innerHTML = cleanHTML(d.html || ""); ed.contentEditable = "true"; DI.dirty = false;
+  diaryStatus(d.updated_at ? `Saved · ${d.words} words` : (dt === today() ? "New page" : "No entry for this day"));
+  if (!d.html) ed.focus();
+  diaryLoadList(DI.list && DI.list.month === DI.month);
+}
+
+function diaryWire() {
+  const ed = $("#ed");
+  document.execCommand("styleWithCSS", false, true);
+  const changed = () => { DI.dirty = true; diaryStatus("Editing…"); clearTimeout(DI.timer); DI.timer = setTimeout(diarySave, 1000); syncBar(); };
+  ed.addEventListener("input", changed);
+  ed.addEventListener("blur", () => DI.dirty && diarySave());
+  const syncBar = () => {
+    $$("#tbar button[data-c]").forEach(b => { try { b.classList.toggle("on", ["bold","italic","underline","strikeThrough","insertUnorderedList","insertOrderedList"].includes(b.dataset.c) && document.queryCommandState(b.dataset.c)); } catch (e) {} });
+    try { const v = String(document.queryCommandValue("formatBlock") || "").toUpperCase().replace(/[<>]/g, ""); $("#t-block").value = ["H1","H2","H3","BLOCKQUOTE","PRE"].includes(v) ? v : "P"; } catch (e) {}
+  };
+  DI.syncBar = syncBar;
+  let saved = null;
+  const keepSel = () => { const s = getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange(); };
+  const backSel = () => { ed.focus(); if (saved) { const s = getSelection(); s.removeAllRanges(); s.addRange(saved); } };
+  const cmd = (c, v = null) => { backSel(); document.execCommand(c, false, v); changed(); };
+  $("#tbar").addEventListener("mousedown", e => { if (e.target.closest("button,b")) { e.preventDefault(); keepSel(); } });
+  $$("#tbar button[data-c]").forEach(b => b.onclick = () => cmd(b.dataset.c));
+  $$("#tbar [data-fc]").forEach(b => b.onclick = () => cmd("foreColor", b.dataset.fc));
+  $$("#tbar [data-hc]").forEach(b => b.onclick = () => cmd("hiliteColor", b.dataset.hc));
+  $("#t-block").onmousedown = keepSel;
+  $("#t-block").onchange = e => cmd("formatBlock", e.target.value);
+  $("#t-time").onclick = () => cmd("insertHTML", `<b>${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</b>&nbsp;`);
+  const addImgs = async files => {
+    for (const f of files) {
+      if (!f.type.startsWith("image/")) continue;
+      try { const src = await imageData(f); cmd("insertHTML", `<p><img src="${src}" alt=""></p><p><br></p>`); } catch (e) { toast(e.message, true); }
+    }
+  };
+  $("#t-img").onclick = () => { keepSel(); $("#t-file").click(); };
+  $("#t-file").onchange = e => { addImgs([...e.target.files]); e.target.value = ""; };
+  const link = () => {
+    keepSel();
+    const txt = saved ? saved.toString() : "";
+    openDialog({ title: "Link", ok: "Insert",
+      body: `<label class="field"><span>Address</span><input name="url" placeholder="https://…" value="https://"></label>
+        ${txt ? "" : `<label class="field"><span>Text</span><input name="txt"></label>`}`,
+      onOk: root => {
+        let u = fv(root, "url"); if (!u || u === "https://") return false;
+        if (!/^(https?:|mailto:)/i.test(u)) u = "https://" + u;
+        backSel();
+        if (txt) document.execCommand("createLink", false, u);
+        else document.execCommand("insertHTML", false, `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(fv(root, "txt") || u)}</a>&nbsp;`);
+        changed();
+      } });
+  };
+  $("#t-link").onclick = link;
+  ed.addEventListener("paste", e => {
+    const cd = e.clipboardData; if (!cd) return;
+    const imgs = [...cd.files].filter(f => f.type.startsWith("image/"));
+    if (imgs.length) { e.preventDefault(); keepSel(); addImgs(imgs); return; }
+    const html = cd.getData("text/html");
+    if (html) { e.preventDefault(); document.execCommand("insertHTML", false, cleanHTML(html.replace(/<!--(Start|End)Fragment-->/g, ""))); changed(); }
+  });
+  ed.addEventListener("drop", e => {
+    const imgs = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith("image/"));
+    if (imgs.length) { e.preventDefault(); keepSel(); addImgs(imgs); }
+  });
+  ed.addEventListener("click", e => { const a = e.target.closest("a"); if (a && (e.ctrlKey || e.metaKey)) window.open(a.href, "_blank"); });
+  ed.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); DI.dirty = true; diarySave(); }
+    if ((e.ctrlKey || e.metaKey) && k === "k") { e.preventDefault(); link(); }
+    if (e.key === "Tab") { e.preventDefault(); cmd(e.shiftKey ? "outdent" : "indent"); }
+  });
+  $("#d-prev").onclick = () => location.hash = "#/diary/" + addDays(DI.dt, -1);
+  $("#d-next").onclick = () => location.hash = "#/diary/" + addDays(DI.dt, 1);
+  $("#d-today").onclick = () => location.hash = "#/diary/" + today();
+  $("#d-pick").onchange = e => { if (e.target.value) location.hash = "#/diary/" + e.target.value; };
+  let tm; $("#d-q").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { DI.q = e.target.value.trim(); diaryLoadList(); }, 250); };
+}
+document.addEventListener("selectionchange", () => { const ed = $("#ed"); if (ed && document.activeElement === ed && DI.syncBar) DI.syncBar(); });
+document.addEventListener("keydown", e => {
+  if (!$("#ed") || !e.altKey) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); $("#d-prev").click(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); $("#d-next").click(); }
+});
+
+// ------------------------------------------------------------------ portfolio (cash stocks, weighted average cost)
+const PF = { broker: store.get("pfb", ""), sym: "", q: "", closed: false, data: null };
+const qty = v => N(v) === null ? "–" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: 4 });
+const pct = v => N(v) === null ? "" : `${Number(v) > 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
+const brokerTag = t => t.broker === "RAX"
+  ? `<span class="pill adj" title="Adjustment entry">RAX adj</span>${t.adj_broker ? ` <span class="sub">→ ${esc(t.adj_broker)}</span>` : ""}`
+  : esc(t.broker);
+
+async function viewPortfolio() {
+  $("#app").innerHTML = `<div class="card filters"><div class="pfb" id="pf-b"></div><div class="spacer"></div>
+      <label><input type="checkbox" id="pf-closed" ${PF.closed ? "checked" : ""}> closed positions</label>
+      <button class="primary" id="pf-add">+ Add trade</button></div>
+    <div class="kpis" id="pf-k"></div><div id="pf-note"></div>
+    <div class="card" style="margin-bottom:14px"><div class="hd">Holdings <span class="sub" id="pf-hn"></span></div><div class="tw" id="pf-h"></div></div>
+    <div class="card" id="pf-cw" style="margin-bottom:14px" ${PF.closed ? "" : "hidden"}><div class="hd">Closed positions <span class="sub">(realised P&amp;L)</span></div><div class="tw" id="pf-c"></div></div>
+    <div class="card"><div class="hd">Trades <span id="pf-sym"></span><span class="spacer"></span>
+      <input id="pf-q" placeholder="Search symbol / ref / note…" value="${esc(PF.q)}" style="width:220px;font-weight:400"></div><div class="tw" id="pf-t"></div></div>`;
+  $("#pf-add").onclick = () => pfDialog();
+  $("#pf-closed").onchange = e => { PF.closed = e.target.checked; $("#pf-cw").hidden = !PF.closed; };
+  let tm; $("#pf-q").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { PF.q = e.target.value.trim(); pfTxns(); }, 250); };
+  pfLoad();
+}
+async function pfLoad() {
+  let d; try { d = PF.data = await api("pf", { broker: PF.broker }); } catch (e) { return showErr(e); }
+  if (!$("#pf-h")) return;
+  if (PF.broker && !d.buckets.some(b => b.broker === PF.broker)) { PF.broker = ""; store.set("pfb", ""); return pfLoad(); }
+  $("#pf-b").innerHTML = [{ broker: "", open: null }, ...d.buckets].map(b => `<button class="sm ${b.broker === PF.broker ? "on" : ""}" data-b="${esc(b.broker)}">
+      ${b.broker === "" ? "All brokers" : b.broker === "RAX" ? "RAX adj" : esc(b.broker)}${b.open !== null ? ` <span class="small" style="opacity:.7">${b.open}</span>` : ""}</button>`).join("");
+  $$("#pf-b button").forEach(b => b.onclick = () => { PF.broker = b.dataset.b; store.set("pfb", PF.broker); pfLoad(); });
+  const K = d.kpi;
+  $("#pf-k").innerHTML = `
+    <div class="card kpi"><div class="l">Invested</div><div class="v">${inr(K.cost, false)}</div><div class="s">${K.count} holding${K.count === 1 ? "" : "s"}</div></div>
+    <div class="card kpi"><div class="l">Current value</div><div class="v">${inr(K.value, false)}</div><div class="s">${K.ltp_dt ? "close of " + dmy(K.ltp_dt) : "no prices"}</div></div>
+    <div class="card kpi"><div class="l">Unrealised P&amp;L</div><div class="v ${cls(K.unreal)}">${inr(K.unreal)}</div><div class="s ${cls(K.unreal)}">${pct(K.unreal_pct)}</div></div>
+    <div class="card kpi"><div class="l">Day's change</div><div class="v ${cls(K.day)}">${inr(K.day)}</div><div class="s">last close vs previous</div></div>
+    <div class="card kpi"><div class="l">Realised P&amp;L</div><div class="v ${cls(K.realised)}">${inr(K.realised)}</div><div class="s">booked on sells (avg cost)</div></div>`;
+  $("#pf-note").innerHTML = K.unpriced ? `<div class="note warn" style="margin-bottom:12px">${K.unpriced} holding${K.unpriced === 1 ? " has" : "s have"} no price in the market database - counted at cost.</div>` : "";
+  $("#pf-hn").textContent = PF.broker ? `· ${PF.broker === "RAX" ? "RAX adjustments (not linked to a broker)" : PF.broker}` : "· all brokers";
+  const all = !PF.broker;
+  $("#pf-h").innerHTML = d.rows.length ? `<table class="t"><thead><tr><th>Symbol</th><th class="r">Qty</th><th class="r">Avg</th><th class="r">Invested</th>
+      <th class="r">LTP</th><th class="r">Value</th><th class="r">Unrealised</th><th class="r">Day</th><th class="r">Realised</th><th class="r">Weight</th></tr></thead><tbody>
+      ${d.rows.map(r => `<tr class="click ${r.sym === PF.sym ? "sel" : ""}" data-s="${esc(r.sym)}">
+        <td><span class="b">${esc(r.sym)}</span>${r.short ? ` <span class="pill warn" title="Sold more than was held at some point - check the trades">sold &gt; held</span>` : ""}
+          ${all && r.brokers.length ? `<div class="sub">${r.brokers.map(b => `${b.broker === "RAX" ? "RAX adj" : esc(b.broker)} ${qty(b.qty)}`).join(" · ")}</div>` : `<div class="sub">since ${dmy(r.first_dt)}</div>`}</td>
+        <td class="r">${qty(r.qty)}</td><td class="r">${px(r.avg)}</td><td class="r">${inr(r.cost, false)}</td>
+        <td class="r">${px(r.ltp)}${r.ltp_dt && K.ltp_dt && r.ltp_dt < K.ltp_dt ? `<div class="sub">${dmy(r.ltp_dt)}</div>` : ""}</td>
+        <td class="r">${r.value === null ? "–" : inr(r.value, false)}</td>
+        <td class="r"><span class="${cls(r.unreal)}">${inr(r.unreal)}</span><div class="sub ${cls(r.unreal)}">${pct(r.unreal_pct)}</div></td>
+        <td class="r"><span class="${cls(r.day)}">${inr(r.day)}</span><div class="sub ${cls(r.day)}">${pct(r.day_pct)}</div></td>
+        <td class="r">${Math.abs(r.realised) > 0.005 ? plSpan(r.realised) : "–"}</td>
+        <td class="r">${r.weight === null ? "–" : r.weight.toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><b>No holdings${PF.broker ? " at " + esc(PF.broker) : ""}</b>Add your first trade with “+ Add trade”.</div>`;
+  $("#pf-c").innerHTML = d.closed.length ? `<table class="t"><thead><tr><th>Symbol</th><th>Held</th><th class="r">Trades</th><th class="r">Realised P&amp;L</th></tr></thead><tbody>
+      ${d.closed.map(r => `<tr class="click ${r.sym === PF.sym ? "sel" : ""}" data-s="${esc(r.sym)}"><td class="b">${esc(r.sym)}</td><td>${dmy(r.first_dt)} → ${dmy(r.last_dt)}</td>
+        <td class="r">${r.trades}</td><td class="r">${plSpan(r.realised)}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty" style="padding:20px">No closed positions.</div>`;
+  $$("#pf-h tr[data-s], #pf-c tr[data-s]").forEach(tr => tr.onclick = () => { PF.sym = PF.sym === tr.dataset.s ? "" : tr.dataset.s; pfLoad(); });
+  pfTxns();
+}
+async function pfTxns() {
+  $("#pf-sym").innerHTML = PF.sym ? `<span class="chip" id="pf-x" title="Show all">${esc(PF.sym)} ✕</span>` : "";
+  if ($("#pf-x")) $("#pf-x").onclick = () => { PF.sym = ""; pfLoad(); };
+  let rows; try { rows = await api("pf_txns", { sym: PF.sym, broker: PF.broker, q: PF.q }); } catch (e) { $("#pf-t").innerHTML = `<div class="errbox">${esc(e.message)}</div>`; return; }
+  $("#pf-t").innerHTML = rows.length ? `<table class="t"><thead><tr><th>Date</th><th>Symbol</th><th></th><th class="r">Qty</th><th class="r">Avg price</th><th class="r">Amount</th>
+      <th>Broker</th><th>Trade ref</th><th>Note</th><th></th></tr></thead><tbody>
+      ${rows.map(t => `<tr><td>${dmy(t.dt)}</td><td class="b">${esc(t.sym)}</td><td><span class="pill ${t.side}">${t.side === "B" ? "Buy" : "Sell"}</span></td>
+        <td class="r">${qty(t.qty)}</td><td class="r">${px(t.price)}</td><td class="r">${inr(t.qty * t.price, false)}</td><td>${brokerTag(t)}</td>
+        <td class="small">${esc(t.ref)}</td><td class="small">${esc(t.note)}</td>
+        <td class="r"><button class="sm ghost" data-e="${t.id}">Edit</button><button class="sm ghost danger" data-d="${t.id}">✕</button></td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty" style="padding:20px">No trades${PF.sym || PF.q ? " match" : " yet"}.</div>`;
+  $$("#pf-t [data-e]").forEach(b => b.onclick = () => pfDialog(rows.find(t => t.id == b.dataset.e)));
+  $$("#pf-t [data-d]").forEach(b => b.onclick = async () => {
+    const t = rows.find(x => x.id == b.dataset.d);
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Delete?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "✕"; }, 3000); return; }
+    try { await api("pf_delete", { id: t.id }); toast(`Deleted ${t.sym} ${t.side === "B" ? "buy" : "sell"} of ${dmy(t.dt)}`); pfLoad(); } catch (e) { toast(e.message, true); }
+  });
+}
+function pfDialog(t = null) {
+  const names = PF.data ? PF.data.brokers : ["ICICI", "Dhan", "Zerodha"];
+  const b0 = t ? t.broker : (PF.broker && PF.broker !== "RAX" ? PF.broker : (store.get("pfLastB", "") || names[0]));
+  openDialog({ title: t ? `Edit trade · ${esc(t.sym)}` : "Add portfolio trade", ok: t ? "Save" : "Add",
+    left: `<span class="sub" id="pf-amt"></span>`,
+    body: `<div class="row"><label class="field"><span>Date</span><input type="date" name="dt" required value="${t ? t.dt : today()}"></label>
+        <label class="field"><span>Broker</span><input name="broker" list="pf-dlb" required value="${esc(b0)}" placeholder="ICICI / Dhan / Zerodha / RAX"></label></div>
+      <datalist id="pf-dlb">${names.map(n => `<option value="${esc(n)}">`).join("")}<option value="RAX">adjustment entry</option></datalist>
+      <div id="pf-adj" class="note warn" style="margin-bottom:10px" hidden><b>RAX = adjustment entry</b> - opening balance, transfer, bonus / split (Buy at price 0), correction.
+        Changes qty and average cost; a RAX sell takes shares out at the average cost with no realised P&amp;L.
+        <label class="field" style="margin:8px 0 0"><span>Adjusts the holding at</span><select name="adj_broker"><option value="">— own RAX bucket —</option>
+          ${names.map(n => `<option ${t && t.adj_broker === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>
+      <label class="field"><span>Symbol</span><input name="sym" list="pf-dls" required autocomplete="off" value="${esc(t ? t.sym : PF.sym)}" style="text-transform:uppercase" placeholder="e.g. RELIANCE"></label>
+      <datalist id="pf-dls"></datalist>
+      <div class="field"><span>Side</span><div class="seg b" id="pf-side"><button type="button" data-v="B">Buy</button><button type="button" data-v="S">Sell</button></div></div>
+      <div class="row"><label class="field"><span>Qty</span><input name="qty" required inputmode="decimal" value="${t ? +t.qty : ""}"></label>
+        <label class="field"><span>Avg price</span><input name="price" inputmode="decimal" value="${t ? +t.price : ""}"></label></div>
+      <div class="row"><label class="field"><span>Trade ref</span><input name="ref" value="${esc(t ? t.ref : "")}" placeholder="order / trade no."></label>
+        <label class="field"><span>Note</span><input name="note" value="${esc(t ? t.note : "")}"></label></div>
+      <div id="pf-hold" class="sub"></div>`,
+    onOpen: root => {
+      let side = t ? t.side : "B";
+      const seg = () => $$("#pf-side button", root).forEach(b => b.classList.toggle("on", b.dataset.v === side));
+      $$("#pf-side button", root).forEach(b => b.onclick = () => { side = b.dataset.v; seg(); });
+      seg(); root.dataset.side = side;
+      $("#pf-side", root).addEventListener("click", () => root.dataset.side = side);
+      const bi = root.querySelector("[name=broker]"), si = root.querySelector("[name=sym]");
+      const isAdj = () => /^rax\b/i.test(bi.value.trim());
+      const adj = () => { $("#pf-adj", root).hidden = !isAdj(); hold(); };
+      const amt = () => { const q = N(fv(root, "qty").replace(/,/g, "")), p = N(fv(root, "price").replace(/,/g, "")); $("#pf-amt").textContent = q && p !== null ? "Amount " + inr(q * p, false) : ""; };
+      const hold = () => {               // what is held now at that broker - a quick check before a sell
+        const s = si.value.trim().toUpperCase(), b = isAdj() ? (root.querySelector("[name=adj_broker]").value || "RAX") : bi.value.trim();
+        const r = PF.data && PF.data.rows.find(x => x.sym === s);
+        const at = r && r.brokers.find(x => x.broker.toLowerCase() === b.toLowerCase());
+        $("#pf-hold", root).textContent = s && PF.data && !PF.broker ? (at ? `Held at ${b}: ${qty(at.qty)} @ ${px(at.avg)}` : `Nothing held in ${s} at ${b || "this broker"}.`) : "";
+      };
+      bi.oninput = adj; root.querySelector("[name=adj_broker]").onchange = hold;
+      root.querySelector("[name=qty]").oninput = amt; root.querySelector("[name=price]").oninput = amt;
+      let st; si.oninput = () => { hold(); clearTimeout(st); const q = si.value.trim(); if (q.length < 1) return;
+        st = setTimeout(async () => { try { const r = await api("cash_search", { q }); $("#pf-dls").innerHTML = r.map(x => `<option value="${esc(x.symbol)}">${esc(x.name || "")}</option>`).join(""); } catch (e) {} }, 200); };
+      adj(); amt();
+    },
+    onOk: async root => {
+      const broker = fv(root, "broker");
+      const body = { id: t ? t.id : 0, dt: fv(root, "dt"), broker: /^rax\b/i.test(broker) ? "RAX" : broker, adj_broker: fv(root, "adj_broker"),
+        sym: fv(root, "sym").toUpperCase(), side: root.dataset.side || "B", qty: fv(root, "qty"), price: fv(root, "price"), ref: fv(root, "ref"), note: fv(root, "note") };
+      await api("pf_save", {}, body);
+      if (body.broker !== "RAX") store.set("pfLastB", body.broker);
+      toast(t ? "Trade saved" : `Added ${body.side === "B" ? "buy" : "sell"} ${body.sym}`);
+      PF.sym = body.sym; pfLoad();
+    } });
+}
+
+
+// ------------------------------------------------------------------ app-level export (diary + trades + portfolio to a folder)
+$("#expBtn").onclick = async () => {
+  if (DI.dirty) await diarySave();
+  let info; try { info = await api("export_info"); } catch (e) { return toast(e.message, true); }
+  const dir = store.get("expDir", "") || info.dir;
+  openDialog({ title: "Export to folder", ok: "Export",
+    body: `<label class="field"><span>Folder</span><input name="dir" value="${esc(dir)}" spellcheck="false"></label>
+      <div class="note">Writes, inside this folder:<br>
+        <b>diary\\</b> one <code>.html</code> page per diary day (opens in a browser, pictures included)<br>
+        <b>trades\\</b> one <code>.json</code> per trade - the trade, its legs and its daily journal<br>
+        <b>portfolio.json</b> portfolio trades and positions · <b>export.json</b> what was exported<br>
+        Exporting again updates only the files that changed, and removes diary / trade files for days or trades you have deleted.</div>
+      <div class="sub" style="margin-top:8px">Default comes from <code>TRADE_DATA_DIR</code> in <code>web\\.env</code>${info.from_env ? "" : " (not set - using the built-in default)"}; a folder typed here is remembered in this browser.
+        <a href="#" id="exp-def">use default</a></div>`,
+    onOpen: root => { $("#exp-def", root).onclick = e => { e.preventDefault(); root.querySelector("[name=dir]").value = info.dir; }; },
+    onOk: async root => {
+      const d = fv(root, "dir");
+      toast("Exporting…");
+      const r = await api("export_run", {}, { dir: d });
+      store.set("expDir", d === info.dir ? "" : d);
+      const line = (n, c) => `<tr><td class="b">${n}</td><td class="r">${c.files}</td><td class="r">${c.new}</td><td class="r">${c.updated}</td><td class="r">${c.same}</td><td class="r">${c.removed}</td></tr>`;
+      setTimeout(() => openDialog({ title: "Export done", ok: "Close",
+        body: `<div class="sub" style="margin-bottom:8px">${esc(r.dir)} · ${esc(r.at)}</div>
+          <table class="t"><thead><tr><th></th><th class="r">Files</th><th class="r">New</th><th class="r">Updated</th><th class="r">Unchanged</th><th class="r">Removed</th></tr></thead>
+          <tbody>${line("diary", r.diary)}${line("trades", r.trades)}</tbody></table>
+          <div class="sub" style="margin-top:8px">portfolio.json: ${r.portfolio.trades} trades, ${r.portfolio.positions} positions (${r.portfolio.file === "same" ? "unchanged" : r.portfolio.file})</div>`,
+        onOk: () => true }), 50);
+    } });
+};
 // ------------------------------------------------------------------ start
 (async () => {
   try { await loadMeta(); } catch (e) { return showErr(e); }

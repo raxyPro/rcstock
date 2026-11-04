@@ -330,6 +330,12 @@ try {
             if (!isset($exp[$e]['rows'][$k])) $exp[$e]['rows'][$k] = ['stk' => (float)$r['stk'], 'ce' => null, 'pe' => null];
             $exp[$e]['rows'][$k][$o] = $cell;
         }
+        // spot: the tblcm (cash bhavcopy) close if it has the day, else the F&O underlying price
+        $foSpot = $spot;
+        $cm = oc_cash($sym, $dt, $dt)[$dt] ?? null;
+        if ($cm !== null) $spot = $cm['cls'];
+        $spotInfo = ['spot_src' => $cm !== null ? 'tblcm' : ($foSpot !== null ? 'fo' : null), 'spot_ss' => $cm['ss'] ?? null,
+            'fo_spot' => $foSpot, 'cm_table' => oc_cash_table() !== null];
         $list = [];
         foreach ($exp as $e => $x) {
             $x['rows'] = array_values($x['rows']);
@@ -345,7 +351,7 @@ try {
             $x['pe_oi'] = array_sum(array_map(static fn($r) => $r['pe']['oi'] ?? 0, $x['rows']));
             $list[] = $x;
         }
-        out(['sym' => $sym, 'dt' => $dt, 'spot' => $spot, 'basis' => $b, 'futures' => $fut, 'expiries' => $list]);
+        out(['sym' => $sym, 'dt' => $dt, 'spot' => $spot] + $spotInfo + ['basis' => $b, 'futures' => $fut, 'expiries' => $list]);
     }
 
     if ($a === 'trades') {
@@ -469,6 +475,7 @@ try {
         foreach (oc_q('SELECT dt, MAX(cash) AS cash FROM ' . fo() . ' WHERE sym = ? AND dt BETWEEN ? AND ? GROUP BY dt', [$sym, $prevDay, $to]) as $r) {
             $spotOf[substr((string)$r['dt'], 0, 10)] = $r['cash'] !== null ? (float)$r['cash'] : null;
         }
+        foreach (oc_cash($sym, $prevDay, $to) as $cd => $cx) $spotOf[$cd] = $cx['cls'];   // tblcm close first
 
         // 3. each expiry-day: ATM at the open, sell CE at ATM+k and PE at ATM-k at the open, buy back at the close
         $out = [];
@@ -480,7 +487,7 @@ try {
             $stks = array_map('floatval', array_keys($chain));
             sort($stks);
             $prevSpot = $prevOf[$d] !== null ? ($spotOf[$prevOf[$d]] ?? null) : null;
-            $spot = $rows[$key]['spot'] ?? ($spotOf[$d] ?? null);
+            $spot = $spotOf[$d] ?? ($rows[$key]['spot'] ?? null);
             $atm = null;
             $how = $atmMode;
             if ($atmMode === 'parity') {                           // strike where call and put opened closest to each other

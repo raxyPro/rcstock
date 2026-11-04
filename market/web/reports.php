@@ -15,7 +15,7 @@ if ($rep && isset($_GET['csv']) && !empty($rep['csv'])) {
     header('Content-Disposition: attachment; filename="' . $code . '_' . date('Ymd') . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");                       // BOM so Excel reads UTF-8
-    foreach ($rows as $r) fputcsv($out, $r);
+    foreach ($rows as $r) fputcsv($out, $r, ',', '"', '');      // explicit escape: PHP 8.4 warns otherwise
     exit;
 }
 $body = $rep ? ($rep['render'])() : '';

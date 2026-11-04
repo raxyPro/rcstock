@@ -73,6 +73,7 @@ function ocr_report(string $sym, array $exps, int $top, bool $allDays = false): 
         [$sym, $from, $last]) as $r) {
         $spot[substr((string)$r['dt'], 0, 10)] = (float)$r['cash'];
     }
+    [$spot, $spotSrc] = oc_spot_merge($sym, $spot, $from, $last);    // tblcm close first, F&O underlying otherwise
     $sDates = array_keys($spot);
     $prevSpot = [];
     foreach ($sDates as $i => $d) {
@@ -123,7 +124,7 @@ function ocr_report(string $sym, array $exps, int $top, bool $allDays = false): 
             $days[] = [
                 'dt' => $d,
                 'dte' => (int)round((strtotime($e) - strtotime($d)) / 86400),
-                'spot' => $s, 'prev' => $ps,
+                'spot' => $s, 'spot_src' => $spotSrc[$d] ?? null, 'prev' => $ps,
                 'chg' => ($s !== null && $ps !== null) ? round($s - $ps, 2) : null, 'pct' => $pct($s, $ps),
                 'cum' => ($s !== null && $startSpot !== null) ? round($s - $startSpot, 2) : null, 'cum_pct' => $pct($s, $startSpot),
                 'ce_tot' => $ceTot, 'pe_tot' => $peTot, 'pcr' => $ceTot > 0 ? round($peTot / $ceTot, 2) : null,
@@ -396,7 +397,7 @@ function render() {
     const m = meta[x.expdt];
     return `<section class="card">
       <div class="card-h"><h2>${esc(D.sym)} · expiry ${dmy(x.expdt)}${m && m.monthly ? ` <span class="muted small">monthly</span>` : ""}</h2>
-        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)}${D.all_days ? " · all days" : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
+        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)} · spot ${(n => n === L.length ? "tblcm ✓" : n ? `tblcm ${n} / F&O ${L.length - n} days` : "F&O (not in tblcm)")(L.filter(d => d.spot_src === "cm").length)}${D.all_days ? " · all days" : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
       <div class="card-b chart">${chart(x, N)}</div>
       <div class="scroll"><table class="t"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
     </section>`;

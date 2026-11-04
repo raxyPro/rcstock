@@ -1,0 +1,37 @@
+Calendar backtest  NIFTY  2026-01-01 .. 2026-11-02
+data: stockdata.tblfo
+
+              trades: 16
+             net_pnl: -3773.73
+           gross_pnl: -256.1
+               costs: 3517.63
+        win_rate_pct: 43.8
+         avg_net_pnl: -235.86
+   avg_pnl_pct_debit: 1.62
+            avg_days: 1.0
+       profit_factor: 0.64
+                best: 1982.55
+               worst: -3393.67
+        max_drawdown: -8386.09
+
+By exit reason
+             trades  net_pnl  avg_pct  win_pct
+exit_reason                                   
+move             16 -3773.73     1.62    43.75
+
+By type
+      trades  net_pnl  avg_pct  win_pct
+type                                   
+CE         6 -2748.91    -0.84    33.33
+PE        10 -1024.82     3.09    50.00
+
+Entry blockers (days)
+  type  days_checked  days_with_valid_candidate  r1_fail_days  r2_fail_days  r3_fail_days  r4_fail_days  r5_fail_days  r6_fail_days  score_below_min_days
+0   CE           195                          6            93            76            92            94            26            20                   115
+1   PE           195                         10            94            76            91            94            12            20                    68
+
+Candidate-leg OI / volume (tblfo units) at the 10th / 50th / 90th percentile:
+       near_oi   far_oi   near_vol  far_vol
+0.1   102804.0    260.0     3458.0      1.0
+0.5  1003600.0   5492.0    41878.0     66.0
+0.9  5369975.0  98703.0  1929592.0   1287.0
