@@ -70,6 +70,8 @@ The Trader and the dealer use `rcstock\libs` for everything ICICI, the same libr
 
 Logging in from the Trader runs the library's own login (`login.py`): it checks the token with ICICI and saves it for today, for every program that uses `libs`. A token that ICICI refuses is reported and not saved.
 
+Once the profile is logged in today (from `libs\login.bat` or here), the box only shows the login and hides the token field; click **new token** to log in again. The field comes back by itself when there is no login for today.
+
 **While it runs, the dealer:**
 - **Checks every 15 seconds for a newer login** in `broker_session.json` and switches to it at once. It replaces the old session only if the new one works, so a bad token never breaks a working session; that failure shows as a warning in Activity.
 - **Notices an expired session.** If ICICI replies "session expired" to any call, or to a funds check the dealer makes every 10 minutes and at the start of each day, the dealer drops that session. It logs in again with today's saved token, or waits for a new login.

@@ -26,6 +26,7 @@ JOBS = {
     "dhan-eod":       ("ingest/dhan_eod.py",          "Download Dhan daily candles, integrity report, upload to tblcm"),
     "dhan-trades":    ("ingest/dhan_trades.py",       "Pull Dhan trade book to CSV"),
     "ic-oc":          ("ingest/ic_option_chain.py",   "Fetch ICICI option chain (next 3 months)"),
+    "ic-intraday":    ("ingest/ic_intraday.py",       "Breeze 1/5-min candles for Nifty 50 stocks + indices -> stockdata.tblcm_min; builds 15/30/60/240; delta + split check"),
     "live-feed":      ("ingest/live_feed.py",         "Live cash / option-chain feed from Breeze + Yahoo"),
     "yahoo-sqlite":   ("ingest/yahoo_sqlite.py",      "Yahoo daily data -> SQLite + price-move summary"),
     "yahoo-db":       ("ingest/yahoo_db.py",          "Yahoo data -> MySQL"),

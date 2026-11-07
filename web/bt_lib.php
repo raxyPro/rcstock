@@ -15,6 +15,8 @@ require_once __DIR__ . '/oc_lib.php';
 const BT_TYPES = [
     'ss' => ['file' => 'bt-ss.php', 'name' => 'Short straddle / strangle',
         'desc' => 'Sell CE + PE around ATM, optional hedge wings. SL / PT as % of the credit. Intraday or hold to expiry.'],
+    'stdl' => ['file' => 'bt-stdl.php', 'name' => 'Straddle tracker',
+        'desc' => 'Each day of the chosen expiries: ATM straddle cost at the open, its value at the day close and at expiry, with the underlying move. A report - not saved.'],
 ];
 
 const BT_CE = "('CE','C','CALL')";

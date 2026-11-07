@@ -1,0 +1,5 @@
+<table><tr><th>Candle</th><th>Stock</th><th>Action</th><th>Reason</th><th>Model</th><th class="n">Tokens</th><th class="n">$</th></tr>
+{% for d in decisions %}<tr><td>{{ d.ts|dt }}</td><td>{{ d.nsecode }}</td><td><span class="tag {{ d.action }}">{{ d.action }}</span></td>
+<td>{{ d.reason }} {% if d.detail %}<a class="muted" href="{{ url_for('decision', did=d.id) }}" target="_blank">json</a>{% endif %}</td>
+<td class="muted">{{ d.model }}</td><td class="n muted">{{ (d.in_tokens or '') }}{% if d.out_tokens %}/{{ d.out_tokens }}{% endif %}</td><td class="n muted">{{ d.cost_usd|num(4) if d.cost_usd else '' }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No decisions yet</td></tr>{% endfor %}</table>

@@ -231,6 +231,7 @@ function showTab(name) {
   store("tab", name);
   if (name === "strategies") loadStrategies();
   if (name === "analysis") loadAnalysis();
+  if (name === "events") loadEvents();
   if (name === "trades" && !S.trades) loadTrades(null, "db");
   if (name === "orders" && !$("#or-table").innerHTML) loadOrders();
   if (name === "positions" && !$("#pos-table").innerHTML && S.status?.connected) loadPositions();
@@ -625,12 +626,13 @@ function addLeg(seg, action, x) {
   renderBuilder(true);
   toast(`${action.toUpperCase()} ${leg.label} added`, false, 1500);
 }
-function netOf(legs) { return legs.reduce((a, l) => a + (l.action === "sell" ? 1 : -1) * (+l.price || 0) * (+l.qty || 0), 0); }
+// net premium paid / received: options and cash stock; futures cost nothing upfront (margin only), so they are left out
+function netOf(legs) { return legs.reduce((a, l) => l.segment === "future" ? a : a + (l.action === "sell" ? 1 : -1) * (+l.price || 0) * (+l.qty || 0), 0); }
 function renderBuilder(open) {
   const b = B(), el = $("#builder");
   const others = Object.values(S.builders).filter(x => x.underlying !== S.bcode && x.legs.length);
   el.hidden = !b.legs.length && !others.length;
-  if (open) el.classList.remove("min");
+  if (open) setBuilderMin(false);
   $("#bd-stock").textContent = S.bcode || "-";
   $("#bd-others").innerHTML = others.length ? "other stocks: " + others.map(x =>
     `<button class="ghost tiny" data-draft="${esc(x.underlying)}" title="switch the builder to ${esc(x.underlying)}">${esc(x.underlying)} (${x.legs.length})</button>`).join(" ") : "";
@@ -639,28 +641,35 @@ function renderBuilder(open) {
   $("#bd-editing").textContent = b.id ? `editing saved strategy ${b.id}` : "new";
   const net = netOf(b.legs);
   $("#bd-net").innerHTML = b.legs.length ? `${net >= 0 ? "Net credit" : "Net debit"} <span class="${pn(net)}">₹ ${fmt(Math.abs(net))}</span>` : "";
-  $("#bd-table").innerHTML = !b.legs.length ? `<tr><td class="empty">No legs for ${esc(S.bcode)} yet - press B or S on the Stock tab.</td></tr>` : `<tr><th>Side</th><th>Instrument</th><th class="n">Qty</th><th class="n">Lots</th><th>Order</th><th class="n">Price</th>
-      <th class="n">LTP when added</th><th>Product</th><th class="n">Value</th><th></th></tr>` +
-    b.legs.map((l, i) => `<tr data-i="${i}">
-      <td><button class="${l.action === "buy" ? "b" : "s"} bd-side">${l.action === "buy" ? "BUY" : "SELL"}</button></td>
-      <td><b>${esc(l.label)}</b></td>
-      <td class="n"><input class="qty bd-qty" type="number" min="1" step="${l.lot || 1}" value="${l.qty}"></td>
-      <td class="n muted">${l.lot > 1 ? fmt(l.qty / l.lot, l.qty % l.lot ? 2 : 0) : "-"}</td>
-      <td><select class="bd-type"><option value="limit" ${l.order_type === "limit" ? "selected" : ""}>limit</option><option value="market" ${l.order_type === "market" ? "selected" : ""}>market</option></select></td>
-      <td class="n"><input class="num bd-price" type="number" step="0.05" value="${l.price}" ${l.order_type === "market" ? "disabled" : ""}></td>
-      <td class="n muted">${fmt(l.ref_ltp)}</td>
-      <td>${l.segment === "cash" ? `<select class="bd-prod"><option value="margin" ${l.product === "margin" ? "selected" : ""}>intraday</option><option value="cash" ${l.product === "cash" ? "selected" : ""}>delivery</option></select>` : `<span class="muted">${l.segment === "future" ? "futures" : "options"}</span>`}</td>
-      <td class="n">${fmt((+l.price || 0) * l.qty)}</td>
-      <td><button class="ghost tiny bd-del">remove</button></td></tr>`).join("");
-  $$("#bd-table tr[data-i]").forEach(tr => {
+  $("#bd-legs").innerHTML = !b.legs.length ? `<p class="muted small">No legs for ${esc(S.bcode)} yet - press B or S on the Stock tab.</p>` :
+    b.legs.map((l, i) => `<div class="bl" data-i="${i}">
+      <div class="bl-1"><button class="${l.action === "buy" ? "b" : "s"} bd-side" title="switch buy / sell">${l.action === "buy" ? "BUY" : "SELL"}</button>
+        <b>${esc(l.label)}</b><span class="grow"></span><button class="ghost tiny bd-del" title="remove this leg">✕</button></div>
+      <div class="bl-2">
+        ${l.segment !== "cash" && l.lot > 1
+          ? `<label>Lots <input class="qty bd-lots" type="number" min="1" step="1" value="${+(l.qty / l.lot).toFixed(2)}"></label>
+             <span class="muted small">× ${l.lot} = ${fmt0(l.qty)} qty</span>`
+          : `<label>Qty <input class="qty bd-qty" type="number" min="1" step="1" value="${l.qty}"></label>`}
+        <select class="bd-type"><option value="limit" ${l.order_type === "limit" ? "selected" : ""}>limit</option><option value="market" ${l.order_type === "market" ? "selected" : ""}>market</option></select>
+        <input class="num bd-price" type="number" step="0.05" value="${l.price}" title="limit price" ${l.order_type === "market" ? "disabled" : ""}>
+        ${l.segment === "cash" ? `<select class="bd-prod"><option value="margin" ${l.product === "margin" ? "selected" : ""}>intraday</option><option value="cash" ${l.product === "cash" ? "selected" : ""}>delivery</option></select>` : ""}
+      </div>
+      <div class="bl-3"><span>LTP when added ${fmt(l.ref_ltp)}</span><span>value ₹ ${fmt((+l.price || 0) * l.qty)}</span><span data-iv="${i}"></span></div>
+    </div>`).join("");
+  $$("#bd-legs .bl").forEach(tr => {
     const l = b.legs[+tr.dataset.i];
     tr.querySelector(".bd-side").onclick = () => { l.action = l.action === "buy" ? "sell" : "buy"; renderBuilder(); };
-    tr.querySelector(".bd-qty").onchange = e => { l.qty = Math.max(1, +e.target.value || 1); renderBuilder(); };
+    const q = tr.querySelector(".bd-qty"); if (q) q.onchange = e => { l.qty = Math.max(1, Math.round(+e.target.value || 1)); renderBuilder(); };
+    const lt = tr.querySelector(".bd-lots"); if (lt) lt.onchange = e => { l.qty = Math.max(1, Math.round(+e.target.value || 1)) * l.lot; renderBuilder(); };
     tr.querySelector(".bd-type").onchange = e => { l.order_type = e.target.value; renderBuilder(); };
     tr.querySelector(".bd-price").onchange = e => { l.price = +e.target.value || 0; renderBuilder(); };
     const p = tr.querySelector(".bd-prod"); if (p) p.onchange = e => { l.product = e.target.value; };
     tr.querySelector(".bd-del").onclick = () => { b.legs.splice(+tr.dataset.i, 1); renderBuilder(); };
   });
+  $("#bd-strip-n").textContent = b.legs.length ? `(${b.legs.length})` : "";
+  document.body.classList.toggle("has-bd", !el.hidden);
+  document.body.classList.toggle("bd-min", el.classList.contains("min"));
+  try { renderRisk(b); } catch (e) { $("#bd-risk").innerHTML = `<p class="small neg">Risk view: ${esc(e.message)}</p>`; }
   saveDrafts();
 }
 function switchDraft(code) {
@@ -669,8 +678,20 @@ function switchDraft(code) {
   if (S.stock?.code !== code && !$("#tab-stock").hidden) { $("#st-code").value = code; $("#st-symbol").value = ""; loadStock(null, ""); }
 }
 $("#bd-name").oninput = e => { B().name = e.target.value; saveDrafts(); };
-$("#bd-min").onclick = () => { $("#builder").classList.toggle("min"); $("#bd-min").textContent = $("#builder").classList.contains("min") ? "show" : "hide"; };
-$("#bd-clear").onclick = () => { S.builders[S.bcode] = newDraft(S.bcode); renderBuilder(); };
+function setBuilderMin(min) {
+  $("#builder").classList.toggle("min", min);
+  document.body.classList.toggle("bd-min", min);
+  store("bdMin", min);
+}
+$("#bd-min").onclick = () => setBuilderMin(true);
+$("#bd-strip").onclick = () => { setBuilderMin(false); renderBuilder(); };
+$("#bd-clear").onclick = async () => {
+  const b = B();
+  if (!b.legs.length) return;
+  if (!await modal("Clear all legs?", `Remove all ${b.legs.length} leg${b.legs.length === 1 ? "" : "s"} of the <b>${esc(S.bcode)}</b> strategy from the builder.
+    ${b.id ? "The saved strategy itself is not deleted." : "The draft is not saved anywhere."} Other stocks' drafts are kept.`, "Clear all legs")) return;
+  S.builders[S.bcode] = newDraft(S.bcode); renderBuilder(); toast(`${S.bcode} builder cleared`);
+};
 $("#bd-ltp").onclick = () => {
   B().legs.forEach(l => { const p = currentLtp(l); if (p) { l.price = p; l.ref_ltp = p; } });
   renderBuilder(); toast("Prices set from the latest loaded data (refresh the chain for fresher prices)");
@@ -999,7 +1020,7 @@ setInterval(async () => {
   const old = store("builder");                                   // earlier single draft
   if (old?.legs?.length) { const c = old.underlying || old.legs[0].code; if (!S.builders[c]) S.builders[c] = { ...old, underlying: c }; store("builder", null); }
   const first = Object.values(S.builders).find(x => x.legs.length);
-  if (first) { S.bcode = first.underlying; renderBuilder(); $("#builder").classList.add("min"); $("#bd-min").textContent = "show"; }
+  if (first) { S.bcode = first.underlying; setBuilderMin(!!store("bdMin")); renderBuilder(); }
   await loadConfig().catch(e => toast(e.message, true));
   await refreshStatus();
   if (!S.status?.connected) $("#conn-form").hidden = false;

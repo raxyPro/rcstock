@@ -263,6 +263,128 @@ def chain(code, expiry):
 
 
 # ------------------------------------------------------------------ strategies
+# ------------------------------------------------------------------ event bot (trade\eventbot) - Events tab
+EVENTBOT = HERE.parent / "eventbot"
+if str(EVENTBOT) not in sys.path:
+    sys.path.append(str(EVENTBOT))
+_bot_store = None
+
+
+def bot_store():
+    global _bot_store
+    if _bot_store is None:
+        from store import Store
+        _bot_store = Store(demo=svc.demo)
+    return _bot_store
+
+
+def _bot_alive(st: dict) -> bool:
+    import time
+    try:
+        return st.get("running") == "1" and time.time() - float(st.get("beat") or 0) < 30
+    except ValueError:
+        return False
+
+
+@app.get("/api/bot")
+def bot_state():
+    from engine import rule_text
+    s = bot_store()
+    st = s.status()
+    st["alive"] = _bot_alive(st)
+    rules = []
+    for r in s.rules():
+        cond, what = rule_text(r)
+        rules.append({**r, "cond_text": cond, "trade_text": what})
+    day = dt.date.today().isoformat()
+    real, opn = s.day_pl(day)
+    return done({"status": st, "settings": s.settings(), "rules": rules, "trades": s.trades(day=day),
+                 "events": s.events(int(request.args.get("after") or 0), 150), "day": {"real": real, "open": opn},
+                 "control": s.control()})
+
+
+@app.post("/api/bot/settings")
+def bot_settings():
+    return done(bot_store().save_settings(body()))
+
+
+@app.post("/api/bot/rule")
+def bot_rule_save():
+    d = body()
+    if not str(d.get("sym", "")).strip():
+        raise ValueError("symbol (ICICI code) is required")
+    d["sym"] = str(d["sym"]).strip().upper()
+    if d.get("cond_type") == "price" and not d.get("level"):
+        raise ValueError("price level is required")
+    r = bot_store().save_rule(d)
+    if d.get("id") and d.get("rearm"):
+        bot_store().update_rule(r["id"], state="armed", last_px=None)
+    return done(bot_store().rule(r["id"]))
+
+
+@app.post("/api/bot/rule/<int:rid>/<what>")
+def bot_rule_act(rid, what):
+    s = bot_store()
+    if what == "delete":
+        s.delete_rule(rid)
+    elif what == "arm":                                   # re-enable after it fired
+        s.update_rule(rid, enabled=1, state="armed", last_px=None)
+    elif what == "off":
+        s.update_rule(rid, enabled=0)
+    elif what == "on":
+        s.update_rule(rid, enabled=1)
+    else:
+        raise ValueError(f"unknown action {what}")
+    return done(s.rule(rid))
+
+
+@app.post("/api/bot/start")
+def bot_start():
+    import subprocess
+    b = body()
+    mode = "live" if b.get("mode") == "live" else "paper"
+    if mode == "live" and b.get("confirm") != "LIVE":
+        raise ValueError("type LIVE to start the bot with real orders")
+    s = bot_store()
+    if _bot_alive(s.status()):
+        raise ValueError(f"the event bot is already running (pid {s.status().get('pid')})")
+    args = [sys.executable, str(EVENTBOT / "bot.py"), "--mode", mode, "--force"]
+    if mode == "live":
+        args.append("--yes")
+    if svc.demo:
+        args.append("--demo")
+    elif svc.profile:
+        args += ["--profile", svc.profile]
+    s.take("stop")
+    kw = {"cwd": str(HERE.parent)}
+    if sys.platform == "win32":
+        kw["creationflags"] = subprocess.CREATE_NEW_CONSOLE          # its own window, keeps running on its own
+    else:
+        kw["start_new_session"] = True
+        log = open(DATA_DIR / "eventbot.log", "a", encoding="utf-8")
+        kw.update(stdout=log, stderr=subprocess.STDOUT)
+    p = subprocess.Popen(args, **kw)
+    s.event(f"terminal started the event bot ({mode}, pid {p.pid})")
+    return done({"pid": p.pid, "mode": mode})
+
+
+@app.post("/api/bot/<what>")
+def bot_control(what):
+    s = bot_store()
+    if what in ("stop", "kill", "unkill", "wake"):
+        s.request(what)
+    elif what.startswith("close-"):
+        s.request(f"close:{int(what[6:])}")
+    else:
+        raise ValueError(f"unknown request {what}")
+    return done(s.control())
+
+
+@app.post("/api/margin")
+def margin():
+    return done(svc.margin(body().get("legs") or []))
+
+
 @app.get("/api/strategies")
 def strategies():
     return done(svc.list_strategies())

@@ -1,0 +1,9 @@
+<table><tr><th>Stock</th><th>Entry</th><th class="n">Qty</th><th class="n">Entry px</th><th class="n">SL</th><th class="n">Target</th><th class="n">Last</th><th class="n">P&amp;L</th><th>Why</th><th></th></tr>
+{% for t in open_t %}<tr><td><a href="{{ url_for('stock', sym=t.nsecode) }}">{{ t.nsecode }}</a></td><td>{{ t.entry_ts|dt }}</td>
+<td class="n">{{ t.qty }}</td><td class="n">{{ t.entry_px|num }}</td><td class="n">{{ t.sl|num }}</td><td class="n">{{ t.target|num }}</td>
+<td class="n">{{ t.ltp|num }}</td><td class="n {{ 'pos' if (t.upnl or 0) > 0 else 'neg' }}">{{ t.upnl|num }}</td>
+<td class="muted" style="max-width:320px">{{ t.ai_reason }}</td>
+<td style="white-space:nowrap"><form class="inline" method="post" action="{{ url_for('trade_action', tid=t.id, what='close') }}" onsubmit="return confirm('Close {{ t.nsecode }} at '+this.price.value+'?')">
+<input name="price" size="7" value="{{ t.ltp or '' }}"><button class="grey">Close</button></form>
+<form class="inline" method="post" action="{{ url_for('trade_action', tid=t.id, what='cancel') }}" onsubmit="return confirm('Cancel trade {{ t.nsecode }}? It will not count in P&L.')"><button class="red">Cancel</button></form></td></tr>
+{% else %}<tr><td colspan="10" class="muted">No open trade</td></tr>{% endfor %}</table>

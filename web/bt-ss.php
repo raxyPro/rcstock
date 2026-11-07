@@ -2,7 +2,8 @@
 /**
  * Backtest: short straddle / strangle (bt-ss.php). Every run is saved (bt_run / bt_trade) and listed in bt.php.
  *
- * Entry at the OPEN: find ATM (call ≈ put at the open, or nearest previous close), SELL the CE `sell` strikes above ATM and the PE
+ * Entry at the OPEN: find ATM (default: the strike nearest the underlying's open - tblyahoo for indices, tblcm EQ for stocks;
+ * on a day without an open, call ≈ put at the open. Other choices: call ≈ put at the open, nearest previous close), SELL the CE `sell` strikes above ATM and the PE
  * `sell` strikes below (0 = straddle), and if `hedge` > 0 BUY the CE / PE `hedge` strikes beyond the sold ones.
  * Credit C = sold opens - bought opens (per unit). Position value V = sold prices - bought prices (cost to close).
  *   SL (% of C):  exit when V >= C x (1 + SL%), filled at the SL level; a later day that OPENS beyond it fills at that open (SL-gap).
@@ -50,7 +51,7 @@ function ss_params(array $in): array
         'sl' => max(0.0, min(1000.0, (float)($in['sl'] ?? 0))),
         'pt' => max(0.0, min(100.0, (float)($in['pt'] ?? 0))),
         'slcheck' => in_array($in['slcheck'] ?? '', ['close', 'extreme'], true) ? $in['slcheck'] : 'hl',
-        'atm' => ($in['atm'] ?? '') === 'prev' ? 'prev' : 'parity',
+        'atm' => in_array($in['atm'] ?? '', ['parity', 'prev'], true) ? $in['atm'] : 'open',
         'lots' => max(1, (int)($in['lots'] ?? 1)),
         'cost' => max(0.0, (float)($in['cost'] ?? 0)),
         'mindte' => max(0, (int)($in['mindte'] ?? 0)),
@@ -116,6 +117,10 @@ function ss_run(array $p): array
     $spanLo = min(array_map(static fn($x) => $x[1] ?? $E[$x[0]]['first'], $plan));
     if ($lo > $spanLo) $spanLo = $lo;
     $spot = bt_spots($p['sym'], date('Y-m-d', strtotime($spanLo . ' -20 days')), max(array_map(static fn($x) => $x[0], $plan)));
+    $uOpen = [];                                                 // the underlying's open per day (tblyahoo / tblcm)
+    foreach (oc_cash($p['sym'], date('Y-m-d', strtotime($spanLo . ' -20 days')), max(array_map(static fn($x) => $x[0], $plan))) as $d => $x) {
+        if (!empty($x['opn'])) $uOpen[$d] = (float)$x['opn'];
+    }
 
     $trades = [];
     $skipped = [];
@@ -149,7 +154,7 @@ function ss_run(array $p): array
             $starts[] = 0;
         }
         foreach ($starts as $i) {
-            $t = ss_trade($p, $e, $days, $i, $c, $lot, $spot);
+            $t = ss_trade($p, $e, $days, $i, $c, $lot, $spot, $uOpen);
             if (isset($t['skip'])) { $skipped[] = [$days[$i], $e, $t['skip']]; continue; }
             $t['seq'] = count($trades) + 1;
             $trades[] = $t;
@@ -169,7 +174,7 @@ function ss_prev_spot(array $spot, string $d): ?float
     return $v;
 }
 
-function ss_trade(array $p, string $e, array $days, int $i0, array $c, array $lot, array $spot): array
+function ss_trade(array $p, string $e, array $days, int $i0, array $c, array $lot, array $spot, array $uOpen = []): array
 {
     $d0 = $days[$i0];
     $chain = $c[$d0];
@@ -178,7 +183,16 @@ function ss_trade(array $p, string $e, array $days, int $i0, array $c, array $lo
     $ps = ss_prev_spot($spot, $d0);
     $atm = null;
     $atmBy = $p['atm'];
-    if ($p['atm'] === 'parity') {                               // the strike where call and put opened closest to each other
+    $uo = $uOpen[$d0] ?? null;
+    if ($p['atm'] === 'open' && $uo !== null) {                  // the strike nearest the underlying's open
+        foreach ($stks as $k) {
+            $x = $chain[(string)$k];
+            if (!(($x['CE'][0] ?? 0) > 0 && ($x['PE'][0] ?? 0) > 0)) continue;   // both legs must have traded at the open
+            if ($atm === null || abs($k - $uo) < abs($atm - $uo)) $atm = $k;
+        }
+    }
+    if ($p['atm'] === 'open' && $atm === null) $atmBy = 'parity';   // no open that day: call ≈ put at the open
+    if ($atmBy === 'parity') {                               // the strike where call and put opened closest to each other
         $best = null;
         foreach ($stks as $k) {
             if ($ps && abs($k - $ps) > 0.05 * $ps) continue;    // only strikes near the market
@@ -259,7 +273,7 @@ function ss_trade(array $p, string $e, array $days, int $i0, array $c, array $lo
         'label' => 'S ' . implode(' / ', array_map($lbl, $sold)) . ($bought ? ' · B ' . implode(' / ', array_map($lbl, $bought)) : ''),
         'credit' => round($credit, 2), 'exit_value' => round($exitV, 2), 'pnl' => $pnl,
         'detail' => [
-            'atm' => $atm, 'atm_by' => $atmBy, 'spot_prev' => $ps, 'spot' => $spot[$d0] ?? null,
+            'atm' => $atm, 'atm_by' => $atmBy, 'spot_open' => $uo, 'spot_prev' => $ps, 'spot' => $spot[$d0] ?? null,
             'dte' => (int)round((strtotime($e) - strtotime($d0)) / 86400), 'lot' => $lot[$d0] ?? null, 'qty' => $qty, 'charges' => $charges,
             'sl_level' => $slLvl === null ? null : round($slLvl, 2), 'pt_level' => $ptLvl === null ? null : round($ptLvl, 2),
             'legs' => array_map(static fn($L) => ['side' => $L['side'], 'opt' => $L['opt'], 'stk' => $L['stk'], 'entry' => $L['entry'], 'exit' => $L['exit']], $legs),
@@ -320,7 +334,7 @@ try {
         <div><label for="pt">PT % of credit</label><input id="pt" type="number" min="0" max="100" step="5" value="0" title="0 = no profit target"></div>
         <div><label for="slcheck">SL checked on</label><select id="slcheck"><option value="hl">High / Low by direction</option><option value="extreme">High / Low extreme (all sold at high)</option><option value="close">Close only</option></select></div>
         <div><label for="hold">Holding</label><select id="hold"><option value="intraday">Intraday (open → close)</option><option value="expiry">Hold to expiry</option></select></div>
-        <div><label for="atm">ATM at entry</label><select id="atm"><option value="parity">call ≈ put at the open</option><option value="prev">nearest previous close</option></select></div>
+        <div><label for="atm">ATM at entry</label><select id="atm"><option value="open">nearest underlying open</option><option value="parity">call ≈ put at the open</option><option value="prev">nearest previous close</option></select></div>
         <div><label for="lots">Lots</label><input id="lots" type="number" min="1" value="1"></div>
         <div><label for="cost">Charges ₹ per leg</label><input id="cost" type="number" min="0" step="5" value="0" title="brokerage + taxes per leg, round trip"></div>
         <div id="mindteBox"><label for="mindte">Skip if days to expiry &lt;</label><input id="mindte" type="number" min="0" value="0" title="intraday only: 1 leaves out expiry days"></div>
@@ -354,7 +368,7 @@ try {
         </div>
       </div>
       <div class="desc">
-        <b>Entry</b> at the open: find ATM, then <b>sell</b> the CE <i>n</i> strikes above and the PE <i>n</i> strikes below it (0 = straddle); with a hedge, <b>buy</b> the CE / PE that many strikes further out.
+        <b>Entry</b> at the open: ATM = the strike nearest the underlying's open (indices from tblyahoo, stocks from tblcm EQ; a day without an open uses call ≈ put at the open), then <b>sell</b> the CE <i>n</i> strikes above and the PE <i>n</i> strikes below it (0 = straddle); with a hedge, <b>buy</b> the CE / PE that many strikes further out.
         Credit = sold − bought premium. <b>SL</b>: exit once the position has lost SL% of the credit. With <i>High / Low by direction</i> it is checked against the worse of two moments - the underlying at its day high (calls at their high, puts at their low)
         and at its day low (the reverse) - and filled at the SL level; <i>extreme</i> puts every sold leg at its high and every bought leg at its low at once (harshest, ignores that CE and PE highs come at different times); a later day that opens beyond it fills at that open (<i>SL-gap</i>). <b>PT</b>: exit at the close once PT% of the credit is captured.
         <b>Intraday</b>: every day, buy back at the close (PT then has no effect, as the exit is the close anyway). <b>Hold to expiry</b>: one trade per expiry from its first day; after SL / PT it waits for the next expiry.
@@ -389,6 +403,7 @@ async function boot() {
   try { meta = await api("meta", {}); } catch (e) { $("#msg").innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
   LATEST = meta.latest;
   const saved = store.get("form", {});
+  if (!store.get("atmOpenV1", false)) { delete saved.atm; store.set("atmOpenV1", true); }   // new default: nearest underlying open
   FIELDS.forEach(k => { if (saved[k] !== undefined && saved[k] !== null && $("#" + k)) $("#" + k).value = saved[k]; });
   if (!$("#sym").value) $("#sym").value = "NIFTY";
   if (!$("#to").value) setRange(3);

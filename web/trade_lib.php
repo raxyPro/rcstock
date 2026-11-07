@@ -6,7 +6,8 @@
  *   tbltradelog      one row per trade (name is unique)
  *   tbltradelog_leg  legs: CASH / FUT / OPT, Buy or Sell, entry and (manual) exit
  *   tbltradelog_day  one row per trading day of a trade: open / high / low / close P&L, the auto remark and your remark
- * Prices: F&O legs from the NSE bhavcopy tblfo (opn hgh low cls, underlying in cash); cash legs from the market
+ * Prices: F&O legs from the NSE bhavcopy tblfo (opn hgh low, and the LAST TRADED price lst - same as the broker's LTP;
+ *         NSE's closing price cls only when the contract did not trade), underlying in cash; cash legs from the market
  * module's security + price_daily. End-of-day data only, so the day's "high" / "low" P&L is the best / worst case
  * using each leg's day high and low (an upper bound - the legs may not have peaked at the same moment).
  */
@@ -15,6 +16,8 @@ declare(strict_types=1);
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'oc_lib.php';
 
 const TL_CE = "('CE','C','CALL')";
+/** F&O price of the day: last traded (LastPric, as Dhan / ICICI show it); NSE's closing price when it did not trade. */
+const TL_PX = 'COALESCE(NULLIF(lst, 0), cls)';
 const TL_PE = "('PE','P','PUT')";
 
 function tl_t(string $t): string { return '`' . oc_main_db() . "`.`$t`"; }
@@ -248,10 +251,10 @@ function tl_series(array $L, string $from, string $to): array
     $p = [$L['sym'], $L['expdt'], $from, $to];
     $stk = '';
     if ($opt !== 'XX') { $stk = ' AND stk = ?'; $p[] = (float)$L['stk']; }
-    $rows = oc_q('SELECT dt, opn, hgh, low, cls, cash FROM ' . tl_fo() . ' WHERE sym = ? AND expdt = ? AND dt BETWEEN ? AND ?'
+    $rows = oc_q('SELECT dt, opn, hgh, low, ' . TL_PX . ' AS px, cash FROM ' . tl_fo() . ' WHERE sym = ? AND expdt = ? AND dt BETWEEN ? AND ?'
         . $stk . ' AND ' . tl_opt_sql($opt) . ' ORDER BY dt', $p);
     foreach ($rows as $r) {
-        $c = (float)$r['cls'];
+        $c = (float)$r['px'];
         $o = (float)($r['opn'] ?: $c); $h = (float)($r['hgh'] ?: $c); $l = (float)($r['low'] ?: $c);
         if ($o == 0.0 && $h == 0.0) { $o = $h = $l = $c; }          // untraded strike: bhavcopy has only the settle price
         $out[substr((string)$r['dt'], 0, 10)] = [$o, $h, $l, $c, (float)$r['cash']];

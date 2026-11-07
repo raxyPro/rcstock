@@ -397,7 +397,7 @@ function render() {
     const m = meta[x.expdt];
     return `<section class="card">
       <div class="card-h"><h2>${esc(D.sym)} · expiry ${dmy(x.expdt)}${m && m.monthly ? ` <span class="muted small">monthly</span>` : ""}</h2>
-        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)} · spot ${(n => n === L.length ? "tblcm ✓" : n ? `tblcm ${n} / F&O ${L.length - n} days` : "F&O (not in tblcm)")(L.filter(d => d.spot_src === "cm").length)}${D.all_days ? " · all days" : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
+        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)} · spot ${(n => n === L.length ? "cash close ✓" : n ? `cash close ${n} / F&O ${L.length - n} days` : "F&O (no cash close)")(L.filter(d => d.spot_src === "cm").length)}${D.all_days ? " · all days" : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
       <div class="card-b chart">${chart(x, N)}</div>
       <div class="scroll"><table class="t"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
     </section>`;

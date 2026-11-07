@@ -80,6 +80,12 @@ table.oc td.k { text-align: center; font-weight: 700; background: var(--soft2); 
 table.oc td.c { background: var(--call); } table.oc td.p { background: var(--put); }
 table.oc td.c.itm, table.oc td.p.itm { background: var(--itm); }
 table.oc tr.atm td { background: var(--atm) !important; }
+table.oc tr.mk td { padding: 0; border-bottom: 0; background: transparent !important; text-align: left; }
+table.oc tr.mk td div { border-top: 2px solid var(--mkc); line-height: 1; height: 0; position: relative; }
+table.oc tr.mk td span { position: relative; top: -8px; left: 50%; transform: translateX(-50%); display: inline-block; background: var(--mkc); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+table.oc tr.mk.o { --mkc: #c27c0e; } table.oc tr.mk.c { --mkc: #1f5fbf; }
+.spoto { color: #c27c0e; font-weight: 700; } .spotc { color: #1f5fbf; font-weight: 700; }
 table.oc th.gc { text-align: center; color: var(--buy); } table.oc th.gp { text-align: center; color: var(--sell); }
 td.px { position: relative; font-weight: 600; min-width: 92px; }
 td.px .bs { display: none; position: absolute; left: 3px; top: 50%; transform: translateY(-50%); gap: 2px; }
@@ -292,21 +298,27 @@ function visibleExpiries() {
 }
 // where the spot came from: tblcm (cash bhavcopy) or the F&O underlying price
 function spotBadge(c) {
+  if (c.spot_src === "tblyahoo") return `<span class="small pos" style="font-weight:600">✓ tblyahoo</span>`;
   if (c.spot_src === "tblcm") return `<span class="small pos" style="font-weight:600">✓ tblcm ${c.spot_ss ? esc(c.spot_ss) : "(Dhan)"}</span>`;
-  return `<span class="small neg" style="font-weight:600">✗ ${c.cm_table === false ? "no tblcm table" : "not in tblcm"} · F&amp;O price</span>`;
+  const t = c.spot_table || "tblcm";
+  return `<span class="small neg" style="font-weight:600">✗ ${c.cm_table === false ? "no " + t + " table" : "not in " + t} · F&amp;O price</span>`;
 }
 function spotTip(c) {
+  if (c.spot_src === "tblyahoo") return `Index close from tblyahoo for ${c.dt}` + (c.fo_spot ? `\nF&O underlying price ${f2(c.fo_spot)} (diff ${f2(c.spot - c.fo_spot)})` : "");
   if (c.spot_src === "tblcm") return `Cash close from tblcm (series ${c.spot_ss || "blank - Dhan"}) for ${c.dt}` +
     (c.fo_spot ? `\nF&O underlying price ${f2(c.fo_spot)} (diff ${f2(c.spot - c.fo_spot)})` : "");
-  return c.cm_table === false ? "Table tblcm was not found in FO_DB_NAME / DB_NAME - using the F&O underlying price"
-    : `${S.sym} has no tblcm row (series EQ or blank) for ${c.dt} - using the F&O bhavcopy underlying price`;
+  const t = c.spot_table || "tblcm";
+  return c.cm_table === false ? `Table ${t} was not found in FO_DB_NAME / DB_NAME - using the F&O underlying price`
+    : `${S.sym} has no ${t === "tblyahoo" ? "tblyahoo or tblcm" : "tblcm (series EQ or blank)"} row for ${c.dt} - using the F&O bhavcopy underlying price`;
 }
 function renderStrip() {
   const c = S.chain;
   if (!c) { $("#strip").innerHTML = `<span class="muted small">no data</span>`; return; }
   const vis = new Set(visibleExpiries().map(e => e.expdt));
   $("#strip").innerHTML =
-    `<span class="chip" title="${esc(spotTip(c))}">Spot <b>${f2(c.spot)}</b> ${spotBadge(c)}</span>` +
+    `<span class="chip" title="${esc(spotTip(c))}">Spot open <span class="spoto">${c.spot_open ? f2(c.spot_open) : "-"}</span> · close <span class="spotc">${f2(c.spot)}</span>` +
+      (c.spot_open ? ` <span class="small ${pn(c.spot - c.spot_open)}">${c.spot > c.spot_open ? "+" : ""}${f2(c.spot - c.spot_open)} (${(100 * (c.spot - c.spot_open) / c.spot_open).toFixed(2)}%)</span>` : "") +
+      ` ${spotBadge(c)}</span>` +
     `<span class="muted small" style="margin-left:6px">expiries:</span>` +
     c.expiries.map(e => `<span class="chip exp ${vis.has(e.expdt) ? "on" : ""}" data-exp="${e.expdt}" title="${e.dte} days to expiry · lot ${e.lot}">${dmy(e.expdt)} <span class="small">${e.dte}d</span></span>`).join("") +
     `<button class="ghost tiny" id="expAll">all</button><button class="ghost tiny" id="expNear">near 4</button>` +
@@ -329,7 +341,7 @@ function chainMarkdown() {
   const dch = x => x && x.opn > 0 && x.cls !== null ? x.cls - x.opn : null;
   const out = [];
   out.push(`# ${S.sym} option chain · ${dmy(c.dt)} (${wd(c.dt)})`);
-  out.push(`Spot close: ${n(c.spot)} (${c.spot_src === "tblcm" ? "cash bhavcopy" + (c.spot_ss ? " " + c.spot_ss : "") : "F&O underlying price - no cash bhavcopy row"}) · Source: NSE F&O bhavcopy (EOD) · Chg = Close − Open (intraday) · OI, Chg OI and Volume as reported in the bhavcopy`);
+  out.push(`Spot open: ${c.spot_open ? n(c.spot_open) : "-"} · close: ${n(c.spot)} (${c.spot_src === "tblyahoo" ? "index close, tblyahoo" : c.spot_src === "tblcm" ? "cash bhavcopy" + (c.spot_ss ? " " + c.spot_ss : "") : "F&O underlying price - no cash close found"}) · Source: NSE F&O bhavcopy (EOD) · Chg = Close − Open (intraday) · OI, Chg OI and Volume as reported in the bhavcopy`);
   out.push(`Strikes: ${S.n ? `ATM ±${S.n}` : "all"} per expiry · Summary lines use the full chain.`);
   if (c.futures.length) {
     out.push("", "## Futures", "", "| Expiry | DTE | Lot | Open | High | Low | Close | LTP | Chg | Chg % | Basis | OI | Chg OI | Volume |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
@@ -410,6 +422,27 @@ function futCard(c) {
         <td class="${pn(f.px - c.spot)}">${c.spot ? f2(f.px - c.spot) : "-"}</td><td>${kOi(f.oi)}</td><td class="${pn(f.chg_oi)}">${kOi(f.chg_oi)}</td><td>${kOi(f.vol)}</td></tr>`;
     }).join("") + `</tbody></table></div></section>`;
 }
+// underlying Open / Close as bar rows between strikes: marks before the first strike above each price
+function spotMarks() {
+  const c = S.chain, m = [];
+  if (c && c.spot_open) m.push({ cls: "o", v: c.spot_open, lbl: "▲ Open" });
+  if (c && c.spot) m.push({ cls: "c", v: c.spot, lbl: "● Close" });
+  return m.sort((a, b) => a.v - b.v);
+}
+function withMarks(stks, rowHtml, span) {
+  const M = spotMarks(), out = [];
+  const mk = (x, note = "") => `<tr class="mk ${x.cls}"><td colspan="${span}"><div><span>${x.lbl} ${f2(x.v)}${note}</span></div></td></tr>`;
+  let j = 0;
+  if (stks.length && M.length) while (j < M.length && M[j].v < stks[0]) { out.push(mk(M[j], stks.length > 1 && M[j].v < stks[0] - (stks[1] - stks[0]) ? " · below the strikes shown" : "")); j++; }
+  stks.forEach((k, i) => {
+    out.push(rowHtml(k, i));
+    while (j < M.length && M[j].v >= k && (i === stks.length - 1 || M[j].v < stks[i + 1])) {
+      const above = i === stks.length - 1 && stks.length > 1 && M[j].v > k + (k - stks[i - 1]);
+      out.push(mk(M[j], above ? " · above the strikes shown" : "")); j++;
+    }
+  });
+  return out.join("");
+}
 function renderChains() {
   const c = S.chain; if (!c) return;
   const exps = visibleExpiries();
@@ -425,13 +458,13 @@ function renderChains() {
       <tr><th></th>${exps.map(e => `<th colspan="6" style="text-align:center;border-left:2px solid var(--line)">${dmy(e.expdt)} <span class="small">${e.dte}d · lot ${e.lot}</span></th>`).join("")}</tr>
       <tr><th></th>${exps.map(() => `<th colspan="3" class="gc" style="border-left:2px solid var(--line)">CE</th><th colspan="3" class="gp">PE</th>`).join("")}</tr>
       <tr><th style="text-align:center">Strike</th>${exps.map(() => `<th style="border-left:2px solid var(--line)">Open</th><th>${priceName()}</th><th>Chng</th><th>Open</th><th>${priceName()}</th><th>Chng</th>`).join("")}</tr></thead><tbody>` +
-      stks.map(k => `<tr class="${k === atm ? "atm" : ""}"><td class="k">${f0(k)}</td>` + exps.map(e => {
+      withMarks(stks, k => `<tr class="${k === atm ? "atm" : ""}"><td class="k">${f0(k)}</td>` + exps.map(e => {
         const r = byE[e.expdt][k];
         if (!r) return `<td class="c" style="border-left:2px solid var(--line)">-</td><td class="c">-</td><td class="c">-</td><td class="p">-</td><td class="p">-</td><td class="p">-</td>`;
         const ci = "c" + (spot && k < spot ? " itm" : ""), pi = "p" + (spot && k > spot ? " itm" : "");
         const ce = { expdt: e.expdt, opt: "CE", stk: k }, pe = { expdt: e.expdt, opt: "PE", stk: k };
         return bsCell(r.ce, ci + " gl", ce, "opn") + bsCell(r.ce, ci, ce, "px") + chgCell(r.ce, ci) + bsCell(r.pe, pi, pe, "opn") + bsCell(r.pe, pi, pe, "px") + chgCell(r.pe, pi);
-      }).join("") + `</tr>`).join("") + `</tbody></table></div></section>`;
+      }).join("") + `</tr>`, 1 + 6 * exps.length) + `</tbody></table></div></section>`;
   } else {
     $("#chains").innerHTML = futCard(c) + exps.map(e => {
       const rows = windowRows(e);
@@ -443,7 +476,7 @@ function renderChains() {
         <div class="scroll"><table class="oc"><thead><tr><th colspan="6" class="gc">Calls</th><th></th><th colspan="6" class="gp">Puts</th></tr>
         <tr><th>OI</th><th>Chg OI</th><th>Volume</th><th>Open</th><th>${priceName()}</th><th title="${priceName()} minus Open (intraday)">Chng</th><th style="text-align:center">Strike</th>
         <th title="${priceName()} minus Open (intraday)">Chng</th><th>${priceName()}</th><th>Open</th><th>Volume</th><th>Chg OI</th><th>OI</th></tr></thead><tbody>` +
-        rows.map(r => {
+        withMarks(rows.map(r => r.stk), (k, i) => { const r = rows[i];
           const ci = spot && r.stk < spot ? " itm" : "", pi = spot && r.stk > spot ? " itm" : "";
           return `<tr class="${r.stk === e.atm ? "atm" : ""}">
             <td class="c${ci}">${kOi(r.ce?.oi)}${bar(r.ce?.oi)}</td><td class="c${ci} ${pn(r.ce?.chg_oi)}">${kOi(r.ce?.chg_oi)}</td><td class="c${ci}">${kOi(r.ce?.vol)}</td>
@@ -451,7 +484,7 @@ function renderChains() {
             <td class="k">${f0(r.stk)}</td>
             ${chgCell(r.pe, "p" + pi)}${bsCell(r.pe, "p" + pi, { expdt: e.expdt, opt: "PE", stk: r.stk }, "px")}${bsCell(r.pe, "p" + pi, { expdt: e.expdt, opt: "PE", stk: r.stk }, "opn")}
             <td class="p${pi}">${kOi(r.pe?.vol)}</td><td class="p${pi} ${pn(r.pe?.chg_oi)}">${kOi(r.pe?.chg_oi)}</td><td class="p${pi}">${kOi(r.pe?.oi)}${bar(r.pe?.oi)}</td></tr>`;
-        }).join("") + `</tbody></table></div></section>`;
+        }, 13) + `</tbody></table></div></section>`;
     }).join("");
   }
   $$("#chains [data-leg]").forEach(b => b.onclick = ev => {

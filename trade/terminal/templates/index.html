@@ -65,6 +65,7 @@
     <button data-tab="stock">Stock</button>
     <button data-tab="strategies">Strategies <span id="strat-count" class="badge" hidden></span></button>
     <button data-tab="analysis">Analysis</button>
+    <button data-tab="events">Events &rarr; Trade</button>
   </nav>
 
   <section class="tab card" id="tab-positions">
@@ -181,28 +182,58 @@
       last price seen (from the trade book or the Open positions tab). Net = realised + open &minus; brokerage &minus; taxes.
       Data: <code id="an-dbpath"></code></p>
   </section>
+  <section class="tab card" id="tab-events" hidden>
+    <div class="toolbar">
+      <span id="ev-pill" class="pill off">Bot stopped</span>
+      <select id="ev-mode" title="paper = real prices from ICICI, no orders"><option value="paper">paper</option><option value="live">LIVE (real orders)</option></select>
+      <button class="primary" id="ev-start">Start bot</button>
+      <button id="ev-stop">Stop</button>
+      <button class="ghost" id="ev-wake" title="check every rule now">Check now</button>
+      <span class="grow"></span>
+      <span id="ev-pl"></span>
+      <button class="danger" id="ev-kill" title="close every open bot trade now, no new entries today">Kill all</button>
+      <button class="ghost tiny" id="ev-unkill" hidden title="allow new entries again today">reset kill</button>
+    </div>
+    <div class="ev-set row gap" id="ev-set">
+      <label>Check every <input name="check_min" type="number" min="1" class="w60"> min</label>
+      <label>SL / target every <input name="sltp_sec" type="number" min="5" class="w60"> s</label>
+      <label>Max long <input name="max_long" type="number" min="0" class="w60"></label>
+      <label>Max short <input name="max_short" type="number" min="0" class="w60"></label>
+      <label>Kill at profit ₹ <input name="kill_profit" type="number" min="0" class="w100" placeholder="none"></label>
+      <label>Kill at loss ₹ <input name="kill_loss" type="number" min="0" class="w100" placeholder="none"></label>
+      <label>Intraday exit <input name="eod_time" type="time" class="w100"></label>
+      <button id="ev-save">Save</button>
+    </div>
+    <div class="sub-head"><h3>Rules</h3><button class="primary tiny" id="ev-add">+ Add rule</button><button class="ghost tiny" id="ev-refresh">refresh</button>
+      <span class="muted small">symbol → condition → trade. A rule fires once, then waits until you re-arm it.</span></div>
+    <div class="scroll"><table class="grid" id="ev-rules"></table></div>
+    <div class="sub-head"><h3>Bot trades today</h3><span class="muted small">and any still open</span></div>
+    <div class="scroll"><table class="grid" id="ev-trades"></table></div>
+    <div class="sub-head"><h3>Activity</h3></div>
+    <div class="ev-log" id="ev-log"></div>
+  </section>
 </main>
 
-<!-- ============================================================ strategy builder -->
+<!-- ============================================================ strategy builder (right panel) -->
 <aside class="builder" id="builder" hidden>
+  <button class="bd-strip" id="bd-strip" title="Show the strategy panel">◂ Strategy <span id="bd-strip-n"></span></button>
   <div class="builder-head">
-    <b>Strategy builder</b> <span class="tc" id="bd-stock"></span>
-    <input id="bd-name" placeholder="strategy name" class="w200">
-    <span id="bd-editing" class="muted small"></span>
-    <span id="bd-others" class="small"></span>
+    <button class="ghost tiny" id="bd-min" title="Hide the panel">▸</button>
+    <b>Strategy</b> <span class="tc" id="bd-stock"></span>
     <span class="grow"></span>
     <span id="bd-net" class="big"></span>
-    <button class="ghost tiny" id="bd-min">hide</button>
   </div>
   <div class="builder-body">
-    <div class="scroll"><table class="grid" id="bd-table"></table></div>
-    <div class="row gap">
-      <button class="ghost" id="bd-clear">Clear</button>
-      <button class="ghost" id="bd-ltp">Set prices to LTP</button>
-      <span class="grow"></span>
-      <button id="bd-save">Save</button>
-      <button class="primary" id="bd-place">Save &amp; place</button>
-    </div>
+    <div class="row gap bd-meta"><input id="bd-name" placeholder="strategy name" class="grow"><span id="bd-editing" class="muted small"></span></div>
+    <div id="bd-others" class="small"></div>
+    <div id="bd-legs"></div>
+    <div class="row gap"><button class="ghost tiny" id="bd-ltp">Set prices to LTP</button><span class="grow"></span><button class="ghost tiny bd-clear" id="bd-clear" title="Remove every leg of this stock's strategy">✕ Clear all legs</button></div>
+    <div id="bd-risk"></div>
+  </div>
+  <div class="builder-foot">
+    <span class="grow"></span>
+    <button id="bd-save">Save</button>
+    <button class="primary" id="bd-place">Save &amp; place</button>
   </div>
 </aside>
 
@@ -215,6 +246,8 @@
 </div>
 <div id="toasts"></div>
 
+<script src="{{ url_for('static', filename='risk.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='events.js') }}"></script>
 </body>
 </html>

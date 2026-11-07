@@ -1,0 +1,74 @@
+{% extends 'base.html' %}{% block title %}{{ sym }} - smart{% endblock %}
+{% block head %}<script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>{% endblock %}
+{% block body %}
+<div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+<form action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()">{% for s in syms %}<option {{ 'selected' if s==sym }}>{{ s }}</option>{% endfor %}</select></form>
+<h2 style="margin:0">{{ sym }}</h2>
+<span><b>{{ an.close|num }}</b> <span class="{{ 'pos' if (an.day.chg_pct or 0) >= 0 else 'neg' }}">{{ an.day.chg_pct|num }}%</span></span>
+<span class="muted">Day {{ an.day.date }}: O {{ an.day.open|num }} H {{ an.day.high|num }} L {{ an.day.low|num }} · prev close {{ an.day.prev_close|num }}</span>
+<span class="muted">Last candle {{ last|dt }} · {{ an.bars }} hourly candles from {{ first|dt }}</span>
+{% if stk.for_trade %}<span class="tag BUY">Set for trade</span>{% endif %}
+</div>
+<div class="card"><div id="chart"></div><div class="muted">Hourly candles · blue = SMA{{ cfg.SMA_LEN }} · lower pane RSI{{ cfg.RSI_LEN }} · green lines support, red lines resistance · arrows = trades</div></div>
+
+<div class="grid">
+<div class="card"><h2>Auto analysis <span class="muted">(at {{ an.ts }})</span></h2>
+<h3>1. SMA50 bullish cross</h3>
+<table class="kv"><tr><td>Status</td><td><b>{{ an.sma50.msg }}</b></td></tr>
+<tr><td>SMA50</td><td>{{ an.sma50.value|num }}</td></tr>
+<tr><td>Close vs SMA50</td><td>{{ an.sma50.dist_pct|num }}%</td></tr>
+<tr><td>Last bullish cross</td><td>{{ an.sma50.last_cross_ts or '-' }}{% if an.sma50.bars_since_cross is not none %} ({{ an.sma50.bars_since_cross }} candles ago){% endif %}</td></tr></table>
+<h3>2. SMA50 slope ({{ an.slope.days }} days)</h3>
+<table class="kv"><tr><td>Slope</td><td><b>{{ an.slope.msg }}</b>{% if an.slope.pct_per_day is defined %} · {{ an.slope.pct_per_day|num(3) }}% per day{% endif %}</td></tr>
+<tr><td>SMA50 10 days ago → now</td><td>{{ an.slope.from|num }} → {{ an.slope.to|num }} ({{ an.slope.change_pct|num }}%)</td></tr></table>
+<h3>3. RSI last {{ an.rsi.lookback }} hours</h3>
+<table class="kv"><tr><td>Summary</td><td><b>{{ an.rsi.msg }}</b></td></tr>
+<tr><td>Min / max / change</td><td>{{ an.rsi.min }} / {{ an.rsi.max }} / {{ an.rsi.change }}</td></tr>
+<tr><td>Values</td><td class="muted">{{ (an.rsi['values'] or [])|join(', ') }}</td></tr></table>
+</div>
+
+<div class="card"><h2>My analysis</h2>
+<form method="post" action="{{ url_for('stock_save', sym=sym) }}">
+<textarea name="my_analysis" rows="8" placeholder="Your view on this stock - the AI reads it with every decision">{{ stk.my_analysis or '' }}</textarea>
+<p><label><input type="checkbox" name="for_trade" value="1" {{ 'checked' if stk.for_trade }}> <b>Set for trade</b> (only these stocks are considered in live and simulation)</label></p>
+<button>Save</button></form>
+
+<h2 style="margin-top:18px">Support / resistance</h2>
+<table><tr><th>Type</th><th class="n">Price</th><th>Note</th><th></th></tr>
+{% for l in levels %}<tr><td><span class="tag {{ 'BUY' if l.kind=='S' else 'EXIT' }}">{{ 'Support' if l.kind=='S' else 'Resistance' }}</span></td><td class="n">{{ l.price|num }}</td><td>{{ l.note or '' }}</td>
+<td><form class="inline" method="post" action="{{ url_for('level_del', lid=l.id) }}"><button class="grey">x</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">None set</td></tr>{% endfor %}</table>
+<form method="post" action="{{ url_for('level_add', sym=sym) }}" style="margin-top:8px">
+<select name="kind"><option value="S">Support</option><option value="R">Resistance</option></select>
+<input name="price" size="9" placeholder="price"> <input name="note" size="18" placeholder="note"> <button>Add</button></form>
+<p class="muted">Tip: click on the chart to fill the price.</p>
+</div>
+</div>
+
+<div class="card"><h2>Trades on {{ sym }} (live + current simulation)</h2>
+<table><tr><th>Session</th><th>Status</th><th>Entry</th><th class="n">Qty</th><th class="n">Entry px</th><th class="n">SL</th><th class="n">Target</th><th>Exit</th><th class="n">Exit px</th><th class="n">P&amp;L</th><th>Exit reason</th></tr>
+{% for t in trades %}<tr><td>{{ t.sname }}</td><td>{{ t.status }}</td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.qty }}</td><td class="n">{{ t.entry_px|num }}</td><td class="n">{{ t.sl|num }}</td><td class="n">{{ t.target|num }}</td><td>{{ t.exit_ts|dt }}</td><td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl or 0) > 0 else 'neg' }}">{{ t.pnl|num }}</td><td class="muted">{{ t.exit_reason or '' }}</td></tr>
+{% else %}<tr><td colspan="11" class="muted">No trades</td></tr>{% endfor %}</table></div>
+
+<script>
+const LC = LightweightCharts;
+const el = document.getElementById('chart');
+const chart = LC.createChart(el, {autoSize: true, layout: {background: {color: '#fff'}, textColor: '#333', panes: {separatorColor: '#e5e7eb'}},
+  grid: {vertLines: {color: '#f1f5f9'}, horzLines: {color: '#f1f5f9'}}, timeScale: {timeVisible: true, secondsVisible: false},
+  crosshair: {mode: 0}});
+const cs = chart.addSeries(LC.CandlestickSeries, {upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626'});
+const sma = chart.addSeries(LC.LineSeries, {color: '#2563eb', lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
+const rsi = chart.addSeries(LC.LineSeries, {color: '#7c3aed', lineWidth: 1, priceLineVisible: false}, 1);
+fetch('{{ url_for("api_chart", sym=sym) }}').then(r => r.json()).then(d => {
+  cs.setData(d.candles); sma.setData(d.sma); rsi.setData(d.rsi);
+  [70, 50, 30].forEach(v => rsi.createPriceLine({price: v, color: '#cbd5e1', lineWidth: 1, lineStyle: 2, axisLabelVisible: false}));
+  d.levels.forEach(l => cs.createPriceLine({price: l.price, color: l.kind === 'S' ? '#16a34a' : '#dc2626', lineWidth: 1, lineStyle: 2,
+    title: (l.kind === 'S' ? 'S ' : 'R ') + (l.note || '')}));
+  if (d.markers.length) LC.createSeriesMarkers(cs, d.markers);
+  try { chart.panes()[1].setHeight(110); } catch (e) {}
+  const n = d.candles.length; if (n > 120) chart.timeScale().setVisibleLogicalRange({from: n - 120, to: n + 3});
+});
+chart.subscribeClick(p => { if (!p.point) return; const price = cs.coordinateToPrice(p.point.y);
+  if (price) document.querySelector('input[name=price]').value = price.toFixed(2); });
+</script>
+{% endblock %}

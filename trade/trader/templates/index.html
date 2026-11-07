@@ -33,9 +33,12 @@
     <div class="breeze" id="breeze">
       <b>ICICI session</b> <span id="bz-now" class="small"></span>
       <span class="grow"></span>
-      <a id="bz-login" target="_blank" rel="noopener" hidden>Get today's token →</a>
-      <input id="bz-token" placeholder="paste today's session token (or the URL with apisession=…)" class="w300" autocomplete="off">
-      <button id="bz-send" class="primary" title="logs in through rcstock\libs (same as login.bat) and saves today's session">Log in</button>
+      <a id="bz-new" href="#" class="small" hidden title="Log in again with a new token (not needed - today's login is used)">new token</a>
+      <span id="bz-box" class="bz-box">
+        <a id="bz-login" target="_blank" rel="noopener" hidden>Get today's token →</a>
+        <input id="bz-token" placeholder="paste today's session token (or the URL with apisession=…)" class="w300" autocomplete="off">
+        <button id="bz-send" class="primary" title="logs in through rcstock\libs (same as login.bat) and saves today's session">Log in</button>
+      </span>
     </div>
     <div class="tiles" id="d-tiles"></div>
     <div class="muted small" id="d-msg"></div>

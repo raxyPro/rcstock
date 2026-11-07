@@ -334,8 +334,10 @@ try {
         $foSpot = $spot;
         $cm = oc_cash($sym, $dt, $dt)[$dt] ?? null;
         if ($cm !== null) $spot = $cm['cls'];
-        $spotInfo = ['spot_src' => $cm !== null ? 'tblcm' : ($foSpot !== null ? 'fo' : null), 'spot_ss' => $cm['ss'] ?? null,
-            'fo_spot' => $foSpot, 'cm_table' => oc_cash_table() !== null];
+        $spotInfo = ['spot_src' => $cm !== null ? $cm['src'] : ($foSpot !== null ? 'fo' : null), 'spot_ss' => $cm['ss'] ?? null,
+            'spot_open' => $cm['opn'] ?? null,
+            'fo_spot' => $foSpot, 'cm_table' => oc_spot_table($sym) !== null,
+            'spot_table' => in_array($sym, OC_INDEX, true) ? 'tblyahoo' : 'tblcm'];
         $list = [];
         foreach ($exp as $e => $x) {
             $x['rows'] = array_values($x['rows']);

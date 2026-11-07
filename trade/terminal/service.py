@@ -436,6 +436,27 @@ class Service:
         log.info("ORDER %s %s x%d %s -> %s", leg["action"], leg_label(leg), qty, order_type, oid)
         return oid
 
+    # -------------------------------------------------------------- margin (strategy panel)
+    def margin(self, legs: list[dict]) -> dict:
+        """Margin ICICI asks for the F&O legs of a basket (one margin_calculator call). Cash legs are not part of it."""
+        fo = [l for l in legs if l.get("segment") in ("future", "option") and int(num(l.get("qty"))) > 0]
+        if not fo:
+            raise ApiError("no futures / options legs - ICICI's margin calculator covers F&O only")
+        payload = []
+        for l in fo:
+            opt = l["segment"] == "option"
+            payload.append({"strike_price": str(int(num(l.get("strike")))) if opt else "0", "quantity": str(int(num(l["qty"]))),
+                            "right": l.get("right", "call") if opt else "others", "product": "options" if opt else "futures",
+                            "action": l["action"], "price": str(round(num(l.get("price")) or num(l.get("ref_ltp")), 2)),
+                            "expiry_date": to_date(l["expiry"]).strftime("%d-%b-%Y"), "stock_code": l["code"],
+                            "cover_order_flow": "N", "fresh_order_type": "N", "cover_limit_rate": "0",
+                            "cover_sltp_price": "0", "fresh_limit_rate": "0", "open_quantity": "0"})
+        data = self._call(lambda: self.sdk.margin_calculator(payload, exchange_code="NFO"), "margin calculator")
+        if isinstance(data, list):
+            data = data[0] if data else {}
+        out = {k: num(v) for k, v in (data or {}).items() if isinstance(v, (int, float, str)) and str(v).replace(".", "", 1).replace("-", "", 1).isdigit()}
+        return {"legs": len(fo), "fields": out, "raw": data, "time": now_str()}
+
     # -------------------------------------------------------------- stock page
     def resolve(self, symbol: str) -> dict:
         symbol = symbol.strip().upper()

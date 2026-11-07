@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block body %}
+{% if s %}
+<div class="card"><h2>Simulation: {{ s.name }}</h2>
+<p>Started from <b>{{ s.start_date }}</b> · model <b>{{ model }}</b> · simulation clock (last candle processed): <b>{{ s.cur_ts|dt }}</b> ·
+AI calls {{ cost.n }}, cost ${{ cost.c|num(3) }}</p>
+<p>Stocks: {{ watch|join(', ') or 'none set for trade - set some on the stock pages' }}</p>
+{% if last %}<div class="flash">{{ last }}</div>{% endif %}
+{% if not pend %}<form class="inline" method="post" action="{{ url_for('sim_step') }}"><button class="green">{{ 'Start trade' if not s.cur_ts or s.cur_ts|string == s.start_date|string + ' 00:00:00' else 'Next candle' }}</button></form>{% endif %}
+<a class="btn" href="{{ url_for('day_report', sid=s.id) }}">Day report</a>
+<form class="inline" method="post" action="{{ url_for('sim_end') }}" onsubmit="return confirm('End this simulation?')"><button class="grey">End simulation</button></form>
+</div>
+{% include '_manual.html' %}
+<div class="card"><h2>Open trades</h2>{% include '_open.html' %}</div>
+<div class="card"><h2>Latest decisions</h2>{% include '_decisions.html' %}</div>
+{% endif %}
+<div class="card"><h2>New simulation</h2>
+<form method="post" action="{{ url_for('sim_new') }}" {% if s %}onsubmit="return confirm('Only one simulation at a time: \'{{ s.name }}\' will be ended. Continue?')"{% endif %}>
+Name <input name="name" required> Start date <input type="date" name="start_date" required>
+Model <select name="model">{% for m in models %}<option {{ 'selected' if m == sim_model }}>{{ m }}</option>{% endfor %}</select>
+<button>Create</button></form>
+<p class="muted">The simulation goes back to the start date and works like live: each press takes the next hourly candle
+(only candles up to that time are visible), runs the analysis and the AI. Model "fake" uses simple built-in rules and costs nothing.</p></div>
+<div class="card"><h2>Simulations</h2><table><tr><th>Name</th><th>From</th><th>Clock</th><th>Model</th><th>Status</th><th></th></tr>
+{% for p in past %}<tr><td>{{ p.name }}</td><td>{{ p.start_date }}</td><td>{{ p.cur_ts|dt }}</td><td>{{ p.model }}</td><td>{{ p.status }}</td><td><a href="{{ url_for('day_report', sid=p.id) }}">report</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">None yet</td></tr>{% endfor %}</table></div>
+{% endblock %}

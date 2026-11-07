@@ -71,13 +71,19 @@ function renderBreeze(bz, st) {
       (bz.allow_trading ? "" : ` · <span class="bad">trading off in broker.config</span>`);
   }
   $("#bz-now").innerHTML = html + (st && st.running ? ` · dealer: <span class="${ok ? "good" : "bad"}">${esc(dealerSays || "?")}</span>` : "");
-  $("#bz-now").title = "rcstock\\libs: profile from broker.config (IC_PROFILE in autotrade\\.env), today's login from broker_session.json";
+  $("#bz-now").title = "rcstock\\libs: profile from broker.config (IC_PROFILE in trade\\.env), today's login from broker_session.json";
   const a = $("#bz-login"); a.hidden = !bz.login_url; a.href = bz.login_url || "#";
+  // logged in today through libs (login.bat or here): no token needed - hide the box, keep a small "new token" link
+  const ask = !bz.ok || !bz.logged_in || S.bzNew;
+  $("#bz-box").hidden = !ask;
+  $("#bz-new").hidden = ask;
 }
+$("#bz-new").onclick = e => { e.preventDefault(); S.bzNew = true; $("#bz-box").hidden = false; $("#bz-new").hidden = true; $("#bz-token").focus(); };
 $("#bz-send").onclick = e => busy(e.target, async () => {
   toast("Checking the token with ICICI…");
   const bz = await api("POST", "/api/breeze_token", { token: $("#bz-token").value });
   $("#bz-token").value = "";
+  S.bzNew = false;
   toast(`${bz.profile}: ${bz.message || "logged in"} - saved for today, the dealer picks it up in a few seconds`, false, 7000);
   refreshStatus();
 });

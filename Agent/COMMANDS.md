@@ -53,6 +53,7 @@ The token is valid for the day only. Breeze jobs (`fut-deals`, `ic-oc`, `live-fe
 | `dhan-eod` | Download Dhan daily candles, integrity report, upload to `tblcm` |
 | `dhan-trades` | Pull the Dhan trade book to CSV |
 | `ic-oc` | Fetch ICICI option chain (next 3 months) |
+| `ic-intraday` | ICICI Breeze intraday candles for the Nifty 50 stocks + key indices into `stockdata.tblcm_min` (1, 5, 15, 30, 60, 240 min); delta with split/bonus check |
 | `live-feed` | Live cash / option-chain feed from Breeze + Yahoo |
 | `yahoo-sqlite` | Yahoo daily data to SQLite + price-move summary |
 | `yahoo-db` | Yahoo data to MySQL |
@@ -106,6 +107,31 @@ Switches: `runag eod --yahoo-only` runs just the universe and Yahoo steps, `runa
 A 404 means a holiday or the file is not published yet.
 
 ---
+
+
+**`runag ic-intraday`** - intraday candles from ICICI Breeze into `stockdata.tblcm_min` (needs `libs\login.bat ic-rax` the same day).
+
+```
+runag ic-intraday                        Nifty 50 stocks + indices: delta (first run = full history)
+runag ic-intraday --sym RELIANCE,NIFTY   only these NSE codes
+runag ic-intraday --full                 re-download the full history (with --sym: only those)
+runag ic-intraday --max-calls 2000       stop after this many Breeze calls; the next run continues
+runag ic-intraday --no-index             stocks only
+```
+
+- **Symbols:** the Nifty 50 stocks, read from `market\data\index_csv\NIFTY50.csv` (kept current by `market universe`),
+  plus NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY, NIFTYNXT50, SENSEX. Any NSE code works with `--sym`.
+- **Table:** one row per candle with `src` (`ic` = ICICI; later `zd` Zerodha, `dh` Dhan), `nsecode`, `iccode`, `exch`,
+  `tf` (candle minutes: 1 5 15 30 60 240), `ts` (candle start), `opn hgh low cls vol`. Key: src + nsecode + tf + ts.
+- **History** (settings at the top of `ingest\ic_intraday.py`): 1-minute 3 months; 5, 15, 30, 60, 240 minutes 6 months.
+  1- and 5-minute are downloaded; 15/30/60/240 are built from 5-minute, anchored at 09:15 (240 = 09:15-13:15, 13:15-15:30).
+- **Delta:** each run re-fetches from the last stored day, so a part-day from a run during market hours is completed.
+- **Split / bonus check:** Breeze daily candles for the last 2 days; a close move over 15% up or down vs the
+  previous day deletes that symbol's candles and downloads its full history again.
+- **Breeze limits:** ~5,000 calls a day. The first load is ~60 calls per symbol (~3,400 for the 56 symbols, about one
+  day); it stops at `--max-calls` (default 4800) or when Breeze refuses, and the next run continues. Daily delta ~3 calls per symbol.
+- ICICI codes are looked up once and cached in `Agent\data\ic_codes.csv`; fix a wrong one with `IC_CODE_OVERRIDES`
+  at the top of the script.
 
 ## Deal scanners (`deals/`)
 

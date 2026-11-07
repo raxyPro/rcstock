@@ -145,6 +145,8 @@ kbd { font:11px var(--sans); border:1px solid var(--line); border-bottom-width:2
 .pill.adj { background:var(--warn-bg); color:var(--warn); }
 .pfb { display:flex; gap:4px; flex-wrap:wrap; } .pfb button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
 table.t tr.sel td { background:var(--accent-bg); }
+th.srt { cursor:pointer; user-select:none; } th.srt:hover { color:var(--ink); } th.srt.on { color:var(--accent); }
+th.srt .sa { font-size:9px; margin-left:3px; display:none; } th.srt.on .sa { display:inline; }
 .errbox { margin:16px; padding:12px 14px; border-radius:8px; background:var(--neg-bg); color:var(--neg); font-weight:600; }
 </style>
 </head>
@@ -386,14 +388,14 @@ async function viewTrade(id, keepScroll = false) {
 
 function renderLegs(legs, t) {
   if (!legs.length) { $("#legs").innerHTML = `<div class="empty"><b>No legs yet</b>Add the first leg — cash, future or option, buy or sell.</div>`; return; }
-  $("#legs").innerHTML = `<table class="t legx"><thead><tr><th></th><th>Instrument</th><th class="r">Qty</th><th>Entry</th><th class="r">Entry px</th>
+  $("#legs").innerHTML = `<table class="t legx"><thead><tr><th>Side</th><th>Instrument</th><th class="r">Qty</th><th>Entry</th><th class="r">Entry px</th>
     <th>Exit / last</th><th class="r">Px</th><th class="r">P&amp;L</th><th>Remark</th><th></th></tr></thead><tbody>` +
     legs.map(l => {
       const qty = l.kind === "CASH" ? fmt(l.qty) : `${+l.lots} × ${l.lot}`;
       const closed = !!l.exit_dt;
       return `<tr><td><span class="pill ${l.side}">${l.side === "B" ? "BUY" : "SELL"}</span></td>
         <td><span class="lbl">${esc(l.label.slice(2))}</span><div class="sub">${{ CASH: "Cash", FUT: "Future", OPT: "Option" }[l.kind]}${l.expired ? ' · <span class="pill warn">expired</span>' : ""}</div></td>
-        <td class="r num">${qty}<div class="sub">${fmt(l.qty)} units</div></td>
+        <td class="r num" data-v="${l.qty}">${qty}<div class="sub">${fmt(l.qty)} units</div></td>
         <td class="num">${dmy(l.entry_dt)}</td><td class="r">${px(l.entry_px)}</td>
         <td class="num">${closed ? `<b>closed</b> ${dmy(l.exit_dt)}` : `<span class="muted">last</span> ${dmy(l.last_dt)}`}</td>
         <td class="r">${px(closed ? l.exit_px : l.last_px)}</td>
@@ -564,7 +566,7 @@ function legDialog(tradeId, leg = null) {
         if (st.q) {
           if (st.kind !== "CASH" && st.q.lot) E("lot").value = st.q.lot;
           if (!st.pxDirty) E("entry_px").value = st.q.o;
-          $("#lg-chips", b).innerHTML = [["Open", st.q.o], ["High", st.q.h], ["Low", st.q.l], ["Close", st.q.c]].map(([l, v]) => `<span class="chip" data-px="${v}">${l} ${px(v)}</span>`).join("");
+          $("#lg-chips", b).innerHTML = [["Open", st.q.o], ["High", st.q.h], ["Low", st.q.l], [st.kind === "CASH" ? "Close" : "Last", st.q.c]].map(([l, v]) => `<span class="chip" data-px="${v}">${l} ${px(v)}</span>`).join("");
           $$("#lg-chips .chip", b).forEach(c => c.onclick = () => { E("entry_px").value = c.dataset.px; st.pxDirty = true; info(); });
         } else $("#lg-chips", b).innerHTML = "";
         info();
@@ -612,7 +614,7 @@ function closeDialog(l) {
         if (l.kind !== "CASH") p.expdt = l.expdt.slice(0, 10); if (l.kind === "OPT") { p.stk = l.stk; p.opt = l.opt; }
         try { q = await api("quote", p); } catch (e) { q = null; }
         if (q) { E("exit_px").value = q.c;
-          $("#cl-chips", b).innerHTML = [["Open", q.o], ["High", q.h], ["Low", q.l], ["Close", q.c], ...(l.kind === "OPT" ? [["Worthless", 0]] : [])].map(([k, v]) => `<span class="chip" data-px="${v}">${k} ${px(v)}</span>`).join("");
+          $("#cl-chips", b).innerHTML = [["Open", q.o], ["High", q.h], ["Low", q.l], [l.kind === "CASH" ? "Close" : "Last", q.c], ...(l.kind === "OPT" ? [["Worthless", 0]] : [])].map(([k, v]) => `<span class="chip" data-px="${v}">${k} ${px(v)}</span>`).join("");
           $$("#cl-chips .chip", b).forEach(c => c.onclick = () => { E("exit_px").value = c.dataset.px; info(); }); }
         info();
       };
@@ -1037,7 +1039,7 @@ async function pfTxns() {
   $("#pf-sym").innerHTML = PF.sym ? `<span class="chip" id="pf-x" title="Show all">${esc(PF.sym)} ✕</span>` : "";
   if ($("#pf-x")) $("#pf-x").onclick = () => { PF.sym = ""; pfLoad(); };
   let rows; try { rows = await api("pf_txns", { sym: PF.sym, broker: PF.broker, q: PF.q }); } catch (e) { $("#pf-t").innerHTML = `<div class="errbox">${esc(e.message)}</div>`; return; }
-  $("#pf-t").innerHTML = rows.length ? `<table class="t"><thead><tr><th>Date</th><th>Symbol</th><th></th><th class="r">Qty</th><th class="r">Avg price</th><th class="r">Amount</th>
+  $("#pf-t").innerHTML = rows.length ? `<table class="t"><thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Avg price</th><th class="r">Amount</th>
       <th>Broker</th><th>Trade ref</th><th>Note</th><th></th></tr></thead><tbody>
       ${rows.map(t => `<tr><td>${dmy(t.dt)}</td><td class="b">${esc(t.sym)}</td><td><span class="pill ${t.side}">${t.side === "B" ? "Buy" : "Sell"}</span></td>
         <td class="r">${qty(t.qty)}</td><td class="r">${px(t.price)}</td><td class="r">${inr(t.qty * t.price, false)}</td><td>${brokerTag(t)}</td>
@@ -1134,9 +1136,60 @@ $("#expBtn").onclick = async () => {
         onOk: () => true }), 50);
     } });
 };
+
+// ------------------------------------------------------------------ sortable tables (every table with a header row)
+// Click a column header to sort, click again to reverse. Numbers / ₹ / % and dates sort by value (largest / newest first),
+// text A→Z; blank and "–" cells stay at the bottom. The choice is remembered per table.
+const MONI = Object.fromEntries(MON.map((m, i) => [m, i]));
+const DMY = /(\d{2})-([A-Z][a-z]{2})-(\d{2})\b/;
+function sortKey(td) {
+  if (td.dataset.v !== undefined) { const n = Number(td.dataset.v); return td.dataset.v === "" ? null : (isNaN(n) ? td.dataset.v.toLowerCase() : n); }
+  const t = td.innerText.trim();
+  if (!t || t === "–" || t === "-") return null;
+  const first = t.split(/\s+/)[0];
+  if (/^[+\-−]?₹?[\d,]*\.?\d+%?$/.test(first)) return Number(first.replace(/[₹,%+]/g, "").replace("−", "-"));
+  const d = t.match(DMY);
+  if (d && (t.startsWith(d[0]) || /^(closed|last)\b/i.test(t))) return new Date(2000 + +d[3], MONI[d[2]] ?? 0, +d[1]).getTime();
+  return t.toLowerCase();
+}
+function tableId(tb) { return (location.hash.split("/")[1] || "list") + ":" + $$("thead th", tb).map(th => th.textContent.trim()).join("|"); }
+function sortTable(tb, col, dir) {
+  const body = tb.tBodies[0]; if (!body) return;
+  const rows = [...body.rows].map((r, i) => ({ r, i, k: r.cells[col] ? sortKey(r.cells[col]) : null }));
+  rows.sort((a, b) => {
+    if (a.k === null || b.k === null) return a.k === null && b.k === null ? a.i - b.i : (a.k === null ? 1 : -1);
+    let c = typeof a.k === "number" && typeof b.k === "number" ? a.k - b.k : String(a.k).localeCompare(String(b.k), "en", { numeric: true });
+    return (c || (a.i - b.i) * dir) * dir;
+  });
+  rows.forEach(x => body.appendChild(x.r));
+  $$("thead th", tb).forEach((th, i) => { th.classList.toggle("on", i === col); const a = th.querySelector(".sa"); if (a) a.textContent = i === col ? (dir > 0 ? "▲" : "▼") : ""; });
+}
+function makeSortable(tb) {
+  if (tb.dataset.srt || !tb.tHead || !tb.tBodies[0] || tb.tBodies[0].rows.length < 2) return;
+  tb.dataset.srt = "1";
+  const id = tableId(tb), saved = store.get("sort", {})[id];
+  $$("thead th", tb).forEach((th, i) => {
+    if (!th.textContent.trim()) return;                 // blank header (bar, buttons): not sortable
+    th.classList.add("srt"); th.title = th.title || "Sort";
+    th.insertAdjacentHTML("beforeend", `<span class="sa"></span>`);
+    th.onclick = () => {
+      const cur = store.get("sort", {});
+      let dir;
+      if (cur[id] && cur[id].col === i) dir = -cur[id].dir;
+      else { const k = [...tb.tBodies[0].rows].map(r => r.cells[i] ? sortKey(r.cells[i]) : null).find(v => v !== null); dir = typeof k === "number" ? -1 : 1; }
+      cur[id] = { col: i, dir }; store.set("sort", cur);
+      sortTable(tb, i, dir);
+    };
+  });
+  if (saved && saved.col < tb.tHead.rows[0].cells.length) sortTable(tb, saved.col, saved.dir);
+}
+new MutationObserver(() => $$("table.t").forEach(makeSortable)).observe(document.body, { childList: true, subtree: true });
 // ------------------------------------------------------------------ start
 (async () => {
   try { await loadMeta(); } catch (e) { return showErr(e); }
+  if (!store.get("pxLtp", false)) {         // once: F&O legs are now valued at the last traded price - recalculate the stored daily P&L
+    try { const r = await api("rebuild"); store.set("pxLtp", true); if (r.rebuilt) toast(`Recalculated ${r.rebuilt} trade${r.rebuilt === 1 ? "" : "s"} at last traded prices`); } catch (e) {}
+  }
   route();
 })();
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (CUR && location.hash.startsWith("#/t/")) drawChart($("#chart"), CUR.days.filter(x => N(x.close_pl) !== null), CUR.legs); }, 200); });

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% macro trades(rows, kind) %}
+<table><tr><th>Stock</th><th>Entry</th><th class="n">Qty</th><th class="n">Entry px</th><th class="n">SL</th><th class="n">Target</th>
+{% if kind=='closed' %}<th>Exit</th><th class="n">Exit px</th><th class="n">P&amp;L</th><th>Reason</th>{% elif kind=='eod' %}<th class="n">Last</th><th class="n">P&amp;L</th>{% else %}<th>Status</th>{% endif %}</tr>
+{% for t in rows %}<tr><td>{{ t.nsecode }}</td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.qty }}</td><td class="n">{{ t.entry_px|num }}</td><td class="n">{{ t.sl|num }}</td><td class="n">{{ t.target|num }}</td>
+{% if kind=='closed' %}<td>{{ t.exit_ts|dt }}</td><td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl or 0) > 0 else 'neg' }}">{{ t.pnl|num }}</td><td class="muted">{{ t.exit_reason }}</td>
+{% elif kind=='eod' %}<td class="n">{{ t.ltp|num }}</td><td class="n {{ 'pos' if (t.upnl or 0) > 0 else 'neg' }}">{{ t.upnl|num }}</td>{% else %}<td>{{ t.status }}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="10" class="muted">None</td></tr>{% endfor %}</table>{% endmacro %}
+{% block body %}
+<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<h2 style="margin:0">Day report · {{ sess.name }} ({{ sess.mode }})</h2>
+{% if prev_d %}<a class="btn" href="?d={{ prev_d }}">&larr; {{ prev_d }}</a>{% endif %}
+<form><select name="d" onchange="this.form.submit()">{% for x in dates %}<option {{ 'selected' if x == r.date }}>{{ x }}</option>{% endfor %}{% if r.date not in dates %}<option selected>{{ r.date }}</option>{% endif %}</select></form>
+{% if next_d %}<a class="btn" href="?d={{ next_d }}">{{ next_d }} &rarr;</a>{% endif %}
+<a href="{{ url_for('live' if sess.mode=='live' else 'sim') }}">back</a></div>
+<div class="card"><h2>Summary {{ r.date }}</h2><table class="kv" style="max-width:520px">
+<tr><td>Open at start of day</td><td>{{ r.bod|length }}</td></tr><tr><td>New trades</td><td>{{ r.new|length }}</td></tr>
+<tr><td>Closed today</td><td>{{ r.closed|length }} · P&amp;L <b class="{{ 'pos' if r.overall.day_pnl >= 0 else 'neg' }}">{{ r.overall.day_pnl|num }}</b></td></tr>
+<tr><td>Cancelled today</td><td>{{ r.cancelled|length }}</td></tr>
+<tr><td>Open at day end</td><td>{{ r.overall.open_trades }} · unrealised <b class="{{ 'pos' if r.overall.unrealised_pnl >= 0 else 'neg' }}">{{ r.overall.unrealised_pnl|num }}</b></td></tr>
+<tr><td colspan="2"><b>Overall up to this day</b></td></tr>
+<tr><td>Closed trades</td><td>{{ r.overall.closed_trades }} (won {{ r.overall.wins }}, lost {{ r.overall.losses }}{% if r.overall.win_rate is not none %}, {{ r.overall.win_rate }}% wins{% endif %})</td></tr>
+<tr><td>Realised P&amp;L</td><td><b class="{{ 'pos' if r.overall.realised_pnl >= 0 else 'neg' }}">{{ r.overall.realised_pnl|num }}</b></td></tr>
+<tr><td>AI calls / cost this day</td><td>{{ r.cost.n }} · ${{ r.cost.c|num(3) }}</td></tr></table></div>
+<div class="card"><h2>Open at start of day</h2>{{ trades(r.bod, 'bod') }}</div>
+<div class="card"><h2>New trades</h2>{{ trades(r.new, 'new') }}</div>
+<div class="card"><h2>Closed trades</h2>{{ trades(r.closed, 'closed') }}</div>
+{% if r.cancelled %}<div class="card"><h2>Cancelled</h2>{{ trades(r.cancelled, 'new') }}</div>{% endif %}
+<div class="card"><h2>Open at day end</h2>{{ trades(r.eod, 'eod') }}</div>
+<div class="card"><h2>Auto analysis snapshot (last candle of the day)</h2><table><tr><th>Stock</th><th>Candle</th><th class="n">Close</th><th>SMA50 cross</th><th>Slope</th><th>RSI</th></tr>
+{% for a in r.analysis %}<tr><td>{{ a.nsecode }}</td><td>{{ a.ts|dt }}</td><td class="n">{{ a.data.close|num }}</td><td>{{ a.data.sma50.msg }}</td><td>{{ a.data.slope.msg }} {{ a.data.slope.pct_per_day if a.data.slope.pct_per_day is defined }}</td><td>{{ a.data.rsi.msg }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">None</td></tr>{% endfor %}</table></div>
+{% with decisions = r.decisions %}<div class="card"><h2>Decisions</h2>{% include '_decisions.html' %}</div>{% endwith %}
+{% endblock %}

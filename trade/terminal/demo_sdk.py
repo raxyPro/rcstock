@@ -274,6 +274,51 @@ class DemoBreeze:
         return _resp({"order_id": order_id, "message": "Successfully modified"})
 
     # ----------------------------------------------------------------- portfolio
+    def get_historical_data_v2(self, interval="", from_date="", to_date="", stock_code="", exchange_code="", product_type="", **kw):
+        """Pretend candles: a smooth wave around the base price (5minute, 30minute or 1day), up to now."""
+        if stock_code not in BASE:
+            return _err("No Data Found")
+        base = BASE[stock_code]
+        f, t = _d(from_date), min(_d(to_date), dt.date.today())
+        now = dt.datetime.now()
+        step = {"1minute": 1, "5minute": 5, "30minute": 30}.get(interval)
+        px = lambda ts: base * (1 + 0.012 * math.sin(ts / 18000 + len(stock_code)) + 0.004 * math.sin(ts / 1300))
+        out, day = [], f
+        while day <= t:
+            if day.weekday() < 5:
+                if step is None:
+                    ts = dt.datetime.combine(day, dt.time(15, 30)).timestamp()
+                    c = px(ts); o = px(ts - 22500)
+                    out.append({"datetime": f"{day} 00:00:00", "open": round(o, 2), "high": round(max(o, c) * 1.004, 2),
+                                "low": round(min(o, c) * 0.996, 2), "close": round(c, 2), "volume": 100000})
+                else:
+                    k = dt.datetime.combine(day, dt.time(9, 15))
+                    end = dt.datetime.combine(day, dt.time(15, 30))
+                    while k < end and k <= now:
+                        a, b = px(k.timestamp()), px((k + dt.timedelta(minutes=step)).timestamp())
+                        out.append({"datetime": f"{k:%Y-%m-%d %H:%M:%S}", "open": round(a, 2), "high": round(max(a, b) * 1.0005, 2),
+                                    "low": round(min(a, b) * 0.9995, 2), "close": round(b, 2), "volume": 1000})
+                        k += dt.timedelta(minutes=step)
+            day += dt.timedelta(days=1)
+        return _resp(out)
+
+    def margin_calculator(self, payload, exchange_code=""):
+        """Rough stand-in for ICICI's basket margin: short options / futures ~12% of notional (less a hedge credit), bought options = premium."""
+        span = exposure = premium = 0.0
+        for p in payload:
+            q, px = float(p["quantity"]), float(p["price"] or 0)
+            spot = self.spot(p["stock_code"])
+            if p["product"] == "futures":
+                span += 0.09 * spot * q; exposure += 0.03 * spot * q
+            elif p["action"] == "sell":
+                span += 0.09 * spot * q; exposure += 0.03 * spot * q
+            else:
+                premium += px * q; span -= 0.05 * spot * q        # long options reduce the basket span
+        span = max(span, 0.0)
+        return _resp({"span_margin_required": round(span, 2), "non_span_margin_required": round(exposure, 2),
+                      "order_value": round(premium, 2), "order_margin": round(span + exposure + premium, 2),
+                      "trade_margin": round(span + exposure, 2), "block_trade_margin": round(span + exposure + premium, 2)})
+
     def get_portfolio_positions(self):
         book: dict[tuple, dict] = {}
         for o in self.orders.values():

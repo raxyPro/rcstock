@@ -148,7 +148,8 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
 
 **Data**: tables `tbltradelog`, `tbltradelog_leg`, `tbltradelog_day`, `tbltradediary` (diary) and `tblportfolio_txn`
 (portfolio trades) in rcstock (created on first use). F&O prices from
-`tblfo`; cash prices from the market module's `security` + `price_daily`. Files: `trade.php` (page), `trade_api.php`
+`tblfo` - valued at the **last traded price** (`lst`, NSE LastPric - what Dhan / ICICI show as LTP), NSE's closing price `cls` only
+when the contract did not trade that day; cash prices from the market module's `security` + `price_daily`. Files: `trade.php` (page), `trade_api.php`
 (JSON API), `trade_lib.php` (tables + daily P&L engine). P&L ignores brokerage and taxes.
 
 ## Backtests (`bt.php`)
@@ -162,6 +163,7 @@ Every run is saved in `DB_NAME` (rcstock): `bt_run` (parameters and summary, JSO
 | `bt_lib.php` | tables, expiries, saving, summary stats, shared style |
 | `bt_view.js` | the result view: KPIs, equity curve, by exit reason / weekday / expiry, every trade with its days, CSV, compare |
 | `bt-ss.php` | **short straddle / strangle** |
+| `bt-stdl.php` | **straddle tracker** (report, not saved): each day of the chosen expiries, the ATM straddle cost at the open, its value at the day close and at expiry (or the last day), and the underlying's move - indices from `tblyahoo`, stocks from `tblcm` EQ |
 
 **bt-ss.php · short straddle / strangle**
 - Entry at the open. ATM = call ≈ put at the open (or nearest previous close). **Sell** the CE *n* strikes above and the PE *n* below ATM (0 = straddle); **hedge** *h* > 0 buys the CE / PE *h* strikes beyond them.

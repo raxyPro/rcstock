@@ -200,11 +200,11 @@ function quote(string $kind, string $sym, ?string $expdt, ?float $stk, ?string $
     $p = [$sym, $expdt, $dt];
     $sk = '';
     if ($o !== 'XX') { $sk = ' AND stk = ?'; $p[] = $stk; }
-    $r = oc_q('SELECT dt, opn, hgh, low, cls, lot, cash FROM ' . tl_fo() . " WHERE sym = ? AND expdt = ? AND dt $cmp ?$sk AND " . tl_opt_sql($o)
+    $r = oc_q('SELECT dt, opn, hgh, low, ' . TL_PX . ' AS px, lot, cash FROM ' . tl_fo() . " WHERE sym = ? AND expdt = ? AND dt $cmp ?$sk AND " . tl_opt_sql($o)
         . " ORDER BY dt $ord LIMIT 1", $p);
     if (!$r) return null;
     $r = $r[0];
-    $c = (float)$r['cls'];
+    $c = (float)$r['px'];
     return ['dt' => substr((string)$r['dt'], 0, 10), 'o' => (float)($r['opn'] ?: $c), 'h' => (float)($r['hgh'] ?: $c), 'l' => (float)($r['low'] ?: $c),
         'c' => $c, 'lot' => (int)$r['lot'], 'u' => (float)$r['cash']];
 }
@@ -429,7 +429,7 @@ try {
 
     case 'chain':
         $day = tl_fo_day(date_arg('dt') ?? tl_fo_latest());
-        $rows = oc_q('SELECT stk, UPPER(opt) AS opt, opn, cls, oi, lot, cash FROM ' . tl_fo() . ' WHERE dt = ? AND sym = ? AND expdt = ? AND (UPPER(opt) IN '
+        $rows = oc_q('SELECT stk, UPPER(opt) AS opt, opn, ' . TL_PX . ' AS cls, oi, lot, cash FROM ' . tl_fo() . ' WHERE dt = ? AND sym = ? AND expdt = ? AND (UPPER(opt) IN '
             . TL_CE . ' OR UPPER(opt) IN ' . TL_PE . ') ORDER BY stk', [$day, strtoupper((string)arg('sym')), date_arg('expdt')]);
         $by = []; $cash = null; $lot = null;
         foreach ($rows as $r) {

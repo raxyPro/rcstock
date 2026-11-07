@@ -146,24 +146,47 @@ function oc_q1(string $sql, array $p = [], bool $fo = true)
     return $v === false ? null : $v;
 }
 
+const OC_INDEX = ['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'NIFTYNXT50'];
+
 /**
- * The underlying's close from tblcm (NSE cash bhavcopy) per day: [dt => ['cls' => float, 'ss' => 'EQ' | '']].
- * Series EQ first; else a row with a blank series (loaded from Dhan, which also covers indices such as NIFTY).
- * Returns [] when tblcm is not found; oc_cash_table() tells whether it exists.
+ * The underlying's close per day: [dt => ['cls' => float, 'ss' => series, 'src' => 'tblyahoo' | 'tblcm']].
+ *   indices (OC_INDEX): tblyahoo first; days it lacks fall back to tblcm (below)
+ *   tblcm (NSE cash bhavcopy): series EQ first, else a blank series (rows loaded from Dhan)
+ * Returns [] when nothing is found; oc_spot_table() names the table a symbol's spot comes from.
  */
 function oc_cash(string $sym, string $from, string $to): array
 {
-    $t = oc_cash_table();
-    if ($t === null) return [];
     $out = [];
-    foreach (oc_q("SELECT dt, ss, cls FROM $t WHERE sym = ? AND dt BETWEEN ? AND ? AND cls > 0 AND (ss = 'EQ' OR ss = '' OR ss IS NULL)",
+    if (in_array($sym, OC_INDEX, true) && ($y = oc_yahoo_table()) !== null) {
+        foreach (oc_q("SELECT dt, opn, cls FROM $y WHERE sym = ? AND dt BETWEEN ? AND ? AND cls > 0", [$sym, $from, $to]) as $r) {
+            $out[substr((string)$r['dt'], 0, 10)] = ['cls' => (float)$r['cls'], 'opn' => $r['opn'] > 0 ? (float)$r['opn'] : null, 'ss' => '', 'src' => 'tblyahoo'];
+        }
+    }
+    $t = oc_cash_table();
+    if ($t === null) return $out;
+    foreach (oc_q("SELECT dt, ss, opn, cls FROM $t WHERE sym = ? AND dt BETWEEN ? AND ? AND cls > 0 AND (ss = 'EQ' OR ss = '' OR ss IS NULL)",
         [$sym, $from, $to]) as $r) {
         $d = substr((string)$r['dt'], 0, 10);
         $ss = trim((string)($r['ss'] ?? ''));
-        if (isset($out[$d]) && $out[$d]['ss'] === 'EQ') continue;          // EQ wins over a blank series
-        $out[$d] = ['cls' => (float)$r['cls'], 'ss' => $ss];
+        if (isset($out[$d]) && ($out[$d]['src'] === 'tblyahoo' || $out[$d]['ss'] === 'EQ')) continue;   // tblyahoo, then EQ, win
+        $out[$d] = ['cls' => (float)$r['cls'], 'opn' => $r['opn'] > 0 ? (float)$r['opn'] : null, 'ss' => $ss, 'src' => 'tblcm'];
     }
     return $out;
+}
+
+function oc_yahoo_table(): ?string
+{
+    try {
+        return oc_table('tblyahoo', false);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+/** The table a symbol's spot is read from first (null if it does not exist). */
+function oc_spot_table(string $sym): ?string
+{
+    return in_array($sym, OC_INDEX, true) ? (oc_yahoo_table() ?? oc_cash_table()) : oc_cash_table();
 }
 
 function oc_cash_table(): ?string

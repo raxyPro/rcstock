@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block body %}
+<div class="grid" style="grid-template-columns:3fr 1fr">
+<div class="card"><h2>1-hour trading strategy {% if cur.id != latest %}<span class="tag EXIT">old version {{ cur.id }} - saving makes it current</span>{% endif %}</h2>
+<p class="muted">This is the master instruction for the AI (like a system prompt). It is sent with every decision, together with the
+candles, the auto analysis, your support/resistance levels and your notes on the stock. Saving keeps the old text as a version.</p>
+<form method="post"><textarea name="body" rows="26" style="font-family:Consolas,monospace">{{ cur.body }}</textarea>
+<p><button>Save strategy</button></p></form>
+<details><summary class="muted">Fixed rules the program adds before your strategy</summary><pre>{{ frame }}</pre></details>
+</div>
+<div class="card"><h2>Versions</h2><table>{% for h in hist %}<tr><td><a href="?v={{ h.id }}">v{{ h.id }}</a>{% if h.id == latest %} <span class="tag BUY">current</span>{% endif %}</td><td class="muted">{{ h.created_at|dt }}</td></tr>{% endfor %}</table></div>
+</div>{% endblock %}

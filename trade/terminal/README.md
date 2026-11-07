@@ -47,15 +47,26 @@ Every place or close also shows a confirmation with the legs and the mode first.
 
 1. On the **Stock** tab, type the NSE code (SBIN) and click **Find ICICI code** (STABAN). Indices are filled in directly: NIFTY, BANKNIFTY → CNXBAN, FINNIFTY → NIFFIN. Then click **Load**.
 2. Set the **Lot size** once per stock and click **save**. Nifty, Bank Nifty and Fin Nifty are filled in for you. The B / S buttons add one lot.
-3. Press **B** or **S** next to the cash price, a future or an option strike. The builder opens at the bottom. In the builder you can:
+3. Press **B** or **S** next to the cash price, a future or an option strike. The builder opens as a **panel on the right** (the page narrows beside it; ▸ folds it into a thin "Strategy" strip, ◂ opens it again). In the builder you can:
    - flip buy/sell
-   - change the quantity, order type or limit price
+   - change the **Lots** of a futures / options leg (qty = lots × lot size, shown beside it; cash legs keep a Qty box), the order type or limit price
+   - **✕ Clear all legs** empties this stock's builder after a confirm (other stocks' drafts and saved strategies are kept)
    - choose intraday or delivery for cash legs
    - remove a leg
    Strategies are **per stock**:
    - Each stock has its own builder. Loading SBIN shows SBIN's draft, and loading NIFTY shows NIFTY's, so legs from two stocks never mix in one strategy. The app refuses a strategy whose legs mix two stocks.
    - The builder header shows the stock, plus "other stocks: NIFTY (2)" buttons that switch to the drafts you have for other stocks.
    - Drafts are kept in the browser, one per stock, until you save, place or clear them.
+   **Risk / reward** (below the legs, updates as you change them; needs the stock loaded on the Stock tab for its spot price):
+   - Net credit / debit (premium of options and cash stock; futures have no premium so they are left out), **max profit, max loss** (or "Unlimited"), **reward : risk**, **chance of profit**, breakevens with their distance from spot.
+   - **Payoff chart**: P&L at expiry (solid), today (dashed) and on the **Days forward** slider day (dotted), with spot, breakevens and the ±1σ range;
+     hover for the values. **IV change** shifts every option's IV for the today / days-forward lines.
+   - **Scenarios**: P&L for spot moves of −10% … +10% from today to expiry; and an **IV change** table (−10 … +10 points × spot moves) on the slider day.
+   - **Probability at expiry**: chance of profit, chance of max loss, 1σ and 2σ price ranges.
+   - **Greeks** of the whole position: delta (shares and ₹ per 1% move), gamma, theta per day, vega per IV point.
+   - **Margin (ICICI)**: **get margin** asks ICICI's margin calculator once for the F&O legs (SPAN, exposure, total) and shows return on margin.
+   How: each option's IV is backed out of its LTP with Black-Scholes (rate 6.5%), since ICICI's chain has no IV. "At expiry" is the **nearest
+   expiry** of the legs; legs that expire later (calendars) are valued with Black-Scholes at that date. Brokerage and taxes are not included.
 4. Click **Save**, or **Save & place**. Buy legs are sent first, so hedges are in place before the short legs.
 5. The **Strategies** tab groups strategies by stock, newest first within each stock. Pick a stock from the **Stock** filter to see only that one. On the Stock tab, the "N strategies for SBIN →" button opens that stock's strategies, and each group has a button back to its stock.
 6. Follow the orders on the **Strategies** tab, which re-checks open legs every 5 seconds. For each leg you can:
@@ -118,6 +129,14 @@ How P&L is worked out:
 
 Closed tcodes stay in the Analysis tab but drop out of the Trades tab's list. **Types & statuses** lets you add or remove the dropdown values. Several types are built in: long cash, long/short futures, long/short call and put, straddles, strangles, iron fly/condor, spreads, calendar, diagonal, covered call and others.
 
+## Events → Trade (event bot)
+
+Rules of the form *symbol → condition → trade* (e.g. NIFTY 15-min close crosses above the 50 SMA → BUY current week ATM
+call, 1 lot, SL 30% / target 60%), run by the event bot in `trade\eventbot` as its own process (its own window).
+The tab sets **check every N min**, **max long / max short** open trades, **kill at profit / loss**, the intraday exit
+time, and starts / stops the bot in **paper** (real prices, no orders) or **LIVE** mode. Below: the rules (on / off,
+edit, re-arm), today's bot trades with **close**, and the activity log. Details: `trade\eventbot\README.md`.
+
 ## Data and cache
 
 - **Cache:** each symbol's cash price, futures, expiry list and option chains are cached in memory and in `%LOCALAPPDATA%\autotrade\terminal\cache\`. Each part has its own **refresh** button; **Refresh everything** reloads them all. Expiries with a green dot are already cached. The cache resets each day.
@@ -135,3 +154,5 @@ Closed tcodes stay in the Analysis tab but drop out of the Trades tab's list. **
 | `tradedb.py` | the trade database (`trade_analysis.db`): saving, tcodes, P&L |
 | `demo_sdk.py` | the pretend market for `--demo` |
 | `templates/index.html`, `static/app.js`, `static/app.css` | the page |
+| `static/events.js` | the Events → Trade tab (event bot rules, settings, trades) |
+| `static/risk.js` | risk / reward of the strategy panel: payoff, scenarios, probability, greeks, margin |

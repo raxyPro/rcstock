@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block body %}
+<div class="card"><h2>Select stock</h2>
+<form action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()"><option value="">-- stock --</option>
+{% for s in syms %}<option>{{ s }}</option>{% endfor %}</select> <span class="muted">{{ syms|length }} symbols with hourly candles (tblcm_min src {{ cfg.SRC }}, tf {{ cfg.TF }})</span></form></div>
+<div class="card"><h2>Stocks set for trade ({{ for_trade|length }})</h2>
+<table><tr><th>Stock</th><th>Last candle</th><th class="n">Close</th></tr>
+{% for s in for_trade %}<tr><td><a href="{{ url_for('stock', sym=s) }}">{{ s }}</a></td><td>{{ last[s].ts|dt if last[s] else '-' }}</td><td class="n">{{ last[s].cls|num if last[s] else '-' }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">None. Open a stock and tick "Set for trade".</td></tr>{% endfor %}</table>
+{% if for_trade %}<p><form method="post" action="{{ url_for('clear_for_trade') }}" onsubmit="return confirm('Clear ALL {{ for_trade|length }} stocks from trade?')"><button class="red">Clear all stocks for trade</button></form></p>{% endif %}
+</div>{% endblock %}

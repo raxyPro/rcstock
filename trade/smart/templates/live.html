@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block body %}
+<div class="card"><h2>Live mode</h2>
+<p>Status: <b id="st">{{ 'running' if live_status.running else 'stopped' }}</b> · <span id="msg">{{ live_status.msg }}</span> ·
+last check <span id="lc">{{ live_status.last_check or '-' }}</span> · last candle processed <b>{{ sess.cur_ts|dt }}</b></p>
+<p>
+{% if live_status.running %}<form class="inline" method="post" action="{{ url_for('live_stop') }}"><button class="red">Stop trade</button></form>
+{% else %}<form class="inline" method="post" action="{{ url_for('live_start') }}"><button class="green">Start trade</button></form>{% endif %}
+<a class="btn" href="{{ url_for('day_report', sid=sess.id) }}">Day report</a></p>
+<p class="muted">After Start, tblcm_min is checked every {{ cfg.POLL_SECONDS }} s. Each new closed hourly candle on the latest trading date is
+processed for: {{ watch|join(', ') or 'no stock set for trade' }}. Model <b>{{ model }}</b>. AI calls so far {{ cost.n }}, cost ${{ cost.c|num(3) }}.
+New candles arrive only when <code>runag ic-intraday</code> has run. Trades are only saved here - place them in your broker account yourself.</p>
+<form method="post" action="{{ url_for('live_model') }}">AI model for live:
+<select name="model" onchange="this.form.submit()"><option value="settings" {{ 'selected' if not sess.model }}>settings ({{ cfg.MODEL_LIVE }})</option>
+{% for m in models %}<option {{ 'selected' if sess.model == m }}>{{ m }}</option>{% endfor %}</select>
+<span class="muted">manual = copy the prompt / paste the reply (also used when the API key is missing or the API fails)</span></form>
+<pre id="log" style="max-height:160px;overflow:auto">{{ live_status.log|join('\n') }}</pre></div>
+{% include '_manual.html' %}
+<div class="card"><h2>Open trades</h2>{% include '_open.html' %}</div>
+<div class="card"><h2>Latest decisions</h2>{% include '_decisions.html' %}</div>
+<script>
+setInterval(() => fetch('{{ url_for("live_status") }}').then(r => r.json()).then(s => {
+  document.getElementById('st').textContent = s.running ? 'running' : 'stopped';
+  document.getElementById('msg').textContent = s.msg; document.getElementById('lc').textContent = s.last_check || '-';
+  const lg = document.getElementById('log'); const t = s.log.join('\n');
+  if (lg.textContent !== t) { lg.textContent = t; const a = document.getElementById('answer');
+    if (s.log.length && !(a && a.value.trim())) location.reload(); }
+}), 15000);
+</script>{% endblock %}

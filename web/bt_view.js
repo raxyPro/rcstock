@@ -60,7 +60,7 @@
     const d = t.detail || {};
     const legs = (d.legs || []).map(L => `<span class="chip">${L.side === "sell" ? "S" : "B"} ${esc(L.opt)} ${f2(L.stk).replace(/\.00$/, "")} @ ${f2(L.entry)} → ${f2(L.exit)}</span>`).join(" ");
     const head = `<div class="chips" style="margin-bottom:6px">${legs}
-      <span class="chip">ATM ${f2(d.atm).replace(/\.00$/, "")} (${d.atm_by === "parity" ? "call ≈ put at open" : "previous close"})</span>
+      <span class="chip">ATM ${f2(d.atm).replace(/\.00$/, "")} (${d.atm_by === "open" ? "nearest open " + f2(d.spot_open) : d.atm_by === "parity" ? "call ≈ put at open" : "previous close"})</span>
       <span class="chip">spot prev ${f2(d.spot_prev)}</span><span class="chip">qty ${f0(d.qty)}</span>
       ${d.sl_level !== null && d.sl_level !== undefined ? `<span class="chip">SL at value ${f2(d.sl_level)}</span>` : ""}
       ${d.pt_level !== null && d.pt_level !== undefined ? `<span class="chip">PT at value ${f2(d.pt_level)}</span>` : ""}
