@@ -1,26 +1,56 @@
 {% extends 'base.html' %}{% block body %}
-{% if s %}
-<div class="card"><h2>Simulation: {{ s.name }}</h2>
+<div class="tabs">
+{% for x in sims %}<a class="tab {{ 'on' if s and s.id == x.id and not show_new }}" href="{{ url_for('sim', id=x.id) }}">{{ x.name }}
+<span class="muted">{{ x.cur_ts|dt if x.cur_ts and x.cur_ts|string != x.start_date|string + ' 00:00:00' else x.start_date }}</span>{% if x.waiting %} <span class="b Q" title="waiting for your decision">?</span>{% endif %}</a>{% endfor %}
+<a class="tab new {{ 'on' if show_new }}" href="#" onclick="toggleNew();return false">+ New simulation</a>
+</div>
+
+<div class="card" id="newsim" style="{{ '' if show_new else 'display:none' }}"><h2>New simulation</h2>
+<form method="post" action="{{ url_for('sim_new') }}">
+Name <input name="name" required> Start date <input type="date" name="start_date" required>
+Model <select name="model">{% for m in models %}<option value="{{ m }}" {{ 'selected' if m == sim_model }}>{{ m }}{% if not keys[m] %} (no key - manual){% endif %}</option>{% endfor %}</select>
+<button>Create</button> <a href="#" class="muted" onclick="toggleNew();return false">cancel</a>
+<div class="stockpick">
+<p><b>Stocks</b> <span id="pcount" class="muted"></span> ·
+<a href="#" onclick="pk('all');return false">all</a> · <a href="#" onclick="pk('none');return false">none</a> ·
+<a href="#" onclick="pk('ft');return false">set for trade ({{ ft_syms|length }})</a> ·
+<input id="pflt" placeholder="filter..." oninput="pf()" size="12"></p>
+<div class="pgrid">{% for x in all_syms %}<label data-s="{{ x }}"><input type="checkbox" name="stocks" value="{{ x }}" onchange="pc()" {{ 'checked' if x in ft_syms }}> {{ x }}{% if x in ft_syms %} <span class="dot ft"></span>{% endif %}</label>{% endfor %}</div>
+</div></form>
+<script>
+const FT = {{ ft_syms|tojson }};
+function boxes(){ return [...document.querySelectorAll('.pgrid input')]; }
+function pc(){ document.getElementById('pcount').textContent = boxes().filter(b=>b.checked).length + ' of ' + boxes().length + ' ticked'; }
+function pk(w){ boxes().forEach(b=>{ if(b.parentElement.style.display==='none') return; b.checked = w==='all' ? true : w==='none' ? false : FT.includes(b.value); }); pc(); }
+function pf(){ const q=document.getElementById('pflt').value.trim().toUpperCase(); document.querySelectorAll('.pgrid label').forEach(l=>l.style.display=(!q||l.dataset.s.includes(q))?'':'none'); }
+pc();
+</script>
+<p class="muted">Several simulations can run side by side (each has its own tab, stocks, model and trades). Each press of
+Next candle takes the next hourly candle (only candles up to that time are visible) and runs the analysis; then you ask
+a model or copy the prompt, and accept, reject or take no trade for each stock.</p></div>
+
+{% if s and not show_new %}
+<div class="card"><h2>Simulation: {{ s.name }} {% if s.status != 'active' %}<span class="tag">ended</span>{% endif %}</h2>
 <p>Started from <b>{{ s.start_date }}</b> · model <b>{{ model }}</b> · simulation clock (last candle processed): <b>{{ s.cur_ts|dt }}</b> ·
 AI calls {{ cost.n }}, cost ${{ cost.c|num(3) }}</p>
-<p>Stocks: {{ watch|join(', ') or 'none set for trade - set some on the stock pages' }}</p>
+<p>Stocks ({{ sim_stocks|length }}): {{ sim_stocks|join(', ') or 'none' }}</p>
 {% if last %}<div class="flash">{{ last }}</div>{% endif %}
-{% if not pend %}<form class="inline" method="post" action="{{ url_for('sim_step') }}"><button class="green">{{ 'Start trade' if not s.cur_ts or s.cur_ts|string == s.start_date|string + ' 00:00:00' else 'Next candle' }}</button></form>{% endif %}
+{% if s.status == 'active' and not pend %}<form class="inline" method="post" action="{{ url_for('sim_step', sid=s.id) }}"><button class="green">{{ 'Start trade' if not s.cur_ts or s.cur_ts|string == s.start_date|string + ' 00:00:00' else 'Next candle' }}</button></form>{% endif %}
 <a class="btn" href="{{ url_for('day_report', sid=s.id) }}">Day report</a>
-<form class="inline" method="post" action="{{ url_for('sim_end') }}" onsubmit="return confirm('End this simulation?')"><button class="grey">End simulation</button></form>
+{% if s.status == 'active' %}<form class="inline" method="post" action="{{ url_for('sim_end', sid=s.id) }}" onsubmit="return confirm('End simulation {{ s.name }}?')"><button class="grey">End simulation</button></form>{% endif %}
 </div>
 {% include '_manual.html' %}
 <div class="card"><h2>Open trades</h2>{% include '_open.html' %}</div>
 <div class="card"><h2>Latest decisions</h2>{% include '_decisions.html' %}</div>
 {% endif %}
-<div class="card"><h2>New simulation</h2>
-<form method="post" action="{{ url_for('sim_new') }}" {% if s %}onsubmit="return confirm('Only one simulation at a time: \'{{ s.name }}\' will be ended. Continue?')"{% endif %}>
-Name <input name="name" required> Start date <input type="date" name="start_date" required>
-Model <select name="model">{% for m in models %}<option {{ 'selected' if m == sim_model }}>{{ m }}</option>{% endfor %}</select>
-<button>Create</button></form>
-<p class="muted">The simulation goes back to the start date and works like live: each press takes the next hourly candle
-(only candles up to that time are visible), runs the analysis and the AI. Model "fake" uses simple built-in rules and costs nothing.</p></div>
-<div class="card"><h2>Simulations</h2><table><tr><th>Name</th><th>From</th><th>Clock</th><th>Model</th><th>Status</th><th></th></tr>
-{% for p in past %}<tr><td>{{ p.name }}</td><td>{{ p.start_date }}</td><td>{{ p.cur_ts|dt }}</td><td>{{ p.model }}</td><td>{{ p.status }}</td><td><a href="{{ url_for('day_report', sid=p.id) }}">report</a></td></tr>
-{% else %}<tr><td colspan="6" class="muted">None yet</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>All simulations</h2><table><tr><th>Name</th><th>From</th><th>Clock</th><th>Model</th><th>Stocks</th><th>Status</th><th></th></tr>
+{% for p in past %}<tr><td><a href="{{ url_for('sim', id=p.id) }}">{{ p.name }}</a></td><td>{{ p.start_date }}</td><td>{{ p.cur_ts|dt }}</td><td>{{ p.model }}</td>
+<td class="muted">{{ (p.stocks or 'set for trade')|replace(',', ', ')|truncate(60) }}</td><td>{{ p.status }}</td><td><a href="{{ url_for('day_report', sid=p.id) }}">report</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">None yet</td></tr>{% endfor %}</table></div>
+<script>
+function toggleNew(){ const n=document.getElementById('newsim'); const show = n.style.display==='none';
+  n.style.display = show ? '' : 'none'; document.querySelector('.tab.new').classList.toggle('on', show);
+  if (show) n.scrollIntoView({block:'start'}); }
+</script>
 {% endblock %}

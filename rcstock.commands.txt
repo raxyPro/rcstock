@@ -1,0 +1,69 @@
+# rcstock commands for stgui.py  (start:  pythonw stgui.py)
+#
+#   [Group]
+#   Name | folder (relative to rcstock) | command | options
+#
+# Extra arguments typed in the stgui box are added to the end of the command.
+# 'python ...'              runs with the same Python as stgui
+# 'php-web page.php [port]' serves that folder with PHP and opens the page in the browser
+# options (separate with ;):  ask=prompt text   killport=5070   open=http://...
+# After editing, press "Reload list" in stgui.
+
+[Login]
+Login ICICI (ic-rax)           | libs   | python login.py ic-rax | ask=apisession token (or leave empty to open the login page)
+Login Zerodha (zerodha-rax)    | libs   | python login.py zerodha-rax
+Login all                      | libs   | python login.py all
+Login test all                 | libs   | python login.py all test
+Login list profiles            | libs   | python login.py list
+
+[NSE files]
+NSE fetch missing (last 10 days) | libs | python nse_fetch_missing.py
+NSE fetch missing (date range)   | libs | python nse_fetch_missing.py | ask=START END  e.g. 2026-10-15 2026-10-20
+
+[Agent (runag)]
+runag list                     | Agent  | python run_agent.py list
+runag eod                      | Agent  | python run_agent.py eod
+runag ic-intraday              | Agent  | python run_agent.py ic-intraday
+runag cal-deals                | Agent  | python run_agent.py cal-deals
+runag sym-deals                | Agent  | python run_agent.py sym-deals | ask=Symbol and options, e.g. HAL --date 2026-10-16
+runag <any job>                | Agent  | python run_agent.py | ask=Job and options, e.g. trade-sync 2026-10-01 2026-10-14
+
+[Market]
+market all (fetch+bars+scans)  | market | python run.py all
+market fetch                   | market | python run.py fetch
+market bars                    | market | python run.py bars
+market scans                   | market | python run.py scans
+market daily --full (weekly)   | market | python run.py daily --full
+market web                     | market | python run.py web
+market help                    | market | python run.py --help
+export csv (since last)        | market | python tools\export_csv.py --since last
+import csv (newest export)     | market | python tools\import_csv.py
+db check                       | market | python tools\dbcheck.py
+
+[Trade]
+smart (opens browser)          | trade\smart    | python app.py 5070 --open | killport=5070
+trader (port 5100)             | trade\trader   | python app.py
+dealer (paper)                 | trade\dealer   | python dbdealer.py
+terminal (Breeze)              | trade\terminal | python app.py
+trade15 breakout report        | autotrader     | python trade15.py | ask=Symbols and months, e.g. ICICIBANK,RELIANCE 6
+
+[Feed]
+feed status                    | autotrader\feed | python feed.py status
+feed run                       | autotrader\feed | python feed.py run
+feed renew (Dhan token)        | autotrader\feed | python feed.py renew
+
+[Broker APIs]
+api Breeze                     | libs | python api_breeze.py
+api Zerodha                    | libs | python api_zerodha.py
+api Dhan                       | libs | python api_dhan.py
+api Yahoo                      | libs | python api_yahoo.py
+
+[Folio]
+folio web                      | folio | python run.py web
+folio sync (watchlist)         | folio | python run.py sync
+folio mf (NAVs)                | folio | python run.py mf
+folio status                   | folio | python run.py status
+
+[Web pages (PHP)]
+Option chain backtest          | web | php-web oc.php 8090
+Trade log                      | web | php-web trade.php 8090

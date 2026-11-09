@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block head %}<script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>{% endblock %}
+{% block body %}
+<div class="card mode {{ r.mode }}" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<span class="badge {{ r.mode }}">{{ r.mode|upper }}</span>
+<b>{{ a.name }} · {{ r.name }}</b>
+<form><select name="sym" onchange="location.href='{{ url_for('agents.chart', rid=r.id, sym='X') }}'.replace('/X', '/' + this.value)">
+{% for s in syms %}<option {{ 'selected' if s == sym }}>{{ s }}</option>{% endfor %}{% if sym not in syms %}<option selected>{{ sym }}</option>{% endif %}</select></form>
+<h2 style="margin:0">{{ sym }}</h2>
+<a href="{{ url_for('agents.run_page', rid=r.id) }}">back to alerts</a> · <a href="{{ url_for('stock', sym=sym) }}">stock page (set support / resistance)</a>
+</div>
+<div class="card"><div id="chart"></div>
+<div class="muted">Hourly candles · blue = SMA · dashed lines = your support (green) / resistance (red) · circles = alerts
+(H hammer, HM hanging man, SS shooting star, IH inverted hammer, D doji, M move, X SMA cross, SR S/R break, T SMA touch; ↑ up / long, ↓ down / short) · arrows = entries, squares = exits</div></div>
+<div class="grid">
+<div class="card"><h2>Alerts ({{ alerts|length }})</h2><table class="click"><tr><th>Candle</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th></tr>
+{% for x in alerts %}<tr onclick="go({{ x.ts|ux }})" class="{{ 'hl' if x.ts|string == focus }}"><td>{{ x.ts|dt }}</td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
+<td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td class="muted">{{ x.msg }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Trades ({{ trades|length }})</h2><table><tr><th>Side</th><th>Entry</th><th class="n">Px</th><th>Exit</th><th class="n">Px</th><th class="n">%</th><th>Reason</th></tr>
+{% for t in trades %}<tr onclick="go({{ t.entry_ts|ux }})" style="cursor:pointer"><td class="{{ 'pos' if t.side=='LONG' else 'neg' }}">{{ t.side }} <span class="muted">{{ t.kind }}</span></td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.entry_px|num }}</td>
+<td>{{ t.exit_ts|dt if t.exit_ts else 'open' }}</td><td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl_pct or 0) >= 0 else 'neg' }}">{{ t.pnl_pct|num }}</td><td class="muted">{{ t.exit_reason or '' }}</td></tr>{% endfor %}</table></div>
+</div>
+<script>
+const LC = LightweightCharts;
+const chart = LC.createChart(document.getElementById('chart'), {autoSize: true, layout: {background: {color: '#fff'}, textColor: '#333'},
+  grid: {vertLines: {color: '#f1f5f9'}, horzLines: {color: '#f1f5f9'}}, timeScale: {timeVisible: true, secondsVisible: false}, crosshair: {mode: 0}});
+const cs = chart.addSeries(LC.CandlestickSeries, {upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626'});
+const sma = chart.addSeries(LC.LineSeries, {color: '#2563eb', lineWidth: 2, priceLineVisible: false, lastValueVisible: false});
+let N = 0, T = [];
+fetch('{{ url_for("agents.chart_data", rid=r.id, sym=sym) }}').then(r => r.json()).then(d => {
+  cs.setData(d.candles); sma.setData(d.sma); N = d.candles.length; T = d.candles.map(c => c.time);
+  d.levels.forEach(l => cs.createPriceLine({price: l.price, color: l.kind === 'S' ? '#16a34a' : '#dc2626', lineWidth: 1, lineStyle: 2, title: (l.kind === 'S' ? 'S ' : 'R ') + (l.note || '')}));
+  if (d.markers.length) LC.createSeriesMarkers(cs, d.markers);
+  {% if focus %}go(Math.floor(new Date('{{ focus }}'.replace(' ', 'T') + 'Z').getTime() / 1000));{% else %}
+  if (N > 150) chart.timeScale().setVisibleLogicalRange({from: N - 150, to: N + 3});{% endif %}
+});
+// candles are IST shown as-is (stored as UTC seconds)
+function go(t){ let k = T.findIndex(x => x >= t); if (k < 0) k = N - 1; chart.timeScale().setVisibleLogicalRange({from: k - 60, to: k + 40}); }
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}{% block body %}
+<div class="card mode {{ r.mode }}">
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<span class="badge {{ r.mode }}">{{ r.mode|upper }}</span>
+<h2 style="margin:0">{{ a.name }} · {{ r.name }}</h2>
+{% if r.mode == 'test' %}<span>{{ r.date_from }} → {{ r.date_to or 'latest' }}</span>{% endif %}
+<span>status <b id="rst">{{ 'running' if running else r.status }}</b></span>
+<span class="muted" id="rmsg">{{ st.msg if running else (r.msg or '') }}</span>
+{% if running and r.mode == 'test' %}<span id="rprog">{{ st.done }}/{{ st.total }}</span>{% endif %}
+<span style="margin-left:auto"></span>
+{% if r.mode == 'live' %}
+  {% if running %}<form class="inline" method="post" action="{{ url_for('agents.stop', aid=a.id) }}"><button class="red">Stop</button></form>
+  {% else %}<form class="inline" method="post" action="{{ url_for('agents.start', aid=a.id) }}"><button class="green">Start</button></form>
+  <form class="inline" method="post" action="{{ url_for('agents.clear_live', rid=r.id) }}" onsubmit="return confirm('Delete ALL live alerts and trades of {{ a.name }}?')"><button class="grey">Clear live data</button></form>{% endif %}
+{% elif running %}<form class="inline" method="post" action="{{ url_for('agents.stop_run', rid=r.id) }}"><button class="red">Stop test</button></form>{% endif %}
+<a href="{{ url_for('agents.agents') }}">all agents</a>
+</div>
+<p style="margin:8px 0 0">Last candle <b>{{ r.cur_ts|dt }}</b> · alerts <b>{{ s.alerts }}</b> · trades {{ s.trades }} (open {{ s.open }}, closed {{ s.closed }}{% if s.win_rate is not none %}, won {{ s.wins }} = {{ s.win_rate }}%{% endif %})
+· realised P&amp;L <b class="{{ 'pos' if s.pnl >= 0 else 'neg' }}">{{ s.pnl|num }}</b> (sum of % {{ s.pnl_pct|num }})</p>
+{% if r.mode == 'live' and running %}<pre id="rlog" style="max-height:110px;overflow:auto;margin-top:8px">{{ st.log|join('\n') }}</pre>{% endif %}
+</div>
+
+<div class="tabs">
+<a class="tab {{ 'on' if tab == 'alerts' }}" href="?tab=alerts">Alerts</a>
+<a class="tab {{ 'on' if tab == 'trades' }}" href="?tab=trades">Trades ({{ trades|length }})</a>
+<a class="tab {{ 'on' if tab == 'stocks' }}" href="?tab=stocks">Stocks - last candles</a>
+</div>
+
+{% if tab == 'alerts' %}
+<div class="card"><form style="margin-bottom:8px"><input type="hidden" name="tab" value="alerts">
+Type <select name="kind" onchange="this.form.submit()"><option value="">all</option>{% for k in kinds %}<option {{ 'selected' if k == f_kind }}>{{ k }}</option>{% endfor %}</select>
+Stock <select name="sym" onchange="this.form.submit()"><option value="">all</option>{% for k in syms %}<option {{ 'selected' if k == f_sym }}>{{ k }}</option>{% endfor %}</select>
+Day <select name="day" onchange="this.form.submit()"><option value="">all</option>{% for k in days %}<option {{ 'selected' if k|string == f_day }}>{{ k }}</option>{% endfor %}</select>
+<span class="muted">{{ alerts|length }} shown (max 500) · click a row for the chart</span></form>
+<table class="click"><tr><th>Candle</th><th>Stock</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th><th>Trade</th></tr>
+{% for x in alerts %}<tr onclick="location.href='{{ url_for('agents.chart', rid=r.id, sym=x.nsecode) }}?ts={{ x.ts }}'">
+<td>{{ x.ts|dt }}</td><td><b>{{ x.nsecode }}</b></td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
+<td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td>{{ x.msg }}</td>
+<td>{% if x.trade_id %}<span class="tag BUY">trade #{{ x.trade_id }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No alerts</td></tr>{% endfor %}</table></div>
+
+{% elif tab == 'trades' %}
+<div class="card"><table><tr><th>#</th><th>Stock</th><th>Side</th><th>Setup</th><th>Status</th><th>Entry</th><th class="n">Qty</th><th class="n">Entry px</th><th class="n">Stop (entry candle)</th><th>Exit</th><th class="n">Exit / last</th><th class="n">P&amp;L</th><th class="n">%</th><th>Exit reason</th><th></th></tr>
+{% for t in trades %}<tr><td>{{ t.id }}</td><td><a href="{{ url_for('agents.chart', rid=r.id, sym=t.nsecode) }}?ts={{ t.entry_ts }}">{{ t.nsecode }}</a></td>
+<td class="{{ 'pos' if t.side == 'LONG' else 'neg' }}">{{ t.side }}</td><td>{{ t.kind }}</td><td>{{ t.status }}</td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.qty }}</td>
+<td class="n">{{ t.entry_px|num }}</td><td class="n">{{ t.sl|num }}</td><td>{{ t.exit_ts|dt }}</td>
+{% if t.status == 'OPEN' %}<td class="n">{{ t.ltp|num }}</td><td class="n {{ 'pos' if (t.upnl or 0) >= 0 else 'neg' }}">{{ t.upnl|num }}</td><td class="n">{{ t.upct|num }}</td>
+<td class="muted">open</td><td style="white-space:nowrap"><form class="inline" method="post" action="{{ url_for('agents.close_trade', tid=t.id) }}" onsubmit="return confirm('Close {{ t.nsecode }} at '+this.price.value+'?')"><input name="price" size="7" value="{{ t.ltp or '' }}"><button class="grey">Close</button></form></td>
+{% else %}<td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl or 0) >= 0 else 'neg' }}">{{ t.pnl|num }}</td><td class="n">{{ t.pnl_pct|num }}</td><td class="muted">{{ t.exit_reason }}</td><td></td>{% endif %}</tr>
+{% else %}<tr><td colspan="15" class="muted">No trades</td></tr>{% endfor %}</table></div>
+
+{% else %}
+<div class="card"><p class="muted">Latest candle per stock{% if r.cur_ts %} (as of {{ r.cur_ts|dt }}){% endif %} - chg = % change vs the previous hourly close. Click a stock for its last {{ p.data.last_candles_view or 10 }} candles.</p>
+<table><tr><th>Stock</th><th>Date</th><th>Time</th><th class="n">Open</th><th class="n">High</th><th class="n">Low</th><th class="n">Close</th><th class="n">Volume</th><th class="n">Chg %</th><th></th></tr>
+{% for x in snap %}<tr onclick="document.getElementById('sn{{ loop.index }}').style.display = document.getElementById('sn{{ loop.index }}').style.display==='none' ? '' : 'none'" style="cursor:pointer">
+<td><b>{{ x.sym }}</b></td><td>{{ x.last.ts.strftime('%Y-%m-%d') }}</td><td>{{ x.last.ts.strftime('%H:%M') }}</td><td class="n">{{ x.last.opn|num }}</td><td class="n">{{ x.last.hgh|num }}</td>
+<td class="n">{{ x.last.low|num }}</td><td class="n">{{ x.last.cls|num }}</td><td class="n">{{ x.last.vol|num(0) }}</td>
+<td class="n {{ 'pos' if (x.last.chg or 0) >= 0 else 'neg' }}">{{ x.last.chg|num }}</td><td><a href="{{ url_for('agents.chart', rid=r.id, sym=x.sym) }}" onclick="event.stopPropagation()">chart</a></td></tr>
+<tr id="sn{{ loop.index }}" style="display:none"><td colspan="10"><table class="inner">{% for b in x.rows %}<tr><td>{{ b.ts.strftime('%Y-%m-%d') }}</td><td>{{ b.ts.strftime('%H:%M') }}</td><td class="n">{{ b.opn|num }}</td><td class="n">{{ b.hgh|num }}</td><td class="n">{{ b.low|num }}</td><td class="n">{{ b.cls|num }}</td><td class="n">{{ b.vol|num(0) }}</td><td class="n">{{ b.chg|num }}</td></tr>{% endfor %}</table></td></tr>
+{% else %}<tr><td colspan="10" class="muted">No data</td></tr>{% endfor %}</table></div>
+{% endif %}
+
+{% if running %}<script>
+const rt = setInterval(() => fetch('{{ url_for('agents.run_status', rid=r.id) }}').then(x => x.json()).then(s => {
+  document.getElementById('rmsg').textContent = s.msg || '';
+  const pg = document.getElementById('rprog'); if (pg) pg.textContent = s.done + '/' + s.total;
+  const lg = document.getElementById('rlog'); if (lg) lg.textContent = (s.log || []).join('\n');
+  if (!s.running) { clearInterval(rt); location.reload(); } }), {{ 1500 if r.mode == 'test' else 15000 }});
+</script>{% endif %}
+{% endblock %}

@@ -1,13 +1,17 @@
 {% extends 'base.html' %}{% block title %}{{ sym }} - smart{% endblock %}
 {% block head %}<script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>{% endblock %}
 {% block body %}
+<div class="layout">
+{% include '_stocklist.html' %}
+<section class="mainc">
 <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-<form action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()">{% for s in syms %}<option {{ 'selected' if s==sym }}>{{ s }}</option>{% endfor %}</select></form>
 <h2 style="margin:0">{{ sym }}</h2>
 <span><b>{{ an.close|num }}</b> <span class="{{ 'pos' if (an.day.chg_pct or 0) >= 0 else 'neg' }}">{{ an.day.chg_pct|num }}%</span></span>
 <span class="muted">Day {{ an.day.date }}: O {{ an.day.open|num }} H {{ an.day.high|num }} L {{ an.day.low|num }} · prev close {{ an.day.prev_close|num }}</span>
 <span class="muted">Last candle {{ last|dt }} · {{ an.bars }} hourly candles from {{ first|dt }}</span>
-{% if stk.for_trade %}<span class="tag BUY">Set for trade</span>{% endif %}
+<form method="post" action="{{ url_for('stock_for_trade', sym=sym) }}" style="margin-left:auto">
+{% if stk.for_trade %}<span class="tag BUY">&#10003; Set for trade</span> <button class="grey" onclick="return confirm('Remove {{ sym }} from trade?')">Remove from trade</button>
+{% else %}<button class="green">Set for trade</button>{% endif %}</form>
 </div>
 <div class="card"><div id="chart"></div><div class="muted">Hourly candles · blue = SMA{{ cfg.SMA_LEN }} · lower pane RSI{{ cfg.RSI_LEN }} · green lines support, red lines resistance · arrows = trades</div></div>
 
@@ -30,8 +34,7 @@
 <div class="card"><h2>My analysis</h2>
 <form method="post" action="{{ url_for('stock_save', sym=sym) }}">
 <textarea name="my_analysis" rows="8" placeholder="Your view on this stock - the AI reads it with every decision">{{ stk.my_analysis or '' }}</textarea>
-<p><label><input type="checkbox" name="for_trade" value="1" {{ 'checked' if stk.for_trade }}> <b>Set for trade</b> (only these stocks are considered in live and simulation)</label></p>
-<button>Save</button></form>
+<p><button>Save analysis</button></p></form>
 
 <h2 style="margin-top:18px">Support / resistance</h2>
 <table><tr><th>Type</th><th class="n">Price</th><th>Note</th><th></th></tr>
@@ -45,12 +48,30 @@
 </div>
 </div>
 
+<div class="card"><h2>Export for AI <span class="muted">- is {{ sym }} good for 1-hour trading, which pattern works</span></h2>
+<p>Last <select id="exm">{% for m in [1,2,3,4,5,6] %}<option value="{{ m }}" {{ 'selected' if m == 3 }}>{{ m }}</option>{% endfor %}</select> month(s)
+of hourly open, high, low, close, volume + SMA50 / RSI per candle, daily auto analysis, latest analysis, your levels and notes,
+with the question for the AI at the top.</p>
+<p><button type="button" class="green" onclick="exCopy()">Copy to clipboard</button>
+<button type="button" onclick="location.href='{{ url_for('stock_export', sym=sym) }}?download=1&months='+document.getElementById('exm').value">Download .txt</button>
+<a class="muted" href="#" onclick="window.open('{{ url_for('stock_export', sym=sym) }}?months='+document.getElementById('exm').value);return false">view</a>
+<span id="exok" class="muted"></span></p>
+<p class="muted">Then paste it into any AI chat (Claude, ChatGPT ...). 3 months is about 450 candles (~45,000 characters); 6 months about twice that.</p></div>
+
 <div class="card"><h2>Trades on {{ sym }} (live + current simulation)</h2>
 <table><tr><th>Session</th><th>Status</th><th>Entry</th><th class="n">Qty</th><th class="n">Entry px</th><th class="n">SL</th><th class="n">Target</th><th>Exit</th><th class="n">Exit px</th><th class="n">P&amp;L</th><th>Exit reason</th></tr>
 {% for t in trades %}<tr><td>{{ t.sname }}</td><td>{{ t.status }}</td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.qty }}</td><td class="n">{{ t.entry_px|num }}</td><td class="n">{{ t.sl|num }}</td><td class="n">{{ t.target|num }}</td><td>{{ t.exit_ts|dt }}</td><td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl or 0) > 0 else 'neg' }}">{{ t.pnl|num }}</td><td class="muted">{{ t.exit_reason or '' }}</td></tr>
 {% else %}<tr><td colspan="11" class="muted">No trades</td></tr>{% endfor %}</table></div>
+</section></div>
 
 <script>
+async function exCopy(){ const ok=document.getElementById('exok'); ok.textContent='building...';
+  try{ const r=await fetch('{{ url_for('stock_export', sym=sym) }}?months='+document.getElementById('exm').value);
+    const t=await r.text(); if(!r.ok) throw new Error(r.status);
+    try{ await navigator.clipboard.writeText(t); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    ok.textContent='copied: '+r.headers.get('X-Candles')+' candles, '+t.length.toLocaleString()+' characters';
+  }catch(e){ ok.textContent='failed: '+e; } }
 const LC = LightweightCharts;
 const el = document.getElementById('chart');
 const chart = LC.createChart(el, {autoSize: true, layout: {background: {color: '#fff'}, textColor: '#333', panes: {separatorColor: '#e5e7eb'}},

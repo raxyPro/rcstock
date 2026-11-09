@@ -105,6 +105,14 @@ P&L per leg = (open − close) × lot × lots − charges. A leg with no trade a
 Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same server as `oc.bat`, so either works).
 
 **What it does**
+- **+ New trade** (or **N**) - one screen: date, symbol, strategy, broker, and a **leg grid** - one row per leg: Buy / Sell,
+  CE / PE / FUT / Cash, expiry, strike (◆ ATM, with each strike's open), lots, price (that day's open until you type
+  one); **+ Add leg** copies the row before (CE → PE). The name is made up for you (e.g. "NIFTY Short Straddle 02-Nov-26",
+  editable; a number is added if it is taken). **More details** opens plan, capital, max loss, target and tags.
+  The trade and all its legs are saved together, or nothing is saved.
+- **Edit legs** on a trade turns the legs into an editable list: side, lots / shares, entry date and price, exit date and
+  price (both filled = closed, both cleared = open again), remark, ✕ to delete, **+ Add leg** for new rows (any symbol).
+  **Save legs** saves every change at once. The contract of a saved leg is fixed - delete it and add a new row to change it.
 - **Trades**: name (unique), broker / account, strategy (presets + your own), description / plan, tags, capital (for return %),
   max loss and target (checked every day and flagged in the remark).
 - **Legs**: Cash, Future or Option; Buy or Sell; entry date + price (defaults to that day's **open**, chips for open / high /
@@ -116,8 +124,10 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
   closed, expiry alerts, max-loss / target hits - plus **your remark** for the day (saved when you leave the box).
   High / low P&L use each leg's day high / low, so they are the best / worst case (legs may not peak together).
 - **Review**: followed the plan (yes / no), execution score (1-5 stars) and lesson learned.
-- **List**: filters by status, strategy, broker, start-date and end-date range, free-text search (name, symbol, lesson,
-  tags); KPIs.
+- **List**: **Compact** (one line per trade: trade, symbol, strategy, start, days, P&L, return %, status) or **Detailed**
+  (two lines with broker, legs, end date, day P&L, peak / worst and the latest note) - the switch is remembered; click any
+  column to sort. Filters by status, strategy, broker, start-date and end-date range, free-text search (name, symbol,
+  lesson, tags); KPIs.
 - **Insights**: strategy leaderboard (win %, booked / open P&L, avg win / loss, profit factor, days held, profit given
   back from the peak), P&L by month with cumulative line, top winners / worst losers, plan vs no-plan, by leg type,
   broker, tag and symbol.

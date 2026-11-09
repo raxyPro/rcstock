@@ -1,0 +1,107 @@
+{
+  "_help": "agentTradeHour parameters. Change values, save, then Start / Test again. Times are candle start times (HH:MM).",
+  "universe": {
+    "_help": "stocks: list of NSE codes, or \"ALL\" (every symbol in tblcm_min) or \"FOR_TRADE\" (stocks set for trade). exclude: codes to leave out.",
+    "stocks": "ALL",
+    "exclude": [
+      "BANKNIFTY",
+      "FINNIFTY",
+      "MIDCPNIFTY",
+      "NIFTYNXT50",
+      "SENSEX"
+    ]
+  },
+  "data": {
+    "src": "ic",
+    "tf": 60,
+    "history_bars": 300,
+    "warmup_days": 20,
+    "last_candles_view": 10
+  },
+  "sma": {
+    "length": 50
+  },
+  "alerts": {
+    "candle_min_range_pct": 1.0,
+    "_help_candle_min_range_pct": "hammer / hanging man / shooting star / inverted hammer / doji count only if (high - low) / close * 100 >= this (try 1, 1.5, 2). A pattern section may set its own min_range_pct to override.",
+    "hammer": {
+      "enabled": true,
+      "trade": true,
+      "_help": "long LOWER leg: after fall = HAMMER (LONG), after rise = HANGING_MAN (SHORT)",
+      "after_fall": true,
+      "after_rise": true,
+      "prior_trend_bars": 5,
+      "body_max_pct_of_range": 35,
+      "shadow_min_x_body": 2.0,
+      "shadow_min_pct_of_range": 55,
+      "other_shadow_max_pct_of_range": 15,
+      "skip_times": [
+        "15:15"
+      ]
+    },
+    "shooting_star": {
+      "enabled": true,
+      "trade": true,
+      "_help": "long UPPER leg: after rise = SHOOTING_STAR (SHORT), after fall = INVERTED_HAMMER (LONG)",
+      "after_fall": true,
+      "after_rise": true,
+      "prior_trend_bars": 5,
+      "body_max_pct_of_range": 35,
+      "shadow_min_x_body": 2.0,
+      "shadow_min_pct_of_range": 55,
+      "other_shadow_max_pct_of_range": 15,
+      "skip_times": [
+        "15:15"
+      ]
+    },
+    "doji": {
+      "enabled": true,
+      "trade": true,
+      "_help": "long-legged doji: after fall = LONG (stop low), after rise = SHORT (stop high)",
+      "after_fall": true,
+      "after_rise": true,
+      "prior_trend_bars": 5,
+      "body_max_pct_of_range": 10,
+      "each_shadow_min_pct_of_range": 35,
+      "skip_times": [
+        "15:15"
+      ]
+    },
+    "move": {
+      "enabled": true,
+      "min_move_pct": 0.5,
+      "direction": "both",
+      "basis": "prev_close",
+      "skip_times": [
+        "09:15"
+      ]
+    },
+    "sma_cross": {
+      "enabled": true,
+      "direction": "both"
+    },
+    "sr_break": {
+      "enabled": true,
+      "trade": true,
+      "cross_lookback_bars": 35
+    },
+    "sma_touch": {
+      "enabled": true,
+      "touch_pct": 0.1,
+      "direction": "both"
+    }
+  },
+  "trade": {
+    "allow_long": true,
+    "allow_short": true,
+    "capital_per_trade": 100000
+  },
+  "exit": {
+    "entry_candle_stop": true,
+    "sma_cross": true,
+    "max_loss_pct": 2.0
+  },
+  "live": {
+    "poll_seconds": 60
+  }
+}

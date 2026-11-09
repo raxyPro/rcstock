@@ -94,6 +94,7 @@ SCHEMA = [
   start_date DATE        NULL,
   cur_ts     DATETIME    NULL COMMENT 'last hourly candle processed',
   model      VARCHAR(40) NULL COMMENT 'sim: AI model chosen, live: NULL = settings',
+  stocks     TEXT        NULL COMMENT 'sim: stocks chosen (comma list), NULL = stocks set for trade',
   status     VARCHAR(10) NOT NULL DEFAULT 'active' COMMENT 'active or closed',
   created_at TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
@@ -145,6 +146,12 @@ SCHEMA = [
   nsecode    VARCHAR(20) NOT NULL,
   section    MEDIUMTEXT  NOT NULL COMMENT 'this stock part of the prompt',
   why        VARCHAR(100) NULL,
+  prop       TEXT        NULL COMMENT 'proposed decision JSON (not applied until accepted)',
+  prop_model VARCHAR(60) NULL,
+  prop_in    INT         NULL,
+  prop_out   INT         NULL,
+  prop_cost  DECIMAL(10,5) NULL COMMENT 'cost of all model calls for this stock and candle',
+  prop_err   VARCHAR(500) NULL,
   created_at TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (session_id, ts, nsecode)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4""",
@@ -170,6 +177,14 @@ Manage an open trade
 def init():
     for ddl in SCHEMA:
         ex(ddl)
+    if not q1("SELECT 1 AS x FROM information_schema.columns WHERE table_schema=DATABASE() "
+              "AND table_name='sm_session' AND column_name='stocks'"):
+        ex("ALTER TABLE sm_session ADD COLUMN stocks TEXT NULL COMMENT 'sim: stocks chosen (comma list)' AFTER model")
+    for col, ddl in (("prop", "TEXT NULL"), ("prop_model", "VARCHAR(60) NULL"), ("prop_in", "INT NULL"),
+                     ("prop_out", "INT NULL"), ("prop_cost", "DECIMAL(10,5) NULL"), ("prop_err", "VARCHAR(500) NULL")):
+        if not q1("SELECT 1 AS x FROM information_schema.columns WHERE table_schema=DATABASE() "
+                  "AND table_name='sm_pending' AND column_name=%s", (col,)):
+            ex(f"ALTER TABLE sm_pending ADD COLUMN {col} {ddl}")
     if not q1("SELECT id FROM sm_strategy LIMIT 1"):
         ex("INSERT INTO sm_strategy (body) VALUES (%s)", (DEFAULT_STRATEGY,))
     if not q1("SELECT id FROM sm_session WHERE mode='live'"):

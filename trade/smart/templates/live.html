@@ -11,7 +11,7 @@ processed for: {{ watch|join(', ') or 'no stock set for trade' }}. Model <b>{{ m
 New candles arrive only when <code>runag ic-intraday</code> has run. Trades are only saved here - place them in your broker account yourself.</p>
 <form method="post" action="{{ url_for('live_model') }}">AI model for live:
 <select name="model" onchange="this.form.submit()"><option value="settings" {{ 'selected' if not sess.model }}>settings ({{ cfg.MODEL_LIVE }})</option>
-{% for m in models %}<option {{ 'selected' if sess.model == m }}>{{ m }}</option>{% endfor %}</select>
+{% for m in models %}<option value="{{ m }}" {{ 'selected' if sess.model == m }}>{{ m }}{% if not keys[m] %} (no key - manual){% endif %}</option>{% endfor %}</select>
 <span class="muted">manual = copy the prompt / paste the reply (also used when the API key is missing or the API fails)</span></form>
 <pre id="log" style="max-height:160px;overflow:auto">{{ live_status.log|join('\n') }}</pre></div>
 {% include '_manual.html' %}

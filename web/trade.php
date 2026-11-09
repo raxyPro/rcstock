@@ -147,6 +147,14 @@ kbd { font:11px var(--sans); border:1px solid var(--line); border-bottom-width:2
 table.t tr.sel td { background:var(--accent-bg); }
 th.srt { cursor:pointer; user-select:none; } th.srt:hover { color:var(--ink); } th.srt.on { color:var(--accent); }
 th.srt .sa { font-size:9px; margin-left:3px; display:none; } th.srt.on .sa { display:inline; }
+dialog.wide { width:min(1000px,96vw); }
+table.gx td, table.gx th { padding:5px 6px; vertical-align:middle; } table.gx select { max-width:230px; }
+table.gx .gx-n { width:76px; text-align:right; } table.gx .gx-rm { width:150px; } table.gx .gx-sym { width:96px; text-transform:uppercase; }
+table.gx input[type=date] { width:132px; } table.gx tr.gx-closed td { background:var(--soft); }
+.gx-side { min-width:52px; font-weight:700; font-size:11.5px; padding:4px 6px; } .gx-side.B { color:var(--pos); border-color:var(--pos); } .gx-side.S { color:var(--neg); border-color:var(--neg); }
+.gx-foot { display:flex; gap:12px; align-items:center; padding:8px 6px; }
+.qa-more { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; } .qa-more summary { cursor:pointer; font-weight:600; margin-bottom:8px; }
+table.t.compact td { white-space:nowrap; padding-top:6px; padding-bottom:6px; } table.t.compact td.nm { max-width:340px; overflow:hidden; text-overflow:ellipsis; }
 .errbox { margin:16px; padding:12px 14px; border-radius:8px; background:var(--neg-bg); color:var(--neg); font-weight:600; }
 </style>
 </head>
@@ -236,13 +244,13 @@ function route() {
   return viewList();
 }
 window.addEventListener("hashchange", route);
-$("#newBtn").onclick = () => tradeDialog();
+$("#newBtn").onclick = () => quickAdd();
 $("#themeBtn").onclick = () => { const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   r.dataset.theme = dark ? "light" : "dark"; store.set("theme", r.dataset.theme); };
 if (store.get("theme")) document.documentElement.dataset.theme = store.get("theme");
 document.addEventListener("keydown", e => {
   if (e.target.closest("input,textarea,select,dialog,[contenteditable]")) return;
-  if (e.key === "n" || e.key === "N") { e.preventDefault(); tradeDialog(); }
+  if (e.key === "n" || e.key === "N") { e.preventDefault(); quickAdd(); }
   if (e.key === "/") { const s = $("#f-q"); if (s) { e.preventDefault(); s.focus(); } }
 });
 const loading = () => { $("#app").innerHTML = `<div class="empty">Loading…</div>`; };
@@ -262,6 +270,7 @@ async function viewList() {
     <label>Start <input type="date" id="f-start_from" value="${F.start_from || ""}"> – <input type="date" id="f-start_to" value="${F.start_to || ""}"></label>
     <label>End <input type="date" id="f-end_from" value="${F.end_from || ""}"> – <input type="date" id="f-end_to" value="${F.end_to || ""}"></label>
     <span class="spacer" style="flex:1"></span>
+    <div class="seg" id="f-view" title="Compact: one line per trade">${[["c","Compact"],["d","Detailed"]].map(([v, l]) => `<button type="button" data-v="${v}" class="${store.get("listView", "c") === v ? "on" : ""}">${l}</button>`).join("")}</div>
     <button class="ghost sm" id="f-reset">Reset</button>
   </div>
   <div class="card"><div class="tw" id="list"><div class="empty">Loading…</div></div></div>`;
@@ -270,6 +279,7 @@ async function viewList() {
   $$("#f-status button").forEach(b => b.onclick = () => { S.filters.status = b.dataset.v; $$("#f-status button").forEach(x => x.classList.toggle("on", x === b)); apply(); });
   ["strategy","broker","start_from","start_to","end_from","end_to"].forEach(k => $("#f-" + k).onchange = e => { S.filters[k] = e.target.value; apply(); });
   $("#f-reset").onclick = () => { S.filters = { status: "OPEN" }; store.set("filters", S.filters); viewList(); };
+  $$("#f-view button").forEach(b => b.onclick = () => { store.set("listView", b.dataset.v); $$("#f-view button").forEach(x => x.classList.toggle("on", x === b)); renderList(); });
   loadList();
 }
 async function loadList() {
@@ -284,6 +294,21 @@ async function loadList() {
     ["Profit factor", s.profit_factor ?? "–", `avg win ${inr(s.avg_win, false)} · loss ${inr(s.avg_loss, false)}`],
     ["Avg days held", s.avg_days ?? "–", s.avg_gave_back ? `gave back ${inr(s.avg_gave_back, false)} from peak` : ""],
   ].map(([l, v, sub]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join("");
+  S.listData = d;
+  renderList();
+}
+function renderList() {
+  const d = S.listData; if (!d) return;
+  if (store.get("listView", "c") === "c" && d.rows.length) {           // compact: one line per trade
+    $("#list").innerHTML = `<table class="t compact"><thead><tr><th>Trade</th><th>Symbol</th><th>Strategy</th><th>Start</th><th class="r">Days</th>
+      <th class="r">P&amp;L</th><th class="r">Return</th><th>Status</th></tr></thead><tbody>` +
+      d.rows.map(r => `<tr class="click" data-id="${r.id}"><td class="b nm" title="${esc(r.name)}">${esc(r.name)}</td><td>${esc(r.syms || "–")}</td>
+        <td>${esc(r.strategy || "")}</td><td class="num">${dmy(r.start_dt)}</td><td class="r">${r.days ?? ""}</td>
+        <td class="r b">${plSpan(r.pl)}</td><td class="r">${r.ret !== null && r.ret !== undefined ? `<span class="${cls(r.ret)}">${r.ret}%</span>` : "–"}</td>
+        <td><span class="pill ${r.status}">${r.status === "OPEN" ? "Open" : "Closed"}</span></td></tr>`).join("") + `</tbody></table>`;
+    $$("#list tr.click").forEach(tr => tr.onclick = () => location.hash = "#/t/" + tr.dataset.id);
+    return;
+  }
   if (!d.rows.length) {
     $("#list").innerHTML = `<div class="empty"><b>No trades here yet</b>Create one with <kbd>N</kbd> or the “+ New trade” button, then add its legs.</div>`;
     return;
@@ -366,7 +391,7 @@ async function viewTrade(id, keepScroll = false) {
       .map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("")}
   </div>
   <div class="card" style="margin-bottom:14px"><div class="hd">P&amp;L by day <span class="sub" style="font-weight:400">line = close, band = day high/low</span></div><div class="bd chartwrap" id="chart"></div></div>
-  <div class="card" style="margin-bottom:14px"><div class="hd">Legs</div><div class="tw" id="legs"></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="hd">Legs <span style="flex:1"></span><button class="sm" id="t-legedit">Edit legs</button></div><div class="tw" id="legs"></div></div>
   <div class="grid2">
     <div class="card"><div class="hd">Daily journal <span class="sub" style="font-weight:400">auto remark from end-of-day data + your remark (saves when you leave the box)</span>
       <span style="flex:1"></span><button class="ghost sm" id="j-order">${store.get("jasc", false) ? "Oldest first" : "Newest first"}</button></div><div id="journal"></div></div>
@@ -375,7 +400,8 @@ async function viewTrade(id, keepScroll = false) {
   <div style="margin-top:18px;display:flex;gap:8px"><button class="ghost sm danger" id="t-del">Delete trade</button>
     <button class="ghost sm" id="t-rebuild">Recalculate</button><span class="sub" style="align-self:center">Prices up to ${dmy(d.latest)}</span></div>`;
   $("#t-edit").onclick = () => tradeDialog(t);
-  $("#t-leg").onclick = () => legDialog(t.id);
+  $("#t-leg").onclick = () => editLegs(t, legs, true);
+  $("#t-legedit").onclick = () => editLegs(t, legs);
   $("#t-del").onclick = async () => { if (!confirm(`Delete "${t.name}" with all its legs and remarks?`)) return; await api("delete_trade", {}, { id: t.id }); await loadMeta(); toast("Deleted"); location.hash = "#/"; };
   $("#t-rebuild").onclick = async () => { await api("rebuild", {}, { id: t.id }); viewTrade(t.id, true); toast("Recalculated"); };
   $("#j-order").onclick = () => { store.set("jasc", !store.get("jasc", false)); viewTrade(t.id, true); };
@@ -387,7 +413,7 @@ async function viewTrade(id, keepScroll = false) {
 }
 
 function renderLegs(legs, t) {
-  if (!legs.length) { $("#legs").innerHTML = `<div class="empty"><b>No legs yet</b>Add the first leg — cash, future or option, buy or sell.</div>`; return; }
+  if (!legs.length) { $("#legs").innerHTML = `<div class="empty"><b>No legs yet</b>Press “+ Add leg” — cash, future or option, buy or sell.</div>`; return; }
   $("#legs").innerHTML = `<table class="t legx"><thead><tr><th>Side</th><th>Instrument</th><th class="r">Qty</th><th>Entry</th><th class="r">Entry px</th>
     <th>Exit / last</th><th class="r">Px</th><th class="r">P&amp;L</th><th>Remark</th><th></th></tr></thead><tbody>` +
     legs.map(l => {
@@ -402,11 +428,10 @@ function renderLegs(legs, t) {
         <td class="r b">${plSpan(l.pl)}</td>
         <td class="sub" style="max-width:240px">${esc(l.remark)}</td>
         <td class="right" style="white-space:nowrap">${closed ? `<button class="sm ghost" data-reopen="${l.id}">Reopen</button>` : `<button class="sm" data-close="${l.id}">Close</button>`}
-          <button class="sm ghost" data-edit="${l.id}">Edit</button><button class="sm ghost danger" data-del="${l.id}" title="Delete leg">✕</button></td></tr>`;
+</td></tr>`;
     }).join("") + `</tbody></table>`;
   const leg = id => legs.find(x => x.id == id);
   $$("#legs [data-close]").forEach(b => b.onclick = () => closeDialog(leg(b.dataset.close)));
-  $$("#legs [data-edit]").forEach(b => b.onclick = () => legDialog(t.id, leg(b.dataset.edit)));
   $$("#legs [data-reopen]").forEach(b => b.onclick = async () => { await api("reopen_leg", {}, { id: b.dataset.reopen }); toast("Leg reopened"); viewTrade(t.id, true); });
   $$("#legs [data-del]").forEach(b => b.onclick = async () => { if (!confirm("Delete leg " + leg(b.dataset.del).label + "?")) return;
     await api("delete_leg", {}, { id: b.dataset.del }); toast("Leg deleted"); viewTrade(t.id, true); });
@@ -1184,6 +1209,225 @@ function makeSortable(tb) {
   if (saved && saved.col < tb.tHead.rows[0].cells.length) sortTable(tb, saved.col, saved.dir);
 }
 new MutationObserver(() => $$("table.t").forEach(makeSortable)).observe(document.body, { childList: true, subtree: true });
+
+// ------------------------------------------------------------------ leg grid (quick add + editable leg list)
+// One row per leg. New rows: Buy/Sell · CE / PE / FUT / CASH · expiry · strike (ATM marked) · lots (or shares) · price
+// (that day's open, until you type one). Existing legs (edit mode): the contract is fixed; side, lots, entry, exit and
+// remark can be changed, and a leg can be deleted.
+const GC = { exp: {}, chain: {}, quote: {} };             // caches per symbol / expiry / day
+async function gExp(sym, dt) { const k = sym + "|" + dt; return GC.exp[k] || (GC.exp[k] = api("expiries", { sym, dt }).catch(() => ({ rows: [] }))); }
+async function gChain(sym, expdt, dt) { const k = [sym, expdt, dt].join("|"); return GC.chain[k] || (GC.chain[k] = api("chain", { sym, expdt, dt }).catch(() => ({ rows: [] }))); }
+async function gQuote(p) { const k = JSON.stringify(p); return GC.quote[k] || (GC.quote[k] = api("quote", p).catch(() => null)); }
+const TYPES = [["CE", "CE"], ["PE", "PE"], ["FUT", "FUT"], ["CASH", "Cash"]];
+const rowType = r => r.kind === "OPT" ? r.opt : r.kind;
+
+class LegGrid {
+  /** el: container; ctx(): { sym, dt } for new rows; opts.edit = existing-legs mode (shows entry / exit / remark). */
+  constructor(el, ctx, opts = {}) { this.el = el; this.ctx = ctx; this.edit = !!opts.edit; this.rows = []; this.deleted = []; this.onChange = opts.onChange || (() => {}); }
+  add(r = {}) {
+    const prev = this.rows.filter(x => !x.id).slice(-1)[0];
+    const row = { side: "S", kind: "OPT", opt: "CE", lots: 1, ...(prev ? { kind: prev.kind, opt: prev.opt === "CE" ? "PE" : prev.opt, expdt: prev.expdt, side: prev.side } : {}),
+                  ...r, _k: Math.random().toString(36).slice(2), _px: false };
+    this.rows.push(row); this.render(); this.refresh(row);
+    return row;
+  }
+  load(legs) {
+    this.rows = legs.map(l => ({ id: l.id, kind: l.kind, side: l.side, opt: l.opt, sym: l.sym, expdt: (l.expdt || "").slice(0, 10), stk: l.stk === null ? null : +l.stk,
+      lot: +l.lot || 1, lots: l.lots === null ? null : +l.lots, qty: +l.qty, entry_dt: (l.entry_dt || "").slice(0, 10), entry_px: +l.entry_px,
+      exit_dt: l.exit_dt ? l.exit_dt.slice(0, 10) : "", exit_px: l.exit_px === null ? "" : +l.exit_px, remark: l.remark || "", label: l.label.slice(2),
+      last_px: l.last_px, pl: l.pl, _k: "L" + l.id, _px: true, _orig: null }));
+    this.rows.forEach(r => r._orig = JSON.stringify(this.payload(r)));
+    this.deleted = []; this.render();
+  }
+  payload(r) {
+    const c = this.ctx();
+    const p = { id: r.id || 0, kind: r.kind, side: r.side, sym: (r.sym || c.sym || "").toUpperCase(), entry_dt: r.entry_dt || c.dt, entry_px: r.entry_px, remark: r.remark || "", lot: r.lot || "" };
+    if (r.kind === "CASH") p.qty = r.qty; else { p.expdt = r.expdt; p.lots = r.lots; }
+    if (r.kind === "OPT") { p.stk = r.stk; p.opt = r.opt; }
+    if (this.edit) { p.exit_dt = r.exit_dt || ""; p.exit_px = r.exit_px === "" || r.exit_px === null || r.exit_px === undefined ? "" : r.exit_px; }
+    return p;
+  }
+  changed() { return [...this.rows.filter(r => !r.id || JSON.stringify(this.payload(r)) !== r._orig)]; }
+  units(r) { return r.kind === "CASH" ? (+r.qty || 0) : (+r.lots || 0) * (+r.lot || 1); }
+
+  async refresh(r) {                                          // fill expiry / strike / price lists of a new row
+    if (r.id) return;
+    const c = this.ctx(), sym = (r.sym || c.sym || "").toUpperCase(), dt = r.entry_dt || c.dt;
+    r.info = "";
+    if (!sym) { r.info = "symbol?"; return this.render(); }
+    if (r.kind === "CASH") {
+      const q = await gQuote({ kind: "CASH", sym, dt });
+      r.lot = 1; if (!r._px) r.entry_px = q ? q.o : ""; if (!q) r.info = "no price";
+      return this.render();
+    }
+    const ex = await gExp(sym, dt);
+    r.exps = (ex.rows || []).filter(x => r.kind === "OPT" || +x.fut);
+    if (!r.exps.length) { r.info = `no ${r.kind === "FUT" ? "futures" : "options"} on ${dmy(ex.dt || dt)}`; return this.render(); }
+    if (!r.exps.some(x => x.expdt === r.expdt)) r.expdt = r.exps[0].expdt;
+    if (r.kind === "FUT") {
+      const q = await gQuote({ kind: "FUT", sym, dt, expdt: r.expdt });
+      r.lot = (q && q.lot) || +(r.exps.find(x => x.expdt === r.expdt) || {}).lot || r.lot || 1;
+      if (!r._px) r.entry_px = q ? q.o : ""; if (!q) r.info = "no price";
+      return this.render();
+    }
+    const ch = await gChain(sym, r.expdt, dt);
+    r.chain = ch; r.lot = ch.lot || +(r.exps.find(x => x.expdt === r.expdt) || {}).lot || r.lot || 1;
+    const rows = (ch.rows || []).filter(x => x[r.opt]);
+    if (!rows.length) { r.info = "no strikes"; return this.render(); }
+    r.atm = ch.cash ? rows.reduce((a, x) => Math.abs(x.stk - ch.cash) < Math.abs(a - ch.cash) ? x.stk : a, rows[0].stk) : rows[Math.floor(rows.length / 2)].stk;
+    if (!rows.some(x => x.stk === r.stk)) r.stk = r.atm;
+    if (!r._px) { const x = rows.find(y => y.stk === r.stk); r.entry_px = x && x[r.opt] ? x[r.opt].o : ""; }
+    this.render();
+  }
+
+  render() {
+    const E = this.edit, net = this.rows.reduce((a, r) => a + (r.side === "S" ? 1 : -1) * this.units(r) * (+r.entry_px || 0) * (r.kind === "FUT" ? 0 : 1), 0);
+    const head = `<tr><th>Side</th><th>Type</th><th>Contract</th><th class="r">Lots / qty</th>${E ? "<th>Entry</th>" : ""}<th class="r">Price</th>
+      ${E ? "<th>Exit date</th><th class='r'>Exit px</th><th>Remark</th>" : "<th class='r'>Value</th>"}<th></th></tr>`;
+    const body = this.rows.map(r => {
+      const fixed = !!r.id, u = this.units(r);
+      let contract;
+      if (fixed) contract = `<b>${esc(r.label)}</b>`;
+      else if (r.kind === "CASH") contract = (E ? `<input data-f="sym" value="${esc(r.sym || "")}" class="gx-sym" list="dl-sym"> ` : "") + `<span class="sub">${E ? "" : esc((r.sym || this.ctx().sym || "").toUpperCase()) + " "}shares</span>`;
+      else {
+        const exps = r.exps || [];
+        contract = (E ? `<input data-f="sym" value="${esc(r.sym || "")}" class="gx-sym" list="dl-sym" title="symbol"> ` : "") + `<select data-f="expdt">${exps.map(x => `<option value="${x.expdt}" ${x.expdt === r.expdt ? "selected" : ""}>${dmy(x.expdt)}${+x.fut ? " · M" : ""}</option>`).join("") || `<option>${esc(r.info || "…")}</option>`}</select>`;
+        if (r.kind === "OPT") {
+          const rows = ((r.chain || {}).rows || []).filter(x => x[r.opt]);
+          contract += ` <select data-f="stk">${rows.map(x => `<option value="${x.stk}" ${x.stk === r.stk ? "selected" : ""}>${px(x.stk)}${x.stk === r.atm ? " ◆ATM" : ""} · ${px(x[r.opt].o)}</option>`).join("") || `<option>${esc(r.info || "…")}</option>`}</select>`;
+        }
+      }
+      const lotsCell = r.kind === "CASH" ? `<input data-f="qty" value="${r.qty ?? ""}" inputmode="decimal" class="gx-n" placeholder="shares">`
+        : `<input data-f="lots" value="${r.lots ?? 1}" inputmode="decimal" class="gx-n"><div class="sub">× ${r.lot || "?"} = ${fmt(u)}</div>`;
+      return `<tr data-k="${r._k}" class="${fixed && r.exit_dt ? "gx-closed" : ""}">
+        <td><button type="button" class="gx-side ${r.side}" data-act="side">${r.side === "B" ? "BUY" : "SELL"}</button></td>
+        <td>${fixed ? `<span class="sub">${{ CASH: "Cash", FUT: "FUT", OPT: r.opt }[r.kind]}</span>` : `<select data-f="type">${TYPES.map(([v, l]) => `<option value="${v}" ${rowType(r) === v ? "selected" : ""}>${l}</option>`).join("")}</select>`}</td>
+        <td>${contract}${r.info && !fixed ? `<div class="sub neg">${esc(r.info)}</div>` : ""}</td>
+        <td class="r">${lotsCell}</td>
+        ${E ? `<td><input type="date" data-f="entry_dt" value="${r.entry_dt || this.ctx().dt || ""}"></td>` : ""}
+        <td class="r"><input data-f="entry_px" value="${r.entry_px ?? ""}" inputmode="decimal" class="gx-n"></td>
+        ${E ? `<td><input type="date" data-f="exit_dt" value="${r.exit_dt || ""}"></td>
+               <td class="r"><input data-f="exit_px" value="${r.exit_px ?? ""}" inputmode="decimal" class="gx-n" placeholder="open"></td>
+               <td><input data-f="remark" value="${esc(r.remark || "")}" class="gx-rm"></td>`
+            : `<td class="r num">${u && r.entry_px ? "₹" + fmt(u * r.entry_px) : "–"}</td>`}
+        <td><button type="button" class="ghost sm danger" data-act="del" title="remove this leg">✕</button></td></tr>`;
+    }).join("");
+    this.el.innerHTML = `<table class="t gx">${head}${body || `<tr><td colspan="9" class="empty">No legs - add one below.</td></tr>`}</table>
+      <div class="gx-foot"><button type="button" class="sm" data-act="add">+ Add leg</button>
+        <span class="sub">${this.rows.length} leg${this.rows.length === 1 ? "" : "s"}${this.rows.length && !E ? ` · ${net >= 0 ? "net credit" : "net debit"} <b>₹${fmt(Math.abs(net))}</b>` : ""}${E && this.changed().length + this.deleted.length ? ` · <b>${this.changed().length + this.deleted.length} unsaved change(s)</b>` : ""}</span></div>`;
+    this.wire();
+    this.onChange();
+  }
+  wire() {
+    $$("tr[data-k]", this.el).forEach(tr => {
+      const r = this.rows.find(x => x._k === tr.dataset.k);
+      $$("[data-f]", tr).forEach(inp => inp.onchange = () => {
+        const f = inp.dataset.f, v = inp.value;
+        if (f === "type") { if (v === "CASH" || v === "FUT") { r.kind = v; } else { r.kind = "OPT"; r.opt = v; } r._px = false; return this.refresh(r); }
+        if (f === "sym") { r.sym = v.trim().toUpperCase(); r._px = false; r.expdt = ""; r.stk = null; return this.refresh(r); }
+        if (f === "expdt") { r.expdt = v; r._px = false; return this.refresh(r); }
+        if (f === "stk") { r.stk = +v; r._px = false; return this.refresh(r); }
+        if (f === "entry_px") { r.entry_px = v === "" ? "" : +v; r._px = true; return this.render(); }
+        if (f === "lots" || f === "qty" || f === "exit_px") { r[f] = v === "" ? "" : +v; return this.render(); }
+        r[f] = v;
+        if (f === "entry_dt" && !r.id) { r._px = false; return this.refresh(r); }
+        this.render();
+      });
+      $$("[data-act=side]", tr).forEach(b => b.onclick = () => { r.side = r.side === "B" ? "S" : "B"; this.render(); });
+      $$("[data-act=del]", tr).forEach(b => b.onclick = () => {
+        if (r.id) this.deleted.push(r.id);
+        this.rows = this.rows.filter(x => x !== r); this.render();
+      });
+    });
+    $$("[data-act=add]", this.el).forEach(b => b.onclick = () => this.add(this.edit ? { entry_dt: this.ctx().dt, sym: this.ctx().sym } : {}));
+  }
+  refreshAll() { this.rows.filter(r => !r.id).forEach(r => { r._px = r._px && !!r.entry_px; this.refresh(r); }); }
+}
+
+// ------------------------------------------------------------------ quick add: one screen, trade + legs
+function quickAdd() {
+  const dt0 = S.meta.fo_latest || S.meta.latest || today();
+  let nameDirty = false, grid;
+  openDialog({
+    title: "New trade", ok: "Save trade",
+    body: `
+      <div class="row">
+        <label class="field" style="flex:0 0 140px"><span>Date</span><input type="date" name="dt" value="${dt0}"></label>
+        <label class="field"><span>Symbol</span><input name="sym" list="dl-sym" autocomplete="off" required placeholder="NIFTY, RELIANCE…" style="text-transform:uppercase"></label>
+        <label class="field"><span>Strategy</span><input name="strategy" list="dl-strategy" placeholder="Short Straddle…"></label>
+        <label class="field"><span>Broker</span><input name="broker" list="dl-broker" value="${esc(store.get("lastBroker", ""))}"></label>
+      </div>
+      <label class="field"><span>Name <i class="muted">(made up for you - change it if you like)</i></span><input name="name" maxlength="120"></label>
+      <div class="hd" style="padding:6px 0 4px">Legs <span class="sub">price = that day's open · ◆ = ATM · FUT has no premium in the net</span></div>
+      <div id="qa-grid"></div>
+      <details class="qa-more"><summary>More details <span class="sub">plan, capital, max loss, target, tags</span></summary>
+        <label class="field"><span>Description / plan</span><textarea name="description" rows="2"></textarea></label>
+        <div class="row">
+          <label class="field"><span>Capital / margin ₹</span><input name="capital" inputmode="decimal"></label>
+          <label class="field"><span>Max loss ₹</span><input name="max_loss" inputmode="decimal"></label>
+          <label class="field"><span>Target ₹</span><input name="target" inputmode="decimal"></label>
+        </div>
+        <label class="field"><span>Tags <i class="muted">(comma separated)</i></span><input name="tags"></label>
+      </details>`,
+    onOpen: b => {
+      $("#dlg").classList.add("wide");
+      $("#dlg").addEventListener("close", () => $("#dlg").classList.remove("wide"), { once: true });
+      const E = n => b.querySelector(`[name="${n}"]`);
+      const autoName = () => { if (!nameDirty) E("name").value = [E("sym").value.trim().toUpperCase(), E("strategy").value.trim(), dmy(E("dt").value)].filter(Boolean).join(" "); };
+      grid = new LegGrid($("#qa-grid", b), () => ({ sym: E("sym").value.trim().toUpperCase(), dt: E("dt").value }));
+      b._grid = grid;
+      E("name").oninput = () => { nameDirty = E("name").value.trim() !== ""; };
+      E("strategy").oninput = autoName;
+      let tm;
+      const symChanged = () => { autoName(); clearTimeout(tm); tm = setTimeout(async () => {
+        try { const r = await api("fo_syms", { dt: E("dt").value }); $("#dl-sym").innerHTML = r.syms.map(s => `<option value="${esc(s)}">`).join(""); } catch (e) {}
+        if (!grid.rows.length && E("sym").value.trim()) grid.add(); else grid.refreshAll();
+      }, 350); };
+      E("sym").oninput = symChanged; E("dt").onchange = () => { autoName(); grid.refreshAll(); };
+      autoName(); grid.render();
+      api("fo_syms", { dt: dt0 }).then(r => { $("#dl-sym").innerHTML = r.syms.map(s => `<option value="${esc(s)}">`).join(""); }).catch(() => {});
+    },
+    onOk: async b => {
+      const g = b._grid, f = n => fv(b, n);
+      if (!f("sym")) throw new Error("Symbol is required");
+      if (!g.rows.length) throw new Error("Add at least one leg");
+      const body = { sym: f("sym").toUpperCase(), dt: f("dt"), name: f("name"), auto_name: !nameDirty, strategy: f("strategy"), broker: f("broker"),
+                     description: f("description"), capital: f("capital"), max_loss: f("max_loss"), target: f("target"), tags: f("tags"),
+                     legs: g.rows.map(r => g.payload(r)) };
+      const r = await api("quick_trade", {}, body);
+      if (body.broker) store.set("lastBroker", body.broker);
+      await loadMeta();
+      toast(`Saved "${r.name}" with ${r.legs} leg${r.legs === 1 ? "" : "s"}`);
+      location.hash = "#/t/" + r.id;
+    },
+  });
+}
+
+// ------------------------------------------------------------------ editable leg list on a trade
+function editLegs(t, legs, addNew = false) {
+  const card = $("#legs");
+  const sym0 = (legs[0] && legs[0].sym) || "";
+  card.innerHTML = `<div id="lg-grid"></div><div class="row" style="padding:10px 12px;gap:8px;justify-content:flex-end">
+      <span class="sub" style="flex:1">Contract fixed for saved legs - delete and add to change it. Exit date + price closes a leg; clear both to reopen it.</span>
+      <button class="ghost" id="lg-cancel">Cancel</button><button class="primary" id="lg-save">Save legs</button></div>`;
+  // new legs start on the trade's latest price day (its legs' last data day), else the latest F&O day
+  const day0 = legs.map(l => (l.last_dt || "").slice(0, 10)).filter(Boolean).sort().pop() || S.meta.fo_latest || S.meta.latest;
+  const g = new LegGrid($("#lg-grid"), () => ({ sym: sym0, dt: day0 }), { edit: true });
+  g.load(legs);
+  if (addNew || !legs.length) g.add({ sym: sym0, entry_dt: day0 });
+  $("#t-legedit").hidden = true;
+  $("#lg-cancel").onclick = () => viewTrade(t.id, true);
+  $("#lg-save").onclick = async e => {
+    const ch = g.changed();
+    if (!ch.length && !g.deleted.length) return viewTrade(t.id, true);
+    if (g.deleted.length && !confirm(`Delete ${g.deleted.length} leg(s)?`)) return;
+    e.target.disabled = true;
+    try {
+      const r = await api("save_legs", {}, { trade_id: t.id, legs: ch.map(x => g.payload(x)), delete: g.deleted });
+      toast(`Legs saved${r.deleted ? `, ${r.deleted} deleted` : ""}`); viewTrade(t.id, true);
+    } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+}
 // ------------------------------------------------------------------ start
 (async () => {
   try { await loadMeta(); } catch (e) { return showErr(e); }

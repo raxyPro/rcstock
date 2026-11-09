@@ -125,7 +125,7 @@ def chart_data(bars):
     if df.empty:
         return {"candles": [], "sma": [], "rsi": []}
     # Lightweight Charts wants unix seconds; candles are IST, shown as-is (treated as UTC)
-    t = (df["ts"].astype("int64") // 10**9).astype(int)
+    t = ((df["ts"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)).astype(int)
     candles = [{"time": int(a), "open": o, "high": h, "low": l, "close": c}
                for a, o, h, l, c in zip(t, df["opn"], df["hgh"], df["low"], df["cls"])]
     sma = [{"time": int(a), "value": round(v, 2)} for a, v in zip(t, df["sma"]) if not pd.isna(v)]

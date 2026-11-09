@@ -1,6 +1,7 @@
 <?php
 /**
  * Trade log API (JSON) for trade.php.   GET/POST ?a=<action>
+ *   quick_trade (trade + legs in one go) | save_legs (edit / add / delete legs in one go)
  *   meta | list | get | insights | notes | export_info | export_run (app-level export to the TRADE_DATA_DIR folder)
  *   save_trade | delete_trade | save_leg | close_leg | reopen_leg | delete_leg | day_remark | rebuild
  *   fo_syms | expiries | chain | quote | cash_search
@@ -23,7 +24,9 @@ function fail(string $msg, int $code = 400): void
 {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => false, 'error' => $msg], JSON_UNESCAPED_UNICODE);
+    $pfx = $GLOBALS['FAIL_PREFIX'] ?? '';                 // e.g. "Leg 2: " while saving several legs at once
+    try { $p = $GLOBALS['pdo'] ?? null; if ($p instanceof PDO && $p->inTransaction()) $p->rollBack(); } catch (Throwable $e) {}
+    echo json_encode(['ok' => false, 'error' => $pfx . $msg], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -314,6 +317,71 @@ try {
         }
         tl_rebuild($tid);
         out(['id' => $lid]);
+
+    case 'quick_trade':
+        // one screen: the trade (name made up when blank) and all its legs, saved together or not at all
+        $legs = arg('legs', []);
+        if (!is_array($legs) || !$legs) fail('Add at least one leg');
+        $common = $IN;
+        $name = mb_substr(trim((string)arg('name')), 0, 120);
+        $auto = (bool)arg('auto_name', false) || $name === '';
+        if ($name === '') $name = trim(strtoupper((string)arg('sym')) . ' ' . (string)arg('strategy')) . ' ' . date('d-M', strtotime((string)(date_arg('dt') ?? date('Y-m-d'))));
+        $base = $name; $n = 2;
+        while (oc_q1("SELECT id FROM $T WHERE name = ?", [$name], false)) {
+            if (!$auto) fail("A trade named \"$name\" already exists - trade names are unique");
+            $name = mb_substr("$base ($n)", 0, 120); $n++;
+        }
+        $f = ['name' => $name, 'broker' => mb_substr((string)arg('broker'), 0, 60), 'strategy' => mb_substr((string)arg('strategy'), 0, 80),
+              'description' => (string)arg('description'),
+              'tags' => mb_substr(implode(', ', array_filter(array_map('trim', explode(',', (string)arg('tags'))))), 0, 255),
+              'capital' => num_arg('capital'), 'max_loss' => num_arg('max_loss') === null ? null : abs(num_arg('max_loss')), 'target' => num_arg('target')];
+        $pdo->beginTransaction();
+        $pdo->prepare("INSERT INTO $T (" . implode(', ', array_keys($f)) . ') VALUES (' . implode(', ', array_keys(binds($f))) . ')')->execute(binds($f));
+        $id = (int)$pdo->lastInsertId();
+        foreach (array_values($legs) as $i => $leg) {
+            $FAIL_PREFIX = 'Leg ' . ($i + 1) . ': ';
+            $IN = (is_array($leg) ? $leg : []) + ['sym' => $common['sym'] ?? '', 'entry_dt' => $common['dt'] ?? ''];
+            $L = leg_from_input() + ['trade_id' => $id];
+            $pdo->prepare("INSERT INTO $LG (" . implode(', ', array_keys($L)) . ') VALUES (' . implode(', ', array_keys(binds($L))) . ')')->execute(binds($L));
+        }
+        $FAIL_PREFIX = '';
+        $pdo->commit();
+        tl_rebuild($id);
+        out(['id' => $id, 'name' => $name, 'legs' => count($legs)]);
+
+    case 'save_legs':
+        // the editable leg list: changed legs (entry, qty, exit), new legs and deletions, all together
+        $tid = (int)arg('trade_id');
+        trade_row($tid);
+        $rows = arg('legs', []);
+        $del = array_map('intval', (array)arg('delete', []));
+        if (!is_array($rows)) fail('legs must be a list');
+        $pdo->beginTransaction();
+        foreach ($del as $lid) $pdo->prepare("DELETE FROM $LG WHERE id = ? AND trade_id = ?")->execute([$lid, $tid]);
+        $saved = 0;
+        foreach (array_values($rows) as $i => $leg) {
+            $FAIL_PREFIX = 'Row ' . ($i + 1) . ': ';
+            $IN = is_array($leg) ? $leg : [];
+            $L = leg_from_input();
+            $lid = (int)arg('id');
+            $xd = date_arg('exit_dt'); $xp = num_arg('exit_px');
+            if (($xd === null) !== ($xp === null)) fail('give both the exit date and the exit price (or neither, for an open leg)');
+            if ($xd !== null && $xd < $L['entry_dt']) fail('exit date is before the entry date');
+            $L['exit_dt'] = $xd; $L['exit_px'] = $xp;
+            if ($lid) {
+                if (!oc_q1("SELECT id FROM $LG WHERE id = ? AND trade_id = ?", [$lid, $tid], false)) fail('leg not found', 404);
+                $set = implode(', ', array_map(static fn($k) => "$k = :$k", array_keys($L)));
+                $pdo->prepare("UPDATE $LG SET $set WHERE id = :id")->execute(binds($L) + [':id' => $lid]);
+            } else {
+                $L['trade_id'] = $tid;
+                $pdo->prepare("INSERT INTO $LG (" . implode(', ', array_keys($L)) . ') VALUES (' . implode(', ', array_keys(binds($L))) . ')')->execute(binds($L));
+            }
+            $saved++;
+        }
+        $FAIL_PREFIX = '';
+        $pdo->commit();
+        tl_rebuild($tid);
+        out(['saved' => $saved, 'deleted' => count($del), 'status' => trade_row($tid)['status']]);
 
     case 'close_leg':
         $lid = (int)arg('id');

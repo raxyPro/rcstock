@@ -106,6 +106,12 @@ Switches: `runag eod --yahoo-only` runs just the universe and Yahoo steps, `runa
 `OneDrive\Data\nseFiles\<year>\`. Default range: last 10 days. Example: `python libs\nse_fetch_missing.py 2026-10-15 2026-10-20`.
 A 404 means a holiday or the file is not published yet.
 
+**Special sessions (Diwali Muhurat Sunday, Budget-day Saturday ...):** both `runag eod` and `nse_fetch_missing.py`
+first ask Yahoo whether NIFTY (^NSEI) traded on each of the last 10 days (5-minute candles with real price movement,
+so Yahoo's holiday filler rows don't count). Any such day missing from the calendar is fetched / loaded / validated
+like a normal trading day. If Yahoo can't be reached they print a note and use the normal calendar.
+Helper: `libs\srv_tradedays.py` (`python libs\srv_tradedays.py` lists the days NIFTY traded).
+
 ---
 
 

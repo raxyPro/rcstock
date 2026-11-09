@@ -24,8 +24,15 @@ def live_session():
     return db.q1("SELECT * FROM sm_session WHERE mode='live' ORDER BY id LIMIT 1")
 
 
-def sim_session():
+def sim_session(sid=None):
+    """A simulation by id, or the newest active one."""
+    if sid:
+        return db.q1("SELECT * FROM sm_session WHERE mode='sim' AND id=%s", (sid,))
     return db.q1("SELECT * FROM sm_session WHERE mode='sim' AND status='active' ORDER BY id DESC LIMIT 1")
+
+
+def active_sims():
+    return db.q("SELECT * FROM sm_session WHERE mode='sim' AND status='active' ORDER BY id")
 
 
 def session(sid):
@@ -39,11 +46,19 @@ def model_of(sess):
         config.env("SMART_MODEL_SIM", config.MODEL_SIM)
 
 
-def create_sim(name, start_date, model):
-    db.ex("UPDATE sm_session SET status='closed' WHERE mode='sim' AND status='active'")
-    return db.ex("INSERT INTO sm_session (mode, name, start_date, cur_ts, model, status) "
-                 "VALUES ('sim', %s, %s, %s, %s, 'active')",
-                 (name, start_date, f"{start_date} 00:00:00", model))
+def create_sim(name, start_date, model, stocks=None):
+    """stocks: list of NSE codes for this simulation (empty / None = the stocks set for trade).
+    Several simulations can be active at the same time."""
+    return db.ex("INSERT INTO sm_session (mode, name, start_date, cur_ts, model, status, stocks) "
+                 "VALUES ('sim', %s, %s, %s, %s, 'active', %s)",
+                 (name, start_date, f"{start_date} 00:00:00", model, ",".join(stocks) if stocks else None))
+
+
+def trade_stocks(sess):
+    """Stocks this session may open trades in: its own list (simulation) or the stocks set for trade."""
+    if sess.get("stocks"):
+        return [x for x in sess["stocks"].split(",") if x]
+    return db.for_trade()
 
 
 def clock(sess):
@@ -61,7 +76,7 @@ def candle_closed(ts, now):
 
 
 def watch_list(sid):
-    syms = set(db.for_trade())
+    syms = set(trade_stocks(session(sid)))
     syms |= {r["nsecode"] for r in db.q("SELECT DISTINCT nsecode FROM sm_trade WHERE session_id=%s AND status='OPEN'",
                                         (sid,))}
     return sorted(syms)
@@ -142,14 +157,16 @@ def step_stock(sess, sym, T, model, strat):
             return "TARGET"
 
     stk = db.stock(sym)
-    if not stk["for_trade"] and not tr:
+    if sym not in trade_stocks(sess) and not tr:
         return None
     lv = db.levels(sym)
     msg = ai.build_user_msg(sym, bars, an, lv, stk.get("my_analysis"), tr)
+    if sess["mode"] == "sim":
+        return ask_user(sid, sym, T, msg, "your choice: ask a model or copy the prompt")
     if model == "fake":
         return apply_decision(sess, sym, T, bar["cls"], tr, ai.fake(an, lv, tr, bars), model)
-    if model == "manual" or not config.env("ANTHROPIC_API_KEY"):
-        return ask_user(sid, sym, T, msg, "manual mode" if model == "manual" else "no ANTHROPIC_API_KEY")
+    if model == "manual" or not config.key_for(model):
+        return ask_user(sid, sym, T, msg, "manual mode" if model == "manual" else f"no {config.key_name(model)}")
     try:
         dec, tin, tout, cost = ai.ask(model, strat, msg)
     except Exception as e:
@@ -216,29 +233,122 @@ def manual_prompt(sid):
     return ai.manual_prompt(db.strategy()["body"], rows)
 
 
-def manual_answer(sid, text, skip=False):
-    """Apply the pasted answer to every waiting stock. Missing stock = WAIT / HOLD. Returns (done, error)."""
-    rows = pending(sid)
-    if not rows:
-        return {}, "nothing is waiting"
-    answers = {}
-    if not skip:
-        try:
-            answers = ai.parse_manual(text)
-        except ValueError as e:
-            return {}, str(e)
+def _row(sid, sym):
+    return db.q1("SELECT * FROM sm_pending WHERE session_id=%s AND nsecode=%s", (sid, sym))
+
+
+def _save_prop(sid, sym, dec=None, model=None, tin=None, tout=None, cost=0.0, err=None):
+    db.ex("UPDATE sm_pending SET prop=%s, prop_model=%s, prop_in=%s, prop_out=%s, prop_cost=COALESCE(prop_cost,0)+%s, "
+          "prop_err=%s WHERE session_id=%s AND nsecode=%s",
+          (db.jdump(dec) if dec is not None else None, model, tin, tout, cost or 0, (err or "")[:500] or None, sid, sym))
+
+
+def propose(sid, sym, model):
+    """Ask one model for one waiting stock; the answer is stored as a PROPOSAL (nothing is traded yet)."""
+    p = _row(sid, sym)
+    if not p:
+        return
+    if model == "fake":
+        bars = db.candles(sym, upto=p["ts"])
+        an = analysis.analyse(bars)
+        _save_prop(sid, sym, ai.fake(an, db.levels(sym), open_trade(sid, sym), bars), "fake")
+        return
+    if not config.key_for(model):
+        _save_prop(sid, sym, None, model, err=f"no {config.key_name(model)} - use Copy prompt or another model")
+        return
+    try:
+        dec, tin, tout, cost = ai.ask(model, db.strategy()["body"], p["section"])
+        _save_prop(sid, sym, dec, model, tin, tout, cost)
+    except Exception as ex:
+        _save_prop(sid, sym, None, model, err=str(ex))
+
+
+def manual_answer(sid, text):
+    """Pasted AI reply -> proposals for the stocks it covers. Returns (stocks, error)."""
+    try:
+        answers = ai.parse_manual(text)
+    except ValueError as ex:
+        return [], str(ex)
+    got = []
+    for p in pending(sid):
+        dec = answers.get(p["nsecode"].upper())
+        if dec is not None:
+            _save_prop(sid, p["nsecode"], dec, "manual (pasted)")
+            got.append(p["nsecode"])
+    return got, None if got else "the reply has none of the waiting stocks"
+
+
+def reject_prop(sid, sym):
+    """Throw away the current proposal only; the stock stays waiting so another model / the prompt can be used."""
+    p = _row(sid, sym)
+    if not p or not (p["prop"] or p["prop_err"]):
+        return None
+    prop = __import__("json").loads(p["prop"]) if p["prop"] else {}
+    log(sid, sym, p["ts"], p["prop_model"] or "manual", "REJECT", prop or None,
+        f"proposal rejected by user: {prop.get('action', 'error')} - {prop.get('reason') or p['prop_err'] or ''}"[:500],
+        p["prop_in"], p["prop_out"], p["prop_cost"] or None)
+    db.ex("UPDATE sm_pending SET prop=NULL, prop_model=NULL, prop_in=NULL, prop_out=NULL, prop_cost=NULL, prop_err=NULL "
+          "WHERE session_id=%s AND nsecode=%s", (sid, sym))
+    return "REJECT"
+
+
+def decide(sid, sym, accept):
+    """Accept the proposal (apply it) or 'no trade' (WAIT / HOLD) - both finish the stock for this candle."""
+    p = _row(sid, sym)
+    if not p:
+        return None
     sess = session(sid)
-    done = {}
-    for p in rows:
-        sym, T = p["nsecode"], p["ts"]
-        bar = db.candles(sym, upto=T, limit=1)[-1]
-        tr = open_trade(sid, sym)
-        dec = answers.get(sym.upper())
-        if dec is None:
-            dec = {"action": "HOLD" if tr else "WAIT", "reason": "skipped" if skip else "no answer for this stock"}
-        done[sym] = apply_decision(sess, sym, T, bar["cls"], tr, dec, "manual")
-        db.ex("DELETE FROM sm_pending WHERE session_id=%s AND ts=%s AND nsecode=%s", (sid, T, sym))
-    return done, None
+    T = p["ts"]
+    bar = db.candles(sym, upto=T, limit=1)[-1]
+    tr = open_trade(sid, sym)
+    prop = __import__("json").loads(p["prop"]) if p["prop"] else None
+    if accept:
+        if not prop:
+            return None
+        act = apply_decision(sess, sym, T, bar["cls"], tr, prop, p["prop_model"] or "manual",
+                             p["prop_in"], p["prop_out"], p["prop_cost"])
+    else:
+        why = "no trade - decided by user" + (f" (proposal {p['prop_model']}: {prop.get('action')} not taken)" if prop else "")
+        act = apply_decision(sess, sym, T, bar["cls"], tr, {"action": "HOLD" if tr else "WAIT", "reason": why},
+                             "user", None, None, p["prop_cost"] or None)
+    db.ex("DELETE FROM sm_pending WHERE session_id=%s AND nsecode=%s", (sid, sym))
+    return act
+
+
+# ---------------------------------------------------------------- background "ask model" job (no hanging page)
+JOBS = {}
+
+
+def start_ask(sid, model, syms):
+    j = JOBS.get(sid)
+    if j and j["thread"].is_alive():
+        return False
+    j = {"model": model, "total": len(syms), "done": 0, "current": None, "cancel": False, "running": True,
+         "msg": f"asking {model}"}
+
+    def run():
+        for s in syms:
+            if j["cancel"]:
+                j["msg"] = f"stopped after {j['done']} of {j['total']}"
+                break
+            j["current"] = s
+            propose(sid, s, model)
+            j["done"] += 1
+        else:
+            j["msg"] = f"{model}: {j['done']} of {j['total']} answered"
+        j["running"], j["current"] = False, None
+
+    j["thread"] = threading.Thread(target=run, daemon=True, name=f"smart-ask-{sid}")
+    JOBS[sid] = j
+    j["thread"].start()
+    return True
+
+
+def job_status(sid):
+    j = JOBS.get(sid)
+    if not j:
+        return {"running": False}
+    return {k: j[k] for k in ("model", "total", "done", "current", "running", "msg")}
 
 
 def step(sid):
@@ -250,7 +360,7 @@ def step(sid):
     if not syms:
         return {"ts": None, "msg": "no stock set for trade"}
     if db.q1("SELECT 1 AS x FROM sm_pending WHERE session_id=%s LIMIT 1", (sid,)):
-        return {"ts": None, "msg": "waiting for your AI answer (copy the prompt, paste the reply)", "waiting": True}
+        return {"ts": None, "msg": "waiting for your decision on the current candle (accept / reject)", "waiting": True}
     T = next_ts(sess, syms)
     if T is None:
         return {"ts": None, "msg": "no new closed candle"}

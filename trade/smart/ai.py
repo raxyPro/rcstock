@@ -7,6 +7,7 @@ tool. Python then checks the answer against the hard rules (long only, stop belo
 Model 'fake' = built-in simple rules, no API call - for testing without cost.
 """
 import json
+import time
 
 import requests
 
@@ -47,6 +48,95 @@ TOOL = {
 }
 
 
+def ask_gemini(model, strategy_text, user_msg):
+    """Google Gemini (generateContent, JSON reply). Paced for the free tier; one retry on 429."""
+    key = config.env("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY missing - add it to trade\\smart\\.env")
+    body = {
+        "systemInstruction": {"parts": [{"text": FRAME + strategy_text}]},
+        "contents": [{"role": "user", "parts": [{"text": user_msg + GEMINI_REPLY}]}],
+        "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": config.MAX_OUTPUT_TOKENS * 4},
+    }
+    for attempt in (1, 2):
+        wait = config.GEMINI_GAP_SEC - (time.time() - _last_gemini[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_gemini[0] = time.time()
+        r = requests.post(GEMINI_URL.format(model=model), json=body, timeout=120,
+                          headers={"x-goog-api-key": key, "content-type": "application/json"})
+        if r.status_code == 429 and attempt == 1:
+            time.sleep(config.GEMINI_RETRY_WAIT)
+            continue
+        break
+    if r.status_code != 200:
+        raise RuntimeError(f"Gemini API {r.status_code}: {r.text[:300]}")
+    data = r.json()
+    try:
+        parts = data["candidates"][0]["content"]["parts"]
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    except (KeyError, IndexError):
+        raise RuntimeError(f"Gemini API: no answer ({str(data)[:200]})")
+    dec = json_from(text, "Gemini")
+    u = data.get("usageMetadata", {})
+    pin, pout, _ = config.PRICES.get(model, (0, 0, 0))
+    tin, tout = u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+    return dec, tin, tout, round((tin * pin + tout * pout) / 1e6, 5)
+
+
+def json_from(text, who):
+    a, b = (text or "").find("{"), (text or "").rfind("}")
+    if a == -1 or b <= a:
+        raise RuntimeError(f"{who}: no JSON in answer: {(text or '')[:200]}")
+    try:
+        return json.loads(text[a:b + 1])
+    except json.JSONDecodeError as e:
+        raise RuntimeError(f"{who}: bad JSON in answer ({e}): {text[a:a + 200]}")
+
+
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+_last_or = [0.0]
+
+
+def ask_openrouter(model, strategy_text, user_msg):
+    """OpenRouter (OpenAI-style chat API). model = 'or:' + OpenRouter model id. One retry on 429."""
+    key = config.env("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY missing - add it to trade\\smart\\.env")
+    body = {
+        "model": model[3:],
+        "messages": [{"role": "system", "content": FRAME + strategy_text},
+                     {"role": "user", "content": user_msg + GEMINI_REPLY}],
+        "max_tokens": config.MAX_OUTPUT_TOKENS * 4,
+        "usage": {"include": True},
+    }
+    for attempt in (1, 2):
+        wait = config.OPENROUTER_GAP_SEC - (time.time() - _last_or[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_or[0] = time.time()
+        r = requests.post(OPENROUTER_URL, json=body, timeout=180, headers={
+            "Authorization": f"Bearer {key}", "content-type": "application/json", "X-Title": "rcstock smart"})
+        if r.status_code == 429 and attempt == 1:
+            time.sleep(config.OPENROUTER_RETRY_WAIT)
+            continue
+        break
+    if r.status_code != 200:
+        raise RuntimeError(f"OpenRouter {r.status_code}: {r.text[:300]}")
+    data = r.json()
+    if data.get("error"):
+        raise RuntimeError(f"OpenRouter: {str(data['error'])[:300]}")
+    try:
+        text = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError):
+        raise RuntimeError(f"OpenRouter: no answer ({str(data)[:200]})")
+    dec = json_from(text, "OpenRouter")
+    if data.get("model"):
+        dec["_answered_by"] = data["model"]          # which model actually answered (openrouter/free picks one)
+    u = data.get("usage", {})
+    return dec, u.get("prompt_tokens", 0), u.get("completion_tokens", 0), round(float(u.get("cost") or 0), 5)
+
+
 def build_user_msg(sym, bars, an, lv, notes, trade):
     rows = ["ts,open,high,low,close,volume"] + [
         f"{b['ts']},{b['opn']},{b['hgh']},{b['low']},{b['cls']},{b['vol'] or ''}" for b in bars[-config.PROMPT_BARS:]]
@@ -76,8 +166,21 @@ Last {min(len(bars), config.PROMPT_BARS)} hourly candles (oldest first):
 {chr(10).join(rows)}"""
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_REPLY = """
+
+Reply with ONLY one JSON object, no other text:
+{"action": "BUY | WAIT | HOLD | EXIT | UPDATE", "stop_loss": number or null, "target": number or null,
+ "confidence": 1-10, "reason": "max 3 sentences"}"""
+_last_gemini = [0.0]
+
+
 def ask(model, strategy_text, user_msg):
     """Returns (decision dict, in_tokens, out_tokens, cost_usd). Raises on API error."""
+    if model.startswith("gemini"):
+        return ask_gemini(model, strategy_text, user_msg)
+    if model.startswith("or:"):
+        return ask_openrouter(model, strategy_text, user_msg)
     key = config.env("ANTHROPIC_API_KEY")
     if not key:
         raise RuntimeError("ANTHROPIC_API_KEY missing - add it to libs\\.env (or use model 'fake')")

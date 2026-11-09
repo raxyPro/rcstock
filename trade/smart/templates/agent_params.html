@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block body %}
+<div class="card"><h2>{{ a.name }} · parameters <span class="muted">{{ a.json_file }}</span></h2>
+{% if used_by %}<p class="flash">This file is also used by: {{ used_by|join(', ') }} - saving changes them too.</p>{% endif %}
+<form method="post"><textarea name="body" rows="34" style="font-family:Consolas,monospace;font-size:12px">{{ body }}</textarea>
+<p><button>Save parameters</button> <a href="{{ url_for('agents.agents') }}">back</a>
+<span class="muted">Saved to the file. A running LIVE agent keeps the old values until Stop / Start; a new TEST uses the new ones.</span></p></form>
+<details><summary class="muted">What the strategy does ({{ a.py_file }})</summary><pre>{{ desc }}</pre></details></div>
+{% endblock %}

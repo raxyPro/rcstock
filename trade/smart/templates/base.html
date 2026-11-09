@@ -1,9 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><title>{% block title %}smart{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">{% block head %}{% endblock %}</head>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=css_v) }}">{% block head %}{% endblock %}</head>
 <body><header><b>smart</b>
-<a href="{{ url_for('index') }}">Stocks</a><a href="{{ url_for('strategy') }}">Strategy</a>
-<a href="{{ url_for('live') }}">Live</a><a href="{{ url_for('sim') }}">Simulation</a>
-<span class="live-pill {{ 'on' if live_status.running }}">Live: {{ 'running' if live_status.running else 'stopped' }}</span>
+<a href="{{ url_for('index') }}">Stocks</a><a href="{{ url_for('agents.agents') }}"><b>Agents</b></a>
+<span class="navsep">AI Desk:</span><a href="{{ url_for('strategy') }}">Strategy</a>
+<a href="{{ url_for('live') }}">AI Live</a><a href="{{ url_for('sim') }}">AI Simulation</a>
+<span class="live-pill {{ 'on' if live_status.running }}">AI live: {{ 'running' if live_status.running else 'stopped' }}</span>
 </header><main>
 {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
 {% block body %}{% endblock %}

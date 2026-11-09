@@ -1,16 +1,61 @@
 {% if pend %}
-<div class="card" id="manual" style="border:2px solid #f59e0b"><h2>Waiting for your AI answer · candle {{ pend[0].ts|dt }} · {{ pend|map(attribute='nsecode')|join(', ') }}</h2>
-<p class="muted">Reason: {{ pend[0].why }}. 1) Copy the prompt  2) paste it into any AI chat (Claude, ChatGPT ...)  3) paste the reply below and press Apply.
-The program waits on this candle until you answer. A stock missing in the reply = WAIT (or HOLD if a trade is open).</p>
-<textarea id="prompt" rows="10" readonly style="font-family:Consolas,monospace;font-size:12px">{{ prompt }}</textarea>
-<p><button type="button" onclick="cp()">Copy prompt</button> <span id="cpok" class="muted"></span> <span class="muted">{{ prompt|length }} characters</span></p>
+<div class="card" id="manual" style="border:2px solid #f59e0b">
+<h2>Your decision · candle {{ pend[0].ts|dt }} · {{ pend|length }} stock(s)</h2>
+<p class="muted">Nothing is traded until you <b>Accept</b>. <b>Reject</b> only throws the proposal away - the stock stays here so you
+can ask another model or paste another answer. <b>No trade</b> = WAIT (or HOLD if a trade is open) and finishes that stock.
+{% if sess.mode == 'sim' %}Next candle is available once every stock here is accepted or set to no trade.{% endif %}</p>
+
+<div id="jobbox" class="flash" style="{{ '' if job.running else 'display:none' }}">
+  <span id="jobmsg">{{ job.msg }}</span> · <span id="jobprog">{{ job.done }}/{{ job.total }}</span> <span id="jobcur" class="muted"></span>
+  <form class="inline" method="post" action="{{ url_for('stop_ask', sid=sess.id) }}"><button class="grey">Stop</button></form>
+</div>
+{% if not job.running and job.msg %}<p class="muted">Last run: {{ job.msg }}</p>{% endif %}
+
+<form method="post" action="{{ url_for('ask_model', sid=sess.id) }}" id="askform">
+<table><tr><th><input type="checkbox" title="tick / untick all" onclick="document.querySelectorAll('.selp').forEach(b=>b.checked=this.checked)"></th>
+<th>Stock</th><th>Position</th><th>Proposal</th><th class="n">SL</th><th class="n">Target</th><th>Reason</th><th>By</th><th class="n">$</th><th></th></tr>
+{% for p in pend %}<tr>
+<td><input type="checkbox" class="selp" name="sel" value="{{ p.nsecode }}" {{ '' if p.p else 'checked' }}></td>
+<td><a href="{{ url_for('stock', sym=p.nsecode) }}">{{ p.nsecode }}</a></td>
+<td class="muted">{{ 'open trade' if 'OPEN trade' in p.section else 'none' }}</td>
+{% if p.p %}<td><span class="tag {{ (p.p.action or '')|upper }}">{{ (p.p.action or '?')|upper }}</span>{% if p.p.confidence %} <span class="muted">{{ p.p.confidence }}/10</span>{% endif %}</td>
+<td class="n">{{ p.p.stop_loss|num }}</td><td class="n">{{ p.p.target|num }}</td>
+<td style="max-width:380px">{{ p.p.reason }}</td><td class="muted">{{ p.prop_model }}{% if p.p._answered_by %}<br>{{ p.p._answered_by }}{% endif %}</td>
+{% elif p.prop_err %}<td colspan="4" class="neg">{{ p.prop_model }}: {{ p.prop_err }}</td><td></td>
+{% else %}<td colspan="5" class="muted">no proposal yet</td>{% endif %}
+<td class="n muted">{{ p.prop_cost|num(4) if p.prop_cost else '' }}</td>
+<td style="white-space:nowrap">
+{% if p.p %}<button class="green" formaction="{{ url_for('decide', sid=sess.id) }}" name="sym" value="{{ p.nsecode }}" onclick="this.form.what.value='accept'">Accept</button>{% endif %}
+{% if p.p or p.prop_err %}<button class="red" formaction="{{ url_for('decide', sid=sess.id) }}" name="sym" value="{{ p.nsecode }}" onclick="this.form.what.value='reject'" title="drop this proposal, keep the stock waiting">Reject</button>{% endif %}
+<button class="grey" formaction="{{ url_for('decide', sid=sess.id) }}" name="sym" value="{{ p.nsecode }}" onclick="this.form.what.value='skip'" title="WAIT / HOLD for this candle">No trade</button>
+<br><a href="#" class="muted" onclick="cpp('{{ p.nsecode }}', this);return false">copy prompt</a> <span class="muted" style="font-size:11px">{{ p.plen|size }}</span></td></tr>{% endfor %}
+</table>
+<input type="hidden" name="what" value="">
+<p style="margin-top:10px">Ask model for ticked stocks:
+<select name="model">{% for m in models if m != 'manual' %}<option value="{{ m }}" {{ 'selected' if m == model }}>{{ m }}{% if not keys[m] %} (no key){% endif %}</option>{% endfor %}</select>
+<button {{ 'disabled' if job.running }}>Ask model</button>
+&nbsp;·&nbsp; <button class="green" formaction="{{ url_for('decide', sid=sess.id) }}" onclick="this.form.what.value='accept'" name="sym" value="">Accept all proposals</button>
+<button class="red" formaction="{{ url_for('decide', sid=sess.id) }}" onclick="this.form.what.value='reject'" name="sym" value="" title="drop all proposals, stocks stay waiting">Reject all proposals</button>
+<button class="grey" formaction="{{ url_for('decide', sid=sess.id) }}" onclick="if(!confirm('No trade for every stock still here (WAIT / HOLD)?'))return false;this.form.what.value='skip'" name="sym" value="">No trade for the rest</button></p>
+</form>
+
+<details {{ 'open' if not keys.get(model, true) }}><summary><b>Manual: copy the prompt / paste the reply</b> <span class="muted">(any AI chat)</span></summary>
+<p><button type="button" onclick="cpp('', this)">Copy prompt for all {{ pend|length }} stock(s)</button> <span class="muted">{{ pend_len|size }} · or "copy prompt" on one row</span></p>
 <form method="post" action="{{ url_for('manual_answer', sid=sess.id) }}">
-<textarea id="answer" name="answer" rows="8" placeholder='Paste the AI reply here (the JSON with "decisions")' style="font-family:Consolas,monospace;font-size:12px"></textarea>
-<p><button class="green">Apply answer</button>
-<button class="grey" name="skip" value="1" onclick="return confirm('Skip this candle? All waiting stocks = WAIT / HOLD.')">Skip candle</button></p></form>
+<textarea id="answer" name="answer" rows="6" placeholder='Paste the AI reply here (JSON with "decisions") - it becomes the proposal, then Accept / Reject' style="font-family:Consolas,monospace;font-size:12px"></textarea>
+<p><button>Use pasted reply as proposal</button></p></form></details>
+
 <script>
-function cp(){ const t=document.getElementById('prompt'); t.select();
-  (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(()=>{document.getElementById('cpok').textContent='copied';})
-  .catch(()=>{ document.execCommand('copy'); document.getElementById('cpok').textContent='copied'; }); }
-</script></div>
+async function cpp(sym, el){ const r = await fetch('{{ url_for('prompt_text', sid=sess.id) }}' + (sym ? '?sym=' + encodeURIComponent(sym) : ''));
+  const t = await r.text();
+  try { await navigator.clipboard.writeText(t); } catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  const o = el.textContent; el.textContent = 'copied (' + t.length.toLocaleString() + ' chars)'; setTimeout(()=>el.textContent=o, 2500); }
+{% if job.running %}
+const jt = setInterval(() => fetch('{{ url_for('job', sid=sess.id) }}').then(r => r.json()).then(j => {
+  document.getElementById('jobprog').textContent = j.done + '/' + j.total;
+  document.getElementById('jobcur').textContent = j.current ? '(now ' + j.current + ')' : '';
+  if (!j.running) { clearInterval(jt); location.reload(); } }), 2000);
+{% endif %}
+</script>
+</div>
 {% endif %}

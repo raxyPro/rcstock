@@ -1,4 +1,8 @@
 @echo off
-rem smart - hourly analysis + AI trade decisions.  smart.bat [port]
+rem smart - hourly analysis + AI trade decisions (no browser).  smart.bat [port]
 cd /d %~dp0
-python app.py %*
+set PORT=%1
+if "%PORT%"=="" set PORT=5070
+rem stop an old smart still running on this port (else the old pages keep showing)
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":%PORT% .*LISTENING"') do taskkill /f /pid %%p >nul 2>&1
+python app.py %PORT%

@@ -1,0 +1,29 @@
+<aside class="side card">
+<input id="flt" placeholder="filter..." oninput="fl()" autocomplete="off">
+<label class="muted"><input type="checkbox" id="onlyft" onchange="fl()"> only for trade / open</label>
+<div class="legend muted"><span class="dot ft"></span>for trade <span class="b L">L</span>live open <span class="b S">S</span>sim open <span class="b Q">?</span>AI answer</div>
+<ul id="slist">
+{% for r in slist %}{% if loop.index0 == 0 or r.grp != slist[loop.index0-1].grp %}<li class="grp" data-g="{{ r.grp }}">{{ ['Open positions','Set for trade','Other stocks'][r.grp] }}</li>{% endif %}
+<li data-s="{{ r.sym }}" data-g="{{ r.grp }}" class="{{ 'cur' if r.sym == sym }}"><a href="{{ url_for('stock', sym=r.sym) }}">
+<span class="dot {{ 'ft' if r.ft }}"></span>{{ r.sym }}
+{% if r.live %}<span class="b L" title="Live open: {{ r.live.qty }} @ {{ r.live.entry_px }}">L</span>{% endif %}
+{% if r.sim %}<span class="b S" title="{% for x in r.sim %}{{ x.sname }}: {{ x.qty }} @ {{ x.entry_px }}&#10;{% endfor %}">S{% if r.sim|length > 1 %}{{ r.sim|length }}{% endif %}</span>{% endif %}
+{% if r.ask %}<span class="b Q" title="Waiting for your AI answer">?</span>{% endif %}</a></li>
+{% endfor %}</ul>
+</aside>
+<script>
+function fl(){ const q=document.getElementById('flt').value.trim().toUpperCase(), only=document.getElementById('onlyft').checked;
+  try{ localStorage.setItem('smart_onlyft', only?'1':''); }catch(e){}
+  const shown={};
+  document.querySelectorAll('#slist li[data-s]').forEach(li=>{ const ok=(!q||li.dataset.s.includes(q))&&(!only||li.dataset.g<2);
+    li.style.display=ok?'':'none'; if(ok) shown[li.dataset.g]=1; });
+  document.querySelectorAll('#slist li.grp').forEach(li=>li.style.display=shown[li.dataset.g]?'':'none'); }
+try{ document.getElementById('onlyft').checked = localStorage.getItem('smart_onlyft')==='1'; }catch(e){}
+fl();
+(()=>{ const c=document.querySelector('#slist li.cur'); if(c) c.scrollIntoView({block:'center'}); })();
+document.addEventListener('keydown', e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
+  const v=[...document.querySelectorAll('#slist li[data-s]')].filter(li=>li.style.display!=='none');
+  const i=v.findIndex(li=>li.classList.contains('cur')); const n=v[i+(e.key==='ArrowDown'?1:-1)];
+  if(n){ e.preventDefault(); location.href=n.querySelector('a').href; } });
+</script>

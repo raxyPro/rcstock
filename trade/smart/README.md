@@ -6,21 +6,55 @@ Flask app in `trade\smart`. Reads hourly candles from `stockdata.tblcm_min` (src
 ## Run
 ```
 cd C:\Users\Hp\Dropbox\AppDev\rcstock\trade\smart
-smart.bat                      ->  http://127.0.0.1:5070   (smart.bat 5080 = other port)
+start.bat                      ->  starts the app and opens http://127.0.0.1:5070 in the browser
+smart.bat                      ->  app only (no browser);  start.bat 5080 / smart.bat 5080 = other port
 ```
 First start creates the `sm_*` tables in `stockdata`. DB login comes from `Agent\.env` (DB_HOST, DB_USER, DB_PASS).
-For the AI add one line to `libs\.env`:  `ANTHROPIC_API_KEY=...` (from console.anthropic.com).
+**AI keys go in `trade\smart\.env`** (template: `env.template`): `GEMINI_API_KEY=` (Google, free tier from
+aistudio.google.com), `OPENROUTER_API_KEY=` (openrouter.ai, models named `or:<model id>`) and / or
+`ANTHROPIC_API_KEY=` (Claude). Restart smart after a change. A model whose key is
+missing shows "(no key - manual)" and uses the copy / paste mode.
 Needs: `pip install flask pandas mysql-connector-python requests`
 
 ## Pages
 | Page | What |
 |---|---|
+| **Agents** | Rule-based agents, live + test (see "Agents" below). The AI pages below are kept as **AI Desk** |
 | Stocks | Pick a stock; list of stocks set for trade; **Clear all stocks for trade** (asks to confirm) |
-| Stock | Day figures, hourly chart (candles, SMA50, RSI pane, your levels, trade arrows), auto analysis, **My analysis** notes, **Set for trade**, support / resistance (click the chart to fill the price) |
+| Stock | Left pane: all stocks grouped Open positions / Set for trade / Other, with marks (green dot = for trade, L = live open, S = simulation open, ? = waiting AI answer), filter box, 'only for trade / open', arrow keys up/down to move. Day figures, hourly chart (candles, SMA50, RSI pane, your levels, trade arrows), auto analysis, **My analysis** notes, **Set for trade / Remove from trade** button (top right), support / resistance (click the chart to fill the price) |
+| Stock: Export for AI | Last 1-6 months: hourly OHLCV + SMA50 + RSI14 per candle, daily auto-analysis line, latest analysis, levels, notes, with a ready question at the top (good / not good for 1-hour trading, simulate patterns, best rules). **Copy to clipboard** or **Download .txt** (`export.py`) |
 | Strategy | Master 1-hour strategy = the AI's system prompt. Every save is a new version (old ones viewable) |
 | Live | Start / Stop trade, open trades (Close at a price / Cancel), latest decisions with reason, tokens and cost |
-| Simulation | New simulation (name, start date, model) – one at a time; Start trade / Next candle; End; list of past ones |
+| Simulation | New simulation (name, start date, model, **stocks: tick boxes for all stocks** with all / none / set-for-trade / filter) – one at a time; Start trade / Next candle; End; list of past ones |
 | Day report | Per session and date: open at start of day, new, closed, cancelled, open at day end, overall summary, analysis snapshot, all decisions. Previous / next day |
+
+## Agents (rule-based, no AI) – menu **Agents**
+An agent = **name + strategy file + parameter file**, both in `trade\smart\agents\`:
+`agenthr.py` (agentTradeHour, description at the top of the file is shown in smart) + `agenthr.json` (every number).
+Create several agents (also several with the same .py and different .json: copy the json, change stocks / numbers).
+
+| | LIVE (green) | TEST (orange) |
+|---|---|---|
+| Start | **Start** / **Stop** per agent; several can run | pick from / to date (empty to = latest), **Run test** |
+| Data | polls `tblcm_min` every `live.poll_seconds`, each new **closed** hourly candle from the latest trading day | replays the period in the background (warm-up days before it for the SMA) |
+| Storage | one permanent live run per agent (carries on after Stop / Start; "Clear live data" to reset) | a new run each time; delete with x |
+
+Both write alerts (`ag_alert`) and trades (`ag_trade`) only to the database – nothing goes to the broker.
+Run page: **Alerts** (filter by type / stock / day, click = chart), **Trades** (manual **Close** at a price = profit
+booking), **Stocks - last candles** (date, time, OHLC, volume, chg % vs previous hour; click = last 10 candles).
+Chart: candles, SMA, your S / R lines, alert circles, entry arrows, exit squares.
+
+**agenthr rules** (agreed 09-Nov-2026): candle patterns trade in the direction of the trend before them (close lower /
+higher than 5 candles before; 15:15 skipped): long LOWER leg after a fall = HAMMER -> LONG, after a rise = HANGING_MAN
+-> SHORT; long UPPER leg after a rise = SHOOTING_STAR -> SHORT, after a fall = INVERTED_HAMMER -> LONG; long-legged
+DOJI (body <= 10 % of range, each shadow >= 35 %) after a fall -> LONG, after a rise -> SHORT; stop = candle low (LONG)
+/ high (SHORT). Patterns count only if the candle range (high - low) / close >= `alerts.candle_min_range_pct`
+(global, default 1 %; later per stock). Hourly move >= 0.5 % up / down (09:15 skipped, vs previous close); 50 SMA cross up / down; after a 50
+SMA up-cross (within 35 candles) close breaks **your resistance** -> LONG, after a down-cross close breaks **your
+support** -> SHORT (lines from the stock page); shadow touches / within 0.10 % of the 50 SMA -> alert only. One open
+trade per stock per run, entry at the candle close. Exits on the hourly close: close beyond the entry candle low (long)
+/ high (short), 50 SMA cross against the trade, or loss >= 2 %. Profit booked manually.
+Strategy file interface (to write new agents): see the top of `agent_engine.py`.
 
 ## Auto analysis (Python, no AI) – `analysis.py`
 1. **SMA50 bullish cross** – hourly close crosses above SMA50 (previous close <= SMA, this close > SMA); also
@@ -63,6 +97,29 @@ Entry price stays the close of the candle the prompt was built on, even if you a
 · `sm_trade` · `sm_analysis` (per session / stock / day) · `sm_decision` (every AI / program / user action, tokens, cost) · `sm_pending` (stocks waiting for a pasted answer)
 
 ## Change log
+- 2026-11-09 – agenthr: global `alerts.candle_min_range_pct` (default 1 %) - small candles no longer make pattern signals.
+- 2026-11-09 – agenthr: hammer / shooting-star shapes trade either side by prior trend (+ HANGING_MAN, INVERTED_HAMMER),
+  new long-legged DOJI (after fall LONG, after rise SHORT), 15:15 skipped for all; json `after_fall` / `after_rise` /
+  `prior_trend_bars` per pattern. One open trade per stock (unchanged).
+- 2026-11-09 – **Agents**: agent framework (`agent_engine.py`, `agents_web.py`, tables `ag_agent ag_run ag_alert ag_trade`),
+  first agent `agents\agenthr.py` + `agenthr.json`; live and test runs kept apart; AI pages moved under "AI Desk" (unchanged).
+- 2026-11-08 – Several simulations at once (tab per active simulation, "+ New simulation" tab opens the form);
+  decision panel: Reject only drops the proposal (stock stays for another model / paste), new "No trade" button
+  finishes a stock (WAIT / HOLD); prompt size (characters and ~tokens) next to every copy-prompt link; page returns
+  to the decision panel after each click.
+- 2026-11-08 – Simulation review mode (no more hanging): Next candle only moves the candle (analysis + SL/target, no
+  AI). Then per stock: Ask model (runs in the background with progress + Stop; ask another model to compare),
+  or copy the prompt (one stock / all) and paste the reply. Every answer is a PROPOSAL - Accept (applies it) or
+  Reject (WAIT / HOLD). Next candle once all stocks are decided. Live uses the same panel when it needs you.
+- 2026-11-08 – OpenRouter: models `or:<id>` (key `OPENROUTER_API_KEY`); `or:openrouter/free` picks any free model,
+  the model that answered is kept in the decision JSON; real cost from OpenRouter saved. Add more ids in `PRICES`.
+- 2026-11-08 – Google Gemini models (key `GEMINI_API_KEY` in `trade\smart\.env`, free tier paced 7 s per call,
+  one retry on "too many requests"); simulation default model gemini-3.5-flash; simulation picks its own stocks
+  (tick boxes, stored in `sm_session.stocks`; live still uses the stocks set for trade).
+- 2026-11-08 – Export for AI on the stock page (copy / download last N months with analysis and the question).
+- 2026-11-08 – Set for trade / Remove from trade is now a button (saving notes no longer changes it).
+- 2026-11-08 – stock page left pane (stock list with for-trade / open position / AI-answer marks); fixed chart
+  time axis (dates were wrong with newer pandas).
 - 2026-11-07 – manual AI mode: copy the built prompt, paste the reply back; automatic when no API key / API fails;
   model selector on the Live page.
 - 2026-11-07 – first version: stock page + chart + analysis, strategy, levels, live poller, simulation, day report.

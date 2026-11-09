@@ -7,10 +7,16 @@ Lives in rcstock\\libs (moved from rcstock\\Agent on 2-Nov-2026; Agent\\nse_fetc
 Usage:
     python libs\\nse_fetch_missing.py                  # default: last 10 days to today
     python libs\\nse_fetch_missing.py 2026-09-25 2026-10-14
+
+Weekdays are fetched, plus any weekend / holiday of the last 10 days on which NIFTY actually traded
+per Yahoo (special sessions such as Diwali Muhurat trading) - see srv_tradedays.py.
 """
 import sys, time, datetime as dt
 from pathlib import Path
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # libs, also when run from the Agent stub
+from srv_tradedays import extra_trading_days
 
 DEST = Path(r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles")
 END = dt.date.today().isoformat()
@@ -47,8 +53,15 @@ def main():
     except requests.RequestException:
         pass
 
+    days = list(weekdays(start, end))
+    d0, d1 = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
+    # weekdays are always tried; add weekend sessions (Muhurat Sunday ...) Yahoo shows NIFTY traded on
+    cal = list(weekdays(min(start, (dt.date.today() - dt.timedelta(days=15)).isoformat()), END))
+    extra = [d for d in extra_trading_days(cal) if d0 <= d <= d1]
+    days = sorted(set(days) | set(extra))
+
     got, skipped, failed = [], [], []
-    for d in weekdays(start, end):
+    for d in days:
         ymd = d.strftime("%Y%m%d")
         for seg, path in SEGMENTS.items():
             name = f"BhavCopy_NSE_{seg}_0_0_0_{ymd}_F_0000.csv.zip"

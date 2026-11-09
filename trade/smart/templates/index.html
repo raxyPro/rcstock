@@ -1,10 +1,15 @@
 {% extends 'base.html' %}{% block body %}
+<div class="layout">
+{% set sym = '' %}{% include '_stocklist.html' %}
+<section class="mainc">
 <div class="card"><h2>Select stock</h2>
 <form action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()"><option value="">-- stock --</option>
-{% for s in syms %}<option>{{ s }}</option>{% endfor %}</select> <span class="muted">{{ syms|length }} symbols with hourly candles (tblcm_min src {{ cfg.SRC }}, tf {{ cfg.TF }})</span></form></div>
-<div class="card"><h2>Stocks set for trade ({{ for_trade|length }})</h2>
-<table><tr><th>Stock</th><th>Last candle</th><th class="n">Close</th></tr>
-{% for s in for_trade %}<tr><td><a href="{{ url_for('stock', sym=s) }}">{{ s }}</a></td><td>{{ last[s].ts|dt if last[s] else '-' }}</td><td class="n">{{ last[s].cls|num if last[s] else '-' }}</td></tr>
-{% else %}<tr><td colspan="3" class="muted">None. Open a stock and tick "Set for trade".</td></tr>{% endfor %}</table>
+{% for s in syms %}<option>{{ s }}</option>{% endfor %}</select> <span class="muted">{{ syms|length }} symbols with hourly candles (tblcm_min src {{ cfg.SRC }}, tf {{ cfg.TF }}) · or click a stock on the left</span></form></div>
+<div class="card"><h2>Set for trade ({{ for_trade|length }}) and open positions</h2>
+<table><tr><th>Stock</th><th>Last candle</th><th class="n">Close</th><th>Open position</th></tr>
+{% for r in slist if r.ft or r.live or r.sim %}<tr><td><a href="{{ url_for('stock', sym=r.sym) }}">{{ r.sym }}</a>{% if not r.ft %} <span class="muted">(not for trade)</span>{% endif %}</td>
+<td>{{ last[r.sym].ts|dt if last.get(r.sym) else '-' }}</td><td class="n">{{ last[r.sym].cls|num if last.get(r.sym) else '-' }}</td>
+<td>{% if r.live %}<span class="b L">L</span> live {{ r.live.qty }} @ {{ r.live.entry_px|num }} {% endif %}{% for x in r.sim or [] %} <span class="b S">S</span> {{ x.sname }} {{ x.qty }} @ {{ x.entry_px|num }}{% endfor %}{% if r.ask %} <span class="b Q">?</span> AI answer waiting{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">None. Open a stock and tick "Set for trade".</td></tr>{% endfor %}</table>
 {% if for_trade %}<p><form method="post" action="{{ url_for('clear_for_trade') }}" onsubmit="return confirm('Clear ALL {{ for_trade|length }} stocks from trade?')"><button class="red">Clear all stocks for trade</button></form></p>{% endif %}
-</div>{% endblock %}
+</div></section></div>{% endblock %}

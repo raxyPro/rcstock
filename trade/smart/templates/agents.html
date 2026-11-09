@@ -1,0 +1,57 @@
+{% extends 'base.html' %}{% block title %}Agents - smart{% endblock %}{% block body %}
+<div class="tabs">
+<a class="tab on" href="{{ url_for('agents.agents') }}">Agents ({{ agents|length }})</a>
+<a class="tab new {{ 'on' if show_new }}" href="#" onclick="tgl('newag');return false">+ New agent</a>
+<a class="tab" href="#" onclick="tgl('files');return false">Strategy files</a>
+</div>
+
+<div class="card" id="newag" style="{{ '' if show_new else 'display:none' }}"><h2>New agent</h2>
+<form method="post" action="{{ url_for('agents.new_agent') }}">
+Name <input name="name" required placeholder="e.g. Hourly Nifty50">
+Strategy <select name="py_file">{% for f in pys %}<option>{{ f.name }}</option>{% endfor %}</select>
+Parameters <select name="json_file">{% for f in jsons %}<option>{{ f }}</option>{% endfor %}</select>
+<button>Create</button> <a href="#" class="muted" onclick="tgl('newag');return false">cancel</a></form>
+<p class="muted">Files are in <code>trade\smart\agents\</code>. Copy a .json to make a second set of parameters (other stocks, other numbers)
+for the same strategy, then create another agent with it.</p></div>
+
+<div class="card" id="files" style="display:none"><h2>Strategy files</h2>
+{% for f in pys %}<h3>{{ f.name }}</h3><pre>{{ f.desc }}</pre>{% else %}<p class="muted">No .py file in agents folder</p>{% endfor %}
+<p class="muted">Parameter files: {{ jsons|join(', ') }}</p></div>
+
+{% for a in agents %}
+<div class="card">
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<h2 style="margin:0">{{ a.name }}</h2>
+<span class="muted">{{ a.py_file }} + {{ a.json_file }}</span>
+<a href="{{ url_for('agents.params', aid=a.id) }}">parameters</a>
+<form class="inline" method="post" action="{{ url_for('agents.delete_agent', aid=a.id) }}" onsubmit="return confirm('Delete agent {{ a.name }} with ALL its live and test alerts / trades?')" style="margin-left:auto"><button class="grey">Delete agent</button></form>
+</div>
+<p class="muted" style="margin:4px 0 10px">{{ a.desc }}</p>
+
+<div class="mode live">
+<span class="badge live">LIVE</span>
+{% if a.live_running %}<b class="pos">running</b>
+<form class="inline" method="post" action="{{ url_for('agents.stop', aid=a.id) }}"><button class="red">Stop</button></form>
+{% else %}<b>stopped</b>
+<form class="inline" method="post" action="{{ url_for('agents.start', aid=a.id) }}"><button class="green">Start</button></form>{% endif %}
+· last candle {{ a.live.cur_ts|dt if a.live else '-' }} · {{ a.live.msg if a.live and a.live.msg else '' }}
+· alerts {{ a.sum.alerts }} · open trades {{ a.sum.open }} · closed {{ a.sum.closed }} · P&amp;L <b class="{{ 'pos' if (a.sum.pnl or 0) >= 0 else 'neg' }}">{{ a.sum.pnl|num }}</b>
+· <a href="{{ url_for('agents.run_page', rid=a.live_run) }}">open live view</a>
+</div>
+
+<div class="mode test">
+<span class="badge test">TEST</span>
+<form class="inline" method="post" action="{{ url_for('agents.test', aid=a.id) }}">
+from <input type="date" name="date_from" required> to <input type="date" name="date_to"> <span class="muted">(empty = latest data)</span>
+name <input name="name" size="14" placeholder="optional"> <button>Run test</button></form>
+{% if a.tests %}<table style="margin-top:8px"><tr><th>Test run</th><th>Period</th><th>Status</th><th class="n">Alerts</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">P&amp;L</th><th class="n">Sum %</th><th></th></tr>
+{% for t in a.tests %}<tr><td><a href="{{ url_for('agents.run_page', rid=t.id) }}">{{ t.name }}</a></td><td>{{ t.date_from }} → {{ t.date_to or 'latest' }}</td>
+<td>{{ 'running' if t.running else t.status }}</td><td class="n">{{ t.sum.alerts }}</td><td class="n">{{ t.sum.trades }}</td>
+<td class="n">{{ t.sum.win_rate if t.sum.win_rate is not none else '-' }}</td><td class="n {{ 'pos' if (t.sum.pnl or 0) >= 0 else 'neg' }}">{{ t.sum.pnl|num }}</td>
+<td class="n">{{ t.sum.pnl_pct|num }}</td>
+<td><form class="inline" method="post" action="{{ url_for('agents.delete_run', rid=t.id) }}" onsubmit="return confirm('Delete this test run?')"><button class="grey">x</button></form></td></tr>{% endfor %}</table>{% endif %}
+</div>
+</div>
+{% else %}<div class="card muted">No agent yet - use "+ New agent".</div>{% endfor %}
+<script>function tgl(id){ const e=document.getElementById(id); e.style.display = e.style.display==='none' ? '' : 'none'; }</script>
+{% endblock %}

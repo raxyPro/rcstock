@@ -19,6 +19,10 @@ import warnings
 warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 
 tr=cfg.getTradnigRange()
+# Special sessions (Diwali Muhurat Sunday, Budget-day Saturday ...) are not in the calendar above:
+# add any day of the last 10 on which NIFTY actually traded per Yahoo 5-minute data.
+from srv_tradedays import extra_trading_days
+tr = sorted(set(tr) | set(extra_trading_days(tr)))
 start_date="2025-08-01" # Start date for CM
 end_date = tr[-1]
 
@@ -697,7 +701,7 @@ class NseMysqlAgent:
 # -----------------------------
 def validate_data():
     """Compare the trading calendar with the dates actually in tblcm / tblfo."""
-    tdays = pd.to_datetime(pd.Series(cfg.getTradnigRange()), errors="coerce")
+    tdays = pd.to_datetime(pd.Series(tr), errors="coerce")      # calendar + Yahoo special sessions
 
     with sdata.getConn() as validation_conn:
         cm_dates = pd.read_sql(
