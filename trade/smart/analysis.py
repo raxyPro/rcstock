@@ -123,14 +123,17 @@ def analyse(bars):
 def chart_data(bars):
     df = frame(bars)
     if df.empty:
-        return {"candles": [], "sma": [], "rsi": []}
+        return {"candles": [], "sma": [], "rsi": [], "vol": []}
     # Lightweight Charts wants unix seconds; candles are IST, shown as-is (treated as UTC)
     t = ((df["ts"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)).astype(int)
     candles = [{"time": int(a), "open": o, "high": h, "low": l, "close": c}
                for a, o, h, l, c in zip(t, df["opn"], df["hgh"], df["low"], df["cls"])]
     sma = [{"time": int(a), "value": round(v, 2)} for a, v in zip(t, df["sma"]) if not pd.isna(v)]
     rs = [{"time": int(a), "value": round(v, 1)} for a, v in zip(t, df["rsi"]) if not pd.isna(v)]
-    return {"candles": candles, "sma": sma, "rsi": rs}
+    vol = [{"time": int(a), "value": float(v) if not pd.isna(v) else 0,
+            "color": "rgba(22,163,74,.45)" if c >= o else "rgba(220,38,38,.45)"}
+           for a, v, o, c in zip(t, df["vol"], df["opn"], df["cls"])]
+    return {"candles": candles, "sma": sma, "rsi": rs, "vol": vol}
 
 
 def to_unix(ts):

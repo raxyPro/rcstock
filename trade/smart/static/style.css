@@ -20,7 +20,7 @@ textarea{width:100%}
 .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;background:#e2e8f0}
 .tag.BUY,.tag.TARGET{background:#dcfce7}.tag.EXIT,.tag.SL,.tag.CANCEL{background:#fee2e2}.tag.ERROR{background:#fecaca}
 .tag.UPDATE{background:#e0e7ff}
-#chart{height:520px}
+#chart{height:620px}
 form.inline{display:inline}
 .kv td:first-child{color:#6b7280;width:40%}
 pre{white-space:pre-wrap;background:#f8fafc;padding:8px;border-radius:4px;font-size:12px}
@@ -54,3 +54,6 @@ table.inner td{font-size:12px;padding:2px 8px;color:#475569}
 .tag.kHAMMER{background:#dcfce7}.tag.kSHOOTING_STAR{background:#fee2e2}.tag.kMOVE{background:#f1f5f9}
 .tag.kSMA_CROSS{background:#dbeafe}.tag.kSR_BREAK{background:#f3e8ff}.tag.kSMA_TOUCH{background:#cffafe}
 .tag.kHANGING_MAN{background:#fee2e2}.tag.kINVERTED_HAMMER{background:#dcfce7}.tag.kDOJI{background:#fef3c7}
+.info{font-size:13px;padding:4px 2px 8px;color:#334155;min-height:22px}
+a.cpy{text-decoration:none;color:#64748b;font-size:13px;padding:0 3px}a.cpy:hover{color:#2563eb}
+a.btn.grey{background:#64748b}

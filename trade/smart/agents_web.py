@@ -196,8 +196,11 @@ def chart(rid, sym):
     alerts = db.q("SELECT * FROM ag_alert WHERE run_id=%s AND nsecode=%s ORDER BY ts DESC", (rid, sym))
     trades = db.q("SELECT * FROM ag_trade WHERE run_id=%s AND nsecode=%s ORDER BY entry_ts DESC", (rid, sym))
     syms = [x["nsecode"] for x in db.q("SELECT DISTINCT nsecode FROM ag_alert WHERE run_id=%s ORDER BY nsecode", (rid,))]
+    k = syms.index(sym) if sym in syms else -1
+    prev_s = syms[k - 1] if k > 0 else None
+    next_s = syms[k + 1] if 0 <= k < len(syms) - 1 else (syms[0] if k == -1 and syms else None)
     return render_template("agent_chart.html", r=r, a=a, sym=sym, alerts=alerts, trades=trades, syms=syms,
-                           focus=request.args.get("ts", ""))
+                           prev_s=prev_s, next_s=next_s, pos=k + 1, focus=request.args.get("ts", ""))
 
 
 MARK = {"HAMMER": ("#16a34a", "H"), "SHOOTING_STAR": ("#dc2626", "SS"), "HANGING_MAN": ("#b91c1c", "HM"),
@@ -216,6 +219,7 @@ def chart_data(rid, sym):
     bars = df.to_dict("records")
     out = analysis.chart_data(bars)
     n = int(p.get("sma", {}).get("length", 50))
+    out["sma_len"] = n
     if n != 50 and len(df):
         s = df["cls"].rolling(n).mean()
         out["sma"] = [{"time": analysis.to_unix(t), "value": round(v, 2)} for t, v in zip(df["ts"], s) if v == v]

@@ -97,6 +97,10 @@ Entry price stays the close of the candle the prompt was built on, even if you a
 · `sm_trade` · `sm_analysis` (per session / stock / day) · `sm_decision` (every AI / program / user action, tokens, cost) · `sm_pending` (stocks waiting for a pasted answer)
 
 ## Change log
+- 2026-11-10 – Agents: the 15:15 candle is ignored completely (`data.ignore_times`, default ["15:15"]; last hourly
+  candle = 14:15 like TradingView) - no alerts, not in SMA / RSI, not on agent charts. Agent chart: copy symbol,
+  previous / next stock (also Shift + arrow keys), click a candle = O H L C, change points / %, RSI 14, SMA, volume;
+  volume and RSI 14 panes. Alert list: copy icon next to each symbol.
 - 2026-11-09 – agenthr: global `alerts.candle_min_range_pct` (default 1 %) - small candles no longer make pattern signals.
 - 2026-11-09 – agenthr: hammer / shooting-star shapes trade either side by prior trend (+ HANGING_MAN, INVERTED_HAMMER),
   new long-legged DOJI (after fall LONG, after rise SHORT), 15:15 skipped for all; json `after_fall` / `after_rise` /

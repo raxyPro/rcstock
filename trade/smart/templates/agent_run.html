@@ -34,7 +34,7 @@ Day <select name="day" onchange="this.form.submit()"><option value="">all</optio
 <span class="muted">{{ alerts|length }} shown (max 500) · click a row for the chart</span></form>
 <table class="click"><tr><th>Candle</th><th>Stock</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th><th>Trade</th></tr>
 {% for x in alerts %}<tr onclick="location.href='{{ url_for('agents.chart', rid=r.id, sym=x.nsecode) }}?ts={{ x.ts }}'">
-<td>{{ x.ts|dt }}</td><td><b>{{ x.nsecode }}</b></td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
+<td>{{ x.ts|dt }}</td><td><b>{{ x.nsecode }}</b> <a href="#" class="cpy" title="copy {{ x.nsecode }}" onclick="event.stopPropagation();cpy('{{ x.nsecode }}', this);return false">⧉</a></td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
 <td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td>{{ x.msg }}</td>
 <td>{% if x.trade_id %}<span class="tag BUY">trade #{{ x.trade_id }}</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="7" class="muted">No alerts</td></tr>{% endfor %}</table></div>
@@ -60,6 +60,11 @@ Day <select name="day" onchange="this.form.submit()"><option value="">all</optio
 {% else %}<tr><td colspan="10" class="muted">No data</td></tr>{% endfor %}</table></div>
 {% endif %}
 
+<script>
+function cpy(s, el){ (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); })
+  .finally(() => { const o = el.textContent; el.textContent = '✓'; setTimeout(() => el.textContent = o, 1200); }); }
+</script>
 {% if running %}<script>
 const rt = setInterval(() => fetch('{{ url_for('agents.run_status', rid=r.id) }}').then(x => x.json()).then(s => {
   document.getElementById('rmsg').textContent = s.msg || '';

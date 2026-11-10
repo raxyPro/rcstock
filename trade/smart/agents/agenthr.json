@@ -16,7 +16,11 @@
     "tf": 60,
     "history_bars": 300,
     "warmup_days": 20,
-    "last_candles_view": 10
+    "last_candles_view": 10,
+    "ignore_times": [
+      "15:15"
+    ],
+    "_help": "ignore_times: candle start times left out completely (no alerts, no SMA / RSI, not on charts)."
   },
   "sma": {
     "length": 50

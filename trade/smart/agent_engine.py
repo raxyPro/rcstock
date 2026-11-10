@@ -184,11 +184,20 @@ def universe(p):
 
 
 # ---------------------------------------------------------------- candles
-def _frame(rows):
+IGNORE_DEFAULT = ["15:15"]      # the 15:15-15:30 candle is ignored everywhere (TradingView: last hourly candle 14:15)
+
+
+def ignore_times(p):
+    return set(p.get("data", {}).get("ignore_times", IGNORE_DEFAULT))
+
+
+def _frame(rows, ignore=()):
     df = pd.DataFrame(rows, columns=["ts", "opn", "hgh", "low", "cls", "vol"])
     if df.empty:
         return df
     df["ts"] = pd.to_datetime(df["ts"])
+    if ignore:
+        df = df[~df["ts"].dt.strftime("%H:%M").isin(ignore)]
     for c in ("opn", "hgh", "low", "cls", "vol"):
         df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
     return df.reset_index(drop=True)
@@ -209,11 +218,15 @@ def load_bars(sym, p, date_from=None, date_to=None, upto=None, limit=None):
     if upto is not None:
         sql += " AND ts <= %s"
         args.append(upto)
+    ign = ignore_times(p)
+    for t in sorted(ign):                       # leave ignored candle times out in SQL too (LIMIT counts real candles)
+        sql += " AND TIME(ts) <> %s"
+        args.append(t + ":00")
     if limit:
         rows = db.q(sql + " ORDER BY ts DESC LIMIT %s", tuple(args + [int(limit)]))[::-1]
     else:
         rows = db.q(sql + " ORDER BY ts", tuple(args))
-    return _frame(rows)
+    return _frame(rows, ign)
 
 
 def arrays(df):
@@ -381,8 +394,9 @@ def live_step(rid, mod, p, syms, note):
         return 0
     day0 = last["t"].replace(hour=0, minute=0, second=0)
     cur = rr["cur_ts"] if rr["cur_ts"] and rr["cur_ts"] >= day0 else day0 - timedelta(seconds=1)
+    ign = ignore_times(p)
     times = [x["ts"] for x in db.q(f"SELECT DISTINCT ts FROM tblcm_min WHERE src=%s AND tf=%s AND nsecode IN ({marks}) "
-                                   "AND ts > %s ORDER BY ts", (src, tf, *syms, cur))]
+                                   "AND ts > %s ORDER BY ts", (src, tf, *syms, cur)) if f"{x['ts']:%H:%M}" not in ign]
     now = datetime.now()
     n = 0
     hist = int(d.get("history_bars", 300))
