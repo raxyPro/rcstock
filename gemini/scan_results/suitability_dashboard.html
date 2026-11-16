@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1-Year Hourly Trading Suitability Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f4f6f9; color: #1e293b; margin: 0; padding: 16px; }
+    .container { max-width: 1250px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; }
+    h1 { margin: 0 0 6px 0; font-size: 1.35rem; }
+    .meta { color: #64748b; font-size: 0.85rem; margin-bottom: 16px; }
+    .meta a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; }
+    td.num, th.num { text-align: right; }
+    .muted { color: #64748b; font-size: 0.76rem; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; display: inline-block; }
+    .grade-a { background: #dcfce7; color: #166534; }
+    .grade-b { background: #e0f2fe; color: #075985; }
+    .grade-c { background: #fef9c3; color: #854d0e; }
+    .grade-d { background: #fee2e2; color: #991b1b; }
+    .pos { color: #089981; }
+    .neg { color: #f23645; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>1-Year Hourly Strategy Suitability Scan (50 SMA + S&amp;R 1:2 R:R)</h1>
+    <div class="meta">Generated: 2026-11-15T21:44:57.242704+05:30 &bull; Symbols Analyzed: 1 &bull; Suitable (Grade A/B): 1 &bull; <a href="suitability_trade.csv" target="_blank">Download All Trades (suitability_trade.csv)</a></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Score / Grade</th>
+          <th>Suitability Verdict</th>
+          <th class="num">Trades (1Y)</th>
+          <th class="num">Win Rate</th>
+          <th class="num">Profit Factor</th>
+          <th class="num">Expectancy</th>
+          <th class="num">Net Return</th>
+          <th class="num">Max DD</th>
+          <th class="num">Avg 1H ATR</th>
+          <th class="num">Avg Hold</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>TITAN.NS</strong><br><span class="muted">CLI_OVERRIDE</span></td>
+          <td><span class="badge grade-a">Grade A (90.7)</span></td>
+          <td>HIGHLY SUITABLE — strong edge (PF 2.5), high +0.47R expectancy</td>
+          <td class="num">35 (22W / 13L)</td>
+          <td class="num">62.9%</td>
+          <td class="num"><strong>2.5</strong></td>
+          <td class="num">0.47R</td>
+          <td class="num pos"><strong>+32.40%</strong></td>
+          <td class="num">-4.75%</td>
+          <td class="num">0.75%</td>
+          <td class="num">17.8h</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

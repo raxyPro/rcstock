@@ -1,0 +1,72 @@
+{
+  "symbol": "BHARTIARTL.NS",
+  "safe_symbol": "BHARTIARTL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 2119.5,
+    "high": 2119.5,
+    "low": 2106.0,
+    "close": 2106.0,
+    "sma_50": 2078.76,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 57.15
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2080.43,
+    "nearest_resistance": 2106.7,
+    "reason": "Above RISING 50 SMA (2078.76), consolidating mid-range between support 2080.43 and resistance 2106.7."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2106.7,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 2080.43,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 2043.97,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 1977.33,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1908.97,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1863.9,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BHARTIARTL_NS_hourly.csv",
+    "chart_png_filename": "BHARTIARTL_NS_chart.png",
+    "json_filename": "BHARTIARTL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BHARTIARTL_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BHARTIARTL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BHARTIARTL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BHARTIARTL_NS_state.json"
+  }
+}

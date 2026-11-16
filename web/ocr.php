@@ -43,7 +43,7 @@ function ocr_series_start(string $fo, string $sym, array $exps): array
     return $out;
 }
 
-function ocr_report(string $sym, array $exps, int $top, bool $allDays = false): array
+function ocr_report(string $sym, array $exps, int $top, bool $allDays = false, int $futureDays = 10): array
 {
     $fo = oc_table('tblfo');
     $prevExp = $allDays ? [] : ocr_series_start($fo, $sym, $exps);
@@ -94,11 +94,18 @@ function ocr_report(string $sym, array $exps, int $top, bool $allDays = false): 
         }
         ksort($g[$e]);
         $after = $prevExp[$e] ?? null;
+        $future = null;
         if ($after !== null) {
-            $g[$e] = array_filter($g[$e], static fn($d) => $d > $after, ARRAY_FILTER_USE_KEY);
+            $series = array_filter($g[$e], static fn($d) => $d > $after, ARRAY_FILTER_USE_KEY);
+            if (!$series && $futureDays > 0) {                    // series not begun yet: the last N calendar days up to today
+                $cut = date('Y-m-d', strtotime("-$futureDays days"));
+                $series = array_filter($g[$e], static fn($d) => $d >= $cut, ARRAY_FILTER_USE_KEY);
+                $future = $futureDays;
+            }
+            $g[$e] = $series;
         }
         if (!$g[$e]) {
-            $out[] = ['expdt' => $e, 'series_from' => $after, 'days' => []];
+            $out[] = ['expdt' => $e, 'series_from' => $after, 'future' => $future, 'days' => []];
             continue;
         }
         $startSpot = null;
@@ -131,7 +138,7 @@ function ocr_report(string $sym, array $exps, int $top, bool $allDays = false): 
                 'ranges' => $ranges,
             ];
         }
-        $out[] = ['expdt' => $e, 'series_from' => $after, 'start_spot' => $startSpot, 'days' => $days];
+        $out[] = ['expdt' => $e, 'series_from' => $after, 'future' => $future, 'start_spot' => $startSpot, 'days' => $days];
     }
     return ['sym' => $sym, 'top' => $top, 'all_days' => $allDays, 'fo_table' => $fo, 'expiries' => $out];
 }
@@ -149,7 +156,7 @@ if (isset($_GET['a'])) {
         if (!$exps) throw new InvalidArgumentException('choose at least one expiry');
         if (count($exps) > 40) throw new InvalidArgumentException('at most 40 expiries at a time');
         $top = max(1, min(5, (int)($_GET['top'] ?? 3)));
-        echo json_encode(['ok' => true, 'data' => ocr_report($sym, $exps, $top, ($_GET['days'] ?? '') === 'all')], JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+        echo json_encode(['ok' => true, 'data' => ocr_report($sym, $exps, $top, ($_GET['days'] ?? '') === 'all', in_array((int)($_GET['future'] ?? 10), [10, 20, 30], true) ? (int)($_GET['future'] ?? 10) : 10)], JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
     } catch (Throwable $e) {
         http_response_code($e instanceof InvalidArgumentException ? 400 : 500);
         echo json_encode(['ok' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_SLASHES);
@@ -249,6 +256,7 @@ table.t tr.exp td { background: var(--sel); }
         <div><label for="top">OI ranges</label><select id="top"><?php foreach ([1, 2, 3, 4, 5] as $n): ?><option value="<?= $n ?>" <?= $n === 3 ? 'selected' : '' ?>>top <?= $n ?></option><?php endforeach; ?></select></div>
         <div><label for="unit">OI shown in</label><select id="unit"><option value="L">lakh</option><option value="K">thousand</option><option value="1">units</option></select></div>
         <div><label for="days">Start from</label><select id="days"><option value="series">first day of expiry</option><option value="all">all days (since listed)</option></select></div>
+        <div id="futureBox"><label for="future" title="for an expiry whose series has not begun yet (the previous expiry is still trading)">Future start</label><select id="future"><option value="10">last 10 days</option><option value="20">last 20 days</option><option value="30">last 30 days</option></select></div>
         <div><label for="order">Days</label><select id="order"><option value="asc">oldest first</option><option value="desc">latest first</option></select></div>
         <div class="run"><button class="primary" id="run">Run</button><button id="csv" disabled>CSV</button></div>
       </div>
@@ -299,7 +307,8 @@ async function boot() {
   try { meta = await api("meta", {}); } catch (e) { $("#msg").innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
   const saved = store.get("form", {}), u = new URLSearchParams(location.search);
   $("#sym").value = (u.get("sym") || saved.sym || "NIFTY").toUpperCase();
-  ["top", "unit", "order", "days"].forEach(k => { if (saved[k] !== undefined) $("#" + k).value = saved[k]; });
+  ["top", "unit", "order", "days", "future"].forEach(k => { if (saved[k] !== undefined) $("#" + k).value = saved[k]; });
+  syncFuture();
   try { $("#symList").innerHTML = (await api("symbols", { dt: meta.latest })).map(s => `<option value="${esc(s)}">`).join(""); } catch { /* optional */ }
   const want = (u.get("exps") || "").split(",").filter(Boolean);
   await loadExpiries(want.length ? want : store.get("exps." + $("#sym").value, null));
@@ -339,7 +348,9 @@ $("#sym").addEventListener("change", () => { $("#sym").value = $("#sym").value.t
 $("#run").onclick = run;
 ["unit", "order"].forEach(k => $("#" + k).addEventListener("change", () => { store.set("form", formVals()); if (D) render(); }));
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".form")) run(); });
-const formVals = () => ({ sym: $("#sym").value.trim().toUpperCase(), top: $("#top").value, days: $("#days").value, unit: $("#unit").value, order: $("#order").value });
+function syncFuture() { $("#futureBox").hidden = $("#days").value !== "series"; }
+$("#days").addEventListener("change", syncFuture);
+const formVals = () => ({ sym: $("#sym").value.trim().toUpperCase(), top: $("#top").value, days: $("#days").value, future: $("#future").value, unit: $("#unit").value, order: $("#order").value });
 
 async function run() {
   $("#sym").value = $("#sym").value.trim().toUpperCase();
@@ -349,7 +360,7 @@ async function run() {
   store.set("form", p); store.set("exps." + p.sym, exps);
   history.replaceState(null, "", "?" + new URLSearchParams({ sym: p.sym, exps: exps.join(",") }));
   $("#msg").innerHTML = ""; document.body.classList.add("loading"); $("#run").textContent = "Running…";
-  try { D = await getJ("ocr.php", { a: "report", sym: p.sym, exps: exps.join(","), top: p.top, ...(p.days === "all" ? { days: "all" } : {}) }); render(); }
+  try { D = await getJ("ocr.php", { a: "report", sym: p.sym, exps: exps.join(","), top: p.top, ...(p.days === "all" ? { days: "all" } : { future: p.future }) }); render(); }
   catch (e) { D = null; $("#out").innerHTML = ""; $("#csv").disabled = true; $("#msg").innerHTML = `<div class="error">${esc(e.message)}</div>`; }
   finally { document.body.classList.remove("loading"); $("#run").textContent = "Run"; }
 }
@@ -364,7 +375,7 @@ function render() {
   const N = D.top, desc = $("#order").value === "desc";
   const meta = Object.fromEntries(EX.list.map(e => [e.expdt, e]));
   $("#out").innerHTML = D.expiries.map((x, xi) => {
-    if (!x.days.length) return `<section class="card"><div class="card-h"><h2>${esc(D.sym)} · ${dmy(x.expdt)}</h2><span class="muted small">no OI data${x.series_from ? ` after the ${dmy(x.series_from)} expiry - try Start from: all days` : ""}</span></div></section>`;
+    if (!x.days.length) return `<section class="card"><div class="card-h"><h2>${esc(D.sym)} · ${dmy(x.expdt)}</h2><span class="muted small">no OI data${x.future ? ` in the last ${x.future} days` : x.series_from ? ` after the ${dmy(x.series_from)} expiry - try Start from: all days` : ""}</span></div></section>`;
     const L = x.days, f = L[0], z = L[L.length - 1];
     const r1 = L.map(d => d.ranges[0]);
     const ceMoves = r1.filter((r, i) => i && r.ce !== r1[i - 1].ce).length, peMoves = r1.filter((r, i) => i && r.pe !== r1[i - 1].pe).length;
@@ -397,7 +408,7 @@ function render() {
     const m = meta[x.expdt];
     return `<section class="card">
       <div class="card-h"><h2>${esc(D.sym)} · expiry ${dmy(x.expdt)}${m && m.monthly ? ` <span class="muted small">monthly</span>` : ""}</h2>
-        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)} · spot ${(n => n === L.length ? "cash close ✓" : n ? `cash close ${n} / F&O ${L.length - n} days` : "F&O (no cash close)")(L.filter(d => d.spot_src === "cm").length)}${D.all_days ? " · all days" : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
+        <span class="muted small">${L.length} days · ${dmy(f.dt)} → ${dmy(z.dt)} · spot ${(n => n === L.length ? "cash close ✓" : n ? `cash close ${n} / F&O ${L.length - n} days` : "F&O (no cash close)")(L.filter(d => d.spot_src === "cm").length)}${D.all_days ? " · all days" : x.future ? ` · <b>future expiry</b> (series starts after ${dmy(x.series_from)}): last ${x.future} calendar days` : x.series_from ? ` · series after ${dmy(x.series_from)} expiry` : " · all days (no earlier expiry in data)"}</span><span class="grow"></span><div class="kpis">${kpis}</div></div>
       <div class="card-b chart">${chart(x, N)}</div>
       <div class="scroll"><table class="t"><thead>${head1}${head2}</thead><tbody>${body}</tbody></table></div>
     </section>`;

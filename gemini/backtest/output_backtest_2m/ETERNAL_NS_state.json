@@ -1,0 +1,77 @@
+{
+  "symbol": "ETERNAL.NS",
+  "safe_symbol": "ETERNAL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 363.45,
+    "high": 364.95,
+    "low": 362.8,
+    "close": 364.5,
+    "sma_50": 357.44,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 56.54
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 358.87,
+    "nearest_resistance": 367.43,
+    "reason": "Above RISING 50 SMA (357.44), consolidating mid-range between support 358.87 and resistance 367.43."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 372.05,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 367.43,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 358.87,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 331.05,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 324.8,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 302.05,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ETERNAL_NS_hourly.csv",
+    "chart_png_filename": "ETERNAL_NS_chart.png",
+    "json_filename": "ETERNAL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ETERNAL_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_state.json"
+  }
+}

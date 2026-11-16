@@ -1,0 +1,77 @@
+{
+  "symbol": "ITC.NS",
+  "safe_symbol": "ITC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 267.25,
+    "high": 267.25,
+    "low": 265.8,
+    "close": 266.3,
+    "sma_50": 268.13,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 48.89
+  },
+  "trade_plan": {
+    "signal": "SELL",
+    "setup_type": "SMA_RESISTANCE_REJECTION",
+    "entry": 266.3,
+    "stop_loss": 269.2,
+    "target_1": 261.5,
+    "target_2": 260.5,
+    "risk_reward": 1.66,
+    "nearest_support": 261.5,
+    "nearest_resistance": 278.35,
+    "reason": "Bearish H1 rejection at 50 SMA (268.13) / resistance 278.35 with RSI 48.9."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 292.5,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 288.77,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 287.43,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 285.9,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 278.35,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 261.5,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ITC_NS_hourly.csv",
+    "chart_png_filename": "ITC_NS_chart.png",
+    "json_filename": "ITC_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ITC_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_state.json"
+  }
+}

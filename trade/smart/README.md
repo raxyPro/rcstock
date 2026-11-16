@@ -44,16 +44,14 @@ Run page: **Alerts** (filter by type / stock / day, click = chart), **Trades** (
 booking), **Stocks - last candles** (date, time, OHLC, volume, chg % vs previous hour; click = last 10 candles).
 Chart: candles, SMA, your S / R lines, alert circles, entry arrows, exit squares.
 
-**agenthr rules** (agreed 09-Nov-2026): candle patterns trade in the direction of the trend before them (close lower /
-higher than 5 candles before; 15:15 skipped): long LOWER leg after a fall = HAMMER -> LONG, after a rise = HANGING_MAN
--> SHORT; long UPPER leg after a rise = SHOOTING_STAR -> SHORT, after a fall = INVERTED_HAMMER -> LONG; long-legged
-DOJI (body <= 10 % of range, each shadow >= 35 %) after a fall -> LONG, after a rise -> SHORT; stop = candle low (LONG)
-/ high (SHORT). Patterns count only if the candle range (high - low) / close >= `alerts.candle_min_range_pct`
-(global, default 1 %; later per stock). Hourly move >= 0.5 % up / down (09:15 skipped, vs previous close); 50 SMA cross up / down; after a 50
-SMA up-cross (within 35 candles) close breaks **your resistance** -> LONG, after a down-cross close breaks **your
-support** -> SHORT (lines from the stock page); shadow touches / within 0.10 % of the 50 SMA -> alert only. One open
-trade per stock per run, entry at the candle close. Exits on the hourly close: close beyond the entry candle low (long)
-/ high (short), 50 SMA cross against the trade, or loss >= 2 %. Profit booked manually.
+**agenthr rules** (agreed 10-Nov-2026) - **alerts only, no auto trade, no auto exit**. Each alert has a price box +
+**Buy / Sell** (live: pre-filled with the latest close, trade time = latest candle; test: the alert candle close / time);
+one open trade per stock per run; close manually. Alerts (15:15 ignored):
+SR_BREAK first candle with its BODY above your resistance / below your support (S1 S2 R1 R2);
+SMA_TOUCH lower shadow on the 50 SMA with body above (support) / upper shadow with body below (resistance), candle
+range >= 1 %; MOVE close >= 1 % vs previous close (09:15 skipped; switched off 10-Nov: move.enabled false); RANGE (high - low) / close >= 1.5 % (switched off 10-Nov: range.enabled false);
+patterns HAMMER (only at / below the 50 SMA: low <= SMA + 0.10 %, `hammer.only_below_or_on_sma`), HANGING_MAN, SHOOTING_STAR, INVERTED_HAMMER, DOJI with range >= `candle_min_range_pct` (1 %),
+direction from the 5 candles before. Every number in `agenthr.json`.
 Strategy file interface (to write new agents): see the top of `agent_engine.py`.
 
 ## Auto analysis (Python, no AI) – `analysis.py`
@@ -97,6 +95,12 @@ Entry price stays the close of the candle the prompt was built on, even if you a
 · `sm_trade` · `sm_analysis` (per session / stock / day) · `sm_decision` (every AI / program / user action, tokens, cost) · `sm_pending` (stocks waiting for a pasted answer)
 
 ## Change log
+- 2026-11-10 – Test-run charts continue to the latest candle; a dashed orange "TEST END" line marks the end of the
+  test period (candles after it are only for viewing, no alerts / trades there).
+- 2026-11-10 – agenthr = alerts only: S/R body break (both sides), SMA touch with 1 % range, move 1 %, new RANGE 1.5 %,
+  all patterns with 1 % range; SMA cross alerts dropped; Buy / Sell on every alert (run page and chart), manual close.
+- 2026-11-10 – Stocks page: groups from `stock_groups.json`, per-row SMA cross status, my assessment + 2 supports /
+  2 resistances with Save per row; error row when a stock has no hourly candles.
 - 2026-11-10 – Agents: the 15:15 candle is ignored completely (`data.ignore_times`, default ["15:15"]; last hourly
   candle = 14:15 like TradingView) - no alerts, not in SMA / RSI, not on agent charts. Agent chart: copy symbol,
   previous / next stock (also Shift + arrow keys), click a candle = O H L C, change points / %, RSI 14, SMA, volume;

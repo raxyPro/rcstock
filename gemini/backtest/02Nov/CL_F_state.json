@@ -1,0 +1,77 @@
+{
+  "symbol": "CL=F",
+  "safe_symbol": "CL_F",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 13:30:00+05:30",
+    "end_ist": "2026-09-01 13:30:00+05:30",
+    "candles_in_window": 997
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 13:30:00+05:30",
+    "open": 86.95,
+    "high": 88.09,
+    "low": 86.9,
+    "close": 88.04,
+    "sma_50": 85.04,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 73.29
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 86.2,
+    "nearest_resistance": 88.09,
+    "reason": "Above RISING 50 SMA (85.04), consolidating mid-range between support 86.2 and resistance 88.09."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 86.2,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 84.75,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 84.37,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 83.67,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 82.14,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 79.62,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "CL_F_hourly.csv",
+    "chart_png_filename": "CL_F_chart.png",
+    "json_filename": "CL_F_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\CL_F.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_state.json"
+  }
+}

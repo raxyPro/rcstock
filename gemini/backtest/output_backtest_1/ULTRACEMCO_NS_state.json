@@ -1,0 +1,77 @@
+{
+  "symbol": "ULTRACEMCO.NS",
+  "safe_symbol": "ULTRACEMCO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 12106.0,
+    "high": 12117.0,
+    "low": 12065.0,
+    "close": 12097.0,
+    "sma_50": 12090.52,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 40.5
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 11197.75,
+    "nearest_resistance": 12500.0,
+    "reason": "Above RISING 50 SMA (12090.52), consolidating mid-range between support 11197.75 and resistance 12500.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 12500.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 11197.75,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 11027.0,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 10765.5,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 10665.0,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 10432.0,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ULTRACEMCO_NS_hourly.csv",
+    "chart_png_filename": "ULTRACEMCO_NS_chart.png",
+    "json_filename": "ULTRACEMCO_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ULTRACEMCO_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ULTRACEMCO_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ULTRACEMCO_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ULTRACEMCO_NS_state.json"
+  }
+}

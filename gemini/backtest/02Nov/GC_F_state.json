@@ -1,0 +1,77 @@
+{
+  "symbol": "GC=F",
+  "safe_symbol": "GC_F",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 13:30:00+05:30",
+    "end_ist": "2026-09-01 13:30:00+05:30",
+    "candles_in_window": 997
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 13:30:00+05:30",
+    "open": 4468.6,
+    "high": 4468.6,
+    "low": 4417.9,
+    "close": 4419.4,
+    "sma_50": 4524.87,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 26.35
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 4417.9,
+    "nearest_resistance": 4512.7,
+    "reason": "Below falling 50 SMA (4524.87), sitting directly on support 4417.9 \u2014 wait for breakdown below 4417.9 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 4755.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 4709.62,
+      "touches": 6,
+      "score": 6.0
+    },
+    {
+      "level": 4678.76,
+      "touches": 11,
+      "score": 12.0
+    },
+    {
+      "level": 4642.87,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 4619.5,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 4512.7,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "GC_F_hourly.csv",
+    "chart_png_filename": "GC_F_chart.png",
+    "json_filename": "GC_F_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\GC_F.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_state.json"
+  }
+}

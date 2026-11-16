@@ -1,0 +1,77 @@
+{
+  "symbol": "^DJI",
+  "safe_symbol": "DJI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-14 19:00:00+05:30",
+    "end_ist": "2026-11-13 02:00:00+05:30",
+    "candles_in_window": 308
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 02:00:00+05:30",
+    "open": 52386.46,
+    "high": 52390.77,
+    "low": 52271.16,
+    "close": 52294.12,
+    "sma_50": 52266.38,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 48.4
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 51971.72,
+    "nearest_resistance": 52296.0,
+    "reason": "Above RISING 50 SMA (52266.38), consolidating mid-range between support 51971.72 and resistance 52296.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 53706.65,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 52583.9,
+      "touches": 7,
+      "score": 7.5
+    },
+    {
+      "level": 52296.0,
+      "touches": 9,
+      "score": 9.5
+    },
+    {
+      "level": 51971.72,
+      "touches": 7,
+      "score": 8.0
+    },
+    {
+      "level": 51615.66,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 50992.61,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "DJI_hourly.csv",
+    "chart_png_filename": "DJI_chart.png",
+    "json_filename": "DJI_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\DJI.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\DJI_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\DJI_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\DJI_state.json"
+  }
+}

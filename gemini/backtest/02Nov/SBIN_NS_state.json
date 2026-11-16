@@ -1,0 +1,77 @@
+{
+  "symbol": "SBIN.NS",
+  "safe_symbol": "SBIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 1030.0,
+    "high": 1032.4,
+    "low": 1028.0,
+    "close": 1029.9,
+    "sma_50": 1043.86,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 31.1
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1008.82,
+    "nearest_resistance": 1032.82,
+    "reason": "Below FALLING 50 SMA (1043.86), consolidating mid-range between support 1008.82 and resistance 1032.82."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1123.9,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1060.47,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 1051.3,
+      "touches": 6,
+      "score": 7.5
+    },
+    {
+      "level": 1041.15,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1032.82,
+      "touches": 5,
+      "score": 6.5
+    },
+    {
+      "level": 1008.82,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "SBIN_NS_hourly.csv",
+    "chart_png_filename": "SBIN_NS_chart.png",
+    "json_filename": "SBIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\SBIN_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_state.json"
+  }
+}

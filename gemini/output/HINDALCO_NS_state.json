@@ -1,0 +1,72 @@
+{
+  "symbol": "HINDALCO.NS",
+  "safe_symbol": "HINDALCO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 946.0,
+    "high": 946.0,
+    "low": 943.6,
+    "close": 943.6,
+    "sma_50": 945.47,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 42.59
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 902.06,
+    "nearest_resistance": 946.52,
+    "reason": "Below RISING 50 SMA (945.47), consolidating mid-range between support 902.06 and resistance 946.52."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 966.35,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 946.52,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 902.06,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 891.45,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 882.72,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 851.57,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HINDALCO_NS_hourly.csv",
+    "chart_png_filename": "HINDALCO_NS_chart.png",
+    "json_filename": "HINDALCO_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HINDALCO_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDALCO_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDALCO_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDALCO_NS_state.json"
+  }
+}

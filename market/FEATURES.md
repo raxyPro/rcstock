@@ -127,6 +127,12 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
   the all-time high and its date, and the distance from it. Closest to the high first; sort by 5-month gain or stock.
 - Any universe (default all stocks) and any date; CSV download.
 
+**50 SMA distance** (`reports\sma_dist.php`)
+- Distance of the close from its 50 SMA in % ((close - SMA) / SMA), now and its peaks: highest above and lowest below,
+  each with its date - daily over 3 months, weekly over 6 months, monthly over 24 months.
+- Weekly / monthly use the running week / month as of the date (SMA = 49 completed closes + the close on the date).
+- Any universe and date; sort by any "Now" column (click again to reverse); CSV download.
+
 **50 SMA cross trades** (`reports\sma50.php`, calculation in `reports\sma50_lib.php`) - how to catch the big run
 - Pick one stock (type-ahead of tracked stocks, or **50 SMA trades** on a stock page). Rule: buy on the close that
   crosses above the 50 SMA, sell on the first close back below it; done on the daily, weekly and monthly charts.
@@ -192,6 +198,10 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 - One broker failing doesn't stop the others; every run is logged in `job_log`.
 
 ## Change log
+
+**2026-11-11**
+- Report: **50 SMA distance** - close vs 50 SMA now plus highest above / lowest below: daily 3 months,
+  weekly 6 months, monthly 24 months, with dates.
 
 **2026-11-02**
 - Charts: candlestick-pattern markers (red / green arrows, grey dots) removed from the candles; patterns are

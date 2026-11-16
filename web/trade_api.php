@@ -70,6 +70,7 @@ function trade_where(array &$p): string
     if (($s = (string)arg('status')) !== '' && $s !== 'ALL') { $w[] = 't.status = :st'; $p[':st'] = $s; }
     if (($s = (string)arg('strategy')) !== '') { $w[] = 't.strategy = :sg'; $p[':sg'] = $s; }
     if (($s = (string)arg('broker')) !== '') { $w[] = 't.broker = :br'; $p[':br'] = $s; }
+    if (strtolower(trim((string)arg('broker'))) !== TL_DELETED) $w[] = "LOWER(TRIM(t.broker)) <> '" . TL_DELETED . "'";   // soft-deleted trades: only when broker = deleted is picked
     if (($s = (string)arg('tag')) !== '') { $w[] = "CONCAT(',', REPLACE(t.tags, ', ', ','), ',') LIKE :tg"; $p[':tg'] = '%,' . $s . ',%'; }
     if (($s = (string)arg('q')) !== '') {
         $w[] = '(t.name LIKE :q1 OR t.description LIKE :q2 OR t.lesson LIKE :q3 OR t.tags LIKE :q4 OR EXISTS (SELECT 1 FROM '
@@ -232,7 +233,9 @@ try {
             foreach (explode(',', (string)$r['tags']) as $t) if (trim($t) !== '') $tags[trim($t)] = true;
         }
         ksort($tags);
-        out(['latest' => tl_latest(), 'fo_latest' => tl_fo_latest(), 'strategies' => $col('strategy'), 'brokers' => $col('broker'),
+        $brokers = $col('broker');
+        if (!in_array(TL_DELETED, array_map('strtolower', $brokers), true)) $brokers[] = TL_DELETED;   // always offered: soft delete
+        out(['latest' => tl_latest(), 'fo_latest' => tl_fo_latest(), 'strategies' => $col('strategy'), 'brokers' => $brokers,
             'tags' => array_map('strval', array_keys($tags)), 'cash_ok' => tl_mkt('price_daily') !== null && tl_mkt('security') !== null]);
 
     case 'list':
@@ -325,11 +328,16 @@ try {
         $common = $IN;
         $name = mb_substr(trim((string)arg('name')), 0, 120);
         $auto = (bool)arg('auto_name', false) || $name === '';
-        if ($name === '') $name = trim(strtoupper((string)arg('sym')) . ' ' . (string)arg('strategy')) . ' ' . date('d-M', strtotime((string)(date_arg('dt') ?? date('Y-m-d'))));
+        if ($name === '') {                    // Stock + Strategy + ddMonyy, letters / digits only: BioconPutBuy03Nov26
+            $cap = static fn(string $w): string => ucfirst(strtolower($w));
+            $words = array_filter(preg_split('/[^A-Za-z0-9]+/', (string)arg('strategy')));
+            $name = $cap(preg_replace('/[^A-Za-z0-9]/', '', (string)arg('sym'))) . implode('', array_map($cap, $words))
+                  . date('dMy', strtotime((string)(date_arg('dt') ?? date('Y-m-d'))));
+        }
         $base = $name; $n = 2;
         while (oc_q1("SELECT id FROM $T WHERE name = ?", [$name], false)) {
             if (!$auto) fail("A trade named \"$name\" already exists - trade names are unique");
-            $name = mb_substr("$base ($n)", 0, 120); $n++;
+            $name = mb_substr("$base-$n", 0, 120); $n++;
         }
         $f = ['name' => $name, 'broker' => mb_substr((string)arg('broker'), 0, 60), 'strategy' => mb_substr((string)arg('strategy'), 0, 80),
               'description' => (string)arg('description'),
@@ -473,8 +481,8 @@ try {
         if ($q !== '') { $w = ' AND (d.my_remark LIKE :q OR t.name LIKE :q2)'; $p = [':q' => "%$q%", ':q2' => "%$q%"]; }
         if (($s = (string)arg('strategy')) !== '') { $w .= ' AND t.strategy = :sg'; $p[':sg'] = $s; }
         $notes = oc_q("SELECT d.trade_id, t.name, t.strategy, d.dt, d.close_pl, d.day_pl, d.my_remark FROM $DY d JOIN $T t ON t.id = d.trade_id
-            WHERE d.my_remark <> ''$w ORDER BY d.dt DESC LIMIT 300", $p, false);
-        $p2 = []; $w2 = "WHERE (t.lesson <> '' OR t.rating IS NOT NULL OR t.followed_plan IS NOT NULL)";
+            WHERE d.my_remark <> '' AND LOWER(TRIM(t.broker)) <> '" . TL_DELETED . "'$w ORDER BY d.dt DESC LIMIT 300", $p, false);
+        $p2 = []; $w2 = "WHERE (t.lesson <> '' OR t.rating IS NOT NULL OR t.followed_plan IS NOT NULL) AND LOWER(TRIM(t.broker)) <> '" . TL_DELETED . "'";
         if ($q !== '') { $w2 .= ' AND (t.lesson LIKE :q OR t.name LIKE :q2)'; $p2 = [':q' => "%$q%", ':q2' => "%$q%"]; }
         if (($s = (string)arg('strategy')) !== '') { $w2 .= ' AND t.strategy = :sg'; $p2[':sg'] = $s; }
         $lessons = oc_q("SELECT t.id, t.name, t.strategy, t.status, t.start_dt, t.end_dt, t.pl, t.pl_high, t.lesson, t.rating, t.followed_plan, t.tags FROM $T t $w2
@@ -571,7 +579,8 @@ try {
     // -------------------------------------------------------------- portfolio (cash stocks)
     case 'pf':
         $PF = tl_t('tblportfolio_txn');
-        $txns = mq("SELECT * FROM $PF");
+        $txns = mq("SELECT * FROM $PF WHERE LOWER(TRIM(broker)) <> ? AND LOWER(TRIM(adj_broker)) <> ?", [TL_DELETED, TL_DELETED]);
+        $ndel = (int)mq1("SELECT COUNT(*) FROM $PF WHERE LOWER(TRIM(broker)) = ? OR LOWER(TRIM(adj_broker)) = ?", [TL_DELETED, TL_DELETED]);
         $P = pf_positions($txns);
         $want = (string)arg('broker');
         $agg = [];
@@ -629,7 +638,8 @@ try {
         $names = ['ICICI', 'Dhan', 'Zerodha'];
         foreach ($txns as $t) foreach ([$t['broker'], $t['adj_broker']] as $b) if ($b !== '' && strtoupper($b) !== PF_ADJ) $names[] = $b;
         $names = array_values(array_unique($names, SORT_REGULAR));
-        out(['kpi' => $K, 'rows' => $hold, 'closed' => $closed, 'buckets' => $buckets, 'brokers' => $names, 'txns' => count($txns)]);
+        $names[] = TL_DELETED;
+        out(['kpi' => $K, 'rows' => $hold, 'closed' => $closed, 'buckets' => $buckets, 'brokers' => $names, 'txns' => count($txns), 'deleted' => $ndel]);
 
     case 'pf_txns':
         $PF = tl_t('tblportfolio_txn');
@@ -640,6 +650,8 @@ try {
             if ($b !== PF_ADJ) { $p[] = $b; $p[] = $b; }
         }
         if (($q = (string)arg('q')) !== '') { $w[] = '(sym LIKE ? OR ref LIKE ? OR note LIKE ?)'; array_push($p, "%$q%", "%$q%", "%$q%"); }
+        $w[] = arg('deleted') ? "(LOWER(TRIM(broker)) = 'deleted' OR LOWER(TRIM(adj_broker)) = 'deleted')"      // show deleted: only those
+                              : "(LOWER(TRIM(broker)) <> 'deleted' AND LOWER(TRIM(adj_broker)) <> 'deleted')";
         out(mq("SELECT * FROM $PF" . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY dt DESC, id DESC LIMIT 2000', $p));
 
     case 'pf_save':

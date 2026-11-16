@@ -1,0 +1,77 @@
+{
+  "symbol": "^NSEI",
+  "safe_symbol": "NSEI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 25073.2,
+    "high": 25141.6,
+    "low": 25054.45,
+    "close": 25140.55,
+    "sma_50": 24613.06,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 58.69
+  },
+  "trade_plan": {
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 25140.55,
+    "stop_loss": 24959.46,
+    "target_1": 25502.73,
+    "target_2": 25683.82,
+    "risk_reward": 2.0,
+    "nearest_support": 25084.88,
+    "nearest_resistance": 25409.72,
+    "reason": "H1 closed green above resistance 25084.88 with RISING 50 SMA (24613.06) & RSI 58.7."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 25409.72,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 25084.88,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 23163.23,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 22789.8,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 22548.24,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 22180.3,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "NSEI_hourly.csv",
+    "chart_png_filename": "NSEI_chart.png",
+    "json_filename": "NSEI_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\NSEI.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_state.json"
+  }
+}

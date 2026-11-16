@@ -1,0 +1,77 @@
+{
+  "symbol": "ADANIENT.NS",
+  "safe_symbol": "ADANIENT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 2682.7,
+    "high": 2688.6,
+    "low": 2677.1,
+    "close": 2688.0,
+    "sma_50": 2698.48,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 42.83
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2683.03,
+    "nearest_resistance": 2697.7,
+    "reason": "Below falling 50 SMA (2698.48), sitting directly on support 2683.03 \u2014 wait for breakdown below 2683.03 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2749.65,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2697.7,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 2683.03,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 2665.87,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2630.7,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 2433.4,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ADANIENT_NS_hourly.csv",
+    "chart_png_filename": "ADANIENT_NS_chart.png",
+    "json_filename": "ADANIENT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ADANIENT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_state.json"
+  }
+}

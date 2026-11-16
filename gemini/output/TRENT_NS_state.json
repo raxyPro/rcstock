@@ -1,0 +1,72 @@
+{
+  "symbol": "TRENT.NS",
+  "safe_symbol": "TRENT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 3159.9,
+    "high": 3165.2,
+    "low": 3159.9,
+    "close": 3165.2,
+    "sma_50": 3117.65,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 51.81
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 3131.05,
+    "nearest_resistance": 3196.25,
+    "reason": "Above RISING 50 SMA (3117.65), consolidating mid-range between support 3131.05 and resistance 3196.25."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 3237.0,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 3196.25,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3131.05,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3053.25,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 3010.05,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 2676.8,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TRENT_NS_hourly.csv",
+    "chart_png_filename": "TRENT_NS_chart.png",
+    "json_filename": "TRENT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TRENT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TRENT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TRENT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TRENT_NS_state.json"
+  }
+}

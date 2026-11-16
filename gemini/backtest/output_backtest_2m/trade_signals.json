@@ -1,0 +1,80 @@
+{
+  "generated_at_ist": "2026-11-15T14:04:23.997504+05:30",
+  "parameters": {
+    "data_dir": "chart_date",
+    "output_dir": "output_backtest_2m",
+    "lookback_months": 2,
+    "as_of_date": null,
+    "exclude_nse_1515": true,
+    "sma_period": 50,
+    "rsi_period": 14,
+    "chart_candles": 160,
+    "sr_window": 3,
+    "sr_tolerance_pct": 0.003,
+    "sr_proximity_pct": 0.004,
+    "min_rr_ratio": 1.5
+  },
+  "actionable_count": 3,
+  "signals": [
+    {
+      "symbol": "^NSEI",
+      "groups": [
+        "keystock"
+      ],
+      "timestamp_ist": "2026-11-13 14:15:00+05:30",
+      "close": 25140.55,
+      "sma_50": 24613.06,
+      "rsi_14": 58.69,
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 25140.55,
+      "stop_loss": 24959.46,
+      "target_1": 25502.73,
+      "target_2": 25683.82,
+      "risk_reward": 2.0,
+      "nearest_support": 25084.88,
+      "nearest_resistance": 25409.72,
+      "reason": "H1 closed green above resistance 25084.88 with RISING 50 SMA (24613.06) & RSI 58.7."
+    },
+    {
+      "symbol": "HDFCBANK.NS",
+      "groups": [
+        "nse50"
+      ],
+      "timestamp_ist": "2026-11-13 14:15:00+05:30",
+      "close": 802.55,
+      "sma_50": 772.04,
+      "rsi_14": 59.9,
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 802.55,
+      "stop_loss": 795.31,
+      "target_1": 817.03,
+      "target_2": 817.85,
+      "risk_reward": 2.0,
+      "nearest_support": 798.5,
+      "nearest_resistance": 817.85,
+      "reason": "Bullish H1 bounce off support 798.5 / 50 SMA (772.04) with RSI 59.9."
+    },
+    {
+      "symbol": "JSWSTEEL.NS",
+      "groups": [
+        "nse50"
+      ],
+      "timestamp_ist": "2026-11-13 14:15:00+05:30",
+      "close": 1344.0,
+      "sma_50": 1342.13,
+      "rsi_14": 48.26,
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 1344.0,
+      "stop_loss": 1332.35,
+      "target_1": 1367.1,
+      "target_2": 1367.3,
+      "risk_reward": 1.98,
+      "nearest_support": 1338.7,
+      "nearest_resistance": 1367.1,
+      "reason": "Bullish H1 bounce off support 1338.7 / 50 SMA (1342.13) with RSI 48.3."
+    }
+  ]
+}

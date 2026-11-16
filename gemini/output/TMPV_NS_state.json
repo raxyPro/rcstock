@@ -1,0 +1,72 @@
+{
+  "symbol": "TMPV.NS",
+  "safe_symbol": "TMPV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 288.1,
+    "high": 288.1,
+    "low": 287.4,
+    "close": 287.4,
+    "sma_50": 291.67,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 33.4
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 286.05,
+    "nearest_resistance": 301.42,
+    "reason": "Below RISING 50 SMA (291.67), consolidating mid-range between support 286.05 and resistance 301.42."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 301.42,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 286.05,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 281.44,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 274.23,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 264.68,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 259.4,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TMPV_NS_hourly.csv",
+    "chart_png_filename": "TMPV_NS_chart.png",
+    "json_filename": "TMPV_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TMPV_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TMPV_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TMPV_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\TMPV_NS_state.json"
+  }
+}

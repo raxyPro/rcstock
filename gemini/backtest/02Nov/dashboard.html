@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1H Backtest &amp; Trading Dashboard (backtest\02Nov)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --buy: #089981;
+      --buy-bg: #e6f7f4;
+      --sell: #f23645;
+      --sell-bg: #fdebec;
+      --wait: #475569;
+      --wait-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 12px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1150px; margin: 0 auto; }
+    .nav-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .nav-panel h1 { margin: 0 0 4px 0; font-size: 1.3rem; }
+    .timestamp { color: var(--muted); font-size: 0.85rem; margin-bottom: 4px; }
+    .cfg-bar {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .nav-section { margin-top: 12px; }
+    .nav-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-link {
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #fff;
+      display: inline-block;
+    }
+    .pill-link:hover { opacity: 0.85; }
+    .pill-buy, .badge-buy { background: var(--buy-bg); color: var(--buy); border-color: #99e2d5; }
+    .pill-sell, .badge-sell { background: var(--sell-bg); color: var(--sell); border-color: #f9b4ba; }
+    .pill-wait, .badge-wait { background: var(--wait-bg); color: var(--wait); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-buy { border-left-color: var(--buy); }
+    .card-sell { border-left-color: var(--sell); }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-header h2 { margin: 0; font-size: 1.15rem; }
+    .group-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+    .sub-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .sub-meta a { color: #2563eb; text-decoration: none; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .signal-badge {
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .top-link { font-size: 0.8rem; color: var(--muted); text-decoration: none; }
+    .chart-wrap img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+    }
+    .analysis-box { margin-top: 12px; }
+    .reason-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .metrics-table th, .metrics-table td {
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      text-align: left;
+    }
+    .metrics-table th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      width: 13%;
+    }
+    @media (max-width: 720px) {
+      .metrics-table, .metrics-table tbody, .metrics-table tr, .metrics-table th, .metrics-table td {
+        display: block;
+        width: 100%;
+      }
+      .metrics-table th { border-bottom: none; padding-bottom: 2px; }
+      .metrics-table td { border-top: none; padding-top: 2px; margin-bottom: 4px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="container">
+    <div class="nav-panel">
+      <h1>1H Multi-Symbol Trading Dashboard</h1>
+      <div class="timestamp">Generated at: 2026-11-15T21:21:26.791305+05:30 &bull; Total Symbols: 54 &bull; Shortlisted Triggers: 2</div>
+      <div class="cfg-bar">Lookback: 2M | Cutoff: 2026-09-01 14:15 | Exclude 15:15: True | SMA: 50 | RSI: 14 | Min R:R: 1:1.5 | Out: backtest\02Nov</div>
+
+      <div class="nav-section">
+        <div class="nav-title">Shortlisted Trade Triggers (BUY / SELL)</div>
+        <div class="pill-wrap">
+          <a class="pill-link badge-buy" href="#card-BEL_NS"><strong>BEL.NS</strong> &bull; BUY @ 411.2 (T1: 418.4)</a>
+<a class="pill-link badge-sell" href="#card-ITC_NS"><strong>ITC.NS</strong> &bull; SELL @ 266.3 (T1: 261.5)</a>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">All Symbol Charts &amp; Analysis (54)</div>
+        <div class="pill-wrap">
+          <a class="pill-link pill-buy" href="#card-BEL_NS">BEL.NS [BUY]</a>
+<a class="pill-link pill-sell" href="#card-ITC_NS">ITC.NS [SELL]</a>
+<a class="pill-link pill-wait" href="#card-ADANIENT_NS">ADANIENT.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ADANIPORTS_NS">ADANIPORTS.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-APOLLOHOSP_NS">APOLLOHOSP.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ASIANPAINT_NS">ASIANPAINT.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-AXISBANK_NS">AXISBANK.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-BAJAJ-AUTO_NS">BAJAJ-AUTO.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-BAJAJFINSV_NS">BAJAJFINSV.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-BAJFINANCE_NS">BAJFINANCE.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-BHARTIARTL_NS">BHARTIARTL.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-CIPLA_NS">CIPLA.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-CL_F">CL=F [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-COALINDIA_NS">COALINDIA.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-DRREDDY_NS">DRREDDY.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-EICHERMOT_NS">EICHERMOT.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ETERNAL_NS">ETERNAL.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-GC_F">GC=F [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-GRASIM_NS">GRASIM.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-HCLTECH_NS">HCLTECH.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-HDFCBANK_NS">HDFCBANK.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-HDFCLIFE_NS">HDFCLIFE.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-HINDALCO_NS">HINDALCO.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-HINDUNILVR_NS">HINDUNILVR.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ICICIBANK_NS">ICICIBANK.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-INDIGO_NS">INDIGO.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-INFY_NS">INFY.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-JIOFIN_NS">JIOFIN.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-JSWSTEEL_NS">JSWSTEEL.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-KOTAKBANK_NS">KOTAKBANK.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-LT_NS">LT.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-M_M_NS">M&amp;M.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-MARUTI_NS">MARUTI.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-MAXHEALTH_NS">MAXHEALTH.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-NESTLEIND_NS">NESTLEIND.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-NTPC_NS">NTPC.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ONGC_NS">ONGC.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-POWERGRID_NS">POWERGRID.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-RELIANCE_NS">RELIANCE.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-SBILIFE_NS">SBILIFE.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-SBIN_NS">SBIN.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-SHRIRAMFIN_NS">SHRIRAMFIN.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-SUNPHARMA_NS">SUNPHARMA.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TATACONSUM_NS">TATACONSUM.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TATASTEEL_NS">TATASTEEL.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TCS_NS">TCS.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TECHM_NS">TECHM.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TITAN_NS">TITAN.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TMPV_NS">TMPV.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-TRENT_NS">TRENT.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-ULTRACEMCO_NS">ULTRACEMCO.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-WIPRO_NS">WIPRO.NS [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-DJI">^DJI [WAIT]</a>
+<a class="pill-link pill-wait" href="#card-NSEI">^NSEI [WAIT]</a>
+        </div>
+      </div>
+    </div>
+
+    
+        <section class="card card-buy" id="card-BEL_NS">
+          <div class="card-header">
+            <div>
+              <h2>BEL.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="BEL_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="BEL_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-buy">BUY</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="BEL_NS_chart.png" alt="BEL.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> H1 closed green above resistance 410.48 with FLAT 50 SMA (410.08) &amp; RSI 53.3.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>411.2</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>410.08 (FLAT)</td>
+                <th>RSI (14)</th><td>53.25</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>RESISTANCE_BREAKOUT</td>
+                <th>Nearest Support</th><td>410.48</td>
+                <th>Nearest Resistance</th><td>412.25</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>411.2</strong></td>
+                <th>Stop-Loss</th><td><strong>407.6</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>418.4</strong> | T2: 422.0 (1:2.0)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">416.15 (3t), 414.17 (5t), 412.25 (4t), 410.48 (3t), 408.35 (5t), 406.34 (7t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-sell" id="card-ITC_NS">
+          <div class="card-header">
+            <div>
+              <h2>ITC.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ITC_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ITC_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-sell">SELL</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ITC_NS_chart.png" alt="ITC.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Bearish H1 rejection at 50 SMA (268.13) / resistance 278.35 with RSI 48.9.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>266.3</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>268.13 (FALLING)</td>
+                <th>RSI (14)</th><td>48.89</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>SMA_RESISTANCE_REJECTION</td>
+                <th>Nearest Support</th><td>261.5</td>
+                <th>Nearest Resistance</th><td>278.35</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>266.3</strong></td>
+                <th>Stop-Loss</th><td><strong>269.2</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>261.5</strong> | T2: 260.5 (1:1.66)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">292.5 (2t), 288.77 (3t), 287.43 (2t), 285.9 (2t), 278.35 (3t), 261.5 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ADANIENT_NS">
+          <div class="card-header">
+            <div>
+              <h2>ADANIENT.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ADANIENT_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ADANIENT_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ADANIENT_NS_chart.png" alt="ADANIENT.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Downtrend below 50 SMA (3043.88), but RSI (23.9) is oversold — do not short at bottom.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>2860.9</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>3043.88 (FALLING)</td>
+                <th>RSI (14)</th><td>23.92</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>2846.0</td>
+                <th>Nearest Resistance</th><td>2969.9</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">3168.67 (4t), 3060.65 (4t), 3038.04 (5t), 3019.23 (3t), 3007.93 (3t), 2969.9 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ADANIPORTS_NS">
+          <div class="card-header">
+            <div>
+              <h2>ADANIPORTS.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ADANIPORTS_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ADANIPORTS_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ADANIPORTS_NS_chart.png" alt="ADANIPORTS.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1684.65), consolidating mid-range between support 1593.1 and resistance 1669.78.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1647.5</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1684.65 (FALLING)</td>
+                <th>RSI (14)</th><td>41.56</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1593.1</td>
+                <th>Nearest Resistance</th><td>1669.78</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1788.8 (2t), 1715.43 (3t), 1698.97 (7t), 1689.85 (8t), 1669.78 (5t), 1593.1 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-APOLLOHOSP_NS">
+          <div class="card-header">
+            <div>
+              <h2>APOLLOHOSP.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="APOLLOHOSP_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="APOLLOHOSP_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="APOLLOHOSP_NS_chart.png" alt="APOLLOHOSP.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FLAT 50 SMA (8767.27), consolidating mid-range between support 8609.25 and resistance 8756.67.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>8755.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>8767.27 (FLAT)</td>
+                <th>RSI (14)</th><td>44.46</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>8609.25</td>
+                <th>Nearest Resistance</th><td>8756.67</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">8980.67 (6t), 8903.9 (5t), 8871.86 (7t), 8786.33 (3t), 8756.67 (3t), 8609.25 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ASIANPAINT_NS">
+          <div class="card-header">
+            <div>
+              <h2>ASIANPAINT.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ASIANPAINT_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ASIANPAINT_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ASIANPAINT_NS_chart.png" alt="ASIANPAINT.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (2614.72), consolidating mid-range between support 2552.8 and resistance 2603.7.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>2568.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>2614.72 (FALLING)</td>
+                <th>RSI (14)</th><td>31.66</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>2552.8</td>
+                <th>Nearest Resistance</th><td>2603.7</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">2750.87 (3t), 2715.0 (4t), 2695.23 (3t), 2640.3 (4t), 2626.05 (2t), 2603.7 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-AXISBANK_NS">
+          <div class="card-header">
+            <div>
+              <h2>AXISBANK.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="AXISBANK_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="AXISBANK_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="AXISBANK_NS_chart.png" alt="AXISBANK.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1251.5), consolidating mid-range between support 1247.32 and resistance 1259.75.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1258.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1251.5 (RISING)</td>
+                <th>RSI (14)</th><td>48.41</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1247.32</td>
+                <th>Nearest Resistance</th><td>1259.75</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1259.75 (4t), 1247.32 (8t), 1238.38 (4t), 1232.18 (5t), 1221.73 (3t), 1214.63 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-BAJAJ-AUTO_NS">
+          <div class="card-header">
+            <div>
+              <h2>BAJAJ-AUTO.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="BAJAJ-AUTO_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="BAJAJ-AUTO_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="BAJAJ-AUTO_NS_chart.png" alt="BAJAJ-AUTO.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (11877.38), consolidating mid-range between support 11799.14 and resistance 12469.0.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>12361.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>11877.38 (RISING)</td>
+                <th>RSI (14)</th><td>70.84</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>11799.14</td>
+                <th>Nearest Resistance</th><td>12469.0</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">12469.0 (2t), 11799.14 (7t), 11735.43 (7t), 11673.5 (4t), 11606.83 (6t), 11535.5 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-BAJAJFINSV_NS">
+          <div class="card-header">
+            <div>
+              <h2>BAJAJFINSV.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="BAJAJFINSV_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="BAJAJFINSV_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="BAJAJFINSV_NS_chart.png" alt="BAJAJFINSV.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1999.81), consolidating mid-range between support 1892.3 and resistance 1985.23.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1968.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1999.81 (FALLING)</td>
+                <th>RSI (14)</th><td>40.06</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1892.3</td>
+                <th>Nearest Resistance</th><td>1985.23</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">2118.1 (2t), 2028.24 (7t), 2009.38 (4t), 1998.03 (3t), 1985.23 (4t), 1892.3 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-BAJFINANCE_NS">
+          <div class="card-header">
+            <div>
+              <h2>BAJFINANCE.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="BAJFINANCE_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="BAJFINANCE_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="BAJFINANCE_NS_chart.png" alt="BAJFINANCE.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1078.44), consolidating mid-range between support 1036.0 and resistance 1051.5.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1048.9</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1078.44 (FALLING)</td>
+                <th>RSI (14)</th><td>33.56</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1036.0</td>
+                <th>Nearest Resistance</th><td>1051.5</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1140.3 (3t), 1100.55 (6t), 1078.78 (4t), 1066.58 (4t), 1051.5 (2t), 1036.0 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-BHARTIARTL_NS">
+          <div class="card-header">
+            <div>
+              <h2>BHARTIARTL.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="BHARTIARTL_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="BHARTIARTL_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="BHARTIARTL_NS_chart.png" alt="BHARTIARTL.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1908.67), consolidating mid-range between support 1851.1 and resistance 1894.1.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1868.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1908.67 (FALLING)</td>
+                <th>RSI (14)</th><td>37.18</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1851.1</td>
+                <th>Nearest Resistance</th><td>1894.1</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1971.3 (3t), 1948.02 (9t), 1937.52 (5t), 1924.55 (2t), 1894.1 (3t), 1851.1 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-CIPLA_NS">
+          <div class="card-header">
+            <div>
+              <h2>CIPLA.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="CIPLA_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="CIPLA_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="CIPLA_NS_chart.png" alt="CIPLA.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above FALLING 50 SMA (1417.77), consolidating mid-range between support 1410.38 and resistance 1424.4.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1423.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1417.77 (FALLING)</td>
+                <th>RSI (14)</th><td>58.78</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1410.38</td>
+                <th>Nearest Resistance</th><td>1424.4</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1489.6 (3t), 1457.28 (4t), 1438.94 (5t), 1424.4 (4t), 1410.38 (4t), 1401.7 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-CL_F">
+          <div class="card-header">
+            <div>
+              <h2>CL=F <span class="group-tag">keystock</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 13:30:00+05:30 &bull; Window: 997 bars &bull; <a href="CL_F_chart.png" target="_blank">Open PNG</a> &bull; <a href="CL_F_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="CL_F_chart.png" alt="CL=F 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (85.04), consolidating mid-range between support 86.2 and resistance 88.09.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>88.04</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>85.04 (RISING)</td>
+                <th>RSI (14)</th><td>73.29</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>86.2</td>
+                <th>Nearest Resistance</th><td>88.09</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">86.2 (3t), 84.75 (3t), 84.37 (3t), 83.67 (2t), 82.14 (3t), 79.62 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-COALINDIA_NS">
+          <div class="card-header">
+            <div>
+              <h2>COALINDIA.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="COALINDIA_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="COALINDIA_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="COALINDIA_NS_chart.png" alt="COALINDIA.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FLAT 50 SMA (402.84), consolidating mid-range between support 397.8 and resistance 406.03.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>401.6</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>402.84 (FLAT)</td>
+                <th>RSI (14)</th><td>49.26</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>397.8</td>
+                <th>Nearest Resistance</th><td>406.03</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">417.65 (3t), 415.48 (3t), 412.31 (4t), 410.21 (5t), 406.03 (9t), 397.8 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-DRREDDY_NS">
+          <div class="card-header">
+            <div>
+              <h2>DRREDDY.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="DRREDDY_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="DRREDDY_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="DRREDDY_NS_chart.png" alt="DRREDDY.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (1180.36), sitting directly on support 1169.26 — wait for breakdown below 1169.26 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1172.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1180.36 (FLAT)</td>
+                <th>RSI (14)</th><td>45.16</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1169.26</td>
+                <th>Nearest Resistance</th><td>1176.95</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1192.58 (5t), 1183.77 (4t), 1176.95 (8t), 1169.26 (5t), 1163.47 (3t), 1155.32 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-EICHERMOT_NS">
+          <div class="card-header">
+            <div>
+              <h2>EICHERMOT.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="EICHERMOT_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="EICHERMOT_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="EICHERMOT_NS_chart.png" alt="EICHERMOT.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (8023.78), consolidating mid-range between support 7722.5 and resistance 7943.0.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>7935.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>8023.78 (FALLING)</td>
+                <th>RSI (14)</th><td>41.5</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>7722.5</td>
+                <th>Nearest Resistance</th><td>7943.0</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">8165.0 (2t), 8114.5 (6t), 8048.11 (9t), 7987.17 (6t), 7943.0 (5t), 7722.5 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ETERNAL_NS">
+          <div class="card-header">
+            <div>
+              <h2>ETERNAL.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ETERNAL_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ETERNAL_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ETERNAL_NS_chart.png" alt="ETERNAL.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (327.18), sitting directly on support 325.73 — wait for breakdown below 325.73 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>326.15</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>327.18 (FLAT)</td>
+                <th>RSI (14)</th><td>49.66</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>325.73</td>
+                <th>Nearest Resistance</th><td>329.08</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">331.3 (4t), 329.08 (3t), 325.73 (2t), 324.42 (5t), 315.87 (9t), 312.85 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-GC_F">
+          <div class="card-header">
+            <div>
+              <h2>GC=F <span class="group-tag">keystock</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 13:30:00+05:30 &bull; Window: 997 bars &bull; <a href="GC_F_chart.png" target="_blank">Open PNG</a> &bull; <a href="GC_F_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="GC_F_chart.png" alt="GC=F 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (4524.87), sitting directly on support 4417.9 — wait for breakdown below 4417.9 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>4419.4</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>4524.87 (FALLING)</td>
+                <th>RSI (14)</th><td>26.35</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>4417.9</td>
+                <th>Nearest Resistance</th><td>4512.7</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">4755.0 (2t), 4709.62 (6t), 4678.76 (11t), 4642.87 (3t), 4619.5 (2t), 4512.7 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-GRASIM_NS">
+          <div class="card-header">
+            <div>
+              <h2>GRASIM.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="GRASIM_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="GRASIM_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="GRASIM_NS_chart.png" alt="GRASIM.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (3283.91), consolidating mid-range between support 3258.87 and resistance 3302.75.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>3300.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>3283.91 (RISING)</td>
+                <th>RSI (14)</th><td>51.91</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>3258.87</td>
+                <th>Nearest Resistance</th><td>3302.75</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">3411.1 (2t), 3302.75 (6t), 3258.87 (3t), 3225.73 (7t), 3098.85 (2t), 3085.5 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-HCLTECH_NS">
+          <div class="card-header">
+            <div>
+              <h2>HCLTECH.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="HCLTECH_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="HCLTECH_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="HCLTECH_NS_chart.png" alt="HCLTECH.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1313.56), consolidating mid-range between support 1332.6 and resistance 1368.72.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1352.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1313.56 (RISING)</td>
+                <th>RSI (14)</th><td>63.62</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1332.6</td>
+                <th>Nearest Resistance</th><td>1368.72</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1368.72 (5t), 1332.6 (3t), 1320.75 (4t), 1304.37 (3t), 1295.18 (5t), 1280.93 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-HDFCBANK_NS">
+          <div class="card-header">
+            <div>
+              <h2>HDFCBANK.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="HDFCBANK_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="HDFCBANK_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="HDFCBANK_NS_chart.png" alt="HDFCBANK.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (721.41), consolidating mid-range between support 698.65 and resistance 723.48.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>709.5</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>721.41 (FALLING)</td>
+                <th>RSI (14)</th><td>41.54</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>698.65</td>
+                <th>Nearest Resistance</th><td>723.48</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">757.27 (3t), 739.27 (3t), 731.71 (7t), 728.33 (5t), 723.48 (6t), 698.65 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-HDFCLIFE_NS">
+          <div class="card-header">
+            <div>
+              <h2>HDFCLIFE.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="HDFCLIFE_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="HDFCLIFE_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="HDFCLIFE_NS_chart.png" alt="HDFCLIFE.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FLAT 50 SMA (548.91), consolidating mid-range between support 538.62 and resistance 543.83.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>540.85</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>548.91 (FLAT)</td>
+                <th>RSI (14)</th><td>39.31</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>538.62</td>
+                <th>Nearest Resistance</th><td>543.83</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">554.65 (3t), 546.37 (3t), 543.83 (7t), 538.62 (8t), 534.68 (4t), 531.24 (5t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-HINDALCO_NS">
+          <div class="card-header">
+            <div>
+              <h2>HINDALCO.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="HINDALCO_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="HINDALCO_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="HINDALCO_NS_chart.png" alt="HINDALCO.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1035.49), consolidating mid-range between support 935.4 and resistance 1022.23.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1014.4</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1035.49 (FALLING)</td>
+                <th>RSI (14)</th><td>39.72</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>935.4</td>
+                <th>Nearest Resistance</th><td>1022.23</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1057.57 (2t), 1053.47 (3t), 1041.94 (4t), 1034.2 (2t), 1022.23 (5t), 935.4 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-HINDUNILVR_NS">
+          <div class="card-header">
+            <div>
+              <h2>HINDUNILVR.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="HINDUNILVR_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="HINDUNILVR_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="HINDUNILVR_NS_chart.png" alt="HINDUNILVR.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (2011.5), consolidating mid-range between support 1980.0 and resistance 2009.41.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1988.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>2011.5 (FALLING)</td>
+                <th>RSI (14)</th><td>40.9</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1980.0</td>
+                <th>Nearest Resistance</th><td>2009.41</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">2095.5 (8t), 2079.48 (4t), 2043.43 (3t), 2025.13 (3t), 2009.41 (7t), 1980.0 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ICICIBANK_NS">
+          <div class="card-header">
+            <div>
+              <h2>ICICIBANK.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ICICIBANK_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ICICIBANK_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ICICIBANK_NS_chart.png" alt="ICICIBANK.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1427.98), consolidating mid-range between support 1422.12 and resistance 1431.94.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1429.9</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1427.98 (RISING)</td>
+                <th>RSI (14)</th><td>47.36</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1422.12</td>
+                <th>Nearest Resistance</th><td>1431.94</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1453.53 (3t), 1448.58 (5t), 1431.94 (7t), 1422.12 (6t), 1413.26 (5t), 1403.27 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-INDIGO_NS">
+          <div class="card-header">
+            <div>
+              <h2>INDIGO.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="INDIGO_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="INDIGO_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="INDIGO_NS_chart.png" alt="INDIGO.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (5142.31), consolidating mid-range between support 5010.0 and resistance 5053.5.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>5036.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>5142.31 (FALLING)</td>
+                <th>RSI (14)</th><td>39.95</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>5010.0</td>
+                <th>Nearest Resistance</th><td>5053.5</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">5274.93 (7t), 5229.7 (5t), 5201.2 (5t), 5171.12 (4t), 5136.17 (3t), 5053.5 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-INFY_NS">
+          <div class="card-header">
+            <div>
+              <h2>INFY.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="INFY_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="INFY_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="INFY_NS_chart.png" alt="INFY.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1129.18), consolidating mid-range between support 1143.46 and resistance 1174.72.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1156.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1129.18 (RISING)</td>
+                <th>RSI (14)</th><td>66.75</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1143.46</td>
+                <th>Nearest Resistance</th><td>1174.72</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1194.5 (3t), 1174.72 (5t), 1143.46 (5t), 1119.58 (5t), 1112.92 (4t), 1106.3 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-JIOFIN_NS">
+          <div class="card-header">
+            <div>
+              <h2>JIOFIN.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="JIOFIN_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="JIOFIN_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="JIOFIN_NS_chart.png" alt="JIOFIN.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (240.66), sitting directly on support 235.33 — wait for breakdown below 235.33 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>235.6</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>240.66 (FALLING)</td>
+                <th>RSI (14)</th><td>32.66</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>235.33</td>
+                <th>Nearest Resistance</th><td>239.35</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">268.15 (2t), 245.37 (6t), 242.03 (2t), 240.4 (2t), 239.35 (3t), 235.33 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-JSWSTEEL_NS">
+          <div class="card-header">
+            <div>
+              <h2>JSWSTEEL.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="JSWSTEEL_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="JSWSTEEL_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="JSWSTEEL_NS_chart.png" alt="JSWSTEEL.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (1316.2), sitting directly on support 1312.2 — wait for breakdown below 1312.2 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1314.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1316.2 (RISING)</td>
+                <th>RSI (14)</th><td>45.7</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1312.2</td>
+                <th>Nearest Resistance</th><td>1326.55</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1349.6 (2t), 1326.55 (2t), 1312.2 (4t), 1288.27 (3t), 1278.48 (5t), 1261.49 (7t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-KOTAKBANK_NS">
+          <div class="card-header">
+            <div>
+              <h2>KOTAKBANK.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="KOTAKBANK_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="KOTAKBANK_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="KOTAKBANK_NS_chart.png" alt="KOTAKBANK.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (413.73), consolidating mid-range between support 421.0 and resistance 429.1.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>425.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>413.73 (RISING)</td>
+                <th>RSI (14)</th><td>61.57</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>421.0</td>
+                <th>Nearest Resistance</th><td>429.1</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">429.1 (2t), 421.0 (3t), 405.68 (2t), 398.2 (5t), 392.56 (7t), 387.07 (5t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-LT_NS">
+          <div class="card-header">
+            <div>
+              <h2>LT.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="LT_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="LT_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="LT_NS_chart.png" alt="LT.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (4052.04), sitting directly on support 3975.87 — wait for breakdown below 3975.87 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>3980.1</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>4052.04 (FALLING)</td>
+                <th>RSI (14)</th><td>36.44</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>3975.87</td>
+                <th>Nearest Resistance</th><td>3989.78</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">4125.0 (2t), 4078.53 (7t), 4057.74 (7t), 4027.93 (6t), 3989.78 (5t), 3975.87 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-M_M_NS">
+          <div class="card-header">
+            <div>
+              <h2>M&amp;M.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="M_M_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="M_M_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="M_M_NS_chart.png" alt="M&amp;M.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (3376.81), consolidating mid-range between support 3198.73 and resistance 3385.88.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>3256.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>3376.81 (FALLING)</td>
+                <th>RSI (14)</th><td>32.48</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>3198.73</td>
+                <th>Nearest Resistance</th><td>3385.88</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">3452.16 (5t), 3433.97 (4t), 3416.0 (2t), 3402.83 (4t), 3385.88 (4t), 3198.73 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-MARUTI_NS">
+          <div class="card-header">
+            <div>
+              <h2>MARUTI.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="MARUTI_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="MARUTI_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="MARUTI_NS_chart.png" alt="MARUTI.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Downtrend below 50 SMA (13478.44), but RSI (23.3) is oversold — do not short at bottom.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>12920.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>13478.44 (FALLING)</td>
+                <th>RSI (14)</th><td>23.28</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>12852.0</td>
+                <th>Nearest Resistance</th><td>13463.5</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">14368.67 (3t), 14047.5 (4t), 13918.4 (5t), 13824.4 (5t), 13708.33 (3t), 13463.5 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-MAXHEALTH_NS">
+          <div class="card-header">
+            <div>
+              <h2>MAXHEALTH.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="MAXHEALTH_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="MAXHEALTH_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="MAXHEALTH_NS_chart.png" alt="MAXHEALTH.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (1003.6), sitting directly on support 1001.58 — wait for breakdown below 1001.58 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1003.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1003.6 (RISING)</td>
+                <th>RSI (14)</th><td>44.98</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1001.58</td>
+                <th>Nearest Resistance</th><td>1016.44</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1135.5 (2t), 1023.05 (2t), 1016.44 (5t), 1001.58 (5t), 987.25 (2t), 981.35 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-NESTLEIND_NS">
+          <div class="card-header">
+            <div>
+              <h2>NESTLEIND.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="NESTLEIND_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="NESTLEIND_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="NESTLEIND_NS_chart.png" alt="NESTLEIND.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1455.02), consolidating mid-range between support 1428.0 and resistance 1442.15.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1438.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1455.02 (FALLING)</td>
+                <th>RSI (14)</th><td>38.75</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1428.0</td>
+                <th>Nearest Resistance</th><td>1442.15</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1495.2 (6t), 1478.2 (4t), 1457.75 (4t), 1451.52 (4t), 1442.15 (2t), 1428.0 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-NTPC_NS">
+          <div class="card-header">
+            <div>
+              <h2>NTPC.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="NTPC_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="NTPC_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="NTPC_NS_chart.png" alt="NTPC.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (333.66), consolidating mid-range between support 323.5 and resistance 328.62.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>327.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>333.66 (FALLING)</td>
+                <th>RSI (14)</th><td>43.01</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>323.5</td>
+                <th>Nearest Resistance</th><td>328.62</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">343.29 (4t), 341.68 (4t), 337.58 (4t), 335.75 (4t), 328.62 (3t), 323.5 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ONGC_NS">
+          <div class="card-header">
+            <div>
+              <h2>ONGC.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ONGC_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ONGC_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ONGC_NS_chart.png" alt="ONGC.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above FALLING 50 SMA (234.42), consolidating mid-range between support 236.15 and resistance 238.41.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>236.45</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>234.42 (FALLING)</td>
+                <th>RSI (14)</th><td>65.18</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>236.15</td>
+                <th>Nearest Resistance</th><td>238.41</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">244.65 (3t), 240.24 (4t), 239.18 (3t), 238.41 (7t), 236.15 (3t), 231.19 (5t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-POWERGRID_NS">
+          <div class="card-header">
+            <div>
+              <h2>POWERGRID.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="POWERGRID_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="POWERGRID_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="POWERGRID_NS_chart.png" alt="POWERGRID.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (267.04), consolidating mid-range between support 261.99 and resistance 265.94.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>263.25</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>267.04 (FALLING)</td>
+                <th>RSI (14)</th><td>42.04</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>261.99</td>
+                <th>Nearest Resistance</th><td>265.94</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">289.37 (3t), 271.07 (4t), 268.87 (6t), 267.42 (4t), 265.94 (7t), 261.99 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-RELIANCE_NS">
+          <div class="card-header">
+            <div>
+              <h2>RELIANCE.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="RELIANCE_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="RELIANCE_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="RELIANCE_NS_chart.png" alt="RELIANCE.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above FALLING 50 SMA (1299.93), consolidating mid-range between support 1308.49 and resistance 1314.97.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1309.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1299.93 (FALLING)</td>
+                <th>RSI (14)</th><td>63.68</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1308.49</td>
+                <th>Nearest Resistance</th><td>1314.97</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1321.83 (3t), 1314.97 (6t), 1308.49 (8t), 1299.62 (4t), 1271.25 (2t), 1267.13 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-SBILIFE_NS">
+          <div class="card-header">
+            <div>
+              <h2>SBILIFE.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="SBILIFE_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="SBILIFE_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="SBILIFE_NS_chart.png" alt="SBILIFE.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1765.4), consolidating mid-range between support 1728.6 and resistance 1749.97.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1736.1</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1765.4 (FALLING)</td>
+                <th>RSI (14)</th><td>37.61</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1728.6</td>
+                <th>Nearest Resistance</th><td>1749.97</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1913.0 (3t), 1799.65 (2t), 1791.8 (4t), 1767.55 (2t), 1749.97 (3t), 1728.6 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-SBIN_NS">
+          <div class="card-header">
+            <div>
+              <h2>SBIN.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="SBIN_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="SBIN_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="SBIN_NS_chart.png" alt="SBIN.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (1043.86), consolidating mid-range between support 1008.82 and resistance 1032.82.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1029.9</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1043.86 (FALLING)</td>
+                <th>RSI (14)</th><td>31.1</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1008.82</td>
+                <th>Nearest Resistance</th><td>1032.82</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1123.9 (2t), 1060.47 (3t), 1051.3 (6t), 1041.15 (2t), 1032.82 (5t), 1008.82 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-SHRIRAMFIN_NS">
+          <div class="card-header">
+            <div>
+              <h2>SHRIRAMFIN.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="SHRIRAMFIN_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="SHRIRAMFIN_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="SHRIRAMFIN_NS_chart.png" alt="SHRIRAMFIN.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (1104.25), sitting directly on support 1051.5 — wait for breakdown below 1051.5 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1053.8</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1104.25 (FALLING)</td>
+                <th>RSI (14)</th><td>35.32</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1051.5</td>
+                <th>Nearest Resistance</th><td>1097.07</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1136.74 (5t), 1129.2 (3t), 1117.1 (3t), 1111.6 (4t), 1106.52 (4t), 1097.07 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-SUNPHARMA_NS">
+          <div class="card-header">
+            <div>
+              <h2>SUNPHARMA.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="SUNPHARMA_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="SUNPHARMA_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="SUNPHARMA_NS_chart.png" alt="SUNPHARMA.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1913.95), consolidating mid-range between support 1922.71 and resistance 1934.32.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1927.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1913.95 (RISING)</td>
+                <th>RSI (14)</th><td>55.02</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1922.71</td>
+                <th>Nearest Resistance</th><td>1934.32</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1964.97 (3t), 1956.72 (4t), 1946.02 (4t), 1934.32 (6t), 1922.71 (8t), 1901.1 (6t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TATACONSUM_NS">
+          <div class="card-header">
+            <div>
+              <h2>TATACONSUM.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TATACONSUM_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TATACONSUM_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TATACONSUM_NS_chart.png" alt="TATACONSUM.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (1044.05), sitting directly on support 1027.4 — wait for breakdown below 1027.4 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1027.9</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>1044.05 (FALLING)</td>
+                <th>RSI (14)</th><td>37.78</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1027.4</td>
+                <th>Nearest Resistance</th><td>1041.27</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1108.23 (3t), 1100.27 (3t), 1077.67 (6t), 1060.52 (4t), 1041.27 (3t), 1027.4 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TATASTEEL_NS">
+          <div class="card-header">
+            <div>
+              <h2>TATASTEEL.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TATASTEEL_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TATASTEEL_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TATASTEEL_NS_chart.png" alt="TATASTEEL.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (184.86), sitting directly on support 183.38 — wait for breakdown below 183.38 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>184.07</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>184.86 (FLAT)</td>
+                <th>RSI (14)</th><td>47.75</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>183.38</td>
+                <th>Nearest Resistance</th><td>184.85</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">188.68 (5t), 186.87 (6t), 185.89 (3t), 184.85 (4t), 183.38 (6t), 182.21 (5t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TCS_NS">
+          <div class="card-header">
+            <div>
+              <h2>TCS.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TCS_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TCS_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TCS_NS_chart.png" alt="TCS.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (2302.56), consolidating mid-range between support 2322.6 and resistance 2451.23.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>2355.7</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>2302.56 (RISING)</td>
+                <th>RSI (14)</th><td>58.77</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>2322.6</td>
+                <th>Nearest Resistance</th><td>2451.23</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">2451.23 (3t), 2322.6 (2t), 2306.29 (7t), 2285.35 (2t), 2261.33 (3t), 2244.1 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TECHM_NS">
+          <div class="card-header">
+            <div>
+              <h2>TECHM.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TECHM_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TECHM_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TECHM_NS_chart.png" alt="TECHM.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above RISING 50 SMA (1600.38), consolidating mid-range between support 1632.63 and resistance 1640.6.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>1638.0</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>1600.38 (RISING)</td>
+                <th>RSI (14)</th><td>59.87</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>1632.63</td>
+                <th>Nearest Resistance</th><td>1640.6</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">1667.23 (4t), 1640.6 (5t), 1632.63 (4t), 1610.45 (6t), 1599.93 (3t), 1563.33 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TITAN_NS">
+          <div class="card-header">
+            <div>
+              <h2>TITAN.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TITAN_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TITAN_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TITAN_NS_chart.png" alt="TITAN.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below FALLING 50 SMA (5091.44), consolidating mid-range between support 5004.58 and resistance 5044.75.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>5030.5</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>5091.44 (FALLING)</td>
+                <th>RSI (14)</th><td>33.46</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>5004.58</td>
+                <th>Nearest Resistance</th><td>5044.75</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">5148.27 (3t), 5114.0 (3t), 5083.63 (7t), 5044.75 (4t), 5004.58 (5t), 4867.72 (4t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TMPV_NS">
+          <div class="card-header">
+            <div>
+              <h2>TMPV.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TMPV_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TMPV_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TMPV_NS_chart.png" alt="TMPV.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (315.44), sitting directly on support 309.3 — wait for breakdown below 309.3 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>310.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>315.44 (FALLING)</td>
+                <th>RSI (14)</th><td>37.01</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>309.3</td>
+                <th>Nearest Resistance</th><td>310.82</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">353.1 (2t), 351.13 (3t), 349.88 (3t), 319.14 (5t), 314.29 (5t), 310.82 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-TRENT_NS">
+          <div class="card-header">
+            <div>
+              <h2>TRENT.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="TRENT_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="TRENT_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="TRENT_NS_chart.png" alt="TRENT.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (2905.04), sitting directly on support 2856.3 — wait for breakdown below 2856.3 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>2858.2</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>2905.04 (FALLING)</td>
+                <th>RSI (14)</th><td>36.44</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>2856.3</td>
+                <th>Nearest Resistance</th><td>2867.2</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">2976.78 (5t), 2957.83 (3t), 2938.03 (6t), 2912.33 (3t), 2900.0 (3t), 2867.2 (2t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-ULTRACEMCO_NS">
+          <div class="card-header">
+            <div>
+              <h2>ULTRACEMCO.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="ULTRACEMCO_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="ULTRACEMCO_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="ULTRACEMCO_NS_chart.png" alt="ULTRACEMCO.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (11564.02), sitting directly on support 11391.0 — wait for breakdown below 11391.0 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>11400.0</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>11564.02 (FLAT)</td>
+                <th>RSI (14)</th><td>34.61</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>11391.0</td>
+                <th>Nearest Resistance</th><td>11423.0</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">12223.0 (3t), 11902.17 (6t), 11729.0 (3t), 11652.33 (3t), 11550.0 (7t), 11423.0 (6t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-WIPRO_NS">
+          <div class="card-header">
+            <div>
+              <h2>WIPRO.NS <span class="group-tag">nse50</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="WIPRO_NS_chart.png" target="_blank">Open PNG</a> &bull; <a href="WIPRO_NS_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="WIPRO_NS_chart.png" alt="WIPRO.NS 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Above FLAT 50 SMA (179.72), consolidating mid-range between support 180.1 and resistance 181.91.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>180.87</strong> (ABOVE 50 SMA)</td>
+                <th>50 SMA</th><td>179.72 (FLAT)</td>
+                <th>RSI (14)</th><td>55.93</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>180.1</td>
+                <th>Nearest Resistance</th><td>181.91</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">185.49 (4t), 183.55 (5t), 181.91 (8t), 180.1 (4t), 178.65 (3t), 176.29 (3t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-DJI">
+          <div class="card-header">
+            <div>
+              <h2>^DJI <span class="group-tag">keystock</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 01:00:00+05:30 &bull; Window: 302 bars &bull; <a href="DJI_chart.png" target="_blank">Open PNG</a> &bull; <a href="DJI_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="DJI_chart.png" alt="^DJI 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below RISING 50 SMA (53409.12), consolidating mid-range between support 51655.52 and resistance 53294.0.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>53179.77</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>53409.12 (RISING)</td>
+                <th>RSI (14)</th><td>38.31</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>51655.52</td>
+                <th>Nearest Resistance</th><td>53294.0</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">54744.33 (2t), 54104.83 (5t), 53858.83 (6t), 53628.53 (10t), 53294.0 (8t), 51655.52 (1t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+        <section class="card card-wait" id="card-NSEI">
+          <div class="card-header">
+            <div>
+              <h2>^NSEI <span class="group-tag">keystock</span></h2>
+              <div class="sub-meta">Last Bar: 2026-09-01 14:15:00+05:30 &bull; Window: 265 bars &bull; <a href="NSEI_chart.png" target="_blank">Open PNG</a> &bull; <a href="NSEI_hourly.csv" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge badge-wait">WAIT</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="NSEI_chart.png" alt="^NSEI 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> Below falling 50 SMA (24161.35), sitting directly on support 23952.6 — wait for breakdown below 23952.6 or bounce to SMA.</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>23984.45</strong> (BELOW 50 SMA)</td>
+                <th>50 SMA</th><td>24161.35 (FALLING)</td>
+                <th>RSI (14)</th><td>38.97</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>NONE</td>
+                <th>Nearest Support</th><td>23952.6</td>
+                <th>Nearest Resistance</th><td>23996.82</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>—</strong></td>
+                <th>Stop-Loss</th><td><strong>—</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>—</strong> | T2: — (—)</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">24662.0 (5t), 24495.33 (3t), 24397.79 (7t), 24248.22 (9t), 24111.8 (3t), 23996.82 (7t)</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        
+  </div>
+</body>
+</html>

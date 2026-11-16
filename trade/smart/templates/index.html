@@ -1,15 +1,51 @@
-{% extends 'base.html' %}{% block body %}
-<div class="layout">
-{% set sym = '' %}{% include '_stocklist.html' %}
-<section class="mainc">
-<div class="card"><h2>Select stock</h2>
-<form action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()"><option value="">-- stock --</option>
-{% for s in syms %}<option>{{ s }}</option>{% endfor %}</select> <span class="muted">{{ syms|length }} symbols with hourly candles (tblcm_min src {{ cfg.SRC }}, tf {{ cfg.TF }}) · or click a stock on the left</span></form></div>
-<div class="card"><h2>Set for trade ({{ for_trade|length }}) and open positions</h2>
-<table><tr><th>Stock</th><th>Last candle</th><th class="n">Close</th><th>Open position</th></tr>
-{% for r in slist if r.ft or r.live or r.sim %}<tr><td><a href="{{ url_for('stock', sym=r.sym) }}">{{ r.sym }}</a>{% if not r.ft %} <span class="muted">(not for trade)</span>{% endif %}</td>
-<td>{{ last[r.sym].ts|dt if last.get(r.sym) else '-' }}</td><td class="n">{{ last[r.sym].cls|num if last.get(r.sym) else '-' }}</td>
-<td>{% if r.live %}<span class="b L">L</span> live {{ r.live.qty }} @ {{ r.live.entry_px|num }} {% endif %}{% for x in r.sim or [] %} <span class="b S">S</span> {{ x.sname }} {{ x.qty }} @ {{ x.entry_px|num }}{% endfor %}{% if r.ask %} <span class="b Q">?</span> AI answer waiting{% endif %}</td></tr>
-{% else %}<tr><td colspan="4" class="muted">None. Open a stock and tick "Set for trade".</td></tr>{% endfor %}</table>
-{% if for_trade %}<p><form method="post" action="{{ url_for('clear_for_trade') }}" onsubmit="return confirm('Clear ALL {{ for_trade|length }} stocks from trade?')"><button class="red">Clear all stocks for trade</button></form></p>{% endif %}
-</div></section></div>{% endblock %}
+{% extends 'base.html' %}{% block title %}Stocks - smart{% endblock %}{% block body %}
+<div class="tabs">
+{% for name, lst in groups.items() %}<a class="tab {{ 'on' if name == g }}" href="?g={{ name|urlencode }}">{{ name }} ({{ lst|length }})</a>{% endfor %}
+<form style="margin-left:auto" action="{{ url_for('go') }}"><select name="sym" onchange="this.form.submit()"><option value="">open any stock…</option>
+{% for s in syms %}<option>{{ s }}</option>{% endfor %}</select></form>
+</div>
+<div class="card">
+<p class="muted" style="margin-top:0">Groups come from <code>trade\smart\stock_groups.json</code> (edit it to add a watchlist or a new group).
+Cross = last close crossing the hourly 50 SMA (15:15 candle ignored, like TradingView). <b>Save</b> on a row stores
+<b>My assessment</b> in <code>stockdata.sm_stock.my_analysis</code> and <b>S1 S2 / R1 R2</b> in <code>stockdata.sm_level</code>
+(the same notes and lines as the stock page - used by the charts, the agents' S/R break and the AI desk).
+The boxes show the 2 supports nearest below and the 2 resistances nearest above the price; an empty box deletes that line.</p>
+<table class="ql">
+<tr><th>Stock</th><th class="n">Close</th><th class="n">Day %</th><th>50 SMA cross (hourly)</th><th class="n">vs SMA</th>
+<th>My assessment</th><th>S1</th><th>S2</th><th>R1</th><th>R2</th><th></th></tr>
+{% for r in rows %}<tr data-s="{{ r.sym }}">
+<td><span class="dot {{ 'ft' if r.ft }}" title="{{ 'set for trade' if r.ft else '' }}"></span>
+<a href="{{ url_for('stock', sym=r.sym) }}"><b>{{ r.sym }}</b></a> <a href="#" class="cpy" title="copy" onclick="cpy('{{ r.sym }}', this);return false">⧉</a></td>
+{% if r.err %}<td colspan="10" class="neg">⚠ {{ r.err }}</td>
+{% else %}{% set an = r.an %}
+<td class="n">{{ an.close|num }}</td><td class="n {{ 'pos' if (an.chg_pct or 0) >= 0 else 'neg' }}">{{ an.chg_pct|num }}</td>
+<td>{% if an.dir == 'BULL' %}<span class="pos">▲ Bullish cross</span>{% elif an.dir == 'BEAR' %}<span class="neg">▼ Bearish cross</span>{% else %}<span class="muted">not enough candles</span>{% endif %}
+{% if an.since is not none and an.since is defined %} since <b>{{ an.since }}</b> candle{{ '' if an.since == 1 else 's' }} <span class="muted">({{ an.cross_ts|dt }})</span>{% elif an.dir %} <span class="muted">(no cross in loaded history)</span>{% endif %}</td>
+<td class="n {{ 'pos' if (an.dist_pct or 0) >= 0 else 'neg' }}">{{ an.dist_pct|num }}%</td>
+<td><textarea class="note" rows="1" placeholder="my view…">{{ r.stk.my_analysis or '' }}</textarea></td>
+{% for x in r.sup + r.res %}<td><input class="lv {{ 'sup' if loop.index <= 2 else 'res' }}" data-slot="{{ ['s1','s2','r1','r2'][loop.index0] }}" data-id="{{ x.id if x else '' }}" value="{{ '%g'|format(x.price) if x else '' }}" size="7"></td>{% endfor %}
+<td style="white-space:nowrap"><button type="button" onclick="saveRow(this)">Save</button> <span class="ok muted"></span>
+{% if r.nlev > 4 %}<span class="muted" title="more lines are set on the stock page">+{{ r.nlev - 4 }}</span>{% endif %}</td>{% endif %}
+</tr>{% else %}<tr><td colspan="11" class="muted">No stocks in this group - add NSE codes to stock_groups.json</td></tr>{% endfor %}
+</table>
+<p class="muted">{{ n_ft }} stock(s) set for trade (green dot).{% if n_ft %}
+<form class="inline" method="post" action="{{ url_for('clear_for_trade') }}" onsubmit="return confirm('Clear ALL {{ n_ft }} stocks from trade?')"><button class="red">Clear all stocks for trade</button></form>{% endif %}</p>
+</div>
+<script>
+function cpy(s, el){ (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); })
+  .finally(() => { const o = el.textContent; el.textContent = '✓'; setTimeout(() => el.textContent = o, 1200); }); }
+async function saveRow(btn){
+  const tr = btn.closest('tr'), sym = tr.dataset.s, ok = tr.querySelector('.ok'), body = {note: tr.querySelector('.note').value};
+  tr.querySelectorAll('.lv').forEach(i => { body[i.dataset.slot] = i.value; body[i.dataset.slot + '_id'] = i.dataset.id || null; });
+  ok.textContent = '…';
+  const r = await fetch('/api/stock/' + encodeURIComponent(sym) + '/quick', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!j.ok) { ok.textContent = '⚠ ' + j.msg; ok.className = 'ok neg'; return; }
+  tr.querySelectorAll('.lv').forEach(i => { const x = j.lv[i.dataset.slot]; i.value = x ? x.price : ''; i.dataset.id = x ? x.id : ''; });
+  ok.className = 'ok pos'; ok.textContent = '✓ ' + j.msg; setTimeout(() => ok.textContent = '', 4000);
+}
+document.querySelectorAll('.ql input, .ql textarea').forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveRow(el); } }));
+</script>
+{% endblock %}

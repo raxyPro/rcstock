@@ -439,6 +439,41 @@ def start_live(aid):
     return True
 
 
+def manual_trade(alert_id, side, price):
+    """Buy / Sell pressed on an alert. Live: entry time = latest candle of that stock; test: the alert candle.
+    Returns (trade id, message)."""
+    al = db.q1("SELECT * FROM ag_alert WHERE id=%s", (alert_id,))
+    if not al:
+        return None, "alert not found"
+    rr = run(al["run_id"])
+    p = json.loads(rr["params"]) if rr["params"] else load_params(agent(rr["agent_id"])["json_file"])
+    t = p.get("trade", {})
+    if t.get("one_open_per_stock", True) and open_trade(rr["id"], al["nsecode"]):
+        return None, f"{al['nsecode']} already has an open trade in this run - close it first"
+    if price <= 0:
+        return None, "price must be above 0"
+    qty = int(float(t.get("capital_per_trade", 100000)) // price)
+    if qty < 1:
+        return None, "price is above capital_per_trade"
+    if rr["mode"] == "live":
+        last = load_bars(al["nsecode"], p, limit=1)
+        ts = last["ts"].iloc[-1].to_pydatetime() if len(last) else datetime.now().replace(microsecond=0)
+    else:
+        ts = al["ts"]
+    side = "LONG" if side.upper() in ("BUY", "LONG") else "SHORT"
+    tid = db.ex("INSERT INTO ag_trade (run_id, nsecode, side, status, kind, qty, entry_ts, entry_px, reason) "
+                "VALUES (%s,%s,%s,'OPEN',%s,%s,%s,%s,%s)",
+                (rr["id"], al["nsecode"], side, al["kind"], qty, ts, price,
+                 f"manual {side.lower()} on alert #{al['id']}: {al['msg'] or ''}"[:300]))
+    db.ex("UPDATE ag_alert SET trade_id=%s WHERE id=%s", (tid, alert_id))
+    return tid, f"{al['nsecode']} {side} {qty} @ {price:g} (trade #{tid})"
+
+
+def latest_close(sym, p, upto=None):
+    df = load_bars(sym, p, upto=upto, limit=1)
+    return float(df["cls"].iloc[-1]) if len(df) else None
+
+
 # ---------------------------------------------------------------- views
 def snapshot(rid, p, n_last=10):
     """Latest candle per stock (as of the run clock) + last N candles."""

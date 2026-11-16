@@ -1,0 +1,72 @@
+{
+  "symbol": "HDFCBANK.NS",
+  "safe_symbol": "HDFCBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 803.0,
+    "high": 804.0,
+    "low": 803.0,
+    "close": 804.0,
+    "sma_50": 782.4,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 58.76
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 798.5,
+    "nearest_resistance": 817.85,
+    "reason": "Above RISING 50 SMA (782.4), consolidating mid-range between support 798.5 and resistance 817.85."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 817.85,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 798.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 707.4,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 695.94,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 687.29,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 669.5,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HDFCBANK_NS_hourly.csv",
+    "chart_png_filename": "HDFCBANK_NS_chart.png",
+    "json_filename": "HDFCBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HDFCBANK_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HDFCBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HDFCBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HDFCBANK_NS_state.json"
+  }
+}

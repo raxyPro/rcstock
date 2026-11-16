@@ -1,6 +1,6 @@
 # rcstock – handover for a new Claude chat
 
-Read this first, then only the files the task needs. Last updated 2026-11-03.
+Read this first, then only the files the task needs. Last updated 2026-11-11.
 
 ## How Ramu wants work done
 - **Understanding first**: restate the request and ask the open questions (multiple choice) before building.
@@ -35,7 +35,8 @@ Read this first, then only the files the task needs. Last updated 2026-11-03.
   5 50 SMA cross D/W/M · 6 Hammer D/W/M (shape + 5-bar fall, any colour, running W/M bar).
   Removing a scan from `SCANS` deletes its stored hits on the next run.
 - **Reports module** (`web\reports\`, registered in `_registry.php`, one file per report returning render + csv):
-  Monthly performance, Trades, ATH candidates, 50 SMA cross trades (saved per date in `sma_cross_run/_trade`).
+  Monthly performance, Trades, ATH candidates, 50 SMA distance (D 3M / W 6M / M 24M peaks),
+  50 SMA cross trades (saved per date in `sma_cross_run/_trade`).
 - **Journal**: notes + trades (`journal_lib.php`, `journal_act.php`, `journal.php`); Trade button on stock page.
 - **Charts**: Lightweight Charts v5 in `web\assets\app.js`; candle-pattern markers removed; legend has fixed height.
 

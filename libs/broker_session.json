@@ -1,16 +1,16 @@
 {
     "ic-rax": {
-        "token": "57637699",
-        "date": "2026-11-09",
-        "time": "16:56:50",
+        "token": "57707557",
+        "date": "2026-11-16",
+        "time": "09:44:21",
         "client_code": "AH687070",
         "client_name": "RAMPAL SINGH CHAUHAN"
     },
     "zerodha-rax": {
-        "token": "kND21vKwT3N4wyGCfWkU6UesJqUsosPN",
-        "date": "2026-11-09",
-        "time": "16:54:33",
-        "expires": "2026-11-10T06:00:00",
+        "token": "2I3XlRL2iCCuzgkbM7FIpOYEYP5ked5R",
+        "date": "2026-11-16",
+        "time": "16:36:19",
+        "expires": "2026-11-17T06:00:00",
         "client_code": "PD2119",
         "client_name": "Rita Singh"
     },

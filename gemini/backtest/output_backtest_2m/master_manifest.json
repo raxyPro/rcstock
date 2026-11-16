@@ -1,0 +1,4184 @@
+{
+  "processed_at_ist": "2026-11-15T14:04:23.997504+05:30",
+  "parameters": {
+    "data_dir": "chart_date",
+    "output_dir": "output_backtest_2m",
+    "lookback_months": 2,
+    "as_of_date": null,
+    "exclude_nse_1515": true,
+    "sma_period": 50,
+    "rsi_period": 14,
+    "chart_candles": 160,
+    "sr_window": 3,
+    "sr_tolerance_pct": 0.003,
+    "sr_proximity_pct": 0.004,
+    "min_rr_ratio": 1.5
+  },
+  "active_groups": [
+    "keystock",
+    "nse50"
+  ],
+  "total_symbols": 54,
+  "actionable_count": 3,
+  "succeeded": [
+    {
+      "symbol": "^DJI",
+      "safe_symbol": "DJI",
+      "groups": [
+        "keystock"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-14 19:00:00+05:30",
+        "end_ist": "2026-11-14 02:00:00+05:30",
+        "candles_in_window": 315
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-14 02:00:00+05:30",
+        "open": 52301.38,
+        "high": 52358.73,
+        "low": 52258.67,
+        "close": 52342.03,
+        "sma_50": 52163.33,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 51.59
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 52316.18,
+        "nearest_resistance": 52583.9,
+        "reason": "Above FALLING 50 SMA (52163.33), consolidating mid-range between support 52316.18 and resistance 52583.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 53706.65,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 52583.9,
+          "touches": 7,
+          "score": 7.5
+        },
+        {
+          "level": 52316.18,
+          "touches": 8,
+          "score": 8.5
+        },
+        {
+          "level": 52010.59,
+          "touches": 8,
+          "score": 9.5
+        },
+        {
+          "level": 51615.66,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 50992.61,
+          "touches": 2,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "DJI_hourly.csv",
+        "chart_png_filename": "DJI_chart.png",
+        "json_filename": "DJI_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\DJI.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DJI_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DJI_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DJI_state.json"
+      }
+    },
+    {
+      "symbol": "GC=F",
+      "safe_symbol": "GC_F",
+      "groups": [
+        "keystock"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-14 03:30:00+05:30",
+        "end_ist": "2026-11-14 02:30:00+05:30",
+        "candles_in_window": 1039
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-14 02:30:00+05:30",
+        "open": 3881.9,
+        "high": 3888.9,
+        "low": 3872.9,
+        "close": 3886.3,
+        "sma_50": 3922.49,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 42.54
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 3874.0,
+        "nearest_resistance": 3892.25,
+        "reason": "Below falling 50 SMA (3922.49), sitting directly on support 3874.0 \u2014 wait for breakdown below 3874.0 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 4151.6,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 4084.4,
+          "touches": 6,
+          "score": 6.0
+        },
+        {
+          "level": 3928.35,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3892.25,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3874.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3856.7,
+          "touches": 2,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "GC_F_hourly.csv",
+        "chart_png_filename": "GC_F_chart.png",
+        "json_filename": "GC_F_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\GC_F.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GC_F_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GC_F_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GC_F_state.json"
+      }
+    },
+    {
+      "symbol": "CL=F",
+      "safe_symbol": "CL_F",
+      "groups": [
+        "keystock"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-14 03:30:00+05:30",
+        "end_ist": "2026-11-14 03:30:00+05:30",
+        "candles_in_window": 1038
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-14 03:30:00+05:30",
+        "open": 88.92,
+        "high": 88.92,
+        "low": 88.56,
+        "close": 88.56,
+        "sma_50": 87.65,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 51.59
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 87.7,
+        "nearest_resistance": 89.03,
+        "reason": "Above RISING 50 SMA (87.65), consolidating mid-range between support 87.7 and resistance 89.03."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 89.6,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 89.03,
+          "touches": 5,
+          "score": 6.0
+        },
+        {
+          "level": 87.7,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 86.04,
+          "touches": 6,
+          "score": 6.0
+        },
+        {
+          "level": 85.12,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 83.94,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "CL_F_hourly.csv",
+        "chart_png_filename": "CL_F_chart.png",
+        "json_filename": "CL_F_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\CL_F.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CL_F_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CL_F_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CL_F_state.json"
+      }
+    },
+    {
+      "symbol": "^NSEI",
+      "safe_symbol": "NSEI",
+      "groups": [
+        "keystock"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 25073.2,
+        "high": 25141.6,
+        "low": 25054.45,
+        "close": 25140.55,
+        "sma_50": 24613.06,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 58.69
+      },
+      "trade_plan": {
+        "signal": "BUY",
+        "setup_type": "RESISTANCE_BREAKOUT",
+        "entry": 25140.55,
+        "stop_loss": 24959.46,
+        "target_1": 25502.73,
+        "target_2": 25683.82,
+        "risk_reward": 2.0,
+        "nearest_support": 25084.88,
+        "nearest_resistance": 25409.72,
+        "reason": "H1 closed green above resistance 25084.88 with RISING 50 SMA (24613.06) & RSI 58.7."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 25409.72,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 25084.88,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 23163.23,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 22789.8,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 22548.24,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 22180.3,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "NSEI_hourly.csv",
+        "chart_png_filename": "NSEI_chart.png",
+        "json_filename": "NSEI_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\NSEI.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NSEI_state.json"
+      }
+    },
+    {
+      "symbol": "ADANIENT.NS",
+      "safe_symbol": "ADANIENT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 2682.7,
+        "high": 2688.6,
+        "low": 2677.1,
+        "close": 2688.0,
+        "sma_50": 2698.48,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 42.83
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2683.03,
+        "nearest_resistance": 2697.7,
+        "reason": "Below falling 50 SMA (2698.48), sitting directly on support 2683.03 \u2014 wait for breakdown below 2683.03 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 2749.65,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 2697.7,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 2683.03,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 2665.87,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 2630.7,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 2433.4,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ADANIENT_NS_hourly.csv",
+        "chart_png_filename": "ADANIENT_NS_chart.png",
+        "json_filename": "ADANIENT_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ADANIENT_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIENT_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ADANIPORTS.NS",
+      "safe_symbol": "ADANIPORTS_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1897.1,
+        "high": 1905.9,
+        "low": 1896.1,
+        "close": 1904.1,
+        "sma_50": 1911.49,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 43.12
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1760.43,
+        "nearest_resistance": 1921.3,
+        "reason": "Below RISING 50 SMA (1911.49), consolidating mid-range between support 1760.43 and resistance 1921.3."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1968.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1943.2,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1921.3,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1760.43,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1747.6,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1675.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ADANIPORTS_NS_hourly.csv",
+        "chart_png_filename": "ADANIPORTS_NS_chart.png",
+        "json_filename": "ADANIPORTS_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ADANIPORTS_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIPORTS_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIPORTS_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ADANIPORTS_NS_state.json"
+      }
+    },
+    {
+      "symbol": "APOLLOHOSP.NS",
+      "safe_symbol": "APOLLOHOSP_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 8545.5,
+        "high": 8551.5,
+        "low": 8518.0,
+        "close": 8531.0,
+        "sma_50": 8467.19,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 54.23
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 8467.5,
+        "nearest_resistance": 8579.83,
+        "reason": "Above RISING 50 SMA (8467.19), consolidating mid-range between support 8467.5 and resistance 8579.83."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 8644.67,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 8579.83,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 8467.5,
+          "touches": 6,
+          "score": 8.5
+        },
+        {
+          "level": 8096.17,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 7703.5,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 7468.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "APOLLOHOSP_NS_hourly.csv",
+        "chart_png_filename": "APOLLOHOSP_NS_chart.png",
+        "json_filename": "APOLLOHOSP_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\APOLLOHOSP_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\APOLLOHOSP_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\APOLLOHOSP_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\APOLLOHOSP_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ASIANPAINT.NS",
+      "safe_symbol": "ASIANPAINT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 2499.0,
+        "high": 2578.1,
+        "low": 2495.8,
+        "close": 2539.6,
+        "sma_50": 2492.13,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 58.31
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2538.33,
+        "nearest_resistance": 2572.7,
+        "reason": "Above RISING 50 SMA (2492.13), consolidating mid-range between support 2538.33 and resistance 2572.7."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 2572.7,
+          "touches": 4,
+          "score": 6.0
+        },
+        {
+          "level": 2538.33,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 2443.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 2373.47,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 2314.65,
+          "touches": 6,
+          "score": 6.0
+        },
+        {
+          "level": 2220.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ASIANPAINT_NS_hourly.csv",
+        "chart_png_filename": "ASIANPAINT_NS_chart.png",
+        "json_filename": "ASIANPAINT_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ASIANPAINT_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ASIANPAINT_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ASIANPAINT_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ASIANPAINT_NS_state.json"
+      }
+    },
+    {
+      "symbol": "AXISBANK.NS",
+      "safe_symbol": "AXISBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1332.7,
+        "high": 1338.9,
+        "low": 1332.2,
+        "close": 1336.5,
+        "sma_50": 1290.25,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 60.21
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1324.67,
+        "nearest_resistance": 1360.0,
+        "reason": "Above RISING 50 SMA (1290.25), consolidating mid-range between support 1324.67 and resistance 1360.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1360.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1324.67,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1242.67,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1228.85,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1223.5,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1199.16,
+          "touches": 5,
+          "score": 6.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "AXISBANK_NS_hourly.csv",
+        "chart_png_filename": "AXISBANK_NS_chart.png",
+        "json_filename": "AXISBANK_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\AXISBANK_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\AXISBANK_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\AXISBANK_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\AXISBANK_NS_state.json"
+      }
+    },
+    {
+      "symbol": "BAJAJ-AUTO.NS",
+      "safe_symbol": "BAJAJ-AUTO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 10800.0,
+        "high": 10828.0,
+        "low": 10791.0,
+        "close": 10823.0,
+        "sma_50": 10770.68,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 44.13
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 10774.67,
+        "nearest_resistance": 10938.0,
+        "reason": "Above RISING 50 SMA (10770.68), consolidating mid-range between support 10774.67 and resistance 10938.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 10938.0,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 10774.67,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 10405.33,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 10256.6,
+          "touches": 5,
+          "score": 5.5
+        },
+        {
+          "level": 10193.33,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 9961.0,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "BAJAJ-AUTO_NS_hourly.csv",
+        "chart_png_filename": "BAJAJ-AUTO_NS_chart.png",
+        "json_filename": "BAJAJ-AUTO_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BAJAJ-AUTO_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJ-AUTO_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJ-AUTO_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJ-AUTO_NS_state.json"
+      }
+    },
+    {
+      "symbol": "BAJFINANCE.NS",
+      "safe_symbol": "BAJFINANCE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1109.9,
+        "high": 1118.0,
+        "low": 1109.55,
+        "close": 1118.0,
+        "sma_50": 1050.26,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 74.19
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1117.22,
+        "nearest_resistance": 1118.0,
+        "reason": "Above RISING 50 SMA (1050.26), consolidating mid-range between support 1117.22 and resistance 1118.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1117.22,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1064.2,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 985.17,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 952.28,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 948.62,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 907.68,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "BAJFINANCE_NS_hourly.csv",
+        "chart_png_filename": "BAJFINANCE_NS_chart.png",
+        "json_filename": "BAJFINANCE_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BAJFINANCE_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJFINANCE_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJFINANCE_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJFINANCE_NS_state.json"
+      }
+    },
+    {
+      "symbol": "BAJAJFINSV.NS",
+      "safe_symbol": "BAJAJFINSV_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1854.6,
+        "high": 1864.0,
+        "low": 1853.0,
+        "close": 1858.2,
+        "sma_50": 1814.28,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 54.48
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1757.5,
+        "nearest_resistance": 1906.0,
+        "reason": "Above RISING 50 SMA (1814.28), consolidating mid-range between support 1757.5 and resistance 1906.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1906.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1757.5,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 1748.45,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 1702.38,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1669.97,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 1628.2,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "BAJAJFINSV_NS_hourly.csv",
+        "chart_png_filename": "BAJAJFINSV_NS_chart.png",
+        "json_filename": "BAJAJFINSV_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BAJAJFINSV_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJFINSV_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJFINSV_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BAJAJFINSV_NS_state.json"
+      }
+    },
+    {
+      "symbol": "BEL.NS",
+      "safe_symbol": "BEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 398.15,
+        "high": 399.85,
+        "low": 397.65,
+        "close": 399.6,
+        "sma_50": 394.14,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 52.71
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 382.55,
+        "nearest_resistance": 406.35,
+        "reason": "Above RISING 50 SMA (394.14), consolidating mid-range between support 382.55 and resistance 406.35."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 406.35,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 382.55,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 377.27,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 374.9,
+          "touches": 4,
+          "score": 5.0
+        },
+        {
+          "level": 361.48,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 354.65,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "BEL_NS_hourly.csv",
+        "chart_png_filename": "BEL_NS_chart.png",
+        "json_filename": "BEL_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BEL_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BEL_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BEL_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BEL_NS_state.json"
+      }
+    },
+    {
+      "symbol": "BHARTIARTL.NS",
+      "safe_symbol": "BHARTIARTL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 2115.1,
+        "high": 2122.9,
+        "low": 2113.0,
+        "close": 2119.0,
+        "sma_50": 2069.34,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 67.98
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2102.23,
+        "nearest_resistance": 2122.9,
+        "reason": "Above RISING 50 SMA (2069.34), consolidating mid-range between support 2102.23 and resistance 2122.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 2102.23,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 2080.43,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 2043.97,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1977.13,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1863.9,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1792.73,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "BHARTIARTL_NS_hourly.csv",
+        "chart_png_filename": "BHARTIARTL_NS_chart.png",
+        "json_filename": "BHARTIARTL_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BHARTIARTL_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BHARTIARTL_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BHARTIARTL_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\BHARTIARTL_NS_state.json"
+      }
+    },
+    {
+      "symbol": "CIPLA.NS",
+      "safe_symbol": "CIPLA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1398.6,
+        "high": 1401.7,
+        "low": 1392.7,
+        "close": 1399.7,
+        "sma_50": 1400.28,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 44.57
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1399.3,
+        "nearest_resistance": 1407.13,
+        "reason": "Below falling 50 SMA (1400.28), sitting directly on support 1399.3 \u2014 wait for breakdown below 1399.3 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1420.0,
+          "touches": 4,
+          "score": 6.0
+        },
+        {
+          "level": 1407.13,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1399.3,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1372.43,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1336.92,
+          "touches": 6,
+          "score": 6.0
+        },
+        {
+          "level": 1315.32,
+          "touches": 4,
+          "score": 4.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "CIPLA_NS_hourly.csv",
+        "chart_png_filename": "CIPLA_NS_chart.png",
+        "json_filename": "CIPLA_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\CIPLA_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CIPLA_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CIPLA_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\CIPLA_NS_state.json"
+      }
+    },
+    {
+      "symbol": "COALINDIA.NS",
+      "safe_symbol": "COALINDIA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 403.2,
+        "high": 403.8,
+        "low": 402.5,
+        "close": 402.9,
+        "sma_50": 401.93,
+        "sma_50_slope": "FLAT",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 50.32
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 402.28,
+        "nearest_resistance": 404.08,
+        "reason": "Above FLAT 50 SMA (401.93), consolidating mid-range between support 402.28 and resistance 404.08."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 420.12,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 408.58,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 404.08,
+          "touches": 6,
+          "score": 6.5
+        },
+        {
+          "level": 402.28,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 396.5,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 391.38,
+          "touches": 4,
+          "score": 4.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "COALINDIA_NS_hourly.csv",
+        "chart_png_filename": "COALINDIA_NS_chart.png",
+        "json_filename": "COALINDIA_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\COALINDIA_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_state.json"
+      }
+    },
+    {
+      "symbol": "DRREDDY.NS",
+      "safe_symbol": "DRREDDY_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1380.0,
+        "high": 1382.1,
+        "low": 1376.5,
+        "close": 1378.3,
+        "sma_50": 1371.14,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 50.05
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1373.0,
+        "nearest_resistance": 1388.47,
+        "reason": "Above RISING 50 SMA (1371.14), consolidating mid-range between support 1373.0 and resistance 1388.47."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1403.8,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1388.47,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1373.0,
+          "touches": 5,
+          "score": 7.5
+        },
+        {
+          "level": 1358.4,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1250.27,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1214.3,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "DRREDDY_NS_hourly.csv",
+        "chart_png_filename": "DRREDDY_NS_chart.png",
+        "json_filename": "DRREDDY_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\DRREDDY_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DRREDDY_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DRREDDY_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\DRREDDY_NS_state.json"
+      }
+    },
+    {
+      "symbol": "EICHERMOT.NS",
+      "safe_symbol": "EICHERMOT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 7585.5,
+        "high": 7653.5,
+        "low": 7580.0,
+        "close": 7648.0,
+        "sma_50": 7543.75,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 55.27
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 7547.0,
+        "nearest_resistance": 7836.5,
+        "reason": "Above RISING 50 SMA (7543.75), consolidating mid-range between support 7547.0 and resistance 7836.5."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 7836.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 7547.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 7452.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 7221.67,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 7170.75,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 7036.0,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "EICHERMOT_NS_hourly.csv",
+        "chart_png_filename": "EICHERMOT_NS_chart.png",
+        "json_filename": "EICHERMOT_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\EICHERMOT_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ETERNAL.NS",
+      "safe_symbol": "ETERNAL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 363.45,
+        "high": 364.95,
+        "low": 362.8,
+        "close": 364.5,
+        "sma_50": 357.44,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 56.54
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 358.87,
+        "nearest_resistance": 367.43,
+        "reason": "Above RISING 50 SMA (357.44), consolidating mid-range between support 358.87 and resistance 367.43."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 372.05,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 367.43,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 358.87,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 331.05,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 324.8,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 302.05,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ETERNAL_NS_hourly.csv",
+        "chart_png_filename": "ETERNAL_NS_chart.png",
+        "json_filename": "ETERNAL_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ETERNAL_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ETERNAL_NS_state.json"
+      }
+    },
+    {
+      "symbol": "GRASIM.NS",
+      "safe_symbol": "GRASIM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 3081.6,
+        "high": 3096.3,
+        "low": 3012.0,
+        "close": 3040.0,
+        "sma_50": 3141.16,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 27.96
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2919.17,
+        "nearest_resistance": 3120.1,
+        "reason": "Below RISING 50 SMA (3141.16), consolidating mid-range between support 2919.17 and resistance 3120.1."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 3239.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3228.9,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3120.1,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 2919.17,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 2903.13,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 2856.6,
+          "touches": 5,
+          "score": 5.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "GRASIM_NS_hourly.csv",
+        "chart_png_filename": "GRASIM_NS_chart.png",
+        "json_filename": "GRASIM_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\GRASIM_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_state.json"
+      }
+    },
+    {
+      "symbol": "HCLTECH.NS",
+      "safe_symbol": "HCLTECH_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1371.6,
+        "high": 1374.0,
+        "low": 1369.1,
+        "close": 1371.9,
+        "sma_50": 1412.23,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 37.34
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1361.3,
+        "nearest_resistance": 1374.05,
+        "reason": "Below FALLING 50 SMA (1412.23), consolidating mid-range between support 1361.3 and resistance 1374.05."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1468.43,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 1427.33,
+          "touches": 4,
+          "score": 5.0
+        },
+        {
+          "level": 1393.32,
+          "touches": 6,
+          "score": 7.0
+        },
+        {
+          "level": 1374.05,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 1361.3,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1173.1,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "HCLTECH_NS_hourly.csv",
+        "chart_png_filename": "HCLTECH_NS_chart.png",
+        "json_filename": "HCLTECH_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HCLTECH_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_state.json"
+      }
+    },
+    {
+      "symbol": "HDFCBANK.NS",
+      "safe_symbol": "HDFCBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 800.8,
+        "high": 803.95,
+        "low": 800.3,
+        "close": 802.55,
+        "sma_50": 772.04,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 59.9
+      },
+      "trade_plan": {
+        "signal": "BUY",
+        "setup_type": "SUPPORT_BOUNCE",
+        "entry": 802.55,
+        "stop_loss": 795.31,
+        "target_1": 817.03,
+        "target_2": 817.85,
+        "risk_reward": 2.0,
+        "nearest_support": 798.5,
+        "nearest_resistance": 817.85,
+        "reason": "Bullish H1 bounce off support 798.5 / 50 SMA (772.04) with RSI 59.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 817.85,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 798.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 708.3,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 696.13,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 690.45,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 687.57,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "HDFCBANK_NS_hourly.csv",
+        "chart_png_filename": "HDFCBANK_NS_chart.png",
+        "json_filename": "HDFCBANK_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HDFCBANK_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCBANK_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCBANK_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCBANK_NS_state.json"
+      }
+    },
+    {
+      "symbol": "HDFCLIFE.NS",
+      "safe_symbol": "HDFCLIFE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 588.55,
+        "high": 592.05,
+        "low": 587.05,
+        "close": 591.0,
+        "sma_50": 557.87,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 69.22
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 570.88,
+        "nearest_resistance": 601.85,
+        "reason": "Above RISING 50 SMA (557.87), consolidating mid-range between support 570.88 and resistance 601.85."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 601.85,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 570.88,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 554.93,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 528.6,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 519.58,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 511.51,
+          "touches": 4,
+          "score": 4.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "HDFCLIFE_NS_hourly.csv",
+        "chart_png_filename": "HDFCLIFE_NS_chart.png",
+        "json_filename": "HDFCLIFE_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HDFCLIFE_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCLIFE_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCLIFE_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HDFCLIFE_NS_state.json"
+      }
+    },
+    {
+      "symbol": "HINDALCO.NS",
+      "safe_symbol": "HINDALCO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 943.35,
+        "high": 946.9,
+        "low": 942.55,
+        "close": 946.7,
+        "sma_50": 939.35,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 47.27
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 946.52,
+        "nearest_resistance": 970.65,
+        "reason": "Above RISING 50 SMA (939.35), consolidating mid-range between support 946.52 and resistance 970.65."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 970.65,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 946.52,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 899.69,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 892.55,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 882.78,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 851.57,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "HINDALCO_NS_hourly.csv",
+        "chart_png_filename": "HINDALCO_NS_chart.png",
+        "json_filename": "HINDALCO_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HINDALCO_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDALCO_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDALCO_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDALCO_NS_state.json"
+      }
+    },
+    {
+      "symbol": "HINDUNILVR.NS",
+      "safe_symbol": "HINDUNILVR_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1975.3,
+        "high": 1979.9,
+        "low": 1973.7,
+        "close": 1978.0,
+        "sma_50": 1975.98,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 47.97
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1954.05,
+        "nearest_resistance": 1978.2,
+        "reason": "Above RISING 50 SMA (1975.98), consolidating mid-range between support 1954.05 and resistance 1978.2."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 2026.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1978.2,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1954.05,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1868.4,
+          "touches": 6,
+          "score": 6.5
+        },
+        {
+          "level": 1836.05,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 1758.2,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "HINDUNILVR_NS_hourly.csv",
+        "chart_png_filename": "HINDUNILVR_NS_chart.png",
+        "json_filename": "HINDUNILVR_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HINDUNILVR_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "safe_symbol": "ICICIBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1568.1,
+        "high": 1577.9,
+        "low": 1566.3,
+        "close": 1577.6,
+        "sma_50": 1516.55,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 60.66
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1411.03,
+        "nearest_resistance": 1590.8,
+        "reason": "Above RISING 50 SMA (1516.55), consolidating mid-range between support 1411.03 and resistance 1590.8."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1411.03,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 1404.1,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1377.08,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1359.32,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1340.77,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1329.77,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ICICIBANK_NS_hourly.csv",
+        "chart_png_filename": "ICICIBANK_NS_chart.png",
+        "json_filename": "ICICIBANK_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ICICIBANK_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ICICIBANK_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ICICIBANK_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ICICIBANK_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ITC.NS",
+      "safe_symbol": "ITC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 283.9,
+        "high": 285.2,
+        "low": 283.8,
+        "close": 284.45,
+        "sma_50": 279.67,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 58.47
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 283.42,
+        "nearest_resistance": 287.2,
+        "reason": "Above RISING 50 SMA (279.67), consolidating mid-range between support 283.42 and resistance 287.2."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 283.42,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 267.13,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 263.93,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 260.17,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 256.82,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 252.97,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ITC_NS_hourly.csv",
+        "chart_png_filename": "ITC_NS_chart.png",
+        "json_filename": "ITC_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ITC_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_state.json"
+      }
+    },
+    {
+      "symbol": "INFY.NS",
+      "safe_symbol": "INFY_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1136.9,
+        "high": 1140.1,
+        "low": 1135.5,
+        "close": 1138.6,
+        "sma_50": 1148.72,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 42.52
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1010.99,
+        "nearest_resistance": 1154.9,
+        "reason": "Below FALLING 50 SMA (1148.72), consolidating mid-range between support 1010.99 and resistance 1154.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1198.18,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 1174.27,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 1168.27,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1154.9,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1010.99,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 991.13,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "INFY_NS_hourly.csv",
+        "chart_png_filename": "INFY_NS_chart.png",
+        "json_filename": "INFY_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\INFY_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INFY_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INFY_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INFY_NS_state.json"
+      }
+    },
+    {
+      "symbol": "INDIGO.NS",
+      "safe_symbol": "INDIGO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 5578.8,
+        "high": 5582.9,
+        "low": 5568.0,
+        "close": 5580.6,
+        "sma_50": 5390.26,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 57.32
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 5476.25,
+        "nearest_resistance": 5712.2,
+        "reason": "Above RISING 50 SMA (5390.26), consolidating mid-range between support 5476.25 and resistance 5712.2."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 5712.2,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 5476.25,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 4973.03,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 4670.03,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 4611.05,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 4464.4,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "INDIGO_NS_hourly.csv",
+        "chart_png_filename": "INDIGO_NS_chart.png",
+        "json_filename": "INDIGO_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\INDIGO_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INDIGO_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INDIGO_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\INDIGO_NS_state.json"
+      }
+    },
+    {
+      "symbol": "JSWSTEEL.NS",
+      "safe_symbol": "JSWSTEEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1339.4,
+        "high": 1344.5,
+        "low": 1337.7,
+        "close": 1344.0,
+        "sma_50": 1342.13,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 48.26
+      },
+      "trade_plan": {
+        "signal": "BUY",
+        "setup_type": "SUPPORT_BOUNCE",
+        "entry": 1344.0,
+        "stop_loss": 1332.35,
+        "target_1": 1367.1,
+        "target_2": 1367.3,
+        "risk_reward": 1.98,
+        "nearest_support": 1338.7,
+        "nearest_resistance": 1367.1,
+        "reason": "Bullish H1 bounce off support 1338.7 / 50 SMA (1342.13) with RSI 48.3."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1367.1,
+          "touches": 4,
+          "score": 6.0
+        },
+        {
+          "level": 1338.7,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1322.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1229.13,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1187.97,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1163.98,
+          "touches": 4,
+          "score": 4.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "JSWSTEEL_NS_hourly.csv",
+        "chart_png_filename": "JSWSTEEL_NS_chart.png",
+        "json_filename": "JSWSTEEL_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\JSWSTEEL_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JSWSTEEL_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JSWSTEEL_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JSWSTEEL_NS_state.json"
+      }
+    },
+    {
+      "symbol": "JIOFIN.NS",
+      "safe_symbol": "JIOFIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 227.3,
+        "high": 227.98,
+        "low": 226.99,
+        "close": 227.88,
+        "sma_50": 225.57,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 47.86
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 227.22,
+        "nearest_resistance": 231.26,
+        "reason": "Above RISING 50 SMA (225.57), consolidating mid-range between support 227.22 and resistance 231.26."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 233.64,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 231.26,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 227.22,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 217.36,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 212.43,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 204.48,
+          "touches": 5,
+          "score": 5.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "JIOFIN_NS_hourly.csv",
+        "chart_png_filename": "JIOFIN_NS_chart.png",
+        "json_filename": "JIOFIN_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\JIOFIN_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JIOFIN_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JIOFIN_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\JIOFIN_NS_state.json"
+      }
+    },
+    {
+      "symbol": "KOTAKBANK.NS",
+      "safe_symbol": "KOTAKBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 487.8,
+        "high": 489.55,
+        "low": 487.2,
+        "close": 488.25,
+        "sma_50": 473.67,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 62.35
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 463.65,
+        "nearest_resistance": 494.0,
+        "reason": "Above RISING 50 SMA (473.67), consolidating mid-range between support 463.65 and resistance 494.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 494.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 463.65,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 456.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 445.25,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 442.28,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 438.18,
+          "touches": 5,
+          "score": 5.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "KOTAKBANK_NS_hourly.csv",
+        "chart_png_filename": "KOTAKBANK_NS_chart.png",
+        "json_filename": "KOTAKBANK_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\KOTAKBANK_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\KOTAKBANK_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\KOTAKBANK_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\KOTAKBANK_NS_state.json"
+      }
+    },
+    {
+      "symbol": "LT.NS",
+      "safe_symbol": "LT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 4136.9,
+        "high": 4145.0,
+        "low": 4132.3,
+        "close": 4139.9,
+        "sma_50": 4076.26,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 50.13
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 3992.35,
+        "nearest_resistance": 4259.0,
+        "reason": "Above RISING 50 SMA (4076.26), consolidating mid-range between support 3992.35 and resistance 4259.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 4259.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3992.35,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3896.4,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 3684.04,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 3607.27,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 3594.62,
+          "touches": 4,
+          "score": 4.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "LT_NS_hourly.csv",
+        "chart_png_filename": "LT_NS_chart.png",
+        "json_filename": "LT_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\LT_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\LT_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\LT_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\LT_NS_state.json"
+      }
+    },
+    {
+      "symbol": "M&M.NS",
+      "safe_symbol": "M_M_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 3334.2,
+        "high": 3350.8,
+        "low": 3330.0,
+        "close": 3349.9,
+        "sma_50": 3187.32,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 58.79
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2935.2,
+        "nearest_resistance": 3449.0,
+        "reason": "Above RISING 50 SMA (3187.32), consolidating mid-range between support 2935.2 and resistance 3449.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 3449.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 2935.2,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 2871.46,
+          "touches": 5,
+          "score": 5.5
+        },
+        {
+          "level": 2841.75,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 2821.83,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 2744.4,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "M_M_NS_hourly.csv",
+        "chart_png_filename": "M_M_NS_chart.png",
+        "json_filename": "M_M_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\M_M_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\M_M_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\M_M_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\M_M_NS_state.json"
+      }
+    },
+    {
+      "symbol": "MARUTI.NS",
+      "safe_symbol": "MARUTI_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 12871.0,
+        "high": 12969.0,
+        "low": 12860.0,
+        "close": 12887.0,
+        "sma_50": 12573.4,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 52.84
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 11600.0,
+        "nearest_resistance": 13139.0,
+        "reason": "Above RISING 50 SMA (12573.4), consolidating mid-range between support 11600.0 and resistance 13139.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 11600.0,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 11532.25,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 11346.25,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 11247.33,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 11135.33,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 10994.0,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "MARUTI_NS_hourly.csv",
+        "chart_png_filename": "MARUTI_NS_chart.png",
+        "json_filename": "MARUTI_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\MARUTI_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MARUTI_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MARUTI_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MARUTI_NS_state.json"
+      }
+    },
+    {
+      "symbol": "MAXHEALTH.NS",
+      "safe_symbol": "MAXHEALTH_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 944.45,
+        "high": 946.45,
+        "low": 943.05,
+        "close": 946.0,
+        "sma_50": 922.71,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 66.16
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 919.57,
+        "nearest_resistance": 953.0,
+        "reason": "Above RISING 50 SMA (922.71), consolidating mid-range between support 919.57 and resistance 953.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 953.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 919.57,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 911.0,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 872.98,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 849.63,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 797.05,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "MAXHEALTH_NS_hourly.csv",
+        "chart_png_filename": "MAXHEALTH_NS_chart.png",
+        "json_filename": "MAXHEALTH_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\MAXHEALTH_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MAXHEALTH_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MAXHEALTH_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\MAXHEALTH_NS_state.json"
+      }
+    },
+    {
+      "symbol": "NTPC.NS",
+      "safe_symbol": "NTPC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 317.45,
+        "high": 318.4,
+        "low": 317.2,
+        "close": 318.4,
+        "sma_50": 321.69,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 38.54
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 317.83,
+        "nearest_resistance": 333.8,
+        "reason": "Below falling 50 SMA (321.69), sitting directly on support 317.83 \u2014 wait for breakdown below 317.83 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 333.8,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 317.83,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 316.32,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 308.67,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 306.25,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 292.2,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "NTPC_NS_hourly.csv",
+        "chart_png_filename": "NTPC_NS_chart.png",
+        "json_filename": "NTPC_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\NTPC_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NTPC_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NTPC_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NTPC_NS_state.json"
+      }
+    },
+    {
+      "symbol": "NESTLEIND.NS",
+      "safe_symbol": "NESTLEIND_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1267.4,
+        "high": 1271.0,
+        "low": 1264.5,
+        "close": 1270.5,
+        "sma_50": 1257.04,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 54.12
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1262.75,
+        "nearest_resistance": 1272.85,
+        "reason": "Above RISING 50 SMA (1257.04), consolidating mid-range between support 1262.75 and resistance 1272.85."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1385.9,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 1310.8,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 1272.85,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1262.75,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1255.15,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1148.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "NESTLEIND_NS_hourly.csv",
+        "chart_png_filename": "NESTLEIND_NS_chart.png",
+        "json_filename": "NESTLEIND_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\NESTLEIND_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NESTLEIND_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NESTLEIND_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\NESTLEIND_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ONGC.NS",
+      "safe_symbol": "ONGC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 226.2,
+        "high": 226.3,
+        "low": 225.5,
+        "close": 225.52,
+        "sma_50": 230.81,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 34.23
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 223.33,
+        "nearest_resistance": 225.69,
+        "reason": "Below FALLING 50 SMA (230.81), consolidating mid-range between support 223.33 and resistance 225.69."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 236.41,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 229.73,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 228.4,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 225.69,
+          "touches": 7,
+          "score": 7.5
+        },
+        {
+          "level": 223.33,
+          "touches": 6,
+          "score": 6.0
+        },
+        {
+          "level": 218.81,
+          "touches": 4,
+          "score": 4.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ONGC_NS_hourly.csv",
+        "chart_png_filename": "ONGC_NS_chart.png",
+        "json_filename": "ONGC_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ONGC_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ONGC_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ONGC_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ONGC_NS_state.json"
+      }
+    },
+    {
+      "symbol": "POWERGRID.NS",
+      "safe_symbol": "POWERGRID_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 256.75,
+        "high": 257.0,
+        "low": 256.0,
+        "close": 256.35,
+        "sma_50": 260.36,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 36.42
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 253.51,
+        "nearest_resistance": 262.04,
+        "reason": "Below FALLING 50 SMA (260.36), consolidating mid-range between support 253.51 and resistance 262.04."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 262.04,
+          "touches": 4,
+          "score": 5.5
+        },
+        {
+          "level": 253.51,
+          "touches": 5,
+          "score": 5.5
+        },
+        {
+          "level": 251.4,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 249.35,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 247.34,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 245.01,
+          "touches": 4,
+          "score": 4.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "POWERGRID_NS_hourly.csv",
+        "chart_png_filename": "POWERGRID_NS_chart.png",
+        "json_filename": "POWERGRID_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\POWERGRID_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\POWERGRID_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\POWERGRID_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\POWERGRID_NS_state.json"
+      }
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "safe_symbol": "RELIANCE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1335.2,
+        "high": 1341.4,
+        "low": 1334.8,
+        "close": 1340.5,
+        "sma_50": 1317.03,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 60.66
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1325.77,
+        "nearest_resistance": 1350.03,
+        "reason": "Above RISING 50 SMA (1317.03), consolidating mid-range between support 1325.77 and resistance 1350.03."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1350.03,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1325.77,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1305.37,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1203.04,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 1183.8,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1152.6,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "RELIANCE_NS_hourly.csv",
+        "chart_png_filename": "RELIANCE_NS_chart.png",
+        "json_filename": "RELIANCE_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\RELIANCE_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\RELIANCE_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\RELIANCE_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\RELIANCE_NS_state.json"
+      }
+    },
+    {
+      "symbol": "SBILIFE.NS",
+      "safe_symbol": "SBILIFE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1785.1,
+        "high": 1788.2,
+        "low": 1781.9,
+        "close": 1787.5,
+        "sma_50": 1739.68,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 58.01
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1742.9,
+        "nearest_resistance": 1819.83,
+        "reason": "Above RISING 50 SMA (1739.68), consolidating mid-range between support 1742.9 and resistance 1819.83."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1819.83,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 1742.9,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1704.46,
+          "touches": 5,
+          "score": 6.0
+        },
+        {
+          "level": 1670.0,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 1637.13,
+          "touches": 7,
+          "score": 7.0
+        },
+        {
+          "level": 1609.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "SBILIFE_NS_hourly.csv",
+        "chart_png_filename": "SBILIFE_NS_chart.png",
+        "json_filename": "SBILIFE_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\SBILIFE_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBILIFE_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBILIFE_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBILIFE_NS_state.json"
+      }
+    },
+    {
+      "symbol": "SHRIRAMFIN.NS",
+      "safe_symbol": "SHRIRAMFIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 965.8,
+        "high": 969.2,
+        "low": 965.0,
+        "close": 969.0,
+        "sma_50": 945.2,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 50.44
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 955.73,
+        "nearest_resistance": 973.25,
+        "reason": "Above RISING 50 SMA (945.2), consolidating mid-range between support 955.73 and resistance 973.25."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1006.5,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 973.25,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 955.73,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 929.38,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 822.25,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 810.3,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "SHRIRAMFIN_NS_hourly.csv",
+        "chart_png_filename": "SHRIRAMFIN_NS_chart.png",
+        "json_filename": "SHRIRAMFIN_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\SHRIRAMFIN_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SHRIRAMFIN_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SHRIRAMFIN_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SHRIRAMFIN_NS_state.json"
+      }
+    },
+    {
+      "symbol": "SBIN.NS",
+      "safe_symbol": "SBIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1078.6,
+        "high": 1083.85,
+        "low": 1077.95,
+        "close": 1080.75,
+        "sma_50": 1027.91,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 67.3
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 970.78,
+        "nearest_resistance": 1090.0,
+        "reason": "Above RISING 50 SMA (1027.91), consolidating mid-range between support 970.78 and resistance 1090.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 970.78,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 965.8,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 960.73,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 950.4,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 944.84,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 937.86,
+          "touches": 4,
+          "score": 4.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "SBIN_NS_hourly.csv",
+        "chart_png_filename": "SBIN_NS_chart.png",
+        "json_filename": "SBIN_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\SBIN_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBIN_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBIN_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SBIN_NS_state.json"
+      }
+    },
+    {
+      "symbol": "SUNPHARMA.NS",
+      "safe_symbol": "SUNPHARMA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1870.5,
+        "high": 1878.0,
+        "low": 1870.0,
+        "close": 1877.7,
+        "sma_50": 1849.22,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 50.0
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1776.57,
+        "nearest_resistance": 1943.9,
+        "reason": "Above RISING 50 SMA (1849.22), consolidating mid-range between support 1776.57 and resistance 1943.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1943.9,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1776.57,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 1768.6,
+          "touches": 10,
+          "score": 10.5
+        },
+        {
+          "level": 1747.67,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 1736.67,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 1727.1,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "SUNPHARMA_NS_hourly.csv",
+        "chart_png_filename": "SUNPHARMA_NS_chart.png",
+        "json_filename": "SUNPHARMA_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\SUNPHARMA_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SUNPHARMA_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SUNPHARMA_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\SUNPHARMA_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TCS.NS",
+      "safe_symbol": "TCS_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 2403.3,
+        "high": 2412.6,
+        "low": 2400.2,
+        "close": 2410.0,
+        "sma_50": 2465.58,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 35.33
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 2060.0,
+        "nearest_resistance": 2449.97,
+        "reason": "Below FALLING 50 SMA (2465.58), consolidating mid-range between support 2060.0 and resistance 2449.97."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 2623.2,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 2532.7,
+          "touches": 3,
+          "score": 3.5
+        },
+        {
+          "level": 2523.4,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 2502.83,
+          "touches": 6,
+          "score": 6.5
+        },
+        {
+          "level": 2449.97,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 2060.0,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TCS_NS_hourly.csv",
+        "chart_png_filename": "TCS_NS_chart.png",
+        "json_filename": "TCS_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TCS_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TCS_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TCS_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TCS_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TATACONSUM.NS",
+      "safe_symbol": "TATACONSUM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1080.1,
+        "high": 1081.6,
+        "low": 1079.0,
+        "close": 1080.5,
+        "sma_50": 1075.56,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 49.56
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1075.15,
+        "nearest_resistance": 1089.9,
+        "reason": "Above RISING 50 SMA (1075.56), consolidating mid-range between support 1075.15 and resistance 1089.9."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1075.15,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1063.05,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1033.4,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 973.73,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 960.9,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 948.52,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TATACONSUM_NS_hourly.csv",
+        "chart_png_filename": "TATACONSUM_NS_chart.png",
+        "json_filename": "TATACONSUM_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TATACONSUM_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATACONSUM_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATACONSUM_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATACONSUM_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TMPV.NS",
+      "safe_symbol": "TMPV_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 289.15,
+        "high": 290.0,
+        "low": 287.35,
+        "close": 289.2,
+        "sma_50": 289.28,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 39.38
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 286.19,
+        "nearest_resistance": 301.42,
+        "reason": "Below RISING 50 SMA (289.28), consolidating mid-range between support 286.19 and resistance 301.42."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 301.42,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 286.19,
+          "touches": 4,
+          "score": 4.5
+        },
+        {
+          "level": 281.33,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 266.77,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 264.68,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 259.35,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TMPV_NS_hourly.csv",
+        "chart_png_filename": "TMPV_NS_chart.png",
+        "json_filename": "TMPV_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TMPV_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TMPV_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TMPV_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TMPV_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TATASTEEL.NS",
+      "safe_symbol": "TATASTEEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 185.93,
+        "high": 186.97,
+        "low": 185.82,
+        "close": 186.97,
+        "sma_50": 183.23,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 54.16
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 177.56,
+        "nearest_resistance": 193.7,
+        "reason": "Above RISING 50 SMA (183.23), consolidating mid-range between support 177.56 and resistance 193.7."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 193.7,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 177.56,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 176.13,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 174.12,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 169.57,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 163.45,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TATASTEEL_NS_hourly.csv",
+        "chart_png_filename": "TATASTEEL_NS_chart.png",
+        "json_filename": "TATASTEEL_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TATASTEEL_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATASTEEL_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATASTEEL_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TATASTEEL_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TECHM.NS",
+      "safe_symbol": "TECHM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 1765.2,
+        "high": 1772.3,
+        "low": 1763.5,
+        "close": 1767.1,
+        "sma_50": 1793.37,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 37.97
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 1761.19,
+        "nearest_resistance": 1771.5,
+        "reason": "Below falling 50 SMA (1793.37), sitting directly on support 1761.19 \u2014 wait for breakdown below 1761.19 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 1858.1,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 1799.08,
+          "touches": 6,
+          "score": 7.0
+        },
+        {
+          "level": 1788.77,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 1771.5,
+          "touches": 2,
+          "score": 2.5
+        },
+        {
+          "level": 1761.19,
+          "touches": 8,
+          "score": 9.5
+        },
+        {
+          "level": 1443.3,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TECHM_NS_hourly.csv",
+        "chart_png_filename": "TECHM_NS_chart.png",
+        "json_filename": "TECHM_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TECHM_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TECHM_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TECHM_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TECHM_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TITAN.NS",
+      "safe_symbol": "TITAN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 4847.3,
+        "high": 4856.5,
+        "low": 4838.8,
+        "close": 4855.3,
+        "sma_50": 4825.76,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 43.49
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 4491.9,
+        "nearest_resistance": 5008.2,
+        "reason": "Above RISING 50 SMA (4825.76), consolidating mid-range between support 4491.9 and resistance 5008.2."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 5056.6,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 5008.2,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 4491.9,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 4423.95,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 4358.8,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 4209.9,
+          "touches": 2,
+          "score": 2.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TITAN_NS_hourly.csv",
+        "chart_png_filename": "TITAN_NS_chart.png",
+        "json_filename": "TITAN_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TITAN_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TITAN_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TITAN_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TITAN_NS_state.json"
+      }
+    },
+    {
+      "symbol": "TRENT.NS",
+      "safe_symbol": "TRENT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 3152.5,
+        "high": 3162.0,
+        "low": 3145.2,
+        "close": 3162.0,
+        "sma_50": 3104.61,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 52.71
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 3131.05,
+        "nearest_resistance": 3196.25,
+        "reason": "Above RISING 50 SMA (3104.61), consolidating mid-range between support 3131.05 and resistance 3196.25."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 3238.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3196.25,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3131.05,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 3054.33,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 3008.13,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 2966.67,
+          "touches": 3,
+          "score": 3.0
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "TRENT_NS_hourly.csv",
+        "chart_png_filename": "TRENT_NS_chart.png",
+        "json_filename": "TRENT_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\TRENT_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TRENT_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TRENT_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\TRENT_NS_state.json"
+      }
+    },
+    {
+      "symbol": "ULTRACEMCO.NS",
+      "safe_symbol": "ULTRACEMCO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 12106.0,
+        "high": 12117.0,
+        "low": 12065.0,
+        "close": 12097.0,
+        "sma_50": 12090.52,
+        "sma_50_slope": "RISING",
+        "price_vs_sma50": "ABOVE",
+        "rsi_14": 40.5
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 11197.75,
+        "nearest_resistance": 12500.0,
+        "reason": "Above RISING 50 SMA (12090.52), consolidating mid-range between support 11197.75 and resistance 12500.0."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 12500.0,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 11197.75,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 11027.0,
+          "touches": 5,
+          "score": 5.0
+        },
+        {
+          "level": 10765.5,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 10665.0,
+          "touches": 2,
+          "score": 2.0
+        },
+        {
+          "level": 10432.0,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "ULTRACEMCO_NS_hourly.csv",
+        "chart_png_filename": "ULTRACEMCO_NS_chart.png",
+        "json_filename": "ULTRACEMCO_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ULTRACEMCO_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ULTRACEMCO_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ULTRACEMCO_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ULTRACEMCO_NS_state.json"
+      }
+    },
+    {
+      "symbol": "WIPRO.NS",
+      "safe_symbol": "WIPRO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "timeframe": "1h",
+      "window_range": {
+        "start_ist": "2026-09-15 09:15:00+05:30",
+        "end_ist": "2026-11-13 14:15:00+05:30",
+        "candles_in_window": 246
+      },
+      "latest_candle": {
+        "timestamp_ist": "2026-11-13 14:15:00+05:30",
+        "open": 195.0,
+        "high": 195.56,
+        "low": 194.7,
+        "close": 195.2,
+        "sma_50": 196.65,
+        "sma_50_slope": "FALLING",
+        "price_vs_sma50": "BELOW",
+        "rsi_14": 43.42
+      },
+      "trade_plan": {
+        "signal": "WAIT",
+        "setup_type": "NONE",
+        "entry": null,
+        "stop_loss": null,
+        "target_1": null,
+        "target_2": null,
+        "risk_reward": null,
+        "nearest_support": 194.46,
+        "nearest_resistance": 197.46,
+        "reason": "Below falling 50 SMA (196.65), sitting directly on support 194.46 \u2014 wait for breakdown below 194.46 or bounce to SMA."
+      },
+      "detected_sr_levels": [
+        {
+          "level": 198.66,
+          "touches": 2,
+          "score": 3.0
+        },
+        {
+          "level": 197.46,
+          "touches": 3,
+          "score": 4.0
+        },
+        {
+          "level": 194.46,
+          "touches": 3,
+          "score": 4.5
+        },
+        {
+          "level": 185.41,
+          "touches": 4,
+          "score": 4.0
+        },
+        {
+          "level": 162.08,
+          "touches": 3,
+          "score": 3.0
+        },
+        {
+          "level": 158.52,
+          "touches": 3,
+          "score": 3.5
+        }
+      ],
+      "artifacts": {
+        "csv_filename": "WIPRO_NS_hourly.csv",
+        "chart_png_filename": "WIPRO_NS_chart.png",
+        "json_filename": "WIPRO_NS_state.json",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\WIPRO_NS.csv",
+        "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\WIPRO_NS_hourly.csv",
+        "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\WIPRO_NS_chart.png",
+        "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\WIPRO_NS_state.json"
+      }
+    }
+  ],
+  "failed": []
+}

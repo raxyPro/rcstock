@@ -656,3 +656,10 @@ table.sc-trades tr.best td { background: color-mix(in srgb, var(--gain) 11%, tra
 table.sc-trades tr.running td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 @media (max-width: 760px) { .sc-top { grid-template-columns: minmax(0, 1fr); } .sc-best .big { font-size: 1.8rem; } }
 .rep-controls .btn.go { margin-left: 0; }
+
+/* report: 50 SMA distance */
+table.sd th.grp { text-align: center; border-left: 1px solid var(--rule); }
+table.sd th.grp .sub { display: inline; margin-left: 4px; font-weight: 400; }
+table.sd .first { border-left: 1px solid var(--rule); }
+table.sd td .sub { display: block; font-size: .74rem; color: var(--muted); font-weight: 400; }
+table.sd td.strong { font-weight: 700; }

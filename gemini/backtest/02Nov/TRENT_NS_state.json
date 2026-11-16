@@ -1,0 +1,77 @@
+{
+  "symbol": "TRENT.NS",
+  "safe_symbol": "TRENT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 2866.0,
+    "high": 2870.1,
+    "low": 2856.3,
+    "close": 2858.2,
+    "sma_50": 2905.04,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 36.44
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2856.3,
+    "nearest_resistance": 2867.2,
+    "reason": "Below falling 50 SMA (2905.04), sitting directly on support 2856.3 \u2014 wait for breakdown below 2856.3 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2976.78,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 2957.83,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 2938.03,
+      "touches": 6,
+      "score": 7.0
+    },
+    {
+      "level": 2912.33,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 2900.0,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 2867.2,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TRENT_NS_hourly.csv",
+    "chart_png_filename": "TRENT_NS_chart.png",
+    "json_filename": "TRENT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TRENT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_state.json"
+  }
+}

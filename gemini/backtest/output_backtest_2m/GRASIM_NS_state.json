@@ -1,0 +1,77 @@
+{
+  "symbol": "GRASIM.NS",
+  "safe_symbol": "GRASIM_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 3081.6,
+    "high": 3096.3,
+    "low": 3012.0,
+    "close": 3040.0,
+    "sma_50": 3141.16,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 27.96
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2919.17,
+    "nearest_resistance": 3120.1,
+    "reason": "Below RISING 50 SMA (3141.16), consolidating mid-range between support 2919.17 and resistance 3120.1."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 3239.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3228.9,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3120.1,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2919.17,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 2903.13,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2856.6,
+      "touches": 5,
+      "score": 5.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "GRASIM_NS_hourly.csv",
+    "chart_png_filename": "GRASIM_NS_chart.png",
+    "json_filename": "GRASIM_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\GRASIM_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\GRASIM_NS_state.json"
+  }
+}

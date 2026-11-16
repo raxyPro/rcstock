@@ -1,0 +1,77 @@
+{
+  "symbol": "BEL.NS",
+  "safe_symbol": "BEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 398.15,
+    "high": 399.85,
+    "low": 397.65,
+    "close": 399.6,
+    "sma_50": 394.14,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 52.71
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 382.55,
+    "nearest_resistance": 406.35,
+    "reason": "Above RISING 50 SMA (394.14), consolidating mid-range between support 382.55 and resistance 406.35."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 406.35,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 382.55,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 377.27,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 374.9,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 361.48,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 354.65,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BEL_NS_hourly.csv",
+    "chart_png_filename": "BEL_NS_chart.png",
+    "json_filename": "BEL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BEL_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\BEL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\BEL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\BEL_NS_state.json"
+  }
+}

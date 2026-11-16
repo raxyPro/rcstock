@@ -1,0 +1,77 @@
+{
+  "symbol": "MAXHEALTH.NS",
+  "safe_symbol": "MAXHEALTH_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 1012.1,
+    "high": 1012.5,
+    "low": 1001.4,
+    "close": 1003.0,
+    "sma_50": 1003.6,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 44.98
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1001.58,
+    "nearest_resistance": 1016.44,
+    "reason": "Below falling 50 SMA (1003.6), sitting directly on support 1001.58 \u2014 wait for breakdown below 1001.58 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1135.5,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1023.05,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1016.44,
+      "touches": 5,
+      "score": 6.0
+    },
+    {
+      "level": 1001.58,
+      "touches": 5,
+      "score": 7.0
+    },
+    {
+      "level": 987.25,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 981.35,
+      "touches": 4,
+      "score": 5.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "MAXHEALTH_NS_hourly.csv",
+    "chart_png_filename": "MAXHEALTH_NS_chart.png",
+    "json_filename": "MAXHEALTH_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\MAXHEALTH_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_state.json"
+  }
+}

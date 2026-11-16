@@ -1,0 +1,77 @@
+{
+  "symbol": "JIOFIN.NS",
+  "safe_symbol": "JIOFIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 227.3,
+    "high": 227.98,
+    "low": 226.99,
+    "close": 227.88,
+    "sma_50": 225.57,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 47.86
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 227.22,
+    "nearest_resistance": 231.26,
+    "reason": "Above RISING 50 SMA (225.57), consolidating mid-range between support 227.22 and resistance 231.26."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 233.64,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 231.26,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 227.22,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 217.36,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 212.43,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 204.48,
+      "touches": 5,
+      "score": 5.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "JIOFIN_NS_hourly.csv",
+    "chart_png_filename": "JIOFIN_NS_chart.png",
+    "json_filename": "JIOFIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\JIOFIN_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\JIOFIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\JIOFIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\JIOFIN_NS_state.json"
+  }
+}

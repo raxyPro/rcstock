@@ -138,3 +138,33 @@ def chart_data(bars):
 
 def to_unix(ts):
     return int(pd.Timestamp(ts).value // 10**9)
+
+
+def cross_status(bars, ignore=("15:15",)):
+    """Last 50 SMA cross on hourly closes (ignored candle times left out, like TradingView).
+    Returns dir 'BULL' / 'BEAR' / None, bars since the cross, its time, close, day change %, close vs SMA %."""
+    bars = [b for b in bars if f"{b['ts']:%H:%M}" not in ignore]
+    df = frame(bars)
+    if df.empty:
+        return None
+    last = df.iloc[-1]
+    out = {"close": _r(last["cls"]), "ts": last["ts"], "sma": _r(last["sma"]), "dir": None}
+    prev = df[df["ts"].dt.date < last["ts"].date()]
+    if len(prev):
+        out["chg_pct"] = _r((last["cls"] / prev["cls"].iloc[-1] - 1) * 100)
+    if pd.isna(last["sma"]):
+        return out
+    out["dist_pct"] = _r((last["cls"] / last["sma"] - 1) * 100)
+    ok = df["sma"].notna() & df["sma"].shift(1).notna()
+    up = ok & (df["cls"].shift(1) <= df["sma"].shift(1)) & (df["cls"] > df["sma"])
+    dn = ok & (df["cls"].shift(1) >= df["sma"].shift(1)) & (df["cls"] < df["sma"])
+    idx = df.index[up | dn]
+    if len(idx):
+        k = idx[-1]
+        out["dir"] = "BULL" if up.loc[k] else "BEAR"
+        out["since"] = int(len(df) - 1 - df.index.get_loc(k))
+        out["cross_ts"] = df.at[k, "ts"]
+    else:
+        out["dir"] = "BULL" if last["cls"] > last["sma"] else "BEAR"
+        out["since"] = None
+    return out

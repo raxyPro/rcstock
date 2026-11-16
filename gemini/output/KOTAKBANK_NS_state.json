@@ -1,0 +1,72 @@
+{
+  "symbol": "KOTAKBANK.NS",
+  "safe_symbol": "KOTAKBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 488.25,
+    "high": 488.55,
+    "low": 488.25,
+    "close": 488.55,
+    "sma_50": 476.68,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 61.14
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 483.57,
+    "nearest_resistance": 494.0,
+    "reason": "Above RISING 50 SMA (476.68), consolidating mid-range between support 483.57 and resistance 494.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 494.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 483.57,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 456.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 443.15,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 437.97,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 427.7,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "KOTAKBANK_NS_hourly.csv",
+    "chart_png_filename": "KOTAKBANK_NS_chart.png",
+    "json_filename": "KOTAKBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\KOTAKBANK_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\KOTAKBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\KOTAKBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\KOTAKBANK_NS_state.json"
+  }
+}

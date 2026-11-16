@@ -113,6 +113,10 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
 - **Edit legs** on a trade turns the legs into an editable list: side, lots / shares, entry date and price, exit date and
   price (both filled = closed, both cleared = open again), remark, ✕ to delete, **+ Add leg** for new rows (any symbol).
   **Save legs** saves every change at once. The contract of a saved leg is fixed - delete it and add a new row to change it.
+- **Broker "deleted" = soft delete**: a trade whose broker is `deleted` (any case) is kept but left out of the Trades
+  list, KPIs, Insights and Lessons & notes; pick **deleted** in the Broker filter to see them (the trade page says it is
+  deleted). In the Portfolio, trades with broker `deleted` are left out of holdings and P&L; **show deleted** lists them.
+  To restore, set the real broker again. Export still includes them.
 - **Trades**: name (unique), broker / account, strategy (presets + your own), description / plan, tags, capital (for return %),
   max loss and target (checked every day and flagged in the remark).
 - **Legs**: Cash, Future or Option; Buy or Sell; entry date + price (defaults to that day's **open**, chips for open / high /

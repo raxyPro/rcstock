@@ -1,0 +1,77 @@
+{
+  "symbol": "HDFCLIFE.NS",
+  "safe_symbol": "HDFCLIFE_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 542.95,
+    "high": 543.3,
+    "low": 539.1,
+    "close": 540.85,
+    "sma_50": 548.91,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 39.31
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 538.62,
+    "nearest_resistance": 543.83,
+    "reason": "Below FLAT 50 SMA (548.91), consolidating mid-range between support 538.62 and resistance 543.83."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 554.65,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 546.37,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 543.83,
+      "touches": 7,
+      "score": 7.0
+    },
+    {
+      "level": 538.62,
+      "touches": 8,
+      "score": 9.5
+    },
+    {
+      "level": 534.68,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 531.24,
+      "touches": 5,
+      "score": 5.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HDFCLIFE_NS_hourly.csv",
+    "chart_png_filename": "HDFCLIFE_NS_chart.png",
+    "json_filename": "HDFCLIFE_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HDFCLIFE_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_state.json"
+  }
+}

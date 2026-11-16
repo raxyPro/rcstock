@@ -1,0 +1,77 @@
+{
+  "symbol": "HDFCBANK.NS",
+  "safe_symbol": "HDFCBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 800.8,
+    "high": 803.95,
+    "low": 800.3,
+    "close": 802.55,
+    "sma_50": 772.04,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 59.9
+  },
+  "trade_plan": {
+    "signal": "BUY",
+    "setup_type": "SUPPORT_BOUNCE",
+    "entry": 802.55,
+    "stop_loss": 795.31,
+    "target_1": 817.03,
+    "target_2": 817.85,
+    "risk_reward": 2.0,
+    "nearest_support": 798.5,
+    "nearest_resistance": 817.85,
+    "reason": "Bullish H1 bounce off support 798.5 / 50 SMA (772.04) with RSI 59.9."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 817.85,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 798.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 708.3,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 696.13,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 690.45,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 687.57,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HDFCBANK_NS_hourly.csv",
+    "chart_png_filename": "HDFCBANK_NS_chart.png",
+    "json_filename": "HDFCBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HDFCBANK_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCBANK_NS_state.json"
+  }
+}

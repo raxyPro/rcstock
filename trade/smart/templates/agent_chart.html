@@ -4,22 +4,25 @@
 <div class="card mode {{ r.mode }}" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
 <span class="badge {{ r.mode }}">{{ r.mode|upper }}</span>
 <b>{{ a.name }} · {{ r.name }}</b>
-<form><select name="sym" onchange="location.href='{{ url_for('agents.chart', rid=r.id, sym='X') }}'.replace('/X', '/' + this.value)">
+<form><select id="symsel" name="sym" onchange="location.href='{{ url_for('agents.chart', rid=r.id, sym='X') }}'.replace('/X', '/' + this.value)">
 {% for s in syms %}<option {{ 'selected' if s == sym }}>{{ s }}</option>{% endfor %}{% if sym not in syms %}<option selected>{{ sym }}</option>{% endif %}</select></form>
-<h2 style="margin:0">{{ sym }}</h2>
-<button type="button" class="grey" onclick="cpy('{{ sym }}', this)" title="copy the symbol">Copy {{ sym }}</button>
+<a href="#" class="cpy" title="copy the selected stock" onclick="cpy(document.getElementById('symsel').value, this);return false">⧉</a>
 {% if prev_s %}<a class="btn grey" href="{{ url_for('agents.chart', rid=r.id, sym=prev_s) }}">&larr; {{ prev_s }}</a>{% endif %}
 {% if next_s %}<a class="btn" href="{{ url_for('agents.chart', rid=r.id, sym=next_s) }}">{{ next_s }} &rarr;</a>{% endif %}
 {% if pos %}<span class="muted">{{ pos }} of {{ syms|length }}</span>{% endif %}
 <a href="{{ url_for('agents.run_page', rid=r.id) }}">back to alerts</a> · <a href="{{ url_for('stock', sym=sym) }}">stock page (set support / resistance)</a>
 </div>
-<div class="card"><div id="info" class="info">click a candle</div><div id="chart"></div>
-<div class="muted">Hourly candles · blue = SMA · dashed lines = your support (green) / resistance (red) · circles = alerts
-· lower panes: volume, RSI 14 (30 / 50 / 70) (H hammer, HM hanging man, SS shooting star, IH inverted hammer, D doji, M move, X SMA cross, SR S/R break, T SMA touch; ↑ up / long, ↓ down / short) · arrows = entries, squares = exits</div></div>
+<div class="card"><div id="info" class="info">click a candle</div><div id="chartwrap" style="position:relative"><div id="chart"></div>
+<div id="endline" style="display:none"><span></span></div></div>
+<div class="muted">{% if r.mode == 'test' %}Dashed orange line = end of the test period (candles after it are only for viewing). {% endif %}Hourly candles · blue = SMA · dashed lines = your support (green) / resistance (red) · circles = alerts
+· lower panes: volume, RSI 14 (30 / 50 / 70) (H hammer, HM hanging man, SS shooting star, IH inverted hammer, D doji, M move, R range, SR S/R body break, T SMA touch; ↑ up / long, ↓ down / short) · arrows = entries, squares = exits</div></div>
 <div class="grid">
-<div class="card"><h2>Alerts ({{ alerts|length }})</h2><table class="click"><tr><th>Candle</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th></tr>
+<div class="card"><h2>Alerts ({{ alerts|length }})</h2><table class="click"><tr><th>Candle</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th><th>Trade</th></tr>
 {% for x in alerts %}<tr onclick="go({{ x.ts|ux }})" class="{{ 'hl' if x.ts|string == focus }}"><td>{{ x.ts|dt }}</td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
-<td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td class="muted">{{ x.msg }}</td></tr>{% endfor %}</table></div>
+<td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td class="muted">{{ x.msg }}</td>
+<td style="white-space:nowrap">{% if x.trade_id %}<span class="tag BUY">trade #{{ x.trade_id }}</span>{% else %}<form class="inline tradef" method="post" action="{{ url_for('agents.alert_trade', alid=x.id) }}" onclick="event.stopPropagation()">
+<input name="price" size="7" value="{{ '%.2f'|format(x.px) if x.px else '' }}" title="{{ 'latest close' if r.mode == 'live' else 'alert candle close' }} - change if needed">
+<button name="side" value="BUY" class="green">Buy</button><button name="side" value="SELL" class="red">Sell</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
 <div class="card"><h2>Trades ({{ trades|length }})</h2><table><tr><th>Side</th><th>Entry</th><th class="n">Px</th><th>Exit</th><th class="n">Px</th><th class="n">%</th><th>Reason</th></tr>
 {% for t in trades %}<tr onclick="go({{ t.entry_ts|ux }})" style="cursor:pointer"><td class="{{ 'pos' if t.side=='LONG' else 'neg' }}">{{ t.side }} <span class="muted">{{ t.kind }}</span></td><td>{{ t.entry_ts|dt }}</td><td class="n">{{ t.entry_px|num }}</td>
 <td>{{ t.exit_ts|dt if t.exit_ts else 'open' }}</td><td class="n">{{ t.exit_px|num }}</td><td class="n {{ 'pos' if (t.pnl_pct or 0) >= 0 else 'neg' }}">{{ t.pnl_pct|num }}</td><td class="muted">{{ t.exit_reason or '' }}</td></tr>{% endfor %}</table></div>
@@ -55,15 +58,27 @@ fetch('{{ url_for("agents.chart_data", rid=r.id, sym=sym) }}').then(r => r.json(
   if (d.markers.length) LC.createSeriesMarkers(cs, d.markers);
   try { chart.panes()[1].setHeight(80); chart.panes()[2].setHeight(100); } catch (e) {}
   if (N) show(T[N - 1]);
+  if (d.test_end) { END = d.test_end; document.querySelector('#endline span').textContent = d.test_end_txt; placeEnd();
+    chart.timeScale().subscribeVisibleLogicalRangeChange(placeEnd); new ResizeObserver(placeEnd).observe(document.getElementById('chart')); }
   {% if focus %}const ft = Math.floor(new Date('{{ focus }}'.replace(' ', 'T') + 'Z').getTime() / 1000); go(ft); show(T[Math.max(0, T.findIndex(x => x >= ft))]);{% else %}
   if (N > 150) chart.timeScale().setVisibleLogicalRange({from: N - 150, to: N + 3});{% endif %}
 });
 chart.subscribeClick(p => { if (p.time) show(p.time); });
+// test end: dashed vertical line + label (candles after it are shown for viewing only - no alerts / trades there)
+let END = null;
+function placeEnd(){
+  const el = document.getElementById('endline'); if (!END) return;
+  const k = T.findIndex(x => x > END), t0 = k < 0 ? T[N - 1] : T[Math.max(0, k - 1)];
+  let x = chart.timeScale().timeToCoordinate(t0);
+  if (k >= 0) { const x2 = chart.timeScale().timeToCoordinate(T[k]); if (x != null && x2 != null) x = (x + x2) / 2; }
+  if (x == null || x < 0 || x > chart.timeScale().width()) { el.style.display = 'none'; return; }
+  el.style.display = ''; el.style.left = x + 'px';
+}
 // candles are IST shown as-is (stored as UTC seconds)
 function go(t){ let k = T.findIndex(x => x >= t); if (k < 0) k = N - 1; chart.timeScale().setVisibleLogicalRange({from: k - 60, to: k + 40}); }
 function cpy(s, el){ (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).catch(() => {
     const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); })
-  .finally(() => { const o = el.textContent; el.textContent = 'copied'; setTimeout(() => el.textContent = o, 1200); }); }
+  .finally(() => { const o = el.textContent; el.textContent = '✓'; setTimeout(() => el.textContent = o, 1200); }); }
 document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   {% if next_s %}if (e.key === 'ArrowRight' && e.shiftKey) location.href = '{{ url_for('agents.chart', rid=r.id, sym=next_s) }}';{% endif %}
   {% if prev_s %}if (e.key === 'ArrowLeft' && e.shiftKey) location.href = '{{ url_for('agents.chart', rid=r.id, sym=prev_s) }}';{% endif %} });

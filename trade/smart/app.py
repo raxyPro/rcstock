@@ -65,17 +65,77 @@ def common():
 
 
 # ---------------------------------------------------------------- stocks
+GROUPS_FILE = config.APP_DIR / "stock_groups.json"
+
+
+def stock_groups():
+    try:
+        return json.loads(GROUPS_FILE.read_text(encoding="utf-8")).get("groups", {})
+    except Exception as e:
+        flash(f"stock_groups.json cannot be read: {e}")
+        return {}
+
+
+def near_levels(sym, price):
+    """2 supports nearest below the price and 2 resistances nearest above (others are left alone)."""
+    lv = db.levels(sym)
+    sup = sorted([x for x in lv if x["kind"] == "S" and (price is None or x["price"] <= price)], key=lambda x: -x["price"])[:2]
+    res = sorted([x for x in lv if x["kind"] == "R" and (price is None or x["price"] >= price)], key=lambda x: x["price"])[:2]
+    return sup + [None] * (2 - len(sup)), res + [None] * (2 - len(res)), len(lv)
+
+
 @app.route("/")
 def index():
-    syms = db.symbols()
-    ft = db.for_trade()
-    slist = stock_list()
-    last = {}
-    for r in slist:
-        if r["ft"] or r["live"] or r["sim"]:
-            b = db.candles(r["sym"], limit=1)
-            last[r["sym"]] = b[-1] if b else None
-    return render_template("index.html", syms=syms, for_trade=ft, last=last, slist=slist)
+    groups = stock_groups()
+    g = request.args.get("g") or (next(iter(groups)) if groups else "")
+    have = set(db.symbols())
+    ft = set(db.for_trade())
+    rows = []
+    for s in groups.get(g, []):
+        r = {"sym": s, "ft": s in ft, "stk": db.stock(s)}
+        if s not in have:
+            r["err"] = f"no hourly candles in tblcm_min - load first:  runag ic-intraday --sym {s}"
+        else:
+            r["an"] = analysis.cross_status(db.candles(s))
+            price = r["an"]["close"] if r["an"] else None
+            r["sup"], r["res"], r["nlev"] = near_levels(s, price)
+        rows.append(r)
+    return render_template("index.html", groups=groups, g=g, rows=rows, n_ft=len(ft), syms=sorted(have))
+
+
+@app.post("/api/stock/<sym>/quick")
+def quick_save(sym):
+    """Save one row of the Stocks list: my assessment -> sm_stock.my_analysis, S1 S2 R1 R2 -> sm_level."""
+    f = request.get_json(force=True)
+    for slot in ("s1", "s2", "r1", "r2"):                 # check all numbers before saving anything
+        v = str(f.get(slot, "") or "").strip()
+        try:
+            v and float(v)
+        except ValueError:
+            return jsonify({"ok": False, "msg": f"{slot.upper()}: '{v}' is not a number - nothing saved"}), 400
+    db.ex("INSERT INTO sm_stock (nsecode, my_analysis) VALUES (%s,%s) ON DUPLICATE KEY UPDATE my_analysis=VALUES(my_analysis)",
+          (sym, f.get("note", "")))
+    done = []
+    for slot in ("s1", "s2", "r1", "r2"):
+        kind = "S" if slot[0] == "s" else "R"
+        val, lid = str(f.get(slot, "") or "").strip(), f.get(slot + "_id")
+        try:
+            price = float(val) if val else None
+        except ValueError:
+            return jsonify({"ok": False, "msg": f"{slot.upper()}: '{val}' is not a number"}), 400
+        if lid and price is None:
+            db.ex("DELETE FROM sm_level WHERE id=%s AND nsecode=%s", (lid, sym))
+        elif lid:
+            db.ex("UPDATE sm_level SET price=%s WHERE id=%s AND nsecode=%s", (price, lid, sym))
+        elif price is not None:
+            db.ex("INSERT INTO sm_level (nsecode, kind, price, note) VALUES (%s,%s,%s,%s)", (sym, kind, price, slot.upper()))
+        if price is not None:
+            done.append(f"{slot.upper()} {price:g}")
+    last = db.candles(sym, limit=1)
+    sup, res, n = near_levels(sym, last[-1]["cls"] if last else None)
+    return jsonify({"ok": True, "msg": "saved" + (": " + ", ".join(done) if done else ""),
+                    "lv": {k: ({"id": x["id"], "price": x["price"]} if x else None)
+                           for k, x in zip(("s1", "s2", "r1", "r2"), sup + res)}, "nlev": n})
 
 
 @app.route("/go")

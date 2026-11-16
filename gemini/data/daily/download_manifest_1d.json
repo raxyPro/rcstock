@@ -1,0 +1,604 @@
+{
+  "downloaded_at_ist": "2026-11-15T20:33:03.044088+05:30",
+  "interval": "1d",
+  "start_date": "2010-01-01",
+  "active_groups": [
+    "keystock",
+    "nse50"
+  ],
+  "data_directory": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily",
+  "succeeded": [
+    {
+      "symbol": "^DJI",
+      "safe_symbol": "DJI",
+      "groups": [
+        "keystock"
+      ],
+      "rows": 4243,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\DJI.csv"
+    },
+    {
+      "symbol": "GC=F",
+      "safe_symbol": "GC_F",
+      "groups": [
+        "keystock"
+      ],
+      "rows": 4243,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\GC_F.csv"
+    },
+    {
+      "symbol": "CL=F",
+      "safe_symbol": "CL_F",
+      "groups": [
+        "keystock"
+      ],
+      "rows": 4243,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\CL_F.csv"
+    },
+    {
+      "symbol": "^NSEI",
+      "safe_symbol": "NSEI",
+      "groups": [
+        "keystock"
+      ],
+      "rows": 4142,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\NSEI.csv"
+    },
+    {
+      "symbol": "ADANIENT.NS",
+      "safe_symbol": "ADANIENT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ADANIENT_NS.csv"
+    },
+    {
+      "symbol": "ADANIPORTS.NS",
+      "safe_symbol": "ADANIPORTS_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ADANIPORTS_NS.csv"
+    },
+    {
+      "symbol": "APOLLOHOSP.NS",
+      "safe_symbol": "APOLLOHOSP_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\APOLLOHOSP_NS.csv"
+    },
+    {
+      "symbol": "ASIANPAINT.NS",
+      "safe_symbol": "ASIANPAINT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ASIANPAINT_NS.csv"
+    },
+    {
+      "symbol": "AXISBANK.NS",
+      "safe_symbol": "AXISBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\AXISBANK_NS.csv"
+    },
+    {
+      "symbol": "BAJAJ-AUTO.NS",
+      "safe_symbol": "BAJAJ-AUTO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BAJAJ-AUTO_NS.csv"
+    },
+    {
+      "symbol": "BAJFINANCE.NS",
+      "safe_symbol": "BAJFINANCE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BAJFINANCE_NS.csv"
+    },
+    {
+      "symbol": "BAJAJFINSV.NS",
+      "safe_symbol": "BAJAJFINSV_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BAJAJFINSV_NS.csv"
+    },
+    {
+      "symbol": "BEL.NS",
+      "safe_symbol": "BEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BEL_NS.csv"
+    },
+    {
+      "symbol": "BHARTIARTL.NS",
+      "safe_symbol": "BHARTIARTL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BHARTIARTL_NS.csv"
+    },
+    {
+      "symbol": "CIPLA.NS",
+      "safe_symbol": "CIPLA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\CIPLA_NS.csv"
+    },
+    {
+      "symbol": "COALINDIA.NS",
+      "safe_symbol": "COALINDIA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 3952,
+      "first_bar": "2010-11-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\COALINDIA_NS.csv"
+    },
+    {
+      "symbol": "DRREDDY.NS",
+      "safe_symbol": "DRREDDY_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\DRREDDY_NS.csv"
+    },
+    {
+      "symbol": "EICHERMOT.NS",
+      "safe_symbol": "EICHERMOT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\EICHERMOT_NS.csv"
+    },
+    {
+      "symbol": "ETERNAL.NS",
+      "safe_symbol": "ETERNAL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 1313,
+      "first_bar": "2021-07-23",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ETERNAL_NS.csv"
+    },
+    {
+      "symbol": "GRASIM.NS",
+      "safe_symbol": "GRASIM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\GRASIM_NS.csv"
+    },
+    {
+      "symbol": "HCLTECH.NS",
+      "safe_symbol": "HCLTECH_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4164,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\HCLTECH_NS.csv"
+    },
+    {
+      "symbol": "HDFCBANK.NS",
+      "safe_symbol": "HDFCBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\HDFCBANK_NS.csv"
+    },
+    {
+      "symbol": "HDFCLIFE.NS",
+      "safe_symbol": "HDFCLIFE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 2220,
+      "first_bar": "2017-11-17",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\HDFCLIFE_NS.csv"
+    },
+    {
+      "symbol": "HINDUNILVR.NS",
+      "safe_symbol": "HINDUNILVR_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\HINDUNILVR_NS.csv"
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "safe_symbol": "ICICIBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ICICIBANK_NS.csv"
+    },
+    {
+      "symbol": "ITC.NS",
+      "safe_symbol": "ITC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ITC_NS.csv"
+    },
+    {
+      "symbol": "INFY.NS",
+      "safe_symbol": "INFY_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\INFY_NS.csv"
+    },
+    {
+      "symbol": "INDIGO.NS",
+      "safe_symbol": "INDIGO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 2718,
+      "first_bar": "2015-11-10",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\INDIGO_NS.csv"
+    },
+    {
+      "symbol": "JSWSTEEL.NS",
+      "safe_symbol": "JSWSTEEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\JSWSTEEL_NS.csv"
+    },
+    {
+      "symbol": "JIOFIN.NS",
+      "safe_symbol": "JIOFIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 798,
+      "first_bar": "2023-08-21",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\JIOFIN_NS.csv"
+    },
+    {
+      "symbol": "KOTAKBANK.NS",
+      "safe_symbol": "KOTAKBANK_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\KOTAKBANK_NS.csv"
+    },
+    {
+      "symbol": "LT.NS",
+      "safe_symbol": "LT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\LT_NS.csv"
+    },
+    {
+      "symbol": "M&M.NS",
+      "safe_symbol": "M_M_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\M_M_NS.csv"
+    },
+    {
+      "symbol": "MARUTI.NS",
+      "safe_symbol": "MARUTI_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\MARUTI_NS.csv"
+    },
+    {
+      "symbol": "MAXHEALTH.NS",
+      "safe_symbol": "MAXHEALTH_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 1542,
+      "first_bar": "2020-08-21",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\MAXHEALTH_NS.csv"
+    },
+    {
+      "symbol": "NTPC.NS",
+      "safe_symbol": "NTPC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\NTPC_NS.csv"
+    },
+    {
+      "symbol": "NESTLEIND.NS",
+      "safe_symbol": "NESTLEIND_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\NESTLEIND_NS.csv"
+    },
+    {
+      "symbol": "ONGC.NS",
+      "safe_symbol": "ONGC_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ONGC_NS.csv"
+    },
+    {
+      "symbol": "POWERGRID.NS",
+      "safe_symbol": "POWERGRID_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\POWERGRID_NS.csv"
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "safe_symbol": "RELIANCE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\RELIANCE_NS.csv"
+    },
+    {
+      "symbol": "SBILIFE.NS",
+      "safe_symbol": "SBILIFE_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 2252,
+      "first_bar": "2017-10-03",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SBILIFE_NS.csv"
+    },
+    {
+      "symbol": "SHRIRAMFIN.NS",
+      "safe_symbol": "SHRIRAMFIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SHRIRAMFIN_NS.csv"
+    },
+    {
+      "symbol": "SBIN.NS",
+      "safe_symbol": "SBIN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SBIN_NS.csv"
+    },
+    {
+      "symbol": "SUNPHARMA.NS",
+      "safe_symbol": "SUNPHARMA_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SUNPHARMA_NS.csv"
+    },
+    {
+      "symbol": "TCS.NS",
+      "safe_symbol": "TCS_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TCS_NS.csv"
+    },
+    {
+      "symbol": "TATACONSUM.NS",
+      "safe_symbol": "TATACONSUM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TATACONSUM_NS.csv"
+    },
+    {
+      "symbol": "TMPV.NS",
+      "safe_symbol": "TMPV_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TMPV_NS.csv"
+    },
+    {
+      "symbol": "TATASTEEL.NS",
+      "safe_symbol": "TATASTEEL_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TATASTEEL_NS.csv"
+    },
+    {
+      "symbol": "TECHM.NS",
+      "safe_symbol": "TECHM_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TECHM_NS.csv"
+    },
+    {
+      "symbol": "TITAN.NS",
+      "safe_symbol": "TITAN_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TITAN_NS.csv"
+    },
+    {
+      "symbol": "TRENT.NS",
+      "safe_symbol": "TRENT_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TRENT_NS.csv"
+    },
+    {
+      "symbol": "ULTRACEMCO.NS",
+      "safe_symbol": "ULTRACEMCO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ULTRACEMCO_NS.csv"
+    },
+    {
+      "symbol": "WIPRO.NS",
+      "safe_symbol": "WIPRO_NS",
+      "groups": [
+        "nse50"
+      ],
+      "rows": 4163,
+      "first_bar": "2010-01-04",
+      "last_bar": "2026-11-13",
+      "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\WIPRO_NS.csv"
+    }
+  ],
+  "failed": [
+    {
+      "symbol": "HINDALCO.NS",
+      "groups": [
+        "nse50"
+      ],
+      "error": "Empty dataset returned"
+    }
+  ]
+}

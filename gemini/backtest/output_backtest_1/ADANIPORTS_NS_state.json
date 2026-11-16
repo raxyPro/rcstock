@@ -1,0 +1,77 @@
+{
+  "symbol": "ADANIPORTS.NS",
+  "safe_symbol": "ADANIPORTS_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 1897.1,
+    "high": 1905.9,
+    "low": 1896.1,
+    "close": 1904.1,
+    "sma_50": 1911.49,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 43.12
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1760.43,
+    "nearest_resistance": 1921.3,
+    "reason": "Below RISING 50 SMA (1911.49), consolidating mid-range between support 1760.43 and resistance 1921.3."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1968.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1943.2,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1921.3,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1760.43,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1747.6,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1675.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ADANIPORTS_NS_hourly.csv",
+    "chart_png_filename": "ADANIPORTS_NS_chart.png",
+    "json_filename": "ADANIPORTS_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ADANIPORTS_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ADANIPORTS_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ADANIPORTS_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\ADANIPORTS_NS_state.json"
+  }
+}

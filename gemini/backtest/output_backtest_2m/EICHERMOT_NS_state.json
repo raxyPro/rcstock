@@ -1,0 +1,77 @@
+{
+  "symbol": "EICHERMOT.NS",
+  "safe_symbol": "EICHERMOT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 7585.5,
+    "high": 7653.5,
+    "low": 7580.0,
+    "close": 7648.0,
+    "sma_50": 7543.75,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 55.27
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 7547.0,
+    "nearest_resistance": 7836.5,
+    "reason": "Above RISING 50 SMA (7543.75), consolidating mid-range between support 7547.0 and resistance 7836.5."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 7836.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7547.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7452.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7221.67,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 7170.75,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 7036.0,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "EICHERMOT_NS_hourly.csv",
+    "chart_png_filename": "EICHERMOT_NS_chart.png",
+    "json_filename": "EICHERMOT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\EICHERMOT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\EICHERMOT_NS_state.json"
+  }
+}

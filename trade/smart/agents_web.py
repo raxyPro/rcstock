@@ -116,6 +116,7 @@ def run_page(rid):
     if f_day:
         sql += " AND DATE(ts)=%s"; args.append(f_day)
     alerts = db.q(sql + " ORDER BY ts DESC, nsecode LIMIT 500", tuple(args))
+    _prefill(r, alerts, json.loads(r["params"]) if r["params"] else None)
     kinds = [x["kind"] for x in db.q("SELECT DISTINCT kind FROM ag_alert WHERE run_id=%s ORDER BY kind", (rid,))]
     syms = [x["nsecode"] for x in db.q("SELECT DISTINCT nsecode FROM ag_alert WHERE run_id=%s ORDER BY nsecode", (rid,))]
     days = [x["d"] for x in db.q("SELECT DISTINCT DATE(ts) AS d FROM ag_alert WHERE run_id=%s ORDER BY d DESC", (rid,))]
@@ -134,6 +135,20 @@ def run_page(rid):
     return render_template("agent_run.html", r=r, a=a, p=p, alerts=alerts, kinds=kinds, syms=syms, days=days,
                            trades=trades, s=ae.summary(rid), st=ae.status(rid), running=ae.is_running(rid),
                            tab=tab, snap=snap, f_kind=f_kind, f_sym=f_sym, f_day=f_day)
+
+
+def _prefill(r, alerts, p):
+    """Price box on each alert: live = latest close of the stock, test = the alert candle close."""
+    if r["mode"] == "live":
+        p = p or ae.load_params(ae.agent(r["agent_id"])["json_file"])
+        cache = {}
+        for x in alerts:
+            if x["nsecode"] not in cache:
+                cache[x["nsecode"]] = ae.latest_close(x["nsecode"], p)
+            x["px"] = cache[x["nsecode"]] or x["price"]
+    else:
+        for x in alerts:
+            x["px"] = x["price"]
 
 
 @bp.route("/api/run/<int:rid>/status")
@@ -173,6 +188,18 @@ def clear_live(rid):
     return redirect(url_for("agents.run_page", rid=rid))
 
 
+@bp.post("/alert/<int:alid>/trade")
+def alert_trade(alid):
+    try:
+        price = float(request.form.get("price", ""))
+    except ValueError:
+        flash("Enter the price")
+        return redirect(request.referrer or url_for("agents.agents"))
+    tid, msg = ae.manual_trade(alid, request.form.get("side", "BUY"), price)
+    flash(("Trade created: " if tid else "Not traded: ") + msg)
+    return redirect(request.referrer or url_for("agents.agents"))
+
+
 @bp.post("/agtrade/<int:tid>/close")
 def close_trade(tid):
     t = db.q1("SELECT * FROM ag_trade WHERE id=%s AND status='OPEN'", (tid,)) or abort(404)
@@ -194,6 +221,7 @@ def chart(rid, sym):
     r = ae.run(rid) or abort(404)
     a = ae.agent(r["agent_id"])
     alerts = db.q("SELECT * FROM ag_alert WHERE run_id=%s AND nsecode=%s ORDER BY ts DESC", (rid, sym))
+    _prefill(r, alerts, json.loads(r["params"]) if r["params"] else None)
     trades = db.q("SELECT * FROM ag_trade WHERE run_id=%s AND nsecode=%s ORDER BY entry_ts DESC", (rid, sym))
     syms = [x["nsecode"] for x in db.q("SELECT DISTINCT nsecode FROM ag_alert WHERE run_id=%s ORDER BY nsecode", (rid,))]
     k = syms.index(sym) if sym in syms else -1
@@ -203,7 +231,7 @@ def chart(rid, sym):
                            prev_s=prev_s, next_s=next_s, pos=k + 1, focus=request.args.get("ts", ""))
 
 
-MARK = {"HAMMER": ("#16a34a", "H"), "SHOOTING_STAR": ("#dc2626", "SS"), "HANGING_MAN": ("#b91c1c", "HM"),
+MARK = {"RANGE": ("#ea580c", "R"), "HAMMER": ("#16a34a", "H"), "SHOOTING_STAR": ("#dc2626", "SS"), "HANGING_MAN": ("#b91c1c", "HM"),
         "INVERTED_HAMMER": ("#15803d", "IH"), "DOJI": ("#ca8a04", "D"), "MOVE": ("#64748b", "M"),
         "SMA_CROSS": ("#2563eb", "X"), "SR_BREAK": ("#9333ea", "SR"), "SMA_TOUCH": ("#0891b2", "T")}
 
@@ -213,7 +241,7 @@ def chart_data(rid, sym):
     r = ae.run(rid) or abort(404)
     p = json.loads(r["params"]) if r["params"] else ae.load_params(ae.agent(r["agent_id"])["json_file"])
     if r["mode"] == "test":
-        df = ae.load_bars(sym, p, date_from=r["date_from"], date_to=r["date_to"])
+        df = ae.load_bars(sym, p, date_from=r["date_from"])        # test period + every candle after it (view only)
     else:
         df = ae.load_bars(sym, p, limit=400)
     bars = df.to_dict("records")
@@ -239,4 +267,6 @@ def chart_data(rid, sym):
             mk.append({"time": analysis.to_unix(t["exit_ts"]), "position": "aboveBar" if lg else "belowBar",
                        "color": "#0f172a", "shape": "square", "text": f"EXIT {t['exit_px']}"})
     out["markers"] = sorted(mk, key=lambda m: m["time"])
+    out["test_end"] = analysis.to_unix(r["cur_ts"]) if r["mode"] == "test" and r["cur_ts"] else None
+    out["test_end_txt"] = f"TEST END {r['cur_ts']:%d-%b %H:%M}" if out["test_end"] else ""
     return jsonify(out)

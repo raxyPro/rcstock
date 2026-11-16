@@ -1,0 +1,829 @@
+import os
+import json
+import html
+import logging
+from datetime import datetime
+import numpy as np
+import pandas as pd
+import mplfinance as mpf
+
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+
+# ==============================================================================
+# BACKTEST & STRATEGY CONFIGURATION (Edit parameters here for each test run)
+# ==============================================================================
+CONFIG_FILE = "symbols_config.json"
+
+# Folders (Change OUTPUT_DIR per backtest run to keep results separate)
+DATA_DIR = os.path.join("data", "hour")
+OUTPUT_DIR = "backtest\\02Nov"        # Output folder for this run's charts, CSVs, JSON & HTML
+HTML_FILENAME = "dashboard.html"
+
+# Date & Session Window Parameters
+LOOKBACK_MONTHS = 2                      # Number of months to slice from the 1-year CSV
+BACKTEST_LAST_DATE = "2026-09-01"        # e.g. "2026-11-11" or None (None = latest available date)
+BACKTEST_LAST_TIME = "14:15"             # e.g. "12:15" (HH:MM in IST) or None (None = end of that date)
+EXCLUDE_NSE_1515 = True                  # True = keep only 09:15 to 14:15 full 1H bars for NSE symbols
+
+# Indicator & Chart Parameters
+SMA_PERIOD = 50                          # Trend filter SMA period
+RSI_PERIOD = 14                          # Momentum filter RSI period
+CHART_CANDLES = 160                      # Candles displayed on PNG chart (within the sliced window)
+EXPORT_CSV_ROWS = 250                    # Rows saved to processed <SYMBOL>_hourly.csv
+
+# Support/Resistance & Rule Engine Thresholds
+SR_WINDOW = 3                            # Pivot swing window (candles on each side)
+SR_TOLERANCE_PCT = 0.003                 # 0.30% clustering tolerance for S&R levels
+SR_MAX_LEVELS = 6                        # Max horizontal S&R lines plotted
+SR_PROXIMITY_PCT = 0.004                 # 0.40% buffer for support bounce / SMA rejection
+MIN_RR_RATIO = 1.5                       # Minimum Risk-to-Reward ratio to trigger a trade
+# ==============================================================================
+
+def get_run_config_snapshot() -> dict:
+    """Captures active parameters so every backtest manifest & HTML records its settings."""
+    return {
+        "data_dir": DATA_DIR,
+        "output_dir": OUTPUT_DIR,
+        "lookback_months": LOOKBACK_MONTHS,
+        "backtest_last_date": BACKTEST_LAST_DATE,
+        "backtest_last_time": BACKTEST_LAST_TIME,
+        "exclude_nse_1515": EXCLUDE_NSE_1515,
+        "sma_period": SMA_PERIOD,
+        "rsi_period": RSI_PERIOD,
+        "chart_candles": CHART_CANDLES,
+        "sr_window": SR_WINDOW,
+        "sr_tolerance_pct": SR_TOLERANCE_PCT,
+        "sr_proximity_pct": SR_PROXIMITY_PCT,
+        "min_rr_ratio": MIN_RR_RATIO
+    }
+
+def safe_name(symbol: str) -> str:
+    return symbol.replace("=", "_").replace("^", "").replace(".", "_").replace("&", "_")
+
+
+def load_active_symbols(config_path: str):
+    with open(config_path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+
+    active_groups = cfg.get("active_groups", [])
+    groups_map = cfg.get("groups", {})
+
+    symbol_to_groups = {}
+    ordered_symbols = []
+
+    for grp in active_groups:
+        for sym in groups_map.get(grp, []):
+            if sym not in symbol_to_groups:
+                symbol_to_groups[sym] = []
+                ordered_symbols.append(sym)
+            symbol_to_groups[sym].append(grp)
+
+    return active_groups, ordered_symbols, symbol_to_groups
+
+
+def compute_rsi(series: pd.Series, period: int = 14) -> pd.Series:
+    delta = series.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
+    return 100 - (100 / (1 + rs))
+
+
+def detect_support_resistance(
+    df: pd.DataFrame,
+    window: int = SR_WINDOW,
+    tolerance_pct: float = SR_TOLERANCE_PCT,
+    max_levels: int = SR_MAX_LEVELS
+):
+    highs = df["High"].values
+    lows = df["Low"].values
+    n = len(df)
+    raw_pivots = []
+
+    for i in range(window, n - window):
+        recency_weight = 1.5 if i >= (n - 50) else 1.0
+        if highs[i] == np.max(highs[i - window : i + window + 1]):
+            raw_pivots.append((float(highs[i]), recency_weight))
+        if lows[i] == np.min(lows[i - window : i + window + 1]):
+            raw_pivots.append((float(lows[i]), recency_weight))
+
+    raw_pivots.append((float(np.max(highs)), 1.5))
+    raw_pivots.append((float(np.min(lows)), 1.5))
+
+    raw_pivots.sort(key=lambda x: x[0])
+    clusters = []
+    for price, weight in raw_pivots:
+        placed = False
+        for cluster in clusters:
+            mean_price = np.mean([p for p, _ in cluster])
+            if abs(price - mean_price) / mean_price <= tolerance_pct:
+                cluster.append((price, weight))
+                placed = True
+                break
+        if not placed:
+            clusters.append([(price, weight)])
+
+    levels = []
+    for cluster in clusters:
+        touches = len(cluster)
+        score = sum(w for _, w in cluster)
+        if touches >= 2 or score >= 1.5:
+            levels.append({
+                "level": round(float(np.mean([p for p, _ in cluster])), 2),
+                "touches": touches,
+                "score": round(score, 1)
+            })
+
+    levels.sort(key=lambda x: x["score"], reverse=True)
+    return sorted(levels[:max_levels], key=lambda x: x["level"], reverse=True)
+
+
+def evaluate_trade_rules(df: pd.DataFrame, sr_levels: list, sma_slope: str) -> dict:
+    curr = df.iloc[-1]
+    prev = df.iloc[-2]
+    recent_10 = df.tail(10)
+
+    close = float(curr["Close"])
+    open_p = float(curr["Open"])
+    high = float(curr["High"])
+    low = float(curr["Low"])
+    prev_close = float(prev["Close"])
+    sma50 = float(curr["SMA_50"])
+    rsi = float(curr["RSI_14"])
+
+    levels = sorted([item["level"] for item in sr_levels])
+    supports_below = [lvl for lvl in levels if lvl < close]
+    resistances_above = [lvl for lvl in levels if lvl > close]
+
+    nearest_support = supports_below[-1] if supports_below else round(float(recent_10["Low"].min()), 2)
+    nearest_resistance = resistances_above[0] if resistances_above else round(float(recent_10["High"].max()), 2)
+
+    signal = "WAIT"
+    setup_type = "NONE"
+    reason = "No clean breakout or S&R rejection trigger."
+    entry = None
+    stop_loss = None
+    target_1 = None
+    target_2 = None
+    rr_ratio = None
+
+    # 1. LONG (BUY) EVALUATION
+    if close > sma50 and sma_slope in ("RISING", "FLAT") and (48.0 <= rsi <= 75.0):
+        # Must close bullishly (green candle) above resistance
+        broken_res = [
+            lvl for lvl in levels
+            if prev_close <= lvl and close > lvl * (1 + 0.001) and close > open_p
+        ]
+        touched_support = (
+            abs(low - nearest_support) / nearest_support <= SR_PROXIMITY_PCT
+            or abs(low - sma50) / sma50 <= SR_PROXIMITY_PCT
+        ) and close > open_p and close > prev_close
+
+        if broken_res:
+            brk_lvl = broken_res[-1]
+            sl = round(min(float(recent_10["Low"].min()), brk_lvl * (1 - 0.005)), 2)
+            risk = close - sl
+            if risk > 0:
+                t1 = round(close + 2.0 * risk, 2)
+                t2 = nearest_resistance if nearest_resistance > t1 else round(close + 3.0 * risk, 2)
+                signal = "BUY"
+                setup_type = "RESISTANCE_BREAKOUT"
+                entry = round(close, 2)
+                stop_loss = sl
+                target_1 = t1
+                target_2 = t2
+                rr_ratio = round((t1 - entry) / risk, 2)
+                reason = f"H1 closed green above resistance {brk_lvl} with {sma_slope} {SMA_PERIOD} SMA ({round(sma50, 2)}) & RSI {round(rsi, 1)}."
+
+        elif touched_support:
+            sl = round(min(low, nearest_support) * (1 - 0.004), 2)
+            risk = close - sl
+            reward_to_res = nearest_resistance - close
+            if risk > 0 and (reward_to_res / risk) >= MIN_RR_RATIO:
+                t1 = round(close + 2.0 * risk, 2)
+                t2 = nearest_resistance
+                signal = "BUY"
+                setup_type = "SUPPORT_BOUNCE"
+                entry = round(close, 2)
+                stop_loss = sl
+                target_1 = min(t1, t2)
+                target_2 = max(t1, t2)
+                rr_ratio = round((target_1 - entry) / risk, 2)
+                reason = f"Bullish H1 bounce off support {nearest_support} / {SMA_PERIOD} SMA ({round(sma50, 2)}) with RSI {round(rsi, 1)}."
+
+    # 2. SHORT (SELL) EVALUATION
+    elif close < sma50 and sma_slope in ("FALLING", "FLAT") and (25.0 <= rsi <= 52.0):
+        # Must close bearishly (red candle) below support
+        broken_sup = [
+            lvl for lvl in levels
+            if prev_close >= lvl and close < lvl * (1 - 0.001) and close < open_p
+        ]
+        rejected_ceiling = (
+            abs(high - sma50) / sma50 <= SR_PROXIMITY_PCT
+            or abs(high - nearest_resistance) / nearest_resistance <= SR_PROXIMITY_PCT
+        ) and close < open_p and close < prev_close
+
+        if broken_sup:
+            brk_lvl = broken_sup[0]
+            sl = round(max(float(recent_10["High"].max()), brk_lvl * (1 + 0.005)), 2)
+            risk = sl - close
+            if risk > 0:
+                t1 = round(close - 2.0 * risk, 2)
+                t2 = nearest_support if nearest_support < t1 else round(close - 3.0 * risk, 2)
+                signal = "SELL"
+                setup_type = "SUPPORT_BREAKDOWN"
+                entry = round(close, 2)
+                stop_loss = sl
+                target_1 = t1
+                target_2 = t2
+                rr_ratio = round((entry - t1) / risk, 2)
+                reason = f"H1 closed red below support {brk_lvl} with {sma_slope} {SMA_PERIOD} SMA ({round(sma50, 2)}) & RSI {round(rsi, 1)}."
+
+        elif rejected_ceiling:
+            sl = round(max(high, sma50) * (1 + 0.004), 2)
+            risk = sl - close
+            reward_to_sup = close - nearest_support
+            if risk > 0 and (reward_to_sup / risk) >= MIN_RR_RATIO:
+                t1 = round(close - 2.0 * risk, 2)
+                t2 = nearest_support
+                signal = "SELL"
+                setup_type = "SMA_RESISTANCE_REJECTION"
+                entry = round(close, 2)
+                stop_loss = sl
+                target_1 = max(t1, t2)
+                target_2 = min(t1, t2)
+                rr_ratio = round((entry - target_1) / risk, 2)
+                reason = f"Bearish H1 rejection at {SMA_PERIOD} SMA ({round(sma50, 2)}) / resistance {nearest_resistance} with RSI {round(rsi, 1)}."
+
+    if signal == "WAIT":
+        if close > sma50 and rsi > 75:
+            reason = f"Uptrend above {SMA_PERIOD} SMA ({round(sma50, 2)}), but RSI ({round(rsi, 1)}) is overbought — wait for pullback."
+        elif close < sma50 and rsi < 25:
+            reason = f"Downtrend below {SMA_PERIOD} SMA ({round(sma50, 2)}), but RSI ({round(rsi, 1)}) is oversold — do not short at bottom."
+        elif close < sma50 and abs(close - nearest_support) / nearest_support <= SR_PROXIMITY_PCT:
+            reason = f"Below falling {SMA_PERIOD} SMA ({round(sma50, 2)}), sitting directly on support {nearest_support} — wait for breakdown below {nearest_support} or bounce to SMA."
+        elif close > sma50:
+            reason = f"Above {sma_slope} {SMA_PERIOD} SMA ({round(sma50, 2)}), consolidating mid-range between support {nearest_support} and resistance {nearest_resistance}."
+        else:
+            reason = f"Below {sma_slope} {SMA_PERIOD} SMA ({round(sma50, 2)}), consolidating mid-range between support {nearest_support} and resistance {nearest_resistance}."
+
+    return {
+        "signal": signal,
+        "setup_type": setup_type,
+        "entry": entry,
+        "stop_loss": stop_loss,
+        "target_1": target_1,
+        "target_2": target_2,
+        "risk_reward": rr_ratio,
+        "nearest_support": nearest_support,
+        "nearest_resistance": nearest_resistance,
+        "reason": reason
+    }
+
+
+def process_from_local(symbol: str, groups: list, data_dir: str, out_dir: str) -> dict:
+    s_name = safe_name(symbol)
+    raw_csv_path = os.path.join(data_dir, f"{s_name}.csv")
+
+    if not os.path.exists(raw_csv_path):
+        raise FileNotFoundError(f"Missing data file: {raw_csv_path}")
+
+    df = pd.read_csv(raw_csv_path, index_col="Timestamp_IST", parse_dates=True)
+    df.sort_index(inplace=True)
+    df.dropna(subset=["Open", "High", "Low", "Close"], inplace=True)
+
+    # 1. Optional NSE 15:15 filter (keeps raw file intact, filters in memory)
+    if EXCLUDE_NSE_1515 and (symbol.endswith(".NS") or symbol.startswith("^NSE") or symbol.startswith("^CNX")):
+        valid_nse_hours = {(9, 15), (10, 15), (11, 15), (12, 15), (13, 15), (14, 15)}
+        df = df[[(ts.hour, ts.minute) in valid_nse_hours for ts in df.index]]
+
+    # 2. Point-in-time backtest cutoff (Last Date + Last Candle Time in IST)
+    if BACKTEST_LAST_DATE or BACKTEST_LAST_TIME:
+        target_date_str = (
+            str(BACKTEST_LAST_DATE).strip()
+            if BACKTEST_LAST_DATE
+            else df.index[-1].strftime("%Y-%m-%d")
+        )
+        target_time_str = (
+            str(BACKTEST_LAST_TIME).strip()
+            if BACKTEST_LAST_TIME
+            else "23:59"
+        )
+
+        cutoff_ts = pd.Timestamp(f"{target_date_str} {target_time_str}")
+        if df.index.tz is not None and cutoff_ts.tz is None:
+            cutoff_ts = cutoff_ts.tz_localize(df.index.tz)
+
+        df = df[df.index <= cutoff_ts]
+
+        if df.empty:
+            raise ValueError(f"No data available at or before {cutoff_ts}")
+
+    if len(df) < SMA_PERIOD + 5:
+        raise ValueError(f"Insufficient rows ({len(df)}) before slicing to compute {SMA_PERIOD} SMA")
+
+    # 3. Compute indicators on full available history BEFORE slicing to LOOKBACK_MONTHS
+    #    so SMA_50 and RSI_14 are fully warmed up from the very first bar of the 2-month window
+    df["SMA_50"] = df["Close"].rolling(window=SMA_PERIOD).mean()
+    df["RSI_14"] = compute_rsi(df["Close"], period=RSI_PERIOD)
+    df.dropna(subset=["SMA_50"], inplace=True)
+
+    # 4. Slice to the last `LOOKBACK_MONTHS`
+    end_ts = df.index[-1]
+    start_ts = end_ts - pd.DateOffset(months=LOOKBACK_MONTHS)
+    window_df = df[df.index >= start_ts].copy()
+
+    if len(window_df) < 15:
+        raise ValueError(f"Only {len(window_df)} rows in the last {LOOKBACK_MONTHS} month(s)")
+
+    chart_df = window_df.tail(CHART_CANDLES).copy()
+    sr_levels = detect_support_resistance(chart_df)
+
+    latest = window_df.iloc[-1]
+    prev_sma = window_df["SMA_50"].iloc[-4]
+    pct_slope = ((latest["SMA_50"] - prev_sma) / prev_sma) * 100
+    if pct_slope > 0.03:
+        sma_slope = "RISING"
+    elif pct_slope < -0.03:
+        sma_slope = "FALLING"
+    else:
+        sma_slope = "FLAT"
+
+    trade_plan = evaluate_trade_rules(window_df, sr_levels, sma_slope)
+
+    # Save Processed Hourly CSV (within the configured lookback window)
+    out_csv_filename = f"{s_name}_hourly.csv"
+    out_csv_path = os.path.join(out_dir, out_csv_filename)
+    window_df.tail(EXPORT_CSV_ROWS).round(2).to_csv(out_csv_path)
+
+    # Save Candlestick Chart PNG
+    png_filename = f"{s_name}_chart.png"
+    png_path = os.path.join(out_dir, png_filename)
+    add_plots = [
+        mpf.make_addplot(chart_df["SMA_50"], color="#2962FF", width=1.4, label=f"{SMA_PERIOD} SMA"),
+        mpf.make_addplot(chart_df["RSI_14"], panel=1, color="#7E57C2", width=1.2, ylabel=f"RSI ({RSI_PERIOD})"),
+        mpf.make_addplot([70] * len(chart_df), panel=1, color="#B0BEC5", linestyle="--", width=0.8),
+        mpf.make_addplot([30] * len(chart_df), panel=1, color="#B0BEC5", linestyle="--", width=0.8),
+    ]
+
+    hlines_dict = dict(
+        hlines=[item["level"] for item in sr_levels],
+        colors=["#6A1B9A"] * len(sr_levels),
+        linestyle="-.",
+        linewidths=1.0,
+        alpha=0.85
+    ) if sr_levels else None
+
+    mc = mpf.make_marketcolors(up="#089981", down="#F23645", edge="inherit", wick="inherit")
+    style = mpf.make_mpf_style(
+        base_mpf_style="charles",
+        marketcolors=mc,
+        gridstyle=":",
+        gridcolor="#E0E3EB",
+        facecolor="white"
+    )
+
+    plot_kwargs = dict(
+        type="candle",
+        style=style,
+        title=f"\n{symbol} [{trade_plan['signal']}] | 1H ({LOOKBACK_MONTHS}M Window) | {SMA_PERIOD} SMA + Auto S&R",
+        ylabel="Price",
+        volume=False,
+        addplot=add_plots,
+        panel_ratios=(3, 1),
+        figratio=(16, 9),
+        figscale=1.2,
+        datetime_format="%d %b %H:%M",
+        xrotation=15,
+        savefig=dict(fname=png_path, dpi=150, bbox_inches="tight")
+    )
+    if hlines_dict:
+        plot_kwargs["hlines"] = hlines_dict
+
+    mpf.plot(chart_df, **plot_kwargs)
+
+    # Save Per-Symbol State JSON
+    current_price = round(float(latest["Close"]), 2)
+    sma_val = round(float(latest["SMA_50"]), 2)
+    json_filename = f"{s_name}_state.json"
+    json_path = os.path.join(out_dir, json_filename)
+
+    state_payload = {
+        "symbol": symbol,
+        "safe_symbol": s_name,
+        "groups": groups,
+        "timeframe": "1h",
+        "window_range": {
+            "start_ist": str(window_df.index[0]),
+            "end_ist": str(window_df.index[-1]),
+            "candles_in_window": len(window_df)
+        },
+        "latest_candle": {
+            "timestamp_ist": str(window_df.index[-1]),
+            "open": round(float(latest["Open"]), 2),
+            "high": round(float(latest["High"]), 2),
+            "low": round(float(latest["Low"]), 2),
+            "close": current_price,
+            "sma_50": sma_val,
+            "sma_50_slope": sma_slope,
+            "price_vs_sma50": "ABOVE" if current_price > sma_val else "BELOW",
+            "rsi_14": round(float(latest["RSI_14"]), 2)
+        },
+        "trade_plan": trade_plan,
+        "detected_sr_levels": sr_levels,
+        "artifacts": {
+            "csv_filename": out_csv_filename,
+            "chart_png_filename": png_filename,
+            "json_filename": json_filename,
+            "raw_csv_path": os.path.abspath(raw_csv_path),
+            "csv_path": os.path.abspath(out_csv_path),
+            "chart_png_path": os.path.abspath(png_path),
+            "json_path": os.path.abspath(json_path)
+        }
+    }
+
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(state_payload, f, indent=2)
+
+    return state_payload
+
+
+def generate_html_dashboard(states: list, out_dir: str, generated_at: str, run_cfg: dict) -> str:
+    signal_priority = {"BUY": 0, "SELL": 1, "WAIT": 2}
+    ordered_states = sorted(
+        states,
+        key=lambda s: (signal_priority.get(s["trade_plan"]["signal"], 9), s["symbol"])
+    )
+
+    shortlisted = [s for s in ordered_states if s["trade_plan"]["signal"] in ("BUY", "SELL")]
+
+    if shortlisted:
+        shortlist_items = []
+        for s in shortlisted:
+            sig = s["trade_plan"]["signal"]
+            badge_cls = "badge-buy" if sig == "BUY" else "badge-sell"
+            sym_esc = html.escape(s["symbol"])
+            anchor = html.escape(s["safe_symbol"])
+            entry = s["trade_plan"]["entry"]
+            t1 = s["trade_plan"]["target_1"]
+            shortlist_items.append(
+                f'<a class="pill-link {badge_cls}" href="#card-{anchor}">'
+                f'<strong>{sym_esc}</strong> &bull; {sig} @ {entry} (T1: {t1})</a>'
+            )
+        shortlist_html = "\n".join(shortlist_items)
+    else:
+        shortlist_html = '<span class="muted">No active BUY or SELL setups triggered on the final candle of this window.</span>'
+
+    all_links = []
+    for s in ordered_states:
+        sig = s["trade_plan"]["signal"]
+        badge_cls = "pill-buy" if sig == "BUY" else ("pill-sell" if sig == "SELL" else "pill-wait")
+        sym_esc = html.escape(s["symbol"])
+        anchor = html.escape(s["safe_symbol"])
+        all_links.append(
+            f'<a class="pill-link {badge_cls}" href="#card-{anchor}">{sym_esc} [{sig}]</a>'
+        )
+    all_links_html = "\n".join(all_links)
+
+    cards_html = []
+    for s in ordered_states:
+        sym_esc = html.escape(s["symbol"])
+        anchor = html.escape(s["safe_symbol"])
+        groups_esc = html.escape(", ".join(s["groups"]))
+        lc = s["latest_candle"]
+        tp = s["trade_plan"]
+        sig = tp["signal"]
+
+        card_border = "card-buy" if sig == "BUY" else ("card-sell" if sig == "SELL" else "card-wait")
+        sig_badge = "badge-buy" if sig == "BUY" else ("badge-sell" if sig == "SELL" else "badge-wait")
+        png_rel = html.escape(s["artifacts"]["chart_png_filename"])
+        csv_rel = html.escape(s["artifacts"]["csv_filename"])
+
+        sr_text = ", ".join(
+            f"{lvl['level']} ({lvl['touches']}t)" for lvl in s["detected_sr_levels"]
+        ) or "None"
+
+        entry_str = str(tp["entry"]) if tp["entry"] is not None else "—"
+        sl_str = str(tp["stop_loss"]) if tp["stop_loss"] is not None else "—"
+        t1_str = str(tp["target_1"]) if tp["target_1"] is not None else "—"
+        t2_str = str(tp["target_2"]) if tp["target_2"] is not None else "—"
+        rr_str = f"1:{tp['risk_reward']}" if tp["risk_reward"] is not None else "—"
+
+        cards_html.append(f"""
+        <section class="card {card_border}" id="card-{anchor}">
+          <div class="card-header">
+            <div>
+              <h2>{sym_esc} <span class="group-tag">{groups_esc}</span></h2>
+              <div class="sub-meta">Last Bar: {html.escape(lc['timestamp_ist'])} &bull; Window: {s['window_range']['candles_in_window']} bars &bull; <a href="{png_rel}" target="_blank">Open PNG</a> &bull; <a href="{csv_rel}" target="_blank">Download CSV</a></div>
+            </div>
+            <div class="header-right">
+              <span class="signal-badge {sig_badge}">{sig}</span>
+              <a class="top-link" href="#top">&uarr; Top</a>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <img src="{png_rel}" alt="{sym_esc} 1H Chart" loading="lazy">
+          </div>
+
+          <div class="analysis-box">
+            <div class="reason-banner"><strong>Analysis:</strong> {html.escape(tp['reason'])}</div>
+            <table class="metrics-table">
+              <tr>
+                <th>Last Close</th><td><strong>{lc['close']}</strong> ({lc['price_vs_sma50']} {SMA_PERIOD} SMA)</td>
+                <th>{SMA_PERIOD} SMA</th><td>{lc['sma_50']} ({lc['sma_50_slope']})</td>
+                <th>RSI ({RSI_PERIOD})</th><td>{lc['rsi_14']}</td>
+              </tr>
+              <tr>
+                <th>Setup Type</th><td>{html.escape(tp['setup_type'])}</td>
+                <th>Nearest Support</th><td>{tp['nearest_support']}</td>
+                <th>Nearest Resistance</th><td>{tp['nearest_resistance']}</td>
+              </tr>
+              <tr>
+                <th>Entry</th><td><strong>{entry_str}</strong></td>
+                <th>Stop-Loss</th><td><strong>{sl_str}</strong></td>
+                <th>Targets (R:R)</th><td>T1: <strong>{t1_str}</strong> | T2: {t2_str} ({rr_str})</td>
+              </tr>
+              <tr>
+                <th>All S&amp;R Zones</th><td colspan="5">{html.escape(sr_text)}</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+        """)
+
+    cutoff_label = (
+        f"{run_cfg.get('backtest_last_date') or 'Latest'} {run_cfg.get('backtest_last_time') or ''}".strip()
+    )
+    cfg_summary = (
+        f"Lookback: {run_cfg['lookback_months']}M | Cutoff: {cutoff_label} | "
+        f"Exclude 15:15: {run_cfg['exclude_nse_1515']} | SMA: {run_cfg['sma_period']} | "
+        f"RSI: {run_cfg['rsi_period']} | Min R:R: 1:{run_cfg['min_rr_ratio']} | Out: {run_cfg['output_dir']}"
+    )
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1H Backtest &amp; Trading Dashboard ({html.escape(run_cfg['output_dir'])})</title>
+  <style>
+    :root {{
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --buy: #089981;
+      --buy-bg: #e6f7f4;
+      --sell: #f23645;
+      --sell-bg: #fdebec;
+      --wait: #475569;
+      --wait-bg: #f1f5f9;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 12px;
+      line-height: 1.45;
+    }}
+    .container {{ max-width: 1150px; margin: 0 auto; }}
+    .nav-panel {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }}
+    .nav-panel h1 {{ margin: 0 0 4px 0; font-size: 1.3rem; }}
+    .timestamp {{ color: var(--muted); font-size: 0.85rem; margin-bottom: 4px; }}
+    .cfg-bar {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: #334155;
+      margin-bottom: 12px;
+    }}
+    .nav-section {{ margin-top: 12px; }}
+    .nav-title {{
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }}
+    .pill-wrap {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+    .pill-link {{
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #fff;
+      display: inline-block;
+    }}
+    .pill-link:hover {{ opacity: 0.85; }}
+    .pill-buy, .badge-buy {{ background: var(--buy-bg); color: var(--buy); border-color: #99e2d5; }}
+    .pill-sell, .badge-sell {{ background: var(--sell-bg); color: var(--sell); border-color: #f9b4ba; }}
+    .pill-wait, .badge-wait {{ background: var(--wait-bg); color: var(--wait); }}
+    .card {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }}
+    .card-buy {{ border-left-color: var(--buy); }}
+    .card-sell {{ border-left-color: var(--sell); }}
+    .card-header {{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }}
+    .card-header h2 {{ margin: 0; font-size: 1.15rem; }}
+    .group-tag {{
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }}
+    .sub-meta {{ font-size: 0.8rem; color: var(--muted); margin-top: 3px; }}
+    .sub-meta a {{ color: #2563eb; text-decoration: none; }}
+    .header-right {{ display: flex; align-items: center; gap: 10px; }}
+    .signal-badge {{
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }}
+    .top-link {{ font-size: 0.8rem; color: var(--muted); text-decoration: none; }}
+    .chart-wrap img {{
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+    }}
+    .analysis-box {{ margin-top: 12px; }}
+    .reason-banner {{
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }}
+    .metrics-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }}
+    .metrics-table th, .metrics-table td {{
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      text-align: left;
+    }}
+    .metrics-table th {{
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      width: 13%;
+    }}
+    @media (max-width: 720px) {{
+      .metrics-table, .metrics-table tbody, .metrics-table tr, .metrics-table th, .metrics-table td {{
+        display: block;
+        width: 100%;
+      }}
+      .metrics-table th {{ border-bottom: none; padding-bottom: 2px; }}
+      .metrics-table td {{ border-top: none; padding-top: 2px; margin-bottom: 4px; }}
+    }}
+  </style>
+</head>
+<body id="top">
+  <div class="container">
+    <div class="nav-panel">
+      <h1>1H Multi-Symbol Trading Dashboard</h1>
+      <div class="timestamp">Generated at: {html.escape(generated_at)} &bull; Total Symbols: {len(ordered_states)} &bull; Shortlisted Triggers: {len(shortlisted)}</div>
+      <div class="cfg-bar">{html.escape(cfg_summary)}</div>
+
+      <div class="nav-section">
+        <div class="nav-title">Shortlisted Trade Triggers (BUY / SELL)</div>
+        <div class="pill-wrap">
+          {shortlist_html}
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">All Symbol Charts &amp; Analysis ({len(ordered_states)})</div>
+        <div class="pill-wrap">
+          {all_links_html}
+        </div>
+      </div>
+    </div>
+
+    {"".join(cards_html)}
+  </div>
+</body>
+</html>
+"""
+
+    html_path = os.path.join(out_dir, HTML_FILENAME)
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(html_doc)
+    return html_path
+
+
+def run_processing():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    config_path = os.path.join(base_dir, CONFIG_FILE)
+    data_dir = os.path.join(base_dir, DATA_DIR)
+    out_dir = os.path.join(base_dir, OUTPUT_DIR)
+    os.makedirs(out_dir, exist_ok=True)
+
+    run_cfg = get_run_config_snapshot()
+    active_groups, symbols, symbol_to_groups = load_active_symbols(config_path)
+    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Running {LOOKBACK_MONTHS}M window on {len(symbols)} symbols -> '{OUTPUT_DIR}/'...")
+
+    processed_at = datetime.now().astimezone().isoformat()
+    manifest = {
+        "processed_at_ist": processed_at,
+        "parameters": run_cfg,
+        "active_groups": active_groups,
+        "total_symbols": len(symbols),
+        "actionable_count": 0,
+        "succeeded": [],
+        "failed": []
+    }
+
+    actionable_signals = []
+
+    for symbol in symbols:
+        try:
+            state = process_from_local(symbol, symbol_to_groups[symbol], data_dir, out_dir)
+            manifest["succeeded"].append(state)
+            if state["trade_plan"]["signal"] in ("BUY", "SELL"):
+                actionable_signals.append({
+                    "symbol": state["symbol"],
+                    "groups": state["groups"],
+                    "timestamp_ist": state["latest_candle"]["timestamp_ist"],
+                    "close": state["latest_candle"]["close"],
+                    "sma_50": state["latest_candle"]["sma_50"],
+                    "rsi_14": state["latest_candle"]["rsi_14"],
+                    **state["trade_plan"]
+                })
+        except Exception as exc:
+            manifest["failed"].append({"symbol": symbol, "error": str(exc)})
+            print(f"  [ERROR] {symbol}: {exc}")
+
+    manifest["actionable_count"] = len(actionable_signals)
+
+    with open(os.path.join(out_dir, "master_manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+
+    signals_path = os.path.join(out_dir, "trade_signals.json")
+    with open(signals_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "generated_at_ist": processed_at,
+            "parameters": run_cfg,
+            "actionable_count": len(actionable_signals),
+            "signals": actionable_signals
+        }, f, indent=2)
+
+    html_path = generate_html_dashboard(manifest["succeeded"], out_dir, processed_at, run_cfg)
+
+    print("\n" + "=" * 95)
+    print(f"ACTIONABLE TRADE SIGNALS ({len(actionable_signals)} triggers out of {len(symbols)} symbols | Output: {OUTPUT_DIR})")
+    print("=" * 95)
+    if actionable_signals:
+        print(f"{'SYMBOL':<14} {'SIGNAL':<6} {'SETUP':<24} {'ENTRY':>9} {'SL':>9} {'TARGET 1':>9} {'R:R':>5}")
+        print("-" * 95)
+        for s in actionable_signals:
+            print(f"{s['symbol']:<14} {s['signal']:<6} {s['setup_type']:<24} {s['entry']:>9} {s['stop_loss']:>9} {s['target_1']:>9} {s['risk_reward']:>5}")
+    else:
+        print("No BUY or SELL triggers fired on the final candle of this window.")
+    print("=" * 95)
+    print(f"HTML Dashboard : {html_path}")
+    print(f"JSON Shortlist : {signals_path}")
+
+
+if __name__ == "__main__":
+    run_processing()

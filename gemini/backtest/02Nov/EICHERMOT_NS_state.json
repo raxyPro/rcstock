@@ -1,0 +1,77 @@
+{
+  "symbol": "EICHERMOT.NS",
+  "safe_symbol": "EICHERMOT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 7878.0,
+    "high": 7945.0,
+    "low": 7861.0,
+    "close": 7935.0,
+    "sma_50": 8023.78,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 41.5
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 7722.5,
+    "nearest_resistance": 7943.0,
+    "reason": "Below FALLING 50 SMA (8023.78), consolidating mid-range between support 7722.5 and resistance 7943.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 8165.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 8114.5,
+      "touches": 6,
+      "score": 7.5
+    },
+    {
+      "level": 8048.11,
+      "touches": 9,
+      "score": 9.5
+    },
+    {
+      "level": 7987.17,
+      "touches": 6,
+      "score": 8.5
+    },
+    {
+      "level": 7943.0,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 7722.5,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "EICHERMOT_NS_hourly.csv",
+    "chart_png_filename": "EICHERMOT_NS_chart.png",
+    "json_filename": "EICHERMOT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\EICHERMOT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_state.json"
+  }
+}

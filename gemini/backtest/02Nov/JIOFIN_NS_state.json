@@ -1,0 +1,77 @@
+{
+  "symbol": "JIOFIN.NS",
+  "safe_symbol": "JIOFIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 235.27,
+    "high": 236.14,
+    "low": 235.06,
+    "close": 235.6,
+    "sma_50": 240.66,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 32.66
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 235.33,
+    "nearest_resistance": 239.35,
+    "reason": "Below falling 50 SMA (240.66), sitting directly on support 235.33 \u2014 wait for breakdown below 235.33 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 268.15,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 245.37,
+      "touches": 6,
+      "score": 7.0
+    },
+    {
+      "level": 242.03,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 240.4,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 239.35,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 235.33,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "JIOFIN_NS_hourly.csv",
+    "chart_png_filename": "JIOFIN_NS_chart.png",
+    "json_filename": "JIOFIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\JIOFIN_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_state.json"
+  }
+}

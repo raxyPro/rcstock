@@ -1,0 +1,77 @@
+{
+  "symbol": "KOTAKBANK.NS",
+  "safe_symbol": "KOTAKBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 487.8,
+    "high": 489.55,
+    "low": 487.2,
+    "close": 488.25,
+    "sma_50": 473.67,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 62.35
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 463.65,
+    "nearest_resistance": 494.0,
+    "reason": "Above RISING 50 SMA (473.67), consolidating mid-range between support 463.65 and resistance 494.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 494.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 463.65,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 456.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 445.25,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 442.28,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 438.18,
+      "touches": 5,
+      "score": 5.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "KOTAKBANK_NS_hourly.csv",
+    "chart_png_filename": "KOTAKBANK_NS_chart.png",
+    "json_filename": "KOTAKBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\KOTAKBANK_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\KOTAKBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\KOTAKBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\KOTAKBANK_NS_state.json"
+  }
+}

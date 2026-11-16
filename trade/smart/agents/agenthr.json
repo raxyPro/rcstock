@@ -1,5 +1,5 @@
 {
-  "_help": "agentTradeHour parameters. Change values, save, then Start / Test again. Times are candle start times (HH:MM).",
+  "_help": "agentTradeHour parameters (alerts only). Change values, save, then Start / Test again. Times are candle start times (HH:MM).",
   "universe": {
     "_help": "stocks: list of NSE codes, or \"ALL\" (every symbol in tblcm_min) or \"FOR_TRADE\" (stocks set for trade). exclude: codes to leave out.",
     "stocks": "ALL",
@@ -27,10 +27,38 @@
   },
   "alerts": {
     "candle_min_range_pct": 1.0,
-    "_help_candle_min_range_pct": "hammer / hanging man / shooting star / inverted hammer / doji count only if (high - low) / close * 100 >= this (try 1, 1.5, 2). A pattern section may set its own min_range_pct to override.",
+    "_help_candle_min_range_pct": "patterns (hammer, hanging man, shooting star, inverted hammer, doji) count only if (high - low) / close * 100 >= this.",
+    "sr_break": {
+      "enabled": true,
+      "resistance": true,
+      "support": true,
+      "require_full_body": true,
+      "_help": "first candle whose BODY (open and close) is above a resistance / below a support line (your S1 S2 R1 R2). require_full_body false = close only."
+    },
+    "sma_touch": {
+      "enabled": true,
+      "touch_pct": 0.1,
+      "min_range_pct": 1.0,
+      "direction": "both",
+      "_help": "shadow touches the 50 SMA (or within touch_pct %) with the body on the other side; only if candle range >= min_range_pct. direction: both / support / resistance"
+    },
+    "move": {
+      "enabled": false,
+      "min_move_pct": 1.0,
+      "direction": "both",
+      "basis": "prev_close",
+      "skip_times": [
+        "09:15"
+      ]
+    },
+    "range": {
+      "enabled": false,
+      "min_range_pct": 1.5,
+      "direction": "both",
+      "_help": "candle (high - low) / close * 100 >= min_range_pct; UP if green, DOWN if red"
+    },
     "hammer": {
       "enabled": true,
-      "trade": true,
       "_help": "long LOWER leg: after fall = HAMMER (LONG), after rise = HANGING_MAN (SHORT)",
       "after_fall": true,
       "after_rise": true,
@@ -39,13 +67,12 @@
       "shadow_min_x_body": 2.0,
       "shadow_min_pct_of_range": 55,
       "other_shadow_max_pct_of_range": 15,
-      "skip_times": [
-        "15:15"
-      ]
+      "only_below_or_on_sma": true,
+      "sma_touch_pct": 0.1,
+      "_help_sma": "HAMMER only when its low is at / below the 50 SMA or within sma_touch_pct % above it (false = anywhere)"
     },
     "shooting_star": {
       "enabled": true,
-      "trade": true,
       "_help": "long UPPER leg: after rise = SHOOTING_STAR (SHORT), after fall = INVERTED_HAMMER (LONG)",
       "after_fall": true,
       "after_rise": true,
@@ -53,57 +80,22 @@
       "body_max_pct_of_range": 35,
       "shadow_min_x_body": 2.0,
       "shadow_min_pct_of_range": 55,
-      "other_shadow_max_pct_of_range": 15,
-      "skip_times": [
-        "15:15"
-      ]
+      "other_shadow_max_pct_of_range": 15
     },
     "doji": {
       "enabled": true,
-      "trade": true,
       "_help": "long-legged doji: after fall = LONG (stop low), after rise = SHORT (stop high)",
       "after_fall": true,
       "after_rise": true,
       "prior_trend_bars": 5,
       "body_max_pct_of_range": 10,
-      "each_shadow_min_pct_of_range": 35,
-      "skip_times": [
-        "15:15"
-      ]
-    },
-    "move": {
-      "enabled": true,
-      "min_move_pct": 0.5,
-      "direction": "both",
-      "basis": "prev_close",
-      "skip_times": [
-        "09:15"
-      ]
-    },
-    "sma_cross": {
-      "enabled": true,
-      "direction": "both"
-    },
-    "sr_break": {
-      "enabled": true,
-      "trade": true,
-      "cross_lookback_bars": 35
-    },
-    "sma_touch": {
-      "enabled": true,
-      "touch_pct": 0.1,
-      "direction": "both"
+      "each_shadow_min_pct_of_range": 35
     }
   },
   "trade": {
-    "allow_long": true,
-    "allow_short": true,
-    "capital_per_trade": 100000
-  },
-  "exit": {
-    "entry_candle_stop": true,
-    "sma_cross": true,
-    "max_loss_pct": 2.0
+    "capital_per_trade": 100000,
+    "one_open_per_stock": true,
+    "_help": "No auto trade. Buy / Sell on an alert creates the trade (qty = capital_per_trade // price); you close it."
   },
   "live": {
     "poll_seconds": 60

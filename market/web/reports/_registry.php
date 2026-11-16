@@ -23,6 +23,12 @@ const REPORTS = [
         'blurb' => 'Stocks closing within 10% (5-20%) of their all-time high: close, each of the last 5 months\' % gain, '
                  . '5-month gain, the all-time high and its date, and the distance from it. Any universe and date; CSV.',
     ],
+    'sma_dist' => [
+        'file'  => 'sma_dist.php',
+        'title' => '50 SMA distance',
+        'blurb' => 'How far each stock closes from its 50 SMA now, and its highest above / lowest below: daily over 3 months, '
+                 . 'weekly over 6 months, monthly over 24 months (running week / month). Any universe and date; CSV.',
+    ],
     'sma50' => [
         'file'  => 'sma50.php',
         'title' => '50 SMA cross trades',

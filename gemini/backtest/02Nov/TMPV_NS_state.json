@@ -1,0 +1,77 @@
+{
+  "symbol": "TMPV.NS",
+  "safe_symbol": "TMPV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 310.55,
+    "high": 310.85,
+    "low": 309.3,
+    "close": 310.0,
+    "sma_50": 315.44,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 37.01
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 309.3,
+    "nearest_resistance": 310.82,
+    "reason": "Below falling 50 SMA (315.44), sitting directly on support 309.3 \u2014 wait for breakdown below 309.3 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 353.1,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 351.13,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 349.88,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 319.14,
+      "touches": 5,
+      "score": 7.5
+    },
+    {
+      "level": 314.29,
+      "touches": 5,
+      "score": 7.5
+    },
+    {
+      "level": 310.82,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TMPV_NS_hourly.csv",
+    "chart_png_filename": "TMPV_NS_chart.png",
+    "json_filename": "TMPV_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TMPV_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_state.json"
+  }
+}

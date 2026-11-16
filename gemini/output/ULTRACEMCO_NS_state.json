@@ -1,0 +1,72 @@
+{
+  "symbol": "ULTRACEMCO.NS",
+  "safe_symbol": "ULTRACEMCO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 12100.0,
+    "high": 12100.0,
+    "low": 12100.0,
+    "close": 12100.0,
+    "sma_50": 12191.92,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 37.99
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 11198.17,
+    "nearest_resistance": 12500.0,
+    "reason": "Below RISING 50 SMA (12191.92), consolidating mid-range between support 11198.17 and resistance 12500.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 12500.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 11198.17,
+      "touches": 6,
+      "score": 6.0
+    },
+    {
+      "level": 11025.8,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 10789.0,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 10665.0,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 10444.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ULTRACEMCO_NS_hourly.csv",
+    "chart_png_filename": "ULTRACEMCO_NS_chart.png",
+    "json_filename": "ULTRACEMCO_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ULTRACEMCO_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ULTRACEMCO_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ULTRACEMCO_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ULTRACEMCO_NS_state.json"
+  }
+}

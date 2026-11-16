@@ -1,0 +1,77 @@
+{
+  "symbol": "HCLTECH.NS",
+  "safe_symbol": "HCLTECH_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 1371.6,
+    "high": 1374.0,
+    "low": 1369.1,
+    "close": 1371.9,
+    "sma_50": 1412.23,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 37.34
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1361.3,
+    "nearest_resistance": 1374.05,
+    "reason": "Below FALLING 50 SMA (1412.23), consolidating mid-range between support 1361.3 and resistance 1374.05."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1468.43,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 1427.33,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 1393.32,
+      "touches": 6,
+      "score": 7.0
+    },
+    {
+      "level": 1374.05,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1361.3,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1173.1,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HCLTECH_NS_hourly.csv",
+    "chart_png_filename": "HCLTECH_NS_chart.png",
+    "json_filename": "HCLTECH_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HCLTECH_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HCLTECH_NS_state.json"
+  }
+}

@@ -143,6 +143,8 @@ function tl_setup(): void
 // ------------------------------------------------------------------ portfolio (cash stocks, weighted average cost)
 
 const PF_ADJ = 'RAX';
+/** Broker "deleted" = soft delete: trade / portfolio trade kept but left out of lists, KPIs, insights and holdings. */
+const TL_DELETED = 'deleted';
 
 /** The broker a transaction counts under: its own, or for a RAX adjustment the broker it adjusts. */
 function pf_bucket(array $t): string

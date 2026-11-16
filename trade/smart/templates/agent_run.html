@@ -32,11 +32,13 @@ Type <select name="kind" onchange="this.form.submit()"><option value="">all</opt
 Stock <select name="sym" onchange="this.form.submit()"><option value="">all</option>{% for k in syms %}<option {{ 'selected' if k == f_sym }}>{{ k }}</option>{% endfor %}</select>
 Day <select name="day" onchange="this.form.submit()"><option value="">all</option>{% for k in days %}<option {{ 'selected' if k|string == f_day }}>{{ k }}</option>{% endfor %}</select>
 <span class="muted">{{ alerts|length }} shown (max 500) · click a row for the chart</span></form>
-<table class="click"><tr><th>Candle</th><th>Stock</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th><th>Trade</th></tr>
+<table class="click"><tr><th>Candle</th><th>Stock</th><th>Alert</th><th>Side</th><th class="n">Price</th><th>Message</th><th>Trade (price, Buy / Sell)</th></tr>
 {% for x in alerts %}<tr onclick="location.href='{{ url_for('agents.chart', rid=r.id, sym=x.nsecode) }}?ts={{ x.ts }}'">
 <td>{{ x.ts|dt }}</td><td><b>{{ x.nsecode }}</b> <a href="#" class="cpy" title="copy {{ x.nsecode }}" onclick="event.stopPropagation();cpy('{{ x.nsecode }}', this);return false">⧉</a></td><td><span class="tag k{{ x.kind }}">{{ x.kind }}</span></td>
 <td class="{{ 'pos' if x.side in ('UP','LONG') else 'neg' }}">{{ x.side }}</td><td class="n">{{ x.price|num }}</td><td>{{ x.msg }}</td>
-<td>{% if x.trade_id %}<span class="tag BUY">trade #{{ x.trade_id }}</span>{% endif %}</td></tr>
+<td style="white-space:nowrap">{% if x.trade_id %}<span class="tag BUY">trade #{{ x.trade_id }}</span>{% else %}<form class="inline tradef" method="post" action="{{ url_for('agents.alert_trade', alid=x.id) }}" onclick="event.stopPropagation()">
+<input name="price" size="7" value="{{ '%.2f'|format(x.px) if x.px else '' }}" title="{{ 'latest close' if r.mode == 'live' else 'alert candle close' }} - change if needed">
+<button name="side" value="BUY" class="green">Buy</button><button name="side" value="SELL" class="red">Sell</button></form>{% endif %}</td></tr>
 {% else %}<tr><td colspan="7" class="muted">No alerts</td></tr>{% endfor %}</table></div>
 
 {% elif tab == 'trades' %}

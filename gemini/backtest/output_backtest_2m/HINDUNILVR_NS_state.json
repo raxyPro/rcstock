@@ -1,0 +1,77 @@
+{
+  "symbol": "HINDUNILVR.NS",
+  "safe_symbol": "HINDUNILVR_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 1975.3,
+    "high": 1979.9,
+    "low": 1973.7,
+    "close": 1978.0,
+    "sma_50": 1975.98,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 47.97
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1954.05,
+    "nearest_resistance": 1978.2,
+    "reason": "Above RISING 50 SMA (1975.98), consolidating mid-range between support 1954.05 and resistance 1978.2."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2026.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1978.2,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1954.05,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1868.4,
+      "touches": 6,
+      "score": 6.5
+    },
+    {
+      "level": 1836.05,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 1758.2,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HINDUNILVR_NS_hourly.csv",
+    "chart_png_filename": "HINDUNILVR_NS_chart.png",
+    "json_filename": "HINDUNILVR_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HINDUNILVR_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\HINDUNILVR_NS_state.json"
+  }
+}

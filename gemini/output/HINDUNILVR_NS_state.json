@@ -1,0 +1,72 @@
+{
+  "symbol": "HINDUNILVR.NS",
+  "safe_symbol": "HINDUNILVR_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 1992.9,
+    "high": 1992.9,
+    "low": 1992.9,
+    "close": 1992.9,
+    "sma_50": 1985.2,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 55.0
+  },
+  "trade_plan": {
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 1992.9,
+    "stop_loss": 1962.0,
+    "target_1": 2054.7,
+    "target_2": 2085.6,
+    "risk_reward": 2.0,
+    "nearest_support": 1978.2,
+    "nearest_resistance": 2026.5,
+    "reason": "H1 closed above resistance 1978.2 with RISING 50 SMA (1985.2) & RSI 55.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2026.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1978.2,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1954.05,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1869.3,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1817.27,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1758.2,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HINDUNILVR_NS_hourly.csv",
+    "chart_png_filename": "HINDUNILVR_NS_chart.png",
+    "json_filename": "HINDUNILVR_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HINDUNILVR_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDUNILVR_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDUNILVR_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\HINDUNILVR_NS_state.json"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "symbol": "BAJAJ-AUTO.NS",
+  "safe_symbol": "BAJAJ-AUTO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 10823.0,
+    "high": 10850.0,
+    "low": 10823.0,
+    "close": 10850.0,
+    "sma_50": 10838.1,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 44.95
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 10774.67,
+    "nearest_resistance": 10938.0,
+    "reason": "Above RISING 50 SMA (10838.1), consolidating mid-range between support 10774.67 and resistance 10938.0."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 10938.0,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 10774.67,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 10520.75,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 10394.0,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 10256.6,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 9925.67,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BAJAJ-AUTO_NS_hourly.csv",
+    "chart_png_filename": "BAJAJ-AUTO_NS_chart.png",
+    "json_filename": "BAJAJ-AUTO_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\BAJAJ-AUTO_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BAJAJ-AUTO_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BAJAJ-AUTO_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\BAJAJ-AUTO_NS_state.json"
+  }
+}

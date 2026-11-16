@@ -1,0 +1,77 @@
+{
+  "symbol": "COALINDIA.NS",
+  "safe_symbol": "COALINDIA_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 403.2,
+    "high": 403.8,
+    "low": 402.5,
+    "close": 402.9,
+    "sma_50": 401.93,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 50.32
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 402.28,
+    "nearest_resistance": 404.08,
+    "reason": "Above FLAT 50 SMA (401.93), consolidating mid-range between support 402.28 and resistance 404.08."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 420.12,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 408.58,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 404.08,
+      "touches": 6,
+      "score": 6.5
+    },
+    {
+      "level": 402.28,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 396.5,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 391.38,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "COALINDIA_NS_hourly.csv",
+    "chart_png_filename": "COALINDIA_NS_chart.png",
+    "json_filename": "COALINDIA_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\COALINDIA_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\COALINDIA_NS_state.json"
+  }
+}

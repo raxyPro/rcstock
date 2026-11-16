@@ -1,0 +1,77 @@
+{
+  "symbol": "ITC.NS",
+  "safe_symbol": "ITC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 283.9,
+    "high": 285.2,
+    "low": 283.8,
+    "close": 284.45,
+    "sma_50": 279.67,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 58.47
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 283.42,
+    "nearest_resistance": 287.2,
+    "reason": "Above RISING 50 SMA (279.67), consolidating mid-range between support 283.42 and resistance 287.2."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 283.42,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 267.13,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 263.93,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 260.17,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 256.82,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 252.97,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ITC_NS_hourly.csv",
+    "chart_png_filename": "ITC_NS_chart.png",
+    "json_filename": "ITC_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ITC_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_2m\\ITC_NS_state.json"
+  }
+}

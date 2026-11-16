@@ -253,6 +253,7 @@ The **Reports** page lists the reports; each one is a file in `web\reports\` (`_
 | Monthly performance | Heatmap of every stock's monthly move (close to close, or biggest swing from the previous close), the number of months that moved ≥ the big-move threshold either way, average move, biggest up / down month and how much the coming calendar month has moved in past years. For long-straddle shortlists; *F&O stocks* universe or *F&O stocks only* filter, 6–36 months, any end month, CSV download. |
 | Trades | Every trade created in the journal with totals, filters and CSV. |
 | ATH candidates | Stocks closing within 10% (5–20%) of their all-time high: close, each of the last 5 months' % gain, 5-month gain, the all-time high with its date, and the distance from it. Any universe and date, CSV download. |
+| 50 SMA distance | Close vs 50 SMA in % now, with the highest above and lowest below (with dates): daily over 3 months, weekly over 6 months, monthly over 24 months (running week / month). Any universe and date, sortable, CSV. |
 | 50 SMA cross trades | Pick a stock: every trade from a 50 SMA bullish cross to the next bearish cross on daily, weekly and monthly charts, the top trade, and how the big winners looked at the cross. Saved by data date; **Refresh** recalculates (run `market init-db` once to add its tables, or the page creates them). |
 
 ### `market dumpdb`

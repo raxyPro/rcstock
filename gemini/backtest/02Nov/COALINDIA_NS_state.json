@@ -1,0 +1,77 @@
+{
+  "symbol": "COALINDIA.NS",
+  "safe_symbol": "COALINDIA_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 399.6,
+    "high": 402.4,
+    "low": 399.5,
+    "close": 401.6,
+    "sma_50": 402.84,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 49.26
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 397.8,
+    "nearest_resistance": 406.03,
+    "reason": "Below FLAT 50 SMA (402.84), consolidating mid-range between support 397.8 and resistance 406.03."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 417.65,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 415.48,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 412.31,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 410.21,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 406.03,
+      "touches": 9,
+      "score": 12.0
+    },
+    {
+      "level": 397.8,
+      "touches": 3,
+      "score": 4.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "COALINDIA_NS_hourly.csv",
+    "chart_png_filename": "COALINDIA_NS_chart.png",
+    "json_filename": "COALINDIA_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\COALINDIA_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_state.json"
+  }
+}

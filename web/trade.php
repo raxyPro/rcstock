@@ -155,6 +155,7 @@ table.gx input[type=date] { width:132px; } table.gx tr.gx-closed td { background
 .gx-foot { display:flex; gap:12px; align-items:center; padding:8px 6px; }
 .qa-more { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; } .qa-more summary { cursor:pointer; font-weight:600; margin-bottom:8px; }
 table.t.compact td { white-space:nowrap; padding-top:6px; padding-bottom:6px; } table.t.compact td.nm { max-width:340px; overflow:hidden; text-overflow:ellipsis; }
+.t-copy { font-size:15px; padding:2px 8px; vertical-align:middle; color:var(--muted); } .t-copy:hover { color:var(--accent); }
 .errbox { margin:16px; padding:12px 14px; border-radius:8px; background:var(--neg-bg); color:var(--neg); font-weight:600; }
 </style>
 </head>
@@ -266,7 +267,7 @@ async function viewList() {
     <input id="f-q" placeholder="Search name, symbol, lesson…  /" value="${esc(F.q || "")}" style="width:230px">
     <div class="seg" id="f-status">${["OPEN","CLOSED","ALL"].map(s => `<button type="button" data-v="${s}" class="${(F.status || "ALL") === s ? "on" : ""}">${s[0] + s.slice(1).toLowerCase()}</button>`).join("")}</div>
     <select id="f-strategy">${optList(S.meta.strategies, F.strategy, "All strategies")}</select>
-    <select id="f-broker">${optList(S.meta.brokers, F.broker, "All brokers")}</select>
+    <select id="f-broker" title="pick “deleted” to see deleted trades">${optList(S.meta.brokers, F.broker, "All brokers")}</select>
     <label>Start <input type="date" id="f-start_from" value="${F.start_from || ""}"> – <input type="date" id="f-start_to" value="${F.start_to || ""}"></label>
     <label>End <input type="date" id="f-end_from" value="${F.end_from || ""}"> – <input type="date" id="f-end_to" value="${F.end_to || ""}"></label>
     <span class="spacer" style="flex:1"></span>
@@ -373,7 +374,7 @@ async function viewTrade(id, keepScroll = false) {
   $("#app").innerHTML = `
   <a href="#/" class="back">← All trades</a>
   <div class="thead">
-    <div style="flex:1;min-width:260px"><h1>${esc(t.name)} <span class="pill ${t.status}" style="vertical-align:middle">${t.status === "OPEN" ? "Open" : "Closed"}</span></h1>
+    <div style="flex:1;min-width:260px"><h1>${esc(t.name)} <button type="button" class="ghost sm t-copy" id="t-copy" title="Copy the trade name">⧉</button> <span class="pill ${t.status}" style="vertical-align:middle">${t.status === "OPEN" ? "Open" : "Closed"}</span></h1>
       <div class="meta">${[t.strategy, t.broker].filter(Boolean).map(esc).join(" · ") || "no strategy / broker"}
         ${t.start_dt ? ` · ${dmy(t.start_dt)} → ${t.end_dt ? dmy(t.end_dt) : "now"}` : ""}${t.days !== null ? ` · ${t.days} days` : ""}
         ${t.tags ? " · " + t.tags.split(",").map(x => `<span class="tag">${esc(x.trim())}</span>`).join("") : ""}</div>
@@ -381,6 +382,7 @@ async function viewTrade(id, keepScroll = false) {
     </div>
     <button id="t-edit">Edit</button><button class="primary" id="t-leg">+ Add leg</button>
   </div>
+  ${String(t.broker).trim().toLowerCase() === "deleted" ? `<div class="note warn" style="margin-bottom:12px">🗑 This trade is <b>deleted</b> (broker “deleted”): it is left out of the list, KPIs, insights and notes. To restore it, <b>Edit</b> and set its real broker.</div>` : ""}
   ${expired.length ? `<div class="note warn" style="margin-bottom:12px">⚠ ${expired.map(l => esc(l.label)).join(", ")} ${expired.length > 1 ? "have" : "has"} expired and ${expired.length > 1 ? "are" : "is"} still open — close at the expiry settlement price.</div>` : ""}
   <div class="kpis">
     ${[["P&L", plSpan(t.pl), t.status === "OPEN" ? "at the last close" : "booked"],
@@ -400,6 +402,7 @@ async function viewTrade(id, keepScroll = false) {
   <div style="margin-top:18px;display:flex;gap:8px"><button class="ghost sm danger" id="t-del">Delete trade</button>
     <button class="ghost sm" id="t-rebuild">Recalculate</button><span class="sub" style="align-self:center">Prices up to ${dmy(d.latest)}</span></div>`;
   $("#t-edit").onclick = () => tradeDialog(t);
+  $("#t-copy").onclick = e => copyName(t.name, e.currentTarget);
   $("#t-leg").onclick = () => editLegs(t, legs, true);
   $("#t-legedit").onclick = () => editLegs(t, legs);
   $("#t-del").onclick = async () => { if (!confirm(`Delete "${t.name}" with all its legs and remarks?`)) return; await api("delete_trade", {}, { id: t.id }); await loadMeta(); toast("Deleted"); location.hash = "#/"; };
@@ -1012,6 +1015,7 @@ const brokerTag = t => t.broker === "RAX"
 async function viewPortfolio() {
   $("#app").innerHTML = `<div class="card filters"><div class="pfb" id="pf-b"></div><div class="spacer"></div>
       <label><input type="checkbox" id="pf-closed" ${PF.closed ? "checked" : ""}> closed positions</label>
+      <label title="portfolio trades with broker “deleted” - left out of holdings"><input type="checkbox" id="pf-del" ${PF.del ? "checked" : ""}> show deleted <span class="sub" id="pf-ndel"></span></label>
       <button class="primary" id="pf-add">+ Add trade</button></div>
     <div class="kpis" id="pf-k"></div><div id="pf-note"></div>
     <div class="card" style="margin-bottom:14px"><div class="hd">Holdings <span class="sub" id="pf-hn"></span></div><div class="tw" id="pf-h"></div></div>
@@ -1020,6 +1024,7 @@ async function viewPortfolio() {
       <input id="pf-q" placeholder="Search symbol / ref / note…" value="${esc(PF.q)}" style="width:220px;font-weight:400"></div><div class="tw" id="pf-t"></div></div>`;
   $("#pf-add").onclick = () => pfDialog();
   $("#pf-closed").onchange = e => { PF.closed = e.target.checked; $("#pf-cw").hidden = !PF.closed; };
+  $("#pf-del").onchange = e => { PF.del = e.target.checked; pfTxns(); };
   let tm; $("#pf-q").oninput = e => { clearTimeout(tm); tm = setTimeout(() => { PF.q = e.target.value.trim(); pfTxns(); }, 250); };
   pfLoad();
 }
@@ -1063,7 +1068,8 @@ async function pfLoad() {
 async function pfTxns() {
   $("#pf-sym").innerHTML = PF.sym ? `<span class="chip" id="pf-x" title="Show all">${esc(PF.sym)} ✕</span>` : "";
   if ($("#pf-x")) $("#pf-x").onclick = () => { PF.sym = ""; pfLoad(); };
-  let rows; try { rows = await api("pf_txns", { sym: PF.sym, broker: PF.broker, q: PF.q }); } catch (e) { $("#pf-t").innerHTML = `<div class="errbox">${esc(e.message)}</div>`; return; }
+  if ($("#pf-ndel") && PF.data) $("#pf-ndel").textContent = PF.data.deleted ? `(${PF.data.deleted})` : "";
+  let rows; try { rows = await api("pf_txns", { sym: PF.sym, broker: PF.broker, q: PF.q, deleted: PF.del ? 1 : "" }); } catch (e) { $("#pf-t").innerHTML = `<div class="errbox">${esc(e.message)}</div>`; return; }
   $("#pf-t").innerHTML = rows.length ? `<table class="t"><thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th class="r">Qty</th><th class="r">Avg price</th><th class="r">Amount</th>
       <th>Broker</th><th>Trade ref</th><th>Note</th><th></th></tr></thead><tbody>
       ${rows.map(t => `<tr><td>${dmy(t.dt)}</td><td class="b">${esc(t.sym)}</td><td><span class="pill ${t.side}">${t.side === "B" ? "Buy" : "Sell"}</span></td>
@@ -1080,7 +1086,7 @@ async function pfTxns() {
 }
 function pfDialog(t = null) {
   const names = PF.data ? PF.data.brokers : ["ICICI", "Dhan", "Zerodha"];
-  const b0 = t ? t.broker : (PF.broker && PF.broker !== "RAX" ? PF.broker : (store.get("pfLastB", "") || names[0]));
+  const b0 = t ? t.broker : "";                          // new trade: broker always starts blank - pick it each time
   openDialog({ title: t ? `Edit trade · ${esc(t.sym)}` : "Add portfolio trade", ok: t ? "Save" : "Add",
     left: `<span class="sub" id="pf-amt"></span>`,
     body: `<div class="row"><label class="field"><span>Date</span><input type="date" name="dt" required value="${t ? t.dt : today()}"></label>
@@ -1125,7 +1131,6 @@ function pfDialog(t = null) {
       const body = { id: t ? t.id : 0, dt: fv(root, "dt"), broker: /^rax\b/i.test(broker) ? "RAX" : broker, adj_broker: fv(root, "adj_broker"),
         sym: fv(root, "sym").toUpperCase(), side: root.dataset.side || "B", qty: fv(root, "qty"), price: fv(root, "price"), ref: fv(root, "ref"), note: fv(root, "note") };
       await api("pf_save", {}, body);
-      if (body.broker !== "RAX") store.set("pfLastB", body.broker);
       toast(t ? "Trade saved" : `Added ${body.side === "B" ? "buy" : "sell"} ${body.sym}`);
       PF.sym = body.sym; pfLoad();
     } });
@@ -1345,6 +1350,22 @@ class LegGrid {
 }
 
 // ------------------------------------------------------------------ quick add: one screen, trade + legs
+/** Auto name: Stock (proper case) + Strategy (each word capitalised, no spaces) + date ddMonyy, letters / digits only.
+ *  BIOCON + "Put Buy" + 2026-11-03 -> BioconPutBuy03Nov26 · BAJAJ-AUTO -> Bajajauto · M&M -> Mm */
+function tradeAutoName(sym, strategy, dt) {
+  const cap = w => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : "";
+  const stock = cap(String(sym || "").replace(/[^A-Za-z0-9]/g, ""));
+  const strat = String(strategy || "").split(/[^A-Za-z0-9]+/).filter(Boolean).map(cap).join("");
+  let day = "";
+  if (/^\d{4}-\d{2}-\d{2}/.test(dt || "")) { const [y, m, d] = dt.slice(0, 10).split("-"); day = d + MON[+m - 1] + y.slice(2); }
+  return stock + strat + day;
+}
+async function copyName(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  if (btn) { const o = btn.textContent; btn.textContent = "✓"; setTimeout(() => btn.textContent = o, 1200); }
+  toast(`Copied "${text}"`);
+}
 function quickAdd() {
   const dt0 = S.meta.fo_latest || S.meta.latest || today();
   let nameDirty = false, grid;
@@ -1355,7 +1376,7 @@ function quickAdd() {
         <label class="field" style="flex:0 0 140px"><span>Date</span><input type="date" name="dt" value="${dt0}"></label>
         <label class="field"><span>Symbol</span><input name="sym" list="dl-sym" autocomplete="off" required placeholder="NIFTY, RELIANCE…" style="text-transform:uppercase"></label>
         <label class="field"><span>Strategy</span><input name="strategy" list="dl-strategy" placeholder="Short Straddle…"></label>
-        <label class="field"><span>Broker</span><input name="broker" list="dl-broker" value="${esc(store.get("lastBroker", ""))}"></label>
+        <label class="field"><span>Broker</span><input name="broker" list="dl-broker" value="" placeholder="pick the broker"></label>
       </div>
       <label class="field"><span>Name <i class="muted">(made up for you - change it if you like)</i></span><input name="name" maxlength="120"></label>
       <div class="hd" style="padding:6px 0 4px">Legs <span class="sub">price = that day's open · ◆ = ATM · FUT has no premium in the net</span></div>
@@ -1373,7 +1394,7 @@ function quickAdd() {
       $("#dlg").classList.add("wide");
       $("#dlg").addEventListener("close", () => $("#dlg").classList.remove("wide"), { once: true });
       const E = n => b.querySelector(`[name="${n}"]`);
-      const autoName = () => { if (!nameDirty) E("name").value = [E("sym").value.trim().toUpperCase(), E("strategy").value.trim(), dmy(E("dt").value)].filter(Boolean).join(" "); };
+      const autoName = () => { if (!nameDirty) E("name").value = tradeAutoName(E("sym").value, E("strategy").value, E("dt").value); };
       grid = new LegGrid($("#qa-grid", b), () => ({ sym: E("sym").value.trim().toUpperCase(), dt: E("dt").value }));
       b._grid = grid;
       E("name").oninput = () => { nameDirty = E("name").value.trim() !== ""; };
@@ -1395,7 +1416,6 @@ function quickAdd() {
                      description: f("description"), capital: f("capital"), max_loss: f("max_loss"), target: f("target"), tags: f("tags"),
                      legs: g.rows.map(r => g.payload(r)) };
       const r = await api("quick_trade", {}, body);
-      if (body.broker) store.set("lastBroker", body.broker);
       await loadMeta();
       toast(`Saved "${r.name}" with ${r.legs} leg${r.legs === 1 ? "" : "s"}`);
       location.hash = "#/t/" + r.id;

@@ -1,0 +1,72 @@
+{
+  "symbol": "ADANIENT.NS",
+  "safe_symbol": "ADANIENT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 2688.0,
+    "high": 2688.0,
+    "low": 2688.0,
+    "close": 2688.0,
+    "sma_50": 2715.35,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 41.02
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2676.63,
+    "nearest_resistance": 2697.7,
+    "reason": "Below RISING 50 SMA (2715.35), consolidating mid-range between support 2676.63 and resistance 2697.7."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 2785.8,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2749.65,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2697.7,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 2676.63,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 2514.53,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2433.4,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ADANIENT_NS_hourly.csv",
+    "chart_png_filename": "ADANIENT_NS_chart.png",
+    "json_filename": "ADANIENT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\ADANIENT_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ADANIENT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ADANIENT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\ADANIENT_NS_state.json"
+  }
+}

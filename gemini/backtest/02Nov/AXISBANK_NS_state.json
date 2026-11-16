@@ -1,0 +1,77 @@
+{
+  "symbol": "AXISBANK.NS",
+  "safe_symbol": "AXISBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 1262.0,
+    "high": 1262.4,
+    "low": 1255.9,
+    "close": 1258.0,
+    "sma_50": 1251.5,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 48.41
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1247.32,
+    "nearest_resistance": 1259.75,
+    "reason": "Above RISING 50 SMA (1251.5), consolidating mid-range between support 1247.32 and resistance 1259.75."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1259.75,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 1247.32,
+      "touches": 8,
+      "score": 9.5
+    },
+    {
+      "level": 1238.38,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 1232.18,
+      "touches": 5,
+      "score": 6.5
+    },
+    {
+      "level": 1221.73,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1214.63,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "AXISBANK_NS_hourly.csv",
+    "chart_png_filename": "AXISBANK_NS_chart.png",
+    "json_filename": "AXISBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\AXISBANK_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_state.json"
+  }
+}

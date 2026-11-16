@@ -1,0 +1,77 @@
+{
+  "symbol": "ETERNAL.NS",
+  "safe_symbol": "ETERNAL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 325.25,
+    "high": 327.7,
+    "low": 324.95,
+    "close": 326.15,
+    "sma_50": 327.18,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 49.66
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 325.73,
+    "nearest_resistance": 329.08,
+    "reason": "Below falling 50 SMA (327.18), sitting directly on support 325.73 \u2014 wait for breakdown below 325.73 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 331.3,
+      "touches": 4,
+      "score": 6.0
+    },
+    {
+      "level": 329.08,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 325.73,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 324.42,
+      "touches": 5,
+      "score": 7.0
+    },
+    {
+      "level": 315.87,
+      "touches": 9,
+      "score": 9.5
+    },
+    {
+      "level": 312.85,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ETERNAL_NS_hourly.csv",
+    "chart_png_filename": "ETERNAL_NS_chart.png",
+    "json_filename": "ETERNAL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ETERNAL_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_state.json"
+  }
+}

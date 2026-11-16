@@ -1,0 +1,72 @@
+{
+  "symbol": "POWERGRID.NS",
+  "safe_symbol": "POWERGRID_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 15:15:00+05:30",
+    "open": 256.2,
+    "high": 257.45,
+    "low": 256.2,
+    "close": 257.45,
+    "sma_50": 259.81,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 40.79
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 253.36,
+    "nearest_resistance": 262.04,
+    "reason": "Below FALLING 50 SMA (259.81), consolidating mid-range between support 253.36 and resistance 262.04."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 262.04,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 253.36,
+      "touches": 6,
+      "score": 6.5
+    },
+    {
+      "level": 251.0,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 249.35,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 247.22,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 245.13,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "POWERGRID_NS_hourly.csv",
+    "chart_png_filename": "POWERGRID_NS_chart.png",
+    "json_filename": "POWERGRID_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\POWERGRID_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\POWERGRID_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\POWERGRID_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\POWERGRID_NS_state.json"
+  }
+}

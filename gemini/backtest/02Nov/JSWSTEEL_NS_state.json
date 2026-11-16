@@ -1,0 +1,77 @@
+{
+  "symbol": "JSWSTEEL.NS",
+  "safe_symbol": "JSWSTEEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-07-01 14:15:00+05:30",
+    "end_ist": "2026-09-01 14:15:00+05:30",
+    "candles_in_window": 265
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-09-01 14:15:00+05:30",
+    "open": 1310.5,
+    "high": 1314.5,
+    "low": 1308.1,
+    "close": 1314.0,
+    "sma_50": 1316.2,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 45.7
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1312.2,
+    "nearest_resistance": 1326.55,
+    "reason": "Below falling 50 SMA (1316.2), sitting directly on support 1312.2 \u2014 wait for breakdown below 1312.2 or bounce to SMA."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 1349.6,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1326.55,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1312.2,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 1288.27,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1278.48,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 1261.49,
+      "touches": 7,
+      "score": 7.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "JSWSTEEL_NS_hourly.csv",
+    "chart_png_filename": "JSWSTEEL_NS_chart.png",
+    "json_filename": "JSWSTEEL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\JSWSTEEL_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_state.json"
+  }
+}

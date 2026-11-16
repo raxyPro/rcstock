@@ -1,0 +1,77 @@
+{
+  "symbol": "HDFCLIFE.NS",
+  "safe_symbol": "HDFCLIFE_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-15 09:15:00+05:30",
+    "end_ist": "2026-11-13 14:15:00+05:30",
+    "candles_in_window": 246
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-13 14:15:00+05:30",
+    "open": 588.55,
+    "high": 592.05,
+    "low": 587.05,
+    "close": 591.0,
+    "sma_50": 557.87,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 69.22
+  },
+  "trade_plan": {
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 570.88,
+    "nearest_resistance": 601.85,
+    "reason": "Above RISING 50 SMA (557.87), consolidating mid-range between support 570.88 and resistance 601.85."
+  },
+  "detected_sr_levels": [
+    {
+      "level": 601.85,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 570.88,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 554.93,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 528.6,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 519.58,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 511.51,
+      "touches": 4,
+      "score": 4.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HDFCLIFE_NS_hourly.csv",
+    "chart_png_filename": "HDFCLIFE_NS_chart.png",
+    "json_filename": "HDFCLIFE_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\chart_date\\HDFCLIFE_NS.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCLIFE_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCLIFE_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output_backtest_1\\HDFCLIFE_NS_state.json"
+  }
+}
