@@ -5,6 +5,7 @@ Tables
   ic_trade_cash   NSE/BSE trades from ICICI's trade book (one row per order_id)
   ic_trade_fo     NFO trades (options and futures), one row per order_id
   tcode           your trade codes: type, status, notes
+                  (each trade row also has its own free-text remark, entered on the Trades tab)
   param           the lists behind the dropdowns (kind = 'tcode_type' or 'tcode_status')
   ltp             last price seen per instrument (from the trade book / positions), for open-leg P&L
 
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS ic_trade_cash (
     order_type      TEXT,
     settlement_code TEXT,
     tcode           TEXT,
+    remark          TEXT,                   -- your own note on this trade
     raw             TEXT,
     created_at      TEXT,
     updated_at      TEXT
@@ -69,6 +71,7 @@ CREATE TABLE IF NOT EXISTS ic_trade_fo (
     taxes           REAL DEFAULT 0,
     order_type      TEXT,
     tcode           TEXT,
+    remark          TEXT,                   -- your own note on this trade
     raw             TEXT,
     created_at      TEXT,
     updated_at      TEXT
@@ -94,7 +97,8 @@ CREATE TABLE IF NOT EXISTS param (
 CREATE TABLE IF NOT EXISTS pending_tag (     -- imported tags whose trade is not saved yet
     segment     TEXT NOT NULL,              -- fo / cash / '' (either)
     order_id    TEXT NOT NULL,
-    tcode       TEXT NOT NULL,
+    tcode       TEXT NOT NULL,              -- '' when only a remark is waiting
+    remark      TEXT,
     added_at    TEXT,
     PRIMARY KEY (segment, order_id)
 );
@@ -147,6 +151,9 @@ class TradeDB:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(SCHEMA)
+            for t in ("ic_trade_fo", "ic_trade_cash", "pending_tag"):     # databases made before remarks existed
+                if "remark" not in {r[1] for r in c.execute(f"PRAGMA table_info({t})")}:
+                    c.execute(f"ALTER TABLE {t} ADD COLUMN remark TEXT")
             if not c.execute("SELECT 1 FROM param LIMIT 1").fetchone():
                 c.executemany("INSERT INTO param(kind, value, sort) VALUES (?,?,?)",
                               [("tcode_type", v, i) for i, v in enumerate(DEFAULT_TYPES)]
@@ -214,12 +221,16 @@ class TradeDB:
                     c.execute(f"INSERT INTO {table} ({cols}) VALUES ({', '.join('?' * len(r))})", list(r.values()))
                     out["inserted"] += 1
                     seg = "fo" if fo else "cash"
-                    pend = c.execute("SELECT tcode, segment FROM pending_tag WHERE order_id = ? AND segment IN (?, '')",
+                    pend = c.execute("SELECT tcode, remark, segment FROM pending_tag WHERE order_id = ? AND segment IN (?, '')",
                                      (r["order_id"], seg)).fetchone()
-                    if pend:                                # a tag restored from an export before this trade was fetched
-                        c.execute(f"UPDATE {table} SET tcode = ? WHERE order_id = ?", (pend["tcode"], r["order_id"]))
+                    if pend:                                # a tag / remark restored from an export before this trade was fetched
+                        c.execute(f"UPDATE {table} SET tcode = COALESCE(NULLIF(?, ''), tcode), remark = COALESCE(NULLIF(?, ''), remark) "
+                                  "WHERE order_id = ?", (pend["tcode"] or "", pend["remark"] or "", r["order_id"]))
                         c.execute("DELETE FROM pending_tag WHERE order_id = ?", (r["order_id"],))
-                        out["tagged_from_import"] = out.get("tagged_from_import", 0) + 1
+                        if pend["tcode"]:
+                            out["tagged_from_import"] = out.get("tagged_from_import", 0) + 1
+                        if pend["remark"]:
+                            out["remarks_from_import"] = out.get("remarks_from_import", 0) + 1
                 else:
                     sets, vals = [], []
                     for col in ("brokerage", "taxes"):
@@ -297,6 +308,19 @@ class TradeDB:
                 n += c.execute(f"UPDATE {t} SET tcode = ?, updated_at = ? WHERE order_id = ?", (code, ts, oid)).rowcount
         self.backup()
         return n
+
+    def set_remark(self, segment: str, order_id: str, remark: str | None) -> str | None:
+        """Save your remark on one trade ('' / None clears it). Returns the saved text."""
+        remark = " ".join(str(remark or "").split()) or None           # one line, no stray spaces
+        if remark and len(remark) > 1000:
+            raise ValueError("remark is too long (max 1000 characters)")
+        t = "ic_trade_fo" if segment == "fo" else "ic_trade_cash"
+        with self.conn() as c:
+            if not c.execute(f"UPDATE {t} SET remark = ?, updated_at = ? WHERE order_id = ?",
+                             (remark, now(), str(order_id))).rowcount:
+                raise ValueError(f"trade {order_id} is not saved")
+        self.backup()
+        return remark
 
     # ------------------------------------------------------------------ tcodes
     @staticmethod
@@ -408,10 +432,11 @@ class TradeDB:
             trades = []
             for t, seg in (("ic_trade_fo", "fo"), ("ic_trade_cash", "cash")):
                 inst = "instrument" if seg == "fo" else "stock_code"
-                for r in c.execute(f"SELECT order_id, tcode, trade_date, {inst} AS instrument, action, quantity, price "
-                                   f"FROM {t} WHERE tcode IS NOT NULL AND tcode <> '' ORDER BY trade_date, order_id"):
+                for r in c.execute(f"SELECT order_id, tcode, remark, trade_date, {inst} AS instrument, action, quantity, price "
+                                   f"FROM {t} WHERE (tcode IS NOT NULL AND tcode <> '') OR (remark IS NOT NULL AND remark <> '') "
+                                   "ORDER BY trade_date, order_id"):
                     trades.append({"segment": seg, **dict(r)})
-            pending = [dict(r) for r in c.execute("SELECT segment, order_id, tcode FROM pending_tag")]
+            pending = [dict(r) for r in c.execute("SELECT segment, order_id, tcode, remark FROM pending_tag")]
         return {"format": "breeze-terminal tcode mapping", "version": 1, "exported_at": now(),
                 "tcodes": tcodes, "trades": trades, "pending": pending}
 
@@ -420,7 +445,8 @@ class TradeDB:
         Trades not saved yet are kept in pending_tag and tagged when they are fetched."""
         self.backup(tag="before-import")
         ts = now()
-        res = {"tcodes_created": 0, "tagged": 0, "same": 0, "conflicts": 0, "overwritten": 0, "pending": 0, "bad_rows": 0}
+        res = {"tcodes_created": 0, "tagged": 0, "same": 0, "conflicts": 0, "overwritten": 0, "pending": 0, "bad_rows": 0,
+               "remarks": 0, "remark_conflicts": 0}
         conflicts = []
         with self.conn() as c:
             existing = {r[0].lower(): r[0] for r in c.execute("SELECT code FROM tcode")}
@@ -440,25 +466,35 @@ class TradeDB:
                 ensure(code)
             for row in mapping.get("trades") or []:
                 oid, code = str(row.get("order_id") or "").strip(), str(row.get("tcode") or "").strip()
-                if not oid or not code:
+                remark = " ".join(str(row.get("remark") or "").split())
+                if not oid or not (code or remark):
                     res["bad_rows"] += 1
                     continue
-                code = ensure(code)
+                code = ensure(code) if code else ''
                 seg = str(row.get("segment") or "").lower()
                 seg = "fo" if seg in ("fo", "nfo", "f&o") else ("cash" if seg in ("cash", "nse", "equity") else "")
                 tables = {"fo": ["ic_trade_fo"], "cash": ["ic_trade_cash"]}.get(seg, ["ic_trade_fo", "ic_trade_cash"])
                 hit = None
                 for t in tables:
-                    r = c.execute(f"SELECT tcode FROM {t} WHERE order_id = ?", (oid,)).fetchone()
+                    r = c.execute(f"SELECT tcode, remark FROM {t} WHERE order_id = ?", (oid,)).fetchone()
                     if r is not None:
-                        hit = (t, r["tcode"])
+                        hit = (t, r["tcode"], r["remark"])
                         break
                 if hit is None:
-                    c.execute("INSERT INTO pending_tag(segment, order_id, tcode, added_at) VALUES (?,?,?,?) "
-                              "ON CONFLICT(segment, order_id) DO UPDATE SET tcode = excluded.tcode", (seg, oid, code, ts))
+                    c.execute("INSERT INTO pending_tag(segment, order_id, tcode, remark, added_at) VALUES (?,?,?,?,?) "
+                              "ON CONFLICT(segment, order_id) DO UPDATE SET tcode = COALESCE(NULLIF(excluded.tcode, ''), tcode), "
+                              "remark = COALESCE(NULLIF(excluded.remark, ''), remark)", (seg, oid, code, remark or None, ts))
                     res["pending"] += 1
                     continue
-                t, cur = hit
+                t, cur, cur_rm = hit
+                if remark and remark != (cur_rm or ""):
+                    if cur_rm and not overwrite:
+                        res["remark_conflicts"] += 1
+                    else:
+                        c.execute(f"UPDATE {t} SET remark = ?, updated_at = ? WHERE order_id = ?", (remark, ts, oid))
+                        res["remarks"] += 1
+                if not code:
+                    continue
                 if (cur or "").lower() == code.lower():
                     res["same"] += 1
                 elif cur and not overwrite:
@@ -472,7 +508,7 @@ class TradeDB:
 
     # file formats ----------------------------------------------------------
     EXPORT_COLS = ["order_id", "segment", "tcode", "trade_date", "instrument", "action", "quantity", "price",
-                   "tcode_type", "tcode_status", "tcode_notes"]
+                   "tcode_type", "tcode_status", "tcode_notes", "remark"]
 
     def export_text(self, fmt: str) -> tuple[str, str, str]:
         """-> (text, mimetype, file extension)."""
@@ -481,17 +517,17 @@ class TradeDB:
         rows = [{**t, "tcode_type": info.get(t["tcode"], {}).get("type") or "",
                  "tcode_status": info.get(t["tcode"], {}).get("status") or "",
                  "tcode_notes": info.get(t["tcode"], {}).get("notes") or ""} for t in m["trades"]]
-        rows += [{"order_id": p["order_id"], "segment": p["segment"], "tcode": p["tcode"], "instrument": "(not fetched yet)"}
-                 for p in m["pending"]]
+        rows += [{"order_id": p["order_id"], "segment": p["segment"], "tcode": p["tcode"], "remark": p.get("remark") or "",
+                  "instrument": "(not fetched yet)"} for p in m["pending"]]
         if fmt == "json":
             return json.dumps(m, indent=1), "application/json", "json"
         if fmt == "txt":
             lines = [f"# Breeze terminal tcode mapping, exported {m['exported_at']}",
-                     "# order_id<TAB>tcode<TAB>segment<TAB>trade_date<TAB>instrument  - import reads the first three columns",
+                     "# order_id<TAB>tcode<TAB>segment<TAB>trade_date<TAB>instrument<TAB>remark  - import reads columns 1-3 and 6",
                      *[f"# tcode {t['code']}\ttype={t.get('type') or ''}\tstatus={t.get('status') or ''}\tnotes={t.get('notes') or ''}"
                        for t in m["tcodes"]]]
-            lines += [f"{r['order_id']}\t{r['tcode']}\t{r.get('segment', '')}\t{r.get('trade_date', '')}\t{r.get('instrument', '')}"
-                      for r in rows]
+            lines += [f"{r['order_id']}\t{r.get('tcode') or ''}\t{r.get('segment', '')}\t{r.get('trade_date', '')}\t{r.get('instrument', '')}"
+                      f"\t{' '.join(str(r.get('remark') or '').split())}" for r in rows]
             return "\n".join(lines) + "\n", "text/plain", "txt"
         import csv
         import io
@@ -529,7 +565,8 @@ class TradeDB:
                     continue
                 parts = [p.strip() for p in (line.split("\t") if "\t" in line else line.replace(",", " ").split())]
                 if len(parts) >= 2:
-                    trades.append({"order_id": parts[0], "tcode": parts[1], "segment": parts[2] if len(parts) > 2 else ""})
+                    trades.append({"order_id": parts[0], "tcode": parts[1], "segment": parts[2] if len(parts) > 2 else "",
+                                   "remark": parts[5] if len(parts) > 5 and "\t" in line else ""})
             return {"tcodes": tcodes, "trades": trades}
         import csv
         import io

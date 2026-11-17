@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "CL=F",
+  "safe_symbol": "CL_F",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 20:30:00+05:30",
+    "end_ist": "2026-11-16 20:30:00+05:30",
+    "candles_in_window": 992
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 20:30:00+05:30",
+    "open": 86.88,
+    "high": 87.19,
+    "low": 86.33,
+    "close": 86.8,
+    "sma_50": 88.35,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 32.0
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 11:30:00+05:30",
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 89.17,
+    "stop_loss": 87.59,
+    "target_1": 92.33,
+    "target_2": 93.91,
+    "risk_reward": 2.0,
+    "nearest_support": 89.07,
+    "nearest_resistance": 89.6,
+    "reason": "[2026-11-16 11:30:00+05:30] H1 closed green above resistance 89.07 with RISING 50 SMA (88.05) & RSI 60.0."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 11:30:00+05:30",
+      "close": 89.17,
+      "sma_50": 88.05,
+      "rsi_14": 60.04,
+      "trigger_timestamp_ist": "2026-11-16 11:30:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 89.17,
+      "stop_loss": 87.59,
+      "target_1": 92.33,
+      "target_2": 93.91,
+      "risk_reward": 2.0,
+      "nearest_support": 89.07,
+      "nearest_resistance": 89.6,
+      "reason": "H1 closed green above resistance 89.07 with RISING 50 SMA (88.05) & RSI 60.0."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 89.58,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 89.17,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 87.67,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 86.04,
+      "touches": 6,
+      "score": 6.0
+    },
+    {
+      "level": 85.12,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 83.94,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "CL_F_hourly.csv",
+    "chart_png_filename": "CL_F_chart.png",
+    "json_filename": "CL_F_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CL_F.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CL_F_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\CL_F_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\CL_F_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\CL_F_state.json"
+  }
+}

@@ -69,7 +69,8 @@
     "csv_filename": "INDIGO_NS_hourly.csv",
     "chart_png_filename": "INDIGO_NS_chart.png",
     "json_filename": "INDIGO_NS_state.json",
-    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\INDIGO_NS.csv",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS_hourly_delta.csv",
     "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_hourly.csv",
     "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_chart.png",
     "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_state.json"

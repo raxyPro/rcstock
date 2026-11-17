@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "SBIN.NS",
+  "safe_symbol": "SBIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 1090.9,
+    "high": 1091.7,
+    "low": 1086.15,
+    "close": 1090.0,
+    "sma_50": 1039.95,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 67.29
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 983.53,
+    "nearest_resistance": 1099.5,
+    "reason": "Above RISING 50 SMA (1039.95), consolidating mid-range between support 983.53 and resistance 1099.5."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 983.53,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 970.78,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 960.73,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 950.4,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 944.55,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 937.86,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "SBIN_NS_hourly.csv",
+    "chart_png_filename": "SBIN_NS_chart.png",
+    "json_filename": "SBIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBIN_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBIN_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBIN_NS_state.json"
+  }
+}

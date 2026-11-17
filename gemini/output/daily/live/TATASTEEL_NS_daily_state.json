@@ -1,0 +1,158 @@
+{
+  "mode": "LIVE",
+  "symbol": "TATASTEEL.NS",
+  "safe_symbol": "TATASTEEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 187.0,
+    "high": 187.04,
+    "low": 181.35,
+    "close": 182.26,
+    "day_change_pct": -2.37,
+    "volume": 19079061
+  },
+  "moving_averages": {
+    "ema_20": 180.26,
+    "sma_50": 180.31,
+    "sma_200": 191.82,
+    "dist_ema20_pct": 1.11,
+    "dist_sma50_pct": 1.08,
+    "dist_sma200_pct": -4.98,
+    "ma_alignment": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA)",
+    "sma50_slope_label": "FLAT / SIDEWAYS",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -0.022,
+    "sma50_slope_pct_per_day": -0.012,
+    "sma50_5d_change_pct": 0.01,
+    "sma50_10d_change_pct": -0.22,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA). 50 SMA is FLAT / SIDEWAYS (Decelerating / Flattening, +0.01% over 5D, -0.012%/day). Price sits +1.08% from 50 SMA and -4.98% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 53.69,
+    "prev_day": 61.24,
+    "change_5d": -10.46,
+    "slope_14d_pts_per_day": 2.197,
+    "trend_label": "RISING",
+    "regime": "Neutral / Equilibrium Zone (45\u201355)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 53.7 (Neutral / Equilibrium Zone (45\u201355)), trending RISING (14D slope: +2.20 pts/day; 5D change: -10.5). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 19079061,
+    "avg_20d_volume": 24221793,
+    "rvol_20d": 0.79,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": -2.47,
+    "up_down_volume_ratio": 0.69,
+    "accumulation_distribution": "Distribution Bias (Up-day vol 0.69x Down-day vol over 20D)",
+    "participation_note": "Normal Participation (0.79x 20D avg)",
+    "summary": "Normal Participation (0.79x 20D avg). 10D volume trend is STEADY (-2.5%/day vs 20D avg). Distribution Bias (Up-day vol 0.69x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 219.87,
+    "ath_date": "2026-05-15",
+    "days_since_ath": 125,
+    "pct_from_ath": -17.1,
+    "ath_status": "-17.10% below ATH 219.87 (set 2026-05-15, 125 sessions ago)",
+    "high_52w": 219.87,
+    "low_52w": 156.83,
+    "pct_from_52w_high": -17.1,
+    "pct_from_52w_low": 16.22,
+    "double_top": {
+      "pattern": "DOUBLE TOP",
+      "status": "FORMING / UNCONFIRMED (Neckline at 163.41)",
+      "peak_1": {
+        "date": "2026-09-24",
+        "price": 191.8
+      },
+      "peak_2": {
+        "date": "2026-11-09",
+        "price": 194.0
+      },
+      "neckline": 163.41,
+      "separation_days": 30
+    },
+    "double_bottom": null,
+    "patterns_list": [
+      "Double Top (FORMING / UNCONFIRMED (Neckline at 163.41)): Peaks at 191.80 (24 Sep) & 194.00 (09 Nov), Neckline 163.41"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": -2.37,
+    "atr_14": 4.92,
+    "atr_14_pct": 2.7,
+    "adx_14": 27.87,
+    "adx_regime": "Strong Trend Regime (ADX 27.9 >= 25)",
+    "macd": 2.2,
+    "macd_signal": 0.66,
+    "macd_hist": 1.54,
+    "macd_state": "Bullish (MACD 2.20 vs Signal 0.66, Hist +1.54 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 213.48,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 17.13
+    },
+    {
+      "level": 191.89,
+      "role": "RESISTANCE",
+      "touches": 6,
+      "score": 7.5,
+      "distance_pct": 5.28
+    },
+    {
+      "level": 181.3,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -0.53
+    },
+    {
+      "level": 178.69,
+      "role": "SUPPORT",
+      "touches": 6,
+      "score": 7.0,
+      "distance_pct": -1.96
+    },
+    {
+      "level": 169.95,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -6.75
+    },
+    {
+      "level": 162.58,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -10.8
+    },
+    {
+      "level": 156.83,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -13.95
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TATASTEEL_NS_daily.csv",
+    "chart_png_filename": "TATASTEEL_NS_daily_chart.png",
+    "json_filename": "TATASTEEL_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TATASTEEL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TATASTEEL_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TATASTEEL_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TATASTEEL_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TATASTEEL_NS_daily_state.json"
+  }
+}

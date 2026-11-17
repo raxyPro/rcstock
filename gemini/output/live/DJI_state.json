@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "^DJI",
+  "safe_symbol": "DJI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 21:00:00+05:30",
+    "end_ist": "2026-11-16 21:00:00+05:30",
+    "candles_in_window": 301
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 21:00:00+05:30",
+    "open": 52006.34,
+    "high": 52126.06,
+    "low": 51979.85,
+    "close": 52040.3,
+    "sma_50": 52125.29,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 40.59
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 20:00:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SUPPORT_BREAKDOWN",
+    "entry": 52003.95,
+    "stop_loss": 52577.76,
+    "target_1": 50856.33,
+    "target_2": 50282.52,
+    "risk_reward": 2.0,
+    "nearest_support": 51615.66,
+    "nearest_resistance": 52010.59,
+    "reason": "[2026-11-16 20:00:00+05:30] H1 closed red below support 52316.18 with FALLING 50 SMA (52136.27) & RSI 38.9."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 20:00:00+05:30",
+      "close": 52003.95,
+      "sma_50": 52136.27,
+      "rsi_14": 38.9,
+      "trigger_timestamp_ist": "2026-11-16 20:00:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SUPPORT_BREAKDOWN",
+      "entry": 52003.95,
+      "stop_loss": 52577.76,
+      "target_1": 50856.33,
+      "target_2": 50282.52,
+      "risk_reward": 2.0,
+      "nearest_support": 51615.66,
+      "nearest_resistance": 52010.59,
+      "reason": "H1 closed red below support 52316.18 with FALLING 50 SMA (52136.27) & RSI 38.9."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 53706.65,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 52583.9,
+      "touches": 7,
+      "score": 7.5
+    },
+    {
+      "level": 52316.18,
+      "touches": 8,
+      "score": 8.5
+    },
+    {
+      "level": 52010.59,
+      "touches": 8,
+      "score": 9.5
+    },
+    {
+      "level": 51615.66,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 50992.61,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "DJI_hourly.csv",
+    "chart_png_filename": "DJI_chart.png",
+    "json_filename": "DJI_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\DJI_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\DJI_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\DJI_state.json"
+  }
+}

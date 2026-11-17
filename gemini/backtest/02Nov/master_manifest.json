@@ -1,8 +1,9 @@
 {
-  "processed_at_ist": "2026-11-15T21:21:26.791305+05:30",
+  "processed_at_ist": "2026-11-16T21:38:32.148987+05:30",
   "parameters": {
-    "data_dir": "data\\hour",
+    "data_dir": "data\\hourly",
     "output_dir": "backtest\\02Nov",
+    "use_delta_data": true,
     "lookback_months": 2,
     "backtest_last_date": "2026-09-01",
     "backtest_last_time": "14:15",
@@ -93,7 +94,8 @@
         "csv_filename": "DJI_hourly.csv",
         "chart_png_filename": "DJI_chart.png",
         "json_filename": "DJI_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\DJI.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DJI_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DJI_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DJI_state.json"
@@ -170,7 +172,8 @@
         "csv_filename": "GC_F_hourly.csv",
         "chart_png_filename": "GC_F_chart.png",
         "json_filename": "GC_F_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\GC_F.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GC_F.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GC_F_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GC_F_state.json"
@@ -247,7 +250,8 @@
         "csv_filename": "CL_F_hourly.csv",
         "chart_png_filename": "CL_F_chart.png",
         "json_filename": "CL_F_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\CL_F.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CL_F.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CL_F_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CL_F_state.json"
@@ -324,7 +328,8 @@
         "csv_filename": "NSEI_hourly.csv",
         "chart_png_filename": "NSEI_chart.png",
         "json_filename": "NSEI_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\NSEI.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NSEI.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NSEI_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NSEI_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NSEI_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NSEI_state.json"
@@ -401,7 +406,8 @@
         "csv_filename": "ADANIENT_NS_hourly.csv",
         "chart_png_filename": "ADANIENT_NS_chart.png",
         "json_filename": "ADANIENT_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ADANIENT_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIENT_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIENT_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIENT_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIENT_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIENT_NS_state.json"
@@ -478,7 +484,8 @@
         "csv_filename": "ADANIPORTS_NS_hourly.csv",
         "chart_png_filename": "ADANIPORTS_NS_chart.png",
         "json_filename": "ADANIPORTS_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ADANIPORTS_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIPORTS_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIPORTS_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIPORTS_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIPORTS_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ADANIPORTS_NS_state.json"
@@ -555,7 +562,8 @@
         "csv_filename": "APOLLOHOSP_NS_hourly.csv",
         "chart_png_filename": "APOLLOHOSP_NS_chart.png",
         "json_filename": "APOLLOHOSP_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\APOLLOHOSP_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\APOLLOHOSP_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\APOLLOHOSP_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\APOLLOHOSP_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\APOLLOHOSP_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\APOLLOHOSP_NS_state.json"
@@ -632,7 +640,8 @@
         "csv_filename": "ASIANPAINT_NS_hourly.csv",
         "chart_png_filename": "ASIANPAINT_NS_chart.png",
         "json_filename": "ASIANPAINT_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ASIANPAINT_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ASIANPAINT_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ASIANPAINT_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ASIANPAINT_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ASIANPAINT_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ASIANPAINT_NS_state.json"
@@ -709,7 +718,8 @@
         "csv_filename": "AXISBANK_NS_hourly.csv",
         "chart_png_filename": "AXISBANK_NS_chart.png",
         "json_filename": "AXISBANK_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\AXISBANK_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\AXISBANK_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\AXISBANK_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\AXISBANK_NS_state.json"
@@ -786,7 +796,8 @@
         "csv_filename": "BAJAJ-AUTO_NS_hourly.csv",
         "chart_png_filename": "BAJAJ-AUTO_NS_chart.png",
         "json_filename": "BAJAJ-AUTO_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\BAJAJ-AUTO_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJAJ-AUTO_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJAJ-AUTO_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJ-AUTO_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJ-AUTO_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJ-AUTO_NS_state.json"
@@ -863,7 +874,8 @@
         "csv_filename": "BAJFINANCE_NS_hourly.csv",
         "chart_png_filename": "BAJFINANCE_NS_chart.png",
         "json_filename": "BAJFINANCE_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\BAJFINANCE_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJFINANCE_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJFINANCE_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJFINANCE_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJFINANCE_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJFINANCE_NS_state.json"
@@ -940,7 +952,8 @@
         "csv_filename": "BAJAJFINSV_NS_hourly.csv",
         "chart_png_filename": "BAJAJFINSV_NS_chart.png",
         "json_filename": "BAJAJFINSV_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\BAJAJFINSV_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJAJFINSV_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BAJAJFINSV_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJFINSV_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJFINSV_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BAJAJFINSV_NS_state.json"
@@ -1017,7 +1030,8 @@
         "csv_filename": "BEL_NS_hourly.csv",
         "chart_png_filename": "BEL_NS_chart.png",
         "json_filename": "BEL_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\BEL_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BEL_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BEL_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BEL_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BEL_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BEL_NS_state.json"
@@ -1094,7 +1108,8 @@
         "csv_filename": "BHARTIARTL_NS_hourly.csv",
         "chart_png_filename": "BHARTIARTL_NS_chart.png",
         "json_filename": "BHARTIARTL_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\BHARTIARTL_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BHARTIARTL_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BHARTIARTL_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BHARTIARTL_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BHARTIARTL_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\BHARTIARTL_NS_state.json"
@@ -1171,7 +1186,8 @@
         "csv_filename": "CIPLA_NS_hourly.csv",
         "chart_png_filename": "CIPLA_NS_chart.png",
         "json_filename": "CIPLA_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\CIPLA_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CIPLA_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CIPLA_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CIPLA_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CIPLA_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\CIPLA_NS_state.json"
@@ -1248,7 +1264,8 @@
         "csv_filename": "COALINDIA_NS_hourly.csv",
         "chart_png_filename": "COALINDIA_NS_chart.png",
         "json_filename": "COALINDIA_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\COALINDIA_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\COALINDIA_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\COALINDIA_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\COALINDIA_NS_state.json"
@@ -1325,7 +1342,8 @@
         "csv_filename": "DRREDDY_NS_hourly.csv",
         "chart_png_filename": "DRREDDY_NS_chart.png",
         "json_filename": "DRREDDY_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\DRREDDY_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DRREDDY_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DRREDDY_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DRREDDY_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DRREDDY_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\DRREDDY_NS_state.json"
@@ -1402,7 +1420,8 @@
         "csv_filename": "EICHERMOT_NS_hourly.csv",
         "chart_png_filename": "EICHERMOT_NS_chart.png",
         "json_filename": "EICHERMOT_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\EICHERMOT_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\EICHERMOT_NS_state.json"
@@ -1479,7 +1498,8 @@
         "csv_filename": "ETERNAL_NS_hourly.csv",
         "chart_png_filename": "ETERNAL_NS_chart.png",
         "json_filename": "ETERNAL_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ETERNAL_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ETERNAL_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ETERNAL_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ETERNAL_NS_state.json"
@@ -1556,7 +1576,8 @@
         "csv_filename": "GRASIM_NS_hourly.csv",
         "chart_png_filename": "GRASIM_NS_chart.png",
         "json_filename": "GRASIM_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\GRASIM_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GRASIM_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GRASIM_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GRASIM_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GRASIM_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\GRASIM_NS_state.json"
@@ -1633,7 +1654,8 @@
         "csv_filename": "HCLTECH_NS_hourly.csv",
         "chart_png_filename": "HCLTECH_NS_chart.png",
         "json_filename": "HCLTECH_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HCLTECH_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HCLTECH_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HCLTECH_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HCLTECH_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HCLTECH_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HCLTECH_NS_state.json"
@@ -1710,7 +1732,8 @@
         "csv_filename": "HDFCBANK_NS_hourly.csv",
         "chart_png_filename": "HDFCBANK_NS_chart.png",
         "json_filename": "HDFCBANK_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HDFCBANK_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCBANK_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCBANK_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCBANK_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCBANK_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCBANK_NS_state.json"
@@ -1787,7 +1810,8 @@
         "csv_filename": "HDFCLIFE_NS_hourly.csv",
         "chart_png_filename": "HDFCLIFE_NS_chart.png",
         "json_filename": "HDFCLIFE_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HDFCLIFE_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCLIFE_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCLIFE_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HDFCLIFE_NS_state.json"
@@ -1864,7 +1888,8 @@
         "csv_filename": "HINDALCO_NS_hourly.csv",
         "chart_png_filename": "HINDALCO_NS_chart.png",
         "json_filename": "HINDALCO_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HINDALCO_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDALCO_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDALCO_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDALCO_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDALCO_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDALCO_NS_state.json"
@@ -1941,7 +1966,8 @@
         "csv_filename": "HINDUNILVR_NS_hourly.csv",
         "chart_png_filename": "HINDUNILVR_NS_chart.png",
         "json_filename": "HINDUNILVR_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\HINDUNILVR_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDUNILVR_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDUNILVR_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\HINDUNILVR_NS_state.json"
@@ -2018,7 +2044,8 @@
         "csv_filename": "ICICIBANK_NS_hourly.csv",
         "chart_png_filename": "ICICIBANK_NS_chart.png",
         "json_filename": "ICICIBANK_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ICICIBANK_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ICICIBANK_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ICICIBANK_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ICICIBANK_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ICICIBANK_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ICICIBANK_NS_state.json"
@@ -2095,7 +2122,8 @@
         "csv_filename": "ITC_NS_hourly.csv",
         "chart_png_filename": "ITC_NS_chart.png",
         "json_filename": "ITC_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ITC_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ITC_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ITC_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ITC_NS_state.json"
@@ -2172,7 +2200,8 @@
         "csv_filename": "INFY_NS_hourly.csv",
         "chart_png_filename": "INFY_NS_chart.png",
         "json_filename": "INFY_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\INFY_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INFY_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INFY_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INFY_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INFY_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INFY_NS_state.json"
@@ -2249,7 +2278,8 @@
         "csv_filename": "INDIGO_NS_hourly.csv",
         "chart_png_filename": "INDIGO_NS_chart.png",
         "json_filename": "INDIGO_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\INDIGO_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\INDIGO_NS_state.json"
@@ -2326,7 +2356,8 @@
         "csv_filename": "JSWSTEEL_NS_hourly.csv",
         "chart_png_filename": "JSWSTEEL_NS_chart.png",
         "json_filename": "JSWSTEEL_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\JSWSTEEL_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JSWSTEEL_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JSWSTEEL_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JSWSTEEL_NS_state.json"
@@ -2403,7 +2434,8 @@
         "csv_filename": "JIOFIN_NS_hourly.csv",
         "chart_png_filename": "JIOFIN_NS_chart.png",
         "json_filename": "JIOFIN_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\JIOFIN_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JIOFIN_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JIOFIN_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\JIOFIN_NS_state.json"
@@ -2480,7 +2512,8 @@
         "csv_filename": "KOTAKBANK_NS_hourly.csv",
         "chart_png_filename": "KOTAKBANK_NS_chart.png",
         "json_filename": "KOTAKBANK_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\KOTAKBANK_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\KOTAKBANK_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\KOTAKBANK_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\KOTAKBANK_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\KOTAKBANK_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\KOTAKBANK_NS_state.json"
@@ -2557,7 +2590,8 @@
         "csv_filename": "LT_NS_hourly.csv",
         "chart_png_filename": "LT_NS_chart.png",
         "json_filename": "LT_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\LT_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\LT_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\LT_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\LT_NS_state.json"
@@ -2634,7 +2668,8 @@
         "csv_filename": "M_M_NS_hourly.csv",
         "chart_png_filename": "M_M_NS_chart.png",
         "json_filename": "M_M_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\M_M_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\M_M_NS.csv",
+        "delta_csv_path": null,
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\M_M_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\M_M_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\M_M_NS_state.json"
@@ -2711,7 +2746,8 @@
         "csv_filename": "MARUTI_NS_hourly.csv",
         "chart_png_filename": "MARUTI_NS_chart.png",
         "json_filename": "MARUTI_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\MARUTI_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MARUTI_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MARUTI_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MARUTI_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MARUTI_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MARUTI_NS_state.json"
@@ -2788,7 +2824,8 @@
         "csv_filename": "MAXHEALTH_NS_hourly.csv",
         "chart_png_filename": "MAXHEALTH_NS_chart.png",
         "json_filename": "MAXHEALTH_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\MAXHEALTH_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MAXHEALTH_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MAXHEALTH_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\MAXHEALTH_NS_state.json"
@@ -2865,7 +2902,8 @@
         "csv_filename": "NTPC_NS_hourly.csv",
         "chart_png_filename": "NTPC_NS_chart.png",
         "json_filename": "NTPC_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\NTPC_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NTPC_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NTPC_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NTPC_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NTPC_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NTPC_NS_state.json"
@@ -2942,7 +2980,8 @@
         "csv_filename": "NESTLEIND_NS_hourly.csv",
         "chart_png_filename": "NESTLEIND_NS_chart.png",
         "json_filename": "NESTLEIND_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\NESTLEIND_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NESTLEIND_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NESTLEIND_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NESTLEIND_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NESTLEIND_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\NESTLEIND_NS_state.json"
@@ -3019,7 +3058,8 @@
         "csv_filename": "ONGC_NS_hourly.csv",
         "chart_png_filename": "ONGC_NS_chart.png",
         "json_filename": "ONGC_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ONGC_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ONGC_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ONGC_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ONGC_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ONGC_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ONGC_NS_state.json"
@@ -3096,7 +3136,8 @@
         "csv_filename": "POWERGRID_NS_hourly.csv",
         "chart_png_filename": "POWERGRID_NS_chart.png",
         "json_filename": "POWERGRID_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\POWERGRID_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\POWERGRID_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\POWERGRID_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\POWERGRID_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\POWERGRID_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\POWERGRID_NS_state.json"
@@ -3173,7 +3214,8 @@
         "csv_filename": "RELIANCE_NS_hourly.csv",
         "chart_png_filename": "RELIANCE_NS_chart.png",
         "json_filename": "RELIANCE_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\RELIANCE_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\RELIANCE_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\RELIANCE_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\RELIANCE_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\RELIANCE_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\RELIANCE_NS_state.json"
@@ -3250,7 +3292,8 @@
         "csv_filename": "SBILIFE_NS_hourly.csv",
         "chart_png_filename": "SBILIFE_NS_chart.png",
         "json_filename": "SBILIFE_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\SBILIFE_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBILIFE_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBILIFE_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBILIFE_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBILIFE_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBILIFE_NS_state.json"
@@ -3327,7 +3370,8 @@
         "csv_filename": "SHRIRAMFIN_NS_hourly.csv",
         "chart_png_filename": "SHRIRAMFIN_NS_chart.png",
         "json_filename": "SHRIRAMFIN_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\SHRIRAMFIN_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SHRIRAMFIN_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SHRIRAMFIN_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SHRIRAMFIN_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SHRIRAMFIN_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SHRIRAMFIN_NS_state.json"
@@ -3404,7 +3448,8 @@
         "csv_filename": "SBIN_NS_hourly.csv",
         "chart_png_filename": "SBIN_NS_chart.png",
         "json_filename": "SBIN_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\SBIN_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBIN_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBIN_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SBIN_NS_state.json"
@@ -3481,7 +3526,8 @@
         "csv_filename": "SUNPHARMA_NS_hourly.csv",
         "chart_png_filename": "SUNPHARMA_NS_chart.png",
         "json_filename": "SUNPHARMA_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\SUNPHARMA_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SUNPHARMA_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SUNPHARMA_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SUNPHARMA_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SUNPHARMA_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\SUNPHARMA_NS_state.json"
@@ -3558,7 +3604,8 @@
         "csv_filename": "TCS_NS_hourly.csv",
         "chart_png_filename": "TCS_NS_chart.png",
         "json_filename": "TCS_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TCS_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TCS_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TCS_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TCS_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TCS_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TCS_NS_state.json"
@@ -3635,7 +3682,8 @@
         "csv_filename": "TATACONSUM_NS_hourly.csv",
         "chart_png_filename": "TATACONSUM_NS_chart.png",
         "json_filename": "TATACONSUM_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TATACONSUM_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATACONSUM_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATACONSUM_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATACONSUM_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATACONSUM_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATACONSUM_NS_state.json"
@@ -3712,7 +3760,8 @@
         "csv_filename": "TMPV_NS_hourly.csv",
         "chart_png_filename": "TMPV_NS_chart.png",
         "json_filename": "TMPV_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TMPV_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TMPV_NS_state.json"
@@ -3789,7 +3838,8 @@
         "csv_filename": "TATASTEEL_NS_hourly.csv",
         "chart_png_filename": "TATASTEEL_NS_chart.png",
         "json_filename": "TATASTEEL_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TATASTEEL_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATASTEEL_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATASTEEL_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATASTEEL_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATASTEEL_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TATASTEEL_NS_state.json"
@@ -3866,7 +3916,8 @@
         "csv_filename": "TECHM_NS_hourly.csv",
         "chart_png_filename": "TECHM_NS_chart.png",
         "json_filename": "TECHM_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TECHM_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TECHM_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TECHM_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TECHM_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TECHM_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TECHM_NS_state.json"
@@ -3943,7 +3994,8 @@
         "csv_filename": "TITAN_NS_hourly.csv",
         "chart_png_filename": "TITAN_NS_chart.png",
         "json_filename": "TITAN_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TITAN_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TITAN_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TITAN_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TITAN_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TITAN_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TITAN_NS_state.json"
@@ -4020,7 +4072,8 @@
         "csv_filename": "TRENT_NS_hourly.csv",
         "chart_png_filename": "TRENT_NS_chart.png",
         "json_filename": "TRENT_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\TRENT_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TRENT_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TRENT_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\TRENT_NS_state.json"
@@ -4097,7 +4150,8 @@
         "csv_filename": "ULTRACEMCO_NS_hourly.csv",
         "chart_png_filename": "ULTRACEMCO_NS_chart.png",
         "json_filename": "ULTRACEMCO_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\ULTRACEMCO_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ULTRACEMCO_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ULTRACEMCO_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ULTRACEMCO_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ULTRACEMCO_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\ULTRACEMCO_NS_state.json"
@@ -4174,7 +4228,8 @@
         "csv_filename": "WIPRO_NS_hourly.csv",
         "chart_png_filename": "WIPRO_NS_chart.png",
         "json_filename": "WIPRO_NS_state.json",
-        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hour\\WIPRO_NS.csv",
+        "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\WIPRO_NS.csv",
+        "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\WIPRO_NS_hourly_delta.csv",
         "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\WIPRO_NS_hourly.csv",
         "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\WIPRO_NS_chart.png",
         "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\backtest\\02Nov\\WIPRO_NS_state.json"

@@ -123,6 +123,16 @@ function tl_setup(): void
         created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='trade diary - one page per day (web/trade.php)'");
+    $pdo->exec('CREATE TABLE IF NOT EXISTS ' . tl_t('tbltradenote') . " (
+        id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        title      VARCHAR(200) NOT NULL,
+        html       MEDIUMTEXT   NULL COMMENT 'the page (rich text, pasted images inline)',
+        plain      MEDIUMTEXT   NULL COMMENT 'plain text copy - for search',
+        words      INT          NOT NULL DEFAULT 0,
+        created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_tradenote_title (title)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='diary notes with their own title, not tied to a day (web/trade.php)'");
     $pdo->exec('CREATE TABLE IF NOT EXISTS ' . tl_t('tblportfolio_txn') . " (
         id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         dt         DATE          NOT NULL,
@@ -529,18 +539,31 @@ function tl_mkdir(string $d): void
 /**
  * Export everything to $root:
  *   diary\YYYY-MM-DD.html               one page per diary day (opens in a browser, pictures included)
+ *   notes\<title>_note<N>.html          one page per note (diary pages with their own title)
  *   trades\<start>_<name>_id<N>.json    one file per trade: the trade, its legs and its daily journal
  *   portfolio.json                      portfolio trades + positions per broker (weighted average cost)
  *   export.json                         when and what was exported
  * Files are rewritten only when they changed; diary / trade files for days / trades no longer in the app are removed.
  */
+/** A diary day / note as a stand-alone page that opens in a browser (pictures are inside the html). */
+function tl_page_html(string $tabTitle, string $heading, string $meta, string $html): string
+{
+    return "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        . '<title>' . htmlspecialchars($tabTitle) . "</title>\n<style>body{max-width:860px;margin:24px auto;padding:0 16px;font:15px/1.6 'Segoe UI',system-ui,Arial,sans-serif;color:#18202b}"
+        . 'h1.d{font-size:22px;margin:0 0 4px}.m{color:#6b7684;font-size:12px;margin-bottom:18px}img{max-width:100%;height:auto;border-radius:6px}'
+        . 'blockquote{margin:.4em 0;padding:4px 12px;border-left:3px solid #2f6fde;background:#f0f3f7}td,th{border:1px solid #e3e7ed;padding:4px 8px}'
+        . "table{border-collapse:collapse}pre{background:#f0f3f7;padding:8px 10px;border-radius:6px;white-space:pre-wrap}</style></head>\n<body>\n"
+        . '<h1 class="d">' . htmlspecialchars($heading) . "</h1>\n<div class=\"m\">" . htmlspecialchars($meta) . "</div>\n"
+        . $html . "\n</body></html>\n";
+}
+
 function tl_export(string $root): array
 {
     $S = DIRECTORY_SEPARATOR;
     $J = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
     tl_mkdir($root);
     $count = static fn() => ['new' => 0, 'updated' => 0, 'same' => 0, 'removed' => 0, 'files' => 0];
-    $res = ['dir' => $root, 'diary' => $count(), 'trades' => $count(), 'portfolio' => null];
+    $res = ['dir' => $root, 'diary' => $count(), 'notes' => $count(), 'trades' => $count(), 'portfolio' => null];
 
     // diary
     $dd = $root . $S . 'diary';
@@ -549,19 +572,27 @@ function tl_export(string $root): array
     foreach (oc_q('SELECT dt, html, words, updated_at FROM ' . tl_t('tbltradediary') . ' ORDER BY dt', [], false) as $r) {
         $dt = substr((string)$r['dt'], 0, 10);
         $title = date('l, d-M-Y', strtotime($dt));
-        $page = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            . '<title>Diary ' . $dt . "</title>\n<style>body{max-width:860px;margin:24px auto;padding:0 16px;font:15px/1.6 'Segoe UI',system-ui,Arial,sans-serif;color:#18202b}"
-            . 'h1.d{font-size:22px;margin:0 0 4px}.m{color:#6b7684;font-size:12px;margin-bottom:18px}img{max-width:100%;height:auto;border-radius:6px}'
-            . 'blockquote{margin:.4em 0;padding:4px 12px;border-left:3px solid #2f6fde;background:#f0f3f7}td,th{border:1px solid #e3e7ed;padding:4px 8px}'
-            . "table{border-collapse:collapse}pre{background:#f0f3f7;padding:8px 10px;border-radius:6px;white-space:pre-wrap}</style></head>\n<body>\n"
-            . '<h1 class="d">' . htmlspecialchars($title) . "</h1>\n<div class=\"m\">Trade diary · " . (int)$r['words'] . ' words · last edited ' . htmlspecialchars((string)$r['updated_at']) . "</div>\n"
-            . (string)$r['html'] . "\n</body></html>\n";
+        $page = tl_page_html('Diary ' . $dt, $title, 'Trade diary · ' . (int)$r['words'] . ' words · last edited ' . $r['updated_at'], (string)$r['html']);
         $f = "$dt.html";
         $res['diary'][tl_put($dd . $S . $f, $page)]++;
         $keep[$f] = true;
     }
     $res['diary']['files'] = count($keep);
     $res['diary']['removed'] = tl_prune($dd, '/^\d{4}-\d{2}-\d{2}\.html$/', $keep);
+
+    // notes (diary pages with their own title)
+    $nd = $root . $S . 'notes';
+    tl_mkdir($nd);
+    $keep = [];
+    foreach (oc_q('SELECT id, title, html, words, created_at, updated_at FROM ' . tl_t('tbltradenote') . ' ORDER BY id', [], false) as $r) {
+        $page = tl_page_html((string)$r['title'], (string)$r['title'],
+            'Trade note · ' . (int)$r['words'] . ' words · created ' . $r['created_at'] . ' · last edited ' . $r['updated_at'], (string)$r['html']);
+        $f = tl_slug((string)$r['title']) . '_note' . (int)$r['id'] . '.html';
+        $res['notes'][tl_put($nd . $S . $f, $page)]++;
+        $keep[$f] = true;
+    }
+    $res['notes']['files'] = count($keep);
+    $res['notes']['removed'] = tl_prune($nd, '/_note\d+\.html$/', $keep);
 
     // trades
     $td = $root . $S . 'trades';

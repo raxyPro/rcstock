@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "APOLLOHOSP.NS",
+  "safe_symbol": "APOLLOHOSP_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 8730.0,
+    "high": 8764.0,
+    "low": 8722.0,
+    "close": 8750.0,
+    "sma_50": 8506.22,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 70.21
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 09:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 8693.5,
+    "stop_loss": 8455.0,
+    "target_1": 9170.5,
+    "target_2": 9409.0,
+    "risk_reward": 2.0,
+    "nearest_support": 8642.25,
+    "nearest_resistance": 8693.5,
+    "reason": "[2026-11-16 09:15:00+05:30] H1 closed green above resistance 8642.25 with RISING 50 SMA (8473.78) & RSI 68.9."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 09:15:00+05:30",
+      "close": 8693.5,
+      "sma_50": 8473.78,
+      "rsi_14": 68.88,
+      "trigger_timestamp_ist": "2026-11-16 09:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 8693.5,
+      "stop_loss": 8455.0,
+      "target_1": 9170.5,
+      "target_2": 9409.0,
+      "risk_reward": 2.0,
+      "nearest_support": 8642.25,
+      "nearest_resistance": 8693.5,
+      "reason": "H1 closed green above resistance 8642.25 with RISING 50 SMA (8473.78) & RSI 68.9."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 8642.25,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 8579.83,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 8467.5,
+      "touches": 6,
+      "score": 8.5
+    },
+    {
+      "level": 8096.17,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 7703.5,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 7468.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "APOLLOHOSP_NS_hourly.csv",
+    "chart_png_filename": "APOLLOHOSP_NS_chart.png",
+    "json_filename": "APOLLOHOSP_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\APOLLOHOSP_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\APOLLOHOSP_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\APOLLOHOSP_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\APOLLOHOSP_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\APOLLOHOSP_NS_state.json"
+  }
+}

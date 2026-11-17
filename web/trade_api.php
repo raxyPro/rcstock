@@ -5,7 +5,8 @@
  *   meta | list | get | insights | notes | export_info | export_run (app-level export to the TRADE_DATA_DIR folder)
  *   save_trade | delete_trade | save_leg | close_leg | reopen_leg | delete_leg | day_remark | rebuild
  *   fo_syms | expiries | chain | quote | cash_search
- *   diary_get | diary_save | diary_list               trade diary, one page per day
+ *   diary_get | diary_save | diary_list               trade diary, one page per day (the list also has the notes)
+ *   note_get | note_create | note_rename | note_save | note_delete   notes: diary pages with their own title
  *   pf | pf_txns | pf_save | pf_delete                portfolio of cash stocks (weighted average cost, RAX = adjustment)
  */
 declare(strict_types=1);
@@ -43,6 +44,13 @@ function date_arg(string $k): ?string
     if ($v === '') return null;
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) fail("$k must be a date (YYYY-MM-DD)");
     return $v;
+}
+/** Rich-text pages (diary days, notes): drop scripts, event handlers and javascript: links. */
+function clean_html(string $html): string
+{
+    $html = preg_replace('#<(script|style|iframe|object|embed)\b.*?</\1>#is', '', $html);
+    $html = preg_replace('#\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
+    return preg_replace('#(href|src)\s*=\s*(["\']?)\s*javascript:#i', '$1=$2#', $html);
 }
 function num_arg(string $k): ?float { $v = arg($k, ''); return ($v === '' || $v === null) ? null : (float)str_replace(',', '', (string)$v); }
 /** Queries on the main database (rcstock) connection - diary and portfolio. */
@@ -545,10 +553,7 @@ try {
     case 'diary_save':
         $DI = tl_t('tbltradediary');
         $dt = date_arg('dt') ?? fail('dt is required');
-        $html = (string)arg('html');
-        $html = preg_replace('#<(script|style|iframe|object|embed)\b.*?</\1>#is', '', $html);
-        $html = preg_replace('#\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
-        $html = preg_replace('#(href|src)\s*=\s*(["\']?)\s*javascript:#i', '$1=$2#', $html);
+        $html = clean_html((string)arg('html'));
         $plain = trim(preg_replace('/\s+/u', ' ', (string)arg('plain')));
         if ($plain === '' && stripos($html, '<img') === false) {
             mx("DELETE FROM $DI WHERE dt = ?", [$dt]);
@@ -573,8 +578,52 @@ try {
             $s = max(0, $i - 50);
             return ($s > 0 ? '…' : '') . mb_substr($t, $s, 150);
         };
-        out(['month' => $month, 'days' => $days, 'total' => (int)mq1("SELECT COUNT(*) FROM $DI"),
-            'rows' => array_map(static fn($r) => ['dt' => substr((string)$r['dt'], 0, 10), 'snippet' => $snip((string)$r['plain']), 'words' => (int)$r['words']], $rows)]);
+        $NT = tl_t('tbltradenote');
+        $notes = $q !== ''
+            ? mq("SELECT id, title, plain, words, updated_at FROM $NT WHERE title LIKE ? OR plain LIKE ? ORDER BY updated_at DESC LIMIT 100", ['%' . $q . '%', '%' . $q . '%'])
+            : mq("SELECT id, title, plain, words, updated_at FROM $NT ORDER BY updated_at DESC LIMIT 200");
+        out(['month' => $month, 'days' => $days, 'total' => (int)mq1("SELECT COUNT(*) FROM $DI"), 'notes_total' => (int)mq1("SELECT COUNT(*) FROM $NT"),
+            'rows' => array_map(static fn($r) => ['dt' => substr((string)$r['dt'], 0, 10), 'snippet' => $snip((string)$r['plain']), 'words' => (int)$r['words']], $rows),
+            'notes' => array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => (string)$r['title'], 'snippet' => $snip((string)$r['plain']),
+                'words' => (int)$r['words'], 'updated_at' => (string)$r['updated_at']], $notes)]);
+
+    // -------------------------------------------------------------- notes: diary pages with their own title (unique)
+    case 'note_get':
+        $NT = tl_t('tbltradenote');
+        $r = mq("SELECT id, title, html, words, created_at, updated_at FROM $NT WHERE id = ?", [(int)arg('id')]);
+        if (!$r) fail('Note not found - it may have been deleted', 404);
+        out($r[0]);
+
+    case 'note_create':
+    case 'note_rename':
+        $NT = tl_t('tbltradenote');
+        $title = trim(preg_replace('/\s+/u', ' ', (string)arg('title')));
+        if ($title === '') fail('Give the note a title');
+        $title = mb_substr($title, 0, 200);
+        $id = (int)arg('id');
+        $other = mq1("SELECT id FROM $NT WHERE title = ? AND id <> ?", [$title, $id]);
+        if ($a === 'note_create') {
+            if ($other) out(['id' => (int)$other, 'title' => $title, 'existing' => true]);     // title taken: open that note
+            mx("INSERT INTO $NT (title, html, plain, words) VALUES (?, '', '', 0)", [$title]);
+            out(['id' => (int)mq1("SELECT id FROM $NT WHERE title = ?", [$title]), 'title' => $title, 'existing' => false]);
+        }
+        if ($other) fail("A note called \"$title\" already exists - note titles are unique");
+        mx("UPDATE $NT SET title = ? WHERE id = ?", [$title, $id]);
+        out(['id' => $id, 'title' => $title]);
+
+    case 'note_save':
+        $NT = tl_t('tbltradenote');
+        $id = (int)arg('id');
+        if (!mq1("SELECT id FROM $NT WHERE id = ?", [$id])) fail('Note not found - it may have been deleted', 404);
+        $html = clean_html((string)arg('html'));
+        $plain = trim(preg_replace('/\s+/u', ' ', (string)arg('plain')));
+        $words = $plain === '' ? 0 : count(preg_split('/\s+/u', $plain));
+        mx("UPDATE $NT SET html = ?, plain = ?, words = ? WHERE id = ?", [$html, $plain, $words, $id]);
+        out(['id' => $id, 'words' => $words, 'updated_at' => mq1("SELECT updated_at FROM $NT WHERE id = ?", [$id])]);
+
+    case 'note_delete':
+        mx('DELETE FROM ' . tl_t('tbltradenote') . ' WHERE id = ?', [(int)arg('id')]);
+        out(true);
 
     // -------------------------------------------------------------- portfolio (cash stocks)
     case 'pf':

@@ -1,0 +1,117 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "HINDUNILVR.NS",
+  "safe_symbol": "HINDUNILVR_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 1990.5,
+    "high": 2000.0,
+    "low": 1990.2,
+    "close": 1992.0,
+    "sma_50": 1984.18,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 54.49
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 12:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "SUPPORT_BOUNCE",
+    "entry": 1995.2,
+    "stop_loss": 1978.16,
+    "target_1": 2026.5,
+    "target_2": 2029.28,
+    "risk_reward": 1.84,
+    "nearest_support": 1995.05,
+    "nearest_resistance": 2026.5,
+    "reason": "[2026-11-16 12:15:00+05:30] Bullish H1 bounce off support 1995.05 / 50 SMA (1982.25) with RSI 56.7."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 09:15:00+05:30",
+      "close": 1994.0,
+      "sma_50": 1978.24,
+      "rsi_14": 56.4,
+      "trigger_timestamp_ist": "2026-11-16 09:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 1994.0,
+      "stop_loss": 1962.0,
+      "target_1": 2058.0,
+      "target_2": 2090.0,
+      "risk_reward": 2.0,
+      "nearest_support": 1978.2,
+      "nearest_resistance": 2026.5,
+      "reason": "H1 closed green above resistance 1978.2 with RISING 50 SMA (1978.24) & RSI 56.4."
+    },
+    {
+      "timestamp_ist": "2026-11-16 12:15:00+05:30",
+      "close": 1995.2,
+      "sma_50": 1982.25,
+      "rsi_14": 56.72,
+      "trigger_timestamp_ist": "2026-11-16 12:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 1995.2,
+      "stop_loss": 1978.16,
+      "target_1": 2026.5,
+      "target_2": 2029.28,
+      "risk_reward": 1.84,
+      "nearest_support": 1995.05,
+      "nearest_resistance": 2026.5,
+      "reason": "Bullish H1 bounce off support 1995.05 / 50 SMA (1982.25) with RSI 56.7."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 2026.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1995.05,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1976.7,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 1954.05,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1869.22,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 1758.2,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HINDUNILVR_NS_hourly.csv",
+    "chart_png_filename": "HINDUNILVR_NS_chart.png",
+    "json_filename": "HINDUNILVR_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\HINDUNILVR_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\HINDUNILVR_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\HINDUNILVR_NS_state.json"
+  }
+}

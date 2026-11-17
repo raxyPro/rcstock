@@ -162,6 +162,14 @@ def assign_tcode():
     return done({"updated": svc.db.assign(items, b.get("tcode"))})
 
 
+@app.post("/api/trades/remark")
+def trade_remark():
+    b = body()
+    if not b.get("order_id"):
+        raise ApiError("order_id is required")
+    return done({"remark": svc.db.set_remark(str(b.get("segment") or "fo"), str(b["order_id"]), b.get("remark"))})
+
+
 # ------------------------------------------------------------------ trade analysis (tcodes)
 @app.get("/api/tcodes")
 def tcodes():

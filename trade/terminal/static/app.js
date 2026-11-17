@@ -322,7 +322,8 @@ async function loadTrades(btn, source = "icici") {
     const sv = r.saved;
     $("#tr-saved").textContent = sv
       ? `Fetched ${sv.fetched} from ICICI: ${sv.inserted} new saved, ${sv.updated} had brokerage/taxes filled in, ${sv.unchanged} already saved` +
-        `${sv.tagged_from_import ? `, ${sv.tagged_from_import} tagged from an imported mapping` : ""}. Showing the saved trades.`
+        `${sv.tagged_from_import ? `, ${sv.tagged_from_import} tagged from an imported mapping` : ""}` +
+        `${sv.remarks_from_import ? `, ${sv.remarks_from_import} remarks restored from an import` : ""}. Showing the saved trades.`
       : `Showing saved trades (no ICICI call).`;
     $("#an-dbpath").textContent = r.db;
     renderTrades();
@@ -334,7 +335,7 @@ async function loadTcodeList() {
 }
 function renderTrades() {
   const f = $("#tr-filter").value.trim().toUpperCase();
-  const rows = (S.trades || []).filter(t => !f || (t.instrument + " " + (t.tcode || "")).toUpperCase().includes(f));
+  const rows = (S.trades || []).filter(t => !f || (t.instrument + " " + (t.tcode || "") + " " + (t.remark || "")).toUpperCase().includes(f));
   const buy = rows.filter(t => t.action === "buy").reduce((a, t) => a + t.value, 0);
   const sell = rows.filter(t => t.action === "sell").reduce((a, t) => a + t.value, 0);
   const costs = rows.reduce((a, t) => a + t.brokerage + t.taxes, 0);
@@ -344,13 +345,15 @@ function renderTrades() {
     .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   $("#tr-table").innerHTML = !rows.length ? `<tr><td class="empty">No saved trades in this range - use "Fetch from ICICI &amp; save"</td></tr>` :
     `<tr><th>Date</th><th>Instrument</th><th>Side</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th>
-     <th class="n">Brokerage</th><th class="n">Taxes</th><th>Tcode</th><th>Product</th><th>Order id</th></tr>` +
+     <th class="n">Brokerage</th><th class="n">Taxes</th><th>Tcode</th><th>Remark</th><th>Product</th><th>Order id</th></tr>` +
     rows.map(t => `<tr data-seg="${t.segment}" data-oid="${esc(t.order_id)}">
       <td>${esc(t.trade_date)}</td><td><b>${esc(t.instrument)}</b></td><td class="side-${t.action}">${t.action.toUpperCase()}</td>
       <td class="n">${fmt0(t.quantity)}</td><td class="n">${fmt(t.price)}</td><td class="n">${fmt(t.value)}</td>
       <td class="n">${t.brokerage ? fmt(t.brokerage) : '<span class="muted">0</span>'}</td><td class="n">${t.taxes ? fmt(t.taxes) : '<span class="muted">0</span>'}</td>
       <td class="tc-cell"><input class="in tc-in" autocomplete="off" spellcheck="false" value="${esc(t.tcode || "")}" data-was="${esc(t.tcode || "")}" placeholder="tcode">
         <button class="tiny tc-save" hidden>Save</button>${t.tcode ? `<button class="copy" title="copy ${esc(t.tcode)}" data-copy="${esc(t.tcode)}">⧉</button><span class="tc-go" title="open in Analysis" data-open="${esc(t.tcode)}">↗</span>` : ""}</td>
+      <td class="rm-cell"><input class="in rm-in" autocomplete="off" value="${esc(t.remark || "")}" data-was="${esc(t.remark || "")}"
+        placeholder="remark (Enter saves)" title="${esc(t.remark || "")}"></td>
       <td class="muted">${esc(t.product_type)}</td><td class="muted small">${esc(t.order_id)}</td></tr>`).join("");
   $$("#tr-table tr[data-oid]").forEach(tr => {
     const inp = tr.querySelector(".tc-in"), btn = tr.querySelector(".tc-save");
@@ -359,9 +362,28 @@ function renderTrades() {
     inp.oninput = dirty;
     inp.onkeydown = e => { if (e.key === "Enter") btn.click(); if (e.key === "Escape") { inp.value = inp.dataset.was; dirty(); } };
     btn.onclick = () => saveTradeTcode(tr, inp, btn);
+    const rm = tr.querySelector(".rm-in");
+    rm.oninput = () => tr.classList.toggle("dirty", rm.value.trim() !== rm.dataset.was || inp.value.trim().toLowerCase() !== inp.dataset.was.toLowerCase());
+    rm.onkeydown = e => { if (e.key === "Enter") rm.blur(); if (e.key === "Escape") { rm.value = rm.dataset.was; rm.oninput(); rm.blur(); } };
+    rm.onchange = () => saveTradeRemark(tr, rm);
     const go = tr.querySelector(".tc-go");
     if (go) go.onclick = () => { S.anOpen = go.dataset.open; showTab("analysis"); };
   });
+}
+async function saveTradeRemark(tr, rm) {
+  const text = rm.value.trim();
+  if (text === rm.dataset.was) { rm.oninput(); return; }
+  try {
+    const r = await api("POST", "/api/trades/remark", { segment: tr.dataset.seg, order_id: tr.dataset.oid, remark: text });
+    const t = S.trades.find(x => x.order_id === tr.dataset.oid && x.segment === tr.dataset.seg);
+    if (t) t.remark = r.remark;
+    rm.value = rm.dataset.was = rm.title = r.remark || "";
+    rm.oninput();
+    toast(r.remark ? "remark saved" : "remark removed", false, 1200);
+  } catch (e) {
+    toast(e.message, true);
+    rm.classList.add("bad");
+  }
 }
 function findTcode(code) {
   const c = code.trim().toLowerCase();
@@ -420,7 +442,8 @@ $("#tr-import-file").onchange = async e => {
       <tr><td>Trades tagged</td><td>${d.tagged}</td></tr><tr><td>Already had that tcode</td><td>${d.same}</td></tr>
       <tr><td>Overwritten</td><td>${d.overwritten}</td></tr><tr><td>Kept (different tcode)</td><td>${d.conflicts}</td></tr>
       <tr><td>Not fetched yet - tagged on next fetch</td><td>${d.pending}</td></tr>
-      <tr><td>Tcodes created</td><td>${d.tcodes_created}</td></tr><tr><td>Rows skipped (no order id / tcode)</td><td>${d.bad_rows}</td></tr></table>${conf}`, "OK");
+      <tr><td>Remarks filled in</td><td>${d.remarks ?? 0}</td></tr><tr><td>Kept (different remark)</td><td>${d.remark_conflicts ?? 0}</td></tr>
+      <tr><td>Tcodes created</td><td>${d.tcodes_created}</td></tr><tr><td>Rows skipped (no order id / tcode / remark)</td><td>${d.bad_rows}</td></tr></table>${conf}`, "OK");
     await loadTcodeList();
     if (S.trades) await loadTrades(null, "db");
   });
@@ -966,10 +989,10 @@ async function renderDetail(code) {
     </table></div>
     <h3 style="margin-top:12px">Trades (${tr.length})</h3>
     <div class="scroll"><table class="grid"><tr><th>Date</th><th>Instrument</th><th>Side</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th>
-      <th class="n">Brokerage</th><th class="n">Taxes</th><th>Order id</th><th></th></tr>
+      <th class="n">Brokerage</th><th class="n">Taxes</th><th>Remark</th><th>Order id</th><th></th></tr>
       ${tr.map(t => `<tr><td>${esc(t.trade_date)}</td><td>${esc(t.instrument)}</td><td class="side-${t.action}">${t.action.toUpperCase()}</td>
         <td class="n">${fmt0(t.quantity)}</td><td class="n">${fmt(t.price)}</td><td class="n">${fmt(t.value)}</td><td class="n">${fmt(t.brokerage)}</td>
-        <td class="n">${fmt(t.taxes)}</td><td class="muted small">${esc(t.order_id)}</td>
+        <td class="n">${fmt(t.taxes)}</td><td class="rm-text">${esc(t.remark || "")}</td><td class="muted small">${esc(t.order_id)}</td>
         <td><button class="tiny ghost an-untag" data-seg="${t.segment}" data-oid="${esc(t.order_id)}">remove from tcode</button></td></tr>`).join("")}
     </table></div>`;
   wireDetailActions(code);

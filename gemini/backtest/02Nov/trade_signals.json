@@ -1,8 +1,9 @@
 {
-  "generated_at_ist": "2026-11-15T21:21:26.791305+05:30",
+  "generated_at_ist": "2026-11-16T21:38:32.148987+05:30",
   "parameters": {
-    "data_dir": "data\\hour",
+    "data_dir": "data\\hourly",
     "output_dir": "backtest\\02Nov",
+    "use_delta_data": true,
     "lookback_months": 2,
     "backtest_last_date": "2026-09-01",
     "backtest_last_time": "14:15",

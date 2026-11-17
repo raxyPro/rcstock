@@ -1,0 +1,159 @@
+{
+  "mode": "LIVE",
+  "symbol": "ITC.NS",
+  "safe_symbol": "ITC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 285.0,
+    "high": 296.15,
+    "low": 283.85,
+    "close": 295.1,
+    "day_change_pct": 3.54,
+    "volume": 49024463
+  },
+  "moving_averages": {
+    "ema_20": 275.3,
+    "sma_50": 266.61,
+    "sma_200": 285.62,
+    "dist_ema20_pct": 7.19,
+    "dist_sma50_pct": 10.69,
+    "dist_sma200_pct": 3.32,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "RISING",
+    "sma50_slope_momentum": "Accelerating",
+    "sma50_slope_pts_per_day": 0.287,
+    "sma50_slope_pct_per_day": 0.108,
+    "sma50_5d_change_pct": 0.76,
+    "sma50_10d_change_pct": 1.01,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is RISING (Accelerating, +0.76% over 5D, +0.108%/day). Price sits +10.69% from 50 SMA and +3.32% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 73.06,
+    "prev_day": 66.47,
+    "change_5d": 4.25,
+    "slope_14d_pts_per_day": 1.84,
+    "trend_label": "RISING",
+    "regime": "Overbought (>= 70)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 73.1 (Overbought (>= 70)), trending RISING (14D slope: +1.84 pts/day; 5D change: +4.3). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 49024463,
+    "avg_20d_volume": 21054325,
+    "rvol_20d": 2.33,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": 1.21,
+    "up_down_volume_ratio": 2.58,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 2.58x Down-day vol over 20D)",
+    "participation_note": "High-Volume Spike (2.33x 20D avg) on +3.54% daily move",
+    "summary": "High-Volume Spike (2.33x 20D avg) on +3.54% daily move. 10D volume trend is STEADY (+1.2%/day vs 20D avg). Accumulation Bias (Up-day vol 2.58x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 469.05,
+    "ath_date": "2024-09-27",
+    "days_since_ath": 527,
+    "pct_from_ath": -37.09,
+    "ath_status": "-37.09% below ATH 469.05 (set 2024-09-27, 527 sessions ago)",
+    "high_52w": 392.84,
+    "low_52w": 252.8,
+    "pct_from_52w_high": -24.88,
+    "pct_from_52w_low": 16.73,
+    "double_top": null,
+    "double_bottom": {
+      "pattern": "DOUBLE BOTTOM",
+      "status": "CONFIRMED (Closed above neckline)",
+      "trough_1": {
+        "date": "2026-10-08",
+        "price": 253.15
+      },
+      "trough_2": {
+        "date": "2026-10-28",
+        "price": 252.8
+      },
+      "neckline": 268.05,
+      "separation_days": 13
+    },
+    "patterns_list": [
+      "Double Bottom (CONFIRMED (Closed above neckline)): Troughs at 253.15 (08 Oct) & 252.80 (28 Oct), Neckline 268.05",
+      "Bullish Range Expansion Bar (1.8x ATR(14))"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 3.54,
+    "atr_14": 6.78,
+    "atr_14_pct": 2.3,
+    "adx_14": 29.42,
+    "adx_regime": "Strong Trend Regime (ADX 29.4 >= 25)",
+    "macd": 6.5,
+    "macd_signal": 3.93,
+    "macd_hist": 2.57,
+    "macd_state": "Bullish (MACD 6.50 vs Signal 3.93, Hist +2.57 Expanding)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 392.05,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": 32.85
+    },
+    {
+      "level": 304.54,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 3.2
+    },
+    {
+      "level": 293.09,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": -0.68
+    },
+    {
+      "level": 286.73,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.0,
+      "distance_pct": -2.84
+    },
+    {
+      "level": 274.67,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": -6.92
+    },
+    {
+      "level": 270.42,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": -8.36
+    },
+    {
+      "level": 253.56,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 6.0,
+      "distance_pct": -14.08
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ITC_NS_daily.csv",
+    "chart_png_filename": "ITC_NS_daily_chart.png",
+    "json_filename": "ITC_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ITC_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ITC_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ITC_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ITC_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ITC_NS_daily_state.json"
+  }
+}

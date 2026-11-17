@@ -230,6 +230,9 @@ table.grid input.notes { width: 140px; }
 
 td.tc-cell { white-space: nowrap; }
 td.tc-cell input.tc-in { width: 150px; }
+td.rm-cell input.rm-in { width: 220px; }
+table.grid input.rm-in.bad { border-color: var(--sell); background: var(--sell-bg); }
+td.rm-text { white-space: normal; min-width: 160px; max-width: 320px; }
 .tc-go { cursor: pointer; color: var(--accent); margin-left: 4px; font-weight: 700; }
 table.grid tr.dirty td { background: var(--warn-bg); }
 button.copy { border: none; background: none; padding: 0 4px; margin-left: 2px; color: var(--muted); font-size: 14px; cursor: pointer; }

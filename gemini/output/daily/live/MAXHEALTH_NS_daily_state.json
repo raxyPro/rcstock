@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "MAXHEALTH.NS",
+  "safe_symbol": "MAXHEALTH_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 948.0,
+    "high": 1009.9,
+    "low": 947.15,
+    "close": 1009.9,
+    "day_change_pct": 6.63,
+    "volume": 8263633
+  },
+  "moving_averages": {
+    "ema_20": 915.27,
+    "sma_50": 938.45,
+    "sma_200": 1008.67,
+    "dist_ema20_pct": 10.34,
+    "dist_sma50_pct": 7.61,
+    "dist_sma200_pct": 0.12,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "STRONGLY FALLING",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -1.497,
+    "sma50_slope_pct_per_day": -0.16,
+    "sma50_5d_change_pct": -0.69,
+    "sma50_10d_change_pct": -1.58,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is STRONGLY FALLING (Decelerating / Flattening, -0.69% over 5D, -0.160%/day). Price sits +7.61% from 50 SMA and +0.12% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 73.02,
+    "prev_day": 62.31,
+    "change_5d": 11.85,
+    "slope_14d_pts_per_day": 2.705,
+    "trend_label": "RISING",
+    "regime": "Overbought (>= 70)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 73.0 (Overbought (>= 70)), trending RISING (14D slope: +2.71 pts/day; 5D change: +11.9). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 8263633,
+    "avg_20d_volume": 4036232,
+    "rvol_20d": 2.05,
+    "volume_trend_label": "CONTRACTING",
+    "volume_slope_pct_per_day": -4.45,
+    "up_down_volume_ratio": 4.84,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 4.84x Down-day vol over 20D)",
+    "participation_note": "High-Volume Spike (2.05x 20D avg) on +6.63% daily move",
+    "summary": "High-Volume Spike (2.05x 20D avg) on +6.63% daily move. 10D volume trend is CONTRACTING (-4.5%/day vs 20D avg). Accumulation Bias (Up-day vol 4.84x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 1311.97,
+    "ath_date": "2025-07-04",
+    "days_since_ath": 337,
+    "pct_from_ath": -23.02,
+    "ath_status": "-23.02% below ATH 1311.97 (set 2025-07-04, 337 sessions ago)",
+    "high_52w": 1183.3,
+    "low_52w": 797.0,
+    "pct_from_52w_high": -14.65,
+    "pct_from_52w_low": 26.71,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "Bullish Range Expansion Bar (2.2x ATR(14))"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 6.63,
+    "atr_14": 29.11,
+    "atr_14_pct": 2.88,
+    "adx_14": 29.17,
+    "adx_regime": "Strong Trend Regime (ADX 29.2 >= 25)",
+    "macd": 12.77,
+    "macd_signal": -4.77,
+    "macd_hist": 17.54,
+    "macd_state": "Bullish (MACD 12.77 vs Signal -4.77, Hist +17.54 Expanding)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 1183.3,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 17.17
+    },
+    {
+      "level": 1066.87,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": 5.64
+    },
+    {
+      "level": 1028.5,
+      "role": "RESISTANCE",
+      "touches": 5,
+      "score": 5.0,
+      "distance_pct": 1.84
+    },
+    {
+      "level": 995.18,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -1.46
+    },
+    {
+      "level": 978.47,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 4.0,
+      "distance_pct": -3.11
+    },
+    {
+      "level": 933.69,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -7.55
+    },
+    {
+      "level": 797.0,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": -21.08
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "MAXHEALTH_NS_daily.csv",
+    "chart_png_filename": "MAXHEALTH_NS_daily_chart.png",
+    "json_filename": "MAXHEALTH_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\MAXHEALTH_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\MAXHEALTH_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\MAXHEALTH_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\MAXHEALTH_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\MAXHEALTH_NS_daily_state.json"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "mode": "LIVE",
+  "symbol": "^DJI",
+  "safe_symbol": "DJI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 52267.06,
+    "high": 52324.0,
+    "low": 51942.98,
+    "close": 52040.3,
+    "day_change_pct": -0.59,
+    "volume": 216516778
+  },
+  "moving_averages": {
+    "ema_20": 52155.86,
+    "sma_50": 51946.39,
+    "sma_200": 50772.85,
+    "dist_ema20_pct": -0.22,
+    "dist_sma50_pct": 0.18,
+    "dist_sma200_pct": 2.5,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "FALLING",
+    "sma50_slope_momentum": "Steady",
+    "sma50_slope_pts_per_day": -22.971,
+    "sma50_slope_pct_per_day": -0.044,
+    "sma50_5d_change_pct": -0.18,
+    "sma50_10d_change_pct": -0.46,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is FALLING (Steady, -0.18% over 5D, -0.044%/day). Price sits +0.18% from 50 SMA and +2.50% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 49.04,
+    "prev_day": 51.92,
+    "change_5d": -3.42,
+    "slope_14d_pts_per_day": -0.049,
+    "trend_label": "SIDEWAYS / NEUTRAL",
+    "regime": "Neutral / Equilibrium Zone (45\u201355)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 49.0 (Neutral / Equilibrium Zone (45\u201355)), trending SIDEWAYS / NEUTRAL (14D slope: -0.05 pts/day; 5D change: -3.4). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 216516778,
+    "avg_20d_volume": 546551338,
+    "rvol_20d": 0.4,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": -1.77,
+    "up_down_volume_ratio": 1.34,
+    "accumulation_distribution": "Balanced Volume Flow (Up/Down vol ratio 1.34x over 20D)",
+    "participation_note": "Subdued / Dry Volume (0.40x 20D avg)",
+    "summary": "Subdued / Dry Volume (0.40x 20D avg). 10D volume trend is STEADY (-1.8%/day vs 20D avg). Balanced Volume Flow (Up/Down vol ratio 1.34x over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 54744.33,
+    "ath_date": "2026-08-05",
+    "days_since_ath": 72,
+    "pct_from_ath": -4.94,
+    "ath_status": "-4.94% below ATH 54744.33 (set 2026-08-05, 72 sessions ago)",
+    "high_52w": 54744.33,
+    "low_52w": 45057.28,
+    "pct_from_52w_high": -4.94,
+    "pct_from_52w_low": 15.5,
+    "double_top": {
+      "pattern": "DOUBLE TOP",
+      "status": "FORMING / UNCONFIRMED (Neckline at 51486.82)",
+      "peak_1": {
+        "date": "2026-10-22",
+        "price": 52927.88
+      },
+      "peak_2": {
+        "date": "2026-11-05",
+        "price": 53710.61
+      },
+      "neckline": 51486.82,
+      "separation_days": 10
+    },
+    "double_bottom": {
+      "pattern": "DOUBLE BOTTOM",
+      "status": "FORMING / UNCONFIRMED (Neckline at 53710.61)",
+      "trough_1": {
+        "date": "2026-10-01",
+        "price": 50546.54
+      },
+      "trough_2": {
+        "date": "2026-11-06",
+        "price": 50992.61
+      },
+      "neckline": 53710.61,
+      "separation_days": 26
+    },
+    "patterns_list": [
+      "Double Top (FORMING / UNCONFIRMED (Neckline at 51486.82)): Peaks at 52927.88 (22 Oct) & 53710.61 (05 Nov), Neckline 51486.82",
+      "Double Bottom (FORMING / UNCONFIRMED (Neckline at 53710.61)): Troughs at 50546.54 (01 Oct) & 50992.61 (06 Nov), Neckline 53710.61"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": -0.59,
+    "atr_14": 656.55,
+    "atr_14_pct": 1.26,
+    "adx_14": 13.75,
+    "adx_regime": "Weak / Range-Bound Regime (ADX 13.8 < 18)",
+    "macd": 47.55,
+    "macd_signal": 50.51,
+    "macd_hist": -2.96,
+    "macd_state": "Bearish (MACD 47.55 vs Signal 50.51, Hist -2.96 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 54744.33,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 5.2
+    },
+    {
+      "level": 53765.13,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": 3.31
+    },
+    {
+      "level": 52974.23,
+      "role": "RESISTANCE",
+      "touches": 4,
+      "score": 4.5,
+      "distance_pct": 1.79
+    },
+    {
+      "level": 50908.08,
+      "role": "SUPPORT",
+      "touches": 5,
+      "score": 6.5,
+      "distance_pct": -2.18
+    },
+    {
+      "level": 49688.41,
+      "role": "SUPPORT",
+      "touches": 5,
+      "score": 5.0,
+      "distance_pct": -4.52
+    },
+    {
+      "level": 48620.86,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": -6.57
+    },
+    {
+      "level": 45057.28,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -13.42
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "DJI_daily.csv",
+    "chart_png_filename": "DJI_daily_chart.png",
+    "json_filename": "DJI_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\DJI.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\DJI_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\DJI_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\DJI_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\DJI_daily_state.json"
+  }
+}

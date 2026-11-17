@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "APOLLOHOSP.NS",
+  "safe_symbol": "APOLLOHOSP_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 8565.0,
+    "high": 8786.5,
+    "low": 8534.5,
+    "close": 8771.0,
+    "day_change_pct": 2.87,
+    "volume": 605876
+  },
+  "moving_averages": {
+    "ema_20": 8365.22,
+    "sma_50": 8379.85,
+    "sma_200": 8156.22,
+    "dist_ema20_pct": 4.85,
+    "dist_sma50_pct": 4.67,
+    "dist_sma200_pct": 7.54,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "FALLING",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -5.391,
+    "sma50_slope_pct_per_day": -0.064,
+    "sma50_5d_change_pct": -0.26,
+    "sma50_10d_change_pct": -0.6,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is FALLING (Decelerating / Flattening, -0.26% over 5D, -0.064%/day). Price sits +4.67% from 50 SMA and +7.54% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 64.15,
+    "prev_day": 57.85,
+    "change_5d": 7.21,
+    "slope_14d_pts_per_day": 0.909,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 64.2 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +0.91 pts/day; 5D change: +7.2). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 605876,
+    "avg_20d_volume": 522414,
+    "rvol_20d": 1.16,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": -2.35,
+    "up_down_volume_ratio": 2.09,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 2.09x Down-day vol over 20D)",
+    "participation_note": "Normal Participation (1.16x 20D avg)",
+    "summary": "Normal Participation (1.16x 20D avg). 10D volume trend is STEADY (-2.3%/day vs 20D avg). Accumulation Bias (Up-day vol 2.09x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 9070.5,
+    "ath_date": "2026-09-23",
+    "days_since_ath": 35,
+    "pct_from_ath": -3.3,
+    "ath_status": "-3.30% below ATH 9070.50 (set 2026-09-23, 35 sessions ago)",
+    "high_52w": 9070.5,
+    "low_52w": 6679.85,
+    "pct_from_52w_high": -3.3,
+    "pct_from_52w_low": 31.31,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "No major classical reversal or breakout pattern detected in the current window."
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 2.87,
+    "atr_14": 205.42,
+    "atr_14_pct": 2.34,
+    "adx_14": 25.55,
+    "adx_regime": "Strong Trend Regime (ADX 25.5 >= 25)",
+    "macd": 116.41,
+    "macd_signal": 45.22,
+    "macd_hist": 71.19,
+    "macd_state": "Bullish (MACD 116.41 vs Signal 45.22, Hist +71.19 Expanding)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 9003.95,
+      "role": "RESISTANCE",
+      "touches": 8,
+      "score": 10.0,
+      "distance_pct": 2.66
+    },
+    {
+      "level": 8657.97,
+      "role": "SUPPORT",
+      "touches": 6,
+      "score": 8.0,
+      "distance_pct": -1.29
+    },
+    {
+      "level": 7840.77,
+      "role": "SUPPORT",
+      "touches": 5,
+      "score": 5.0,
+      "distance_pct": -10.61
+    },
+    {
+      "level": 7609.82,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -13.24
+    },
+    {
+      "level": 7488.6,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.5,
+      "distance_pct": -14.62
+    },
+    {
+      "level": 7135.17,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -18.65
+    },
+    {
+      "level": 6679.85,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -23.84
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "APOLLOHOSP_NS_daily.csv",
+    "chart_png_filename": "APOLLOHOSP_NS_daily_chart.png",
+    "json_filename": "APOLLOHOSP_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\APOLLOHOSP_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\APOLLOHOSP_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\APOLLOHOSP_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\APOLLOHOSP_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\APOLLOHOSP_NS_daily_state.json"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "TITAN.NS",
+  "safe_symbol": "TITAN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 4881.3,
+    "high": 4912.0,
+    "low": 4879.2,
+    "close": 4901.2,
+    "sma_50": 4873.5,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 53.58
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 4491.9,
+    "nearest_resistance": 5008.2,
+    "reason": "Above RISING 50 SMA (4873.5), consolidating mid-range between support 4491.9 and resistance 5008.2."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 5056.6,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 5008.2,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 4491.9,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 4423.95,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 4358.8,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 4209.9,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TITAN_NS_hourly.csv",
+    "chart_png_filename": "TITAN_NS_chart.png",
+    "json_filename": "TITAN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TITAN_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TITAN_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TITAN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TITAN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TITAN_NS_state.json"
+  }
+}

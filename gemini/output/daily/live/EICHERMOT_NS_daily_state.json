@@ -1,0 +1,146 @@
+{
+  "mode": "LIVE",
+  "symbol": "EICHERMOT.NS",
+  "safe_symbol": "EICHERMOT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 7782.0,
+    "high": 7947.0,
+    "low": 7534.0,
+    "close": 7599.0,
+    "day_change_pct": -0.67,
+    "volume": 1719821
+  },
+  "moving_averages": {
+    "ema_20": 7435.58,
+    "sma_50": 7356.73,
+    "sma_200": 7355.11,
+    "dist_ema20_pct": 2.2,
+    "dist_sma50_pct": 3.29,
+    "dist_sma200_pct": 3.32,
+    "ma_alignment": "Full Bullish Stack (Close > 20 EMA > 50 SMA > 200 SMA)",
+    "sma50_slope_label": "FALLING",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -8.772,
+    "sma50_slope_pct_per_day": -0.119,
+    "sma50_5d_change_pct": -0.57,
+    "sma50_10d_change_pct": -1.28,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Full Bullish Stack (Close > 20 EMA > 50 SMA > 200 SMA). 50 SMA is FALLING (Decelerating / Flattening, -0.57% over 5D, -0.119%/day). Price sits +3.29% from 50 SMA and +3.32% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 58.94,
+    "prev_day": 61.7,
+    "change_5d": -5.42,
+    "slope_14d_pts_per_day": 1.115,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 58.9 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +1.11 pts/day; 5D change: -5.4). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 1719821,
+    "avg_20d_volume": 533605,
+    "rvol_20d": 3.22,
+    "volume_trend_label": "EXPANDING",
+    "volume_slope_pct_per_day": 14.79,
+    "up_down_volume_ratio": 0.65,
+    "accumulation_distribution": "Distribution Bias (Up-day vol 0.65x Down-day vol over 20D)",
+    "participation_note": "High-Volume Spike (3.22x 20D avg) on -0.67% daily move",
+    "summary": "High-Volume Spike (3.22x 20D avg) on -0.67% daily move. 10D volume trend is EXPANDING (+14.8%/day vs 20D avg). Distribution Bias (Up-day vol 0.65x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 8165.0,
+    "ath_date": "2026-08-17",
+    "days_since_ath": 61,
+    "pct_from_ath": -6.93,
+    "ath_status": "-6.93% below ATH 8165.00 (set 2026-08-17, 61 sessions ago)",
+    "high_52w": 8165.0,
+    "low_52w": 6375.24,
+    "pct_from_52w_high": -6.93,
+    "pct_from_52w_low": 19.2,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "Bearish Range Expansion Bar (2.0x ATR(14))",
+      "Session Gap Up (+1.73% vs prior close 7650.00)"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": -0.67,
+    "atr_14": 201.97,
+    "atr_14_pct": 2.66,
+    "adx_14": 28.88,
+    "adx_regime": "Strong Trend Regime (ADX 28.9 >= 25)",
+    "macd": 95.31,
+    "macd_signal": 54.51,
+    "macd_hist": 40.8,
+    "macd_state": "Bullish (MACD 95.31 vs Signal 54.51, Hist +40.80 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 8153.68,
+      "role": "RESISTANCE",
+      "touches": 4,
+      "score": 5.0,
+      "distance_pct": 7.3
+    },
+    {
+      "level": 7522.1,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": -1.01
+    },
+    {
+      "level": 7392.18,
+      "role": "SUPPORT",
+      "touches": 5,
+      "score": 6.0,
+      "distance_pct": -2.72
+    },
+    {
+      "level": 7227.32,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -4.89
+    },
+    {
+      "level": 7041.43,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -7.34
+    },
+    {
+      "level": 6898.32,
+      "role": "SUPPORT",
+      "touches": 6,
+      "score": 6.5,
+      "distance_pct": -9.22
+    },
+    {
+      "level": 6375.24,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -16.1
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "EICHERMOT_NS_daily.csv",
+    "chart_png_filename": "EICHERMOT_NS_daily_chart.png",
+    "json_filename": "EICHERMOT_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\EICHERMOT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\EICHERMOT_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\EICHERMOT_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\EICHERMOT_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\EICHERMOT_NS_daily_state.json"
+  }
+}

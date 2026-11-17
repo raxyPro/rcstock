@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "SBILIFE.NS",
+  "safe_symbol": "SBILIFE_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 1794.2,
+    "high": 1827.7,
+    "low": 1785.7,
+    "close": 1827.7,
+    "day_change_pct": 2.11,
+    "volume": 777160
+  },
+  "moving_averages": {
+    "ema_20": 1731.27,
+    "sma_50": 1709.36,
+    "sma_200": 1832.87,
+    "dist_ema20_pct": 5.57,
+    "dist_sma50_pct": 6.92,
+    "dist_sma200_pct": -0.28,
+    "ma_alignment": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA)",
+    "sma50_slope_label": "FLAT / SIDEWAYS",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": 0.009,
+    "sma50_slope_pct_per_day": 0.001,
+    "sma50_5d_change_pct": 0.2,
+    "sma50_10d_change_pct": -0.15,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA). 50 SMA is FLAT / SIDEWAYS (Decelerating / Flattening, +0.20% over 5D, +0.001%/day). Price sits +6.92% from 50 SMA and -0.28% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 66.49,
+    "prev_day": 62.28,
+    "change_5d": -1.69,
+    "slope_14d_pts_per_day": 2.324,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 66.5 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +2.32 pts/day; 5D change: -1.7). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 777160,
+    "avg_20d_volume": 1284127,
+    "rvol_20d": 0.61,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": 1.3,
+    "up_down_volume_ratio": 1.93,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 1.93x Down-day vol over 20D)",
+    "participation_note": "Subdued / Dry Volume (0.61x 20D avg)",
+    "summary": "Subdued / Dry Volume (0.61x 20D avg). 10D volume trend is STEADY (+1.3%/day vs 20D avg). Accumulation Bias (Up-day vol 1.93x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 2129.04,
+    "ath_date": "2026-02-23",
+    "days_since_ath": 178,
+    "pct_from_ath": -14.15,
+    "ath_status": "-14.15% below ATH 2129.04 (set 2026-02-23, 178 sessions ago)",
+    "high_52w": 2129.04,
+    "low_52w": 1607.7,
+    "pct_from_52w_high": -14.15,
+    "pct_from_52w_low": 13.68,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "No major classical reversal or breakout pattern detected in the current window."
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 2.11,
+    "atr_14": 44.97,
+    "atr_14_pct": 2.46,
+    "adx_14": 36.62,
+    "adx_regime": "Strong Trend Regime (ADX 36.6 >= 25)",
+    "macd": 28.18,
+    "macd_signal": 9.62,
+    "macd_hist": 18.57,
+    "macd_state": "Bullish (MACD 28.18 vs Signal 9.62, Hist +18.57 Expanding)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 2129.04,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 16.49
+    },
+    {
+      "level": 1954.25,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 6.92
+    },
+    {
+      "level": 1899.38,
+      "role": "RESISTANCE",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": 3.92
+    },
+    {
+      "level": 1819.1,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.0,
+      "distance_pct": -0.47
+    },
+    {
+      "level": 1791.27,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 5.5,
+      "distance_pct": -1.99
+    },
+    {
+      "level": 1744.94,
+      "role": "SUPPORT",
+      "touches": 5,
+      "score": 6.0,
+      "distance_pct": -4.53
+    },
+    {
+      "level": 1607.7,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": -12.04
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "SBILIFE_NS_daily.csv",
+    "chart_png_filename": "SBILIFE_NS_daily_chart.png",
+    "json_filename": "SBILIFE_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SBILIFE_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\SBILIFE_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\SBILIFE_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\SBILIFE_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\SBILIFE_NS_daily_state.json"
+  }
+}

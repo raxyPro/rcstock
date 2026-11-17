@@ -1,0 +1,158 @@
+{
+  "mode": "LIVE",
+  "symbol": "ONGC.NS",
+  "safe_symbol": "ONGC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 225.74,
+    "high": 226.99,
+    "low": 223.0,
+    "close": 226.99,
+    "day_change_pct": 0.88,
+    "volume": 10243518
+  },
+  "moving_averages": {
+    "ema_20": 222.91,
+    "sma_50": 222.28,
+    "sma_200": 244.92,
+    "dist_ema20_pct": 1.83,
+    "dist_sma50_pct": 2.12,
+    "dist_sma200_pct": -7.32,
+    "ma_alignment": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA)",
+    "sma50_slope_label": "FLAT / SIDEWAYS",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": 0.0,
+    "sma50_slope_pct_per_day": 0.0,
+    "sma50_5d_change_pct": 0.08,
+    "sma50_10d_change_pct": -0.05,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Counter-Trend Rally (Above 50 SMA, Below 200 SMA). 50 SMA is FLAT / SIDEWAYS (Decelerating / Flattening, +0.08% over 5D, +0.000%/day). Price sits +2.12% from 50 SMA and -7.32% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 57.74,
+    "prev_day": 54.84,
+    "change_5d": 3.47,
+    "slope_14d_pts_per_day": 0.559,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 57.7 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +0.56 pts/day; 5D change: +3.5). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 10243518,
+    "avg_20d_volume": 13008181,
+    "rvol_20d": 0.79,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": 2.6,
+    "up_down_volume_ratio": 0.44,
+    "accumulation_distribution": "Distribution Bias (Up-day vol 0.44x Down-day vol over 20D)",
+    "participation_note": "Normal Participation (0.79x 20D avg)",
+    "summary": "Normal Participation (0.79x 20D avg). 10D volume trend is STEADY (+2.6%/day vs 20D avg). Distribution Bias (Up-day vol 0.44x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 298.94,
+    "ath_date": "2024-08-13",
+    "days_since_ath": 559,
+    "pct_from_ath": -24.07,
+    "ath_status": "-24.07% below ATH 298.94 (set 2024-08-13, 559 sessions ago)",
+    "high_52w": 295.76,
+    "low_52w": 211.08,
+    "pct_from_52w_high": -23.25,
+    "pct_from_52w_low": 7.54,
+    "double_top": {
+      "pattern": "DOUBLE TOP",
+      "status": "FORMING / UNCONFIRMED (Neckline at 211.08)",
+      "peak_1": {
+        "date": "2026-09-24",
+        "price": 230.86
+      },
+      "peak_2": {
+        "date": "2026-11-09",
+        "price": 228.71
+      },
+      "neckline": 211.08,
+      "separation_days": 30
+    },
+    "double_bottom": null,
+    "patterns_list": [
+      "Double Top (FORMING / UNCONFIRMED (Neckline at 211.08)): Peaks at 230.86 (24 Sep) & 228.71 (09 Nov), Neckline 211.08"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 0.88,
+    "atr_14": 4.27,
+    "atr_14_pct": 1.88,
+    "adx_14": 19.98,
+    "adx_regime": "Developing Trend (ADX 20.0)",
+    "macd": 1.52,
+    "macd_signal": 0.82,
+    "macd_hist": 0.7,
+    "macd_state": "Bullish (MACD 1.52 vs Signal 0.82, Hist +0.70 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 294.95,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": 29.94
+    },
+    {
+      "level": 281.45,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 23.99
+    },
+    {
+      "level": 235.83,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 3.89
+    },
+    {
+      "level": 232.83,
+      "role": "RESISTANCE",
+      "touches": 5,
+      "score": 6.5,
+      "distance_pct": 2.57
+    },
+    {
+      "level": 223.48,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 4.0,
+      "distance_pct": -1.55
+    },
+    {
+      "level": 215.79,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": -4.93
+    },
+    {
+      "level": 211.08,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": -7.01
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ONGC_NS_daily.csv",
+    "chart_png_filename": "ONGC_NS_daily_chart.png",
+    "json_filename": "ONGC_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ONGC_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ONGC_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ONGC_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ONGC_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ONGC_NS_daily_state.json"
+  }
+}

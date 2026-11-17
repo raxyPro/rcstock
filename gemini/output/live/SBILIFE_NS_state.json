@@ -1,0 +1,117 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "SBILIFE.NS",
+  "safe_symbol": "SBILIFE_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 1815.2,
+    "high": 1824.3,
+    "low": 1815.0,
+    "close": 1824.1,
+    "sma_50": 1757.65,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 67.85
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 1824.1,
+    "stop_loss": 1781.9,
+    "target_1": 1908.5,
+    "target_2": 1950.7,
+    "risk_reward": 2.0,
+    "nearest_support": 1821.33,
+    "nearest_resistance": 1824.5,
+    "reason": "H1 closed green above resistance 1821.33 with RISING 50 SMA (1757.65) & RSI 67.8."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 12:15:00+05:30",
+      "close": 1824.3,
+      "sma_50": 1752.14,
+      "rsi_14": 71.02,
+      "trigger_timestamp_ist": "2026-11-16 12:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 1824.3,
+      "stop_loss": 1781.9,
+      "target_1": 1909.1,
+      "target_2": 1951.5,
+      "risk_reward": 2.0,
+      "nearest_support": 1821.33,
+      "nearest_resistance": 1824.5,
+      "reason": "H1 closed green above resistance 1821.33 with RISING 50 SMA (1752.14) & RSI 71.0."
+    },
+    {
+      "timestamp_ist": "2026-11-16 14:15:00+05:30",
+      "close": 1824.1,
+      "sma_50": 1757.65,
+      "rsi_14": 67.85,
+      "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 1824.1,
+      "stop_loss": 1781.9,
+      "target_1": 1908.5,
+      "target_2": 1950.7,
+      "risk_reward": 2.0,
+      "nearest_support": 1821.33,
+      "nearest_resistance": 1824.5,
+      "reason": "H1 closed green above resistance 1821.33 with RISING 50 SMA (1757.65) & RSI 67.8."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 1821.33,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 1742.9,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1704.93,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 1670.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1637.13,
+      "touches": 7,
+      "score": 7.0
+    },
+    {
+      "level": 1609.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "SBILIFE_NS_hourly.csv",
+    "chart_png_filename": "SBILIFE_NS_chart.png",
+    "json_filename": "SBILIFE_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBILIFE_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SBILIFE_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBILIFE_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBILIFE_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\SBILIFE_NS_state.json"
+  }
+}

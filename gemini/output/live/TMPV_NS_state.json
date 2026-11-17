@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "TMPV.NS",
+  "safe_symbol": "TMPV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 262.7,
+    "high": 263.75,
+    "low": 261.05,
+    "close": 261.95,
+    "sma_50": 287.91,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 17.46
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 259.35,
+    "nearest_resistance": 264.68,
+    "reason": "Downtrend below 50 SMA (287.91), but RSI (17.5) is oversold \u2014 do not short at bottom."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 301.42,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 286.19,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 281.33,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 266.77,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 264.68,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 259.35,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TMPV_NS_hourly.csv",
+    "chart_png_filename": "TMPV_NS_chart.png",
+    "json_filename": "TMPV_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TMPV_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TMPV_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TMPV_NS_state.json"
+  }
+}

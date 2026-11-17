@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "BAJAJFINSV.NS",
+  "safe_symbol": "BAJAJFINSV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 1866.9,
+    "high": 1874.3,
+    "low": 1841.0,
+    "close": 1848.2,
+    "day_change_pct": -0.9,
+    "volume": 677239
+  },
+  "moving_averages": {
+    "ema_20": 1785.76,
+    "sma_50": 1791.6,
+    "sma_200": 1846.02,
+    "dist_ema20_pct": 3.5,
+    "dist_sma50_pct": 3.16,
+    "dist_sma200_pct": 0.12,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "STRONGLY FALLING",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -3.427,
+    "sma50_slope_pct_per_day": -0.191,
+    "sma50_5d_change_pct": -0.81,
+    "sma50_10d_change_pct": -2.11,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is STRONGLY FALLING (Decelerating / Flattening, -0.81% over 5D, -0.191%/day). Price sits +3.16% from 50 SMA and +0.12% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 60.72,
+    "prev_day": 63.94,
+    "change_5d": -7.9,
+    "slope_14d_pts_per_day": 3.08,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "Bullish RSI Divergence (Lower price low 1624.8 vs 1635.0, higher RSI trough 30.7 vs 25.1)",
+    "summary": "RSI(14) at 60.7 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +3.08 pts/day; 5D change: -7.9). Bullish RSI Divergence (Lower price low 1624.8 vs 1635.0, higher RSI trough 30.7 vs 25.1)."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 677239,
+    "avg_20d_volume": 1103786,
+    "rvol_20d": 0.61,
+    "volume_trend_label": "CONTRACTING",
+    "volume_slope_pct_per_day": -6.43,
+    "up_down_volume_ratio": 2.2,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 2.2x Down-day vol over 20D)",
+    "participation_note": "Subdued / Dry Volume (0.61x 20D avg)",
+    "summary": "Subdued / Dry Volume (0.61x 20D avg). 10D volume trend is CONTRACTING (-6.4%/day vs 20D avg). Accumulation Bias (Up-day vol 2.2x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 2193.13,
+    "ath_date": "2025-10-23",
+    "days_since_ath": 262,
+    "pct_from_ath": -15.73,
+    "ath_status": "-15.73% below ATH 2193.13 (set 2025-10-23, 262 sessions ago)",
+    "high_52w": 2124.99,
+    "low_52w": 1595.64,
+    "pct_from_52w_high": -13.03,
+    "pct_from_52w_low": 15.83,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "No major classical reversal or breakout pattern detected in the current window."
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": -0.9,
+    "atr_14": 45.16,
+    "atr_14_pct": 2.44,
+    "adx_14": 45.11,
+    "adx_regime": "Strong Trend Regime (ADX 45.1 >= 25)",
+    "macd": 26.56,
+    "macd_signal": 4.07,
+    "macd_hist": 22.49,
+    "macd_state": "Bullish (MACD 26.56 vs Signal 4.07, Hist +22.49 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 2119.89,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": 14.7
+    },
+    {
+      "level": 2072.03,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 12.11
+    },
+    {
+      "level": 2028.25,
+      "role": "RESISTANCE",
+      "touches": 5,
+      "score": 5.0,
+      "distance_pct": 9.74
+    },
+    {
+      "level": 1978.21,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": 7.03
+    },
+    {
+      "level": 1860.48,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 0.66
+    },
+    {
+      "level": 1812.77,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": -1.92
+    },
+    {
+      "level": 1595.64,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -13.67
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BAJAJFINSV_NS_daily.csv",
+    "chart_png_filename": "BAJAJFINSV_NS_daily_chart.png",
+    "json_filename": "BAJAJFINSV_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BAJAJFINSV_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\BAJAJFINSV_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\BAJAJFINSV_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\BAJAJFINSV_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\BAJAJFINSV_NS_daily_state.json"
+  }
+}

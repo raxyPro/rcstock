@@ -20,7 +20,7 @@ HOURLY_START_DATE = "2026-01-01"
 
 # Output Folders (relative to this script's directory)
 DAILY_DATA_DIR = os.path.join("data", "daily")
-HOURLY_DATA_DIR = os.path.join("data", "hour")
+HOURLY_DATA_DIR = os.path.join("data", "hourly")
 
 REQUEST_DELAY_SEC = 0.6   # Polite pause between Yahoo Finance requests
 # ==============================================================================

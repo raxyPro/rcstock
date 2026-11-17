@@ -141,6 +141,10 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
   straight in (large ones are scaled to 1400 px and kept inside the page). Saves by itself a second after you stop
   typing (Ctrl+S saves at once); an emptied page is deleted. Calendar (days with a page are blue), ‹ › or Alt+← / Alt+→
   for the previous / next day, date picker, and a search across all pages.
+  **Notes** - pages with their own title, not tied to a day (rules, setups, playbooks, checklists): **+ New note** under
+  the calendar, or type a title that is not a date at the top of a day page and press Enter - a new empty note opens
+  (the day page keeps its text; a title that already exists opens that note; a date such as `10-Nov-26` jumps to that
+  day). On a note, edit the title to rename it (titles are unique); 🗑 deletes it. Search covers days and notes.
 - **Portfolio** (cash stocks): add each trade - date, broker, symbol, Buy / Sell, qty, avg price, trade ref, note.
   Holdings are worked out automatically with **weighted average cost**: a buy re-averages, a sell books
   realised P&L = (sell price − avg) × qty and leaves the average unchanged. Shown per broker (buttons at the top, with the
@@ -154,13 +158,14 @@ Start: double-click `web\trade.bat` → http://localhost:8090/trade.php (same se
 
 - **⤓ Export** (top bar, any tab): writes everything to a folder -
   `diary\YYYY-MM-DD.html` (one page per diary day, opens in a browser with its formatting and pictures),
+  `notes\<title>_note<N>.html` (one page per note),
   `trades\<start date>_<name>_id<N>.json` (one file per trade: the trade, its legs and its daily journal),
   `portfolio.json` (portfolio trades + positions per broker) and `export.json` (when / what).
   Folder: `TRADE_DATA_DIR` in `web\.env` (default `C:\Users\Hp\ramsc-od\OneDrive\Data\appdata\trade`); you can type
   another one in the dialog (remembered in that browser). Exporting again rewrites only files that changed and removes
   the diary / trade files of days or trades deleted in the app; other files in the folder are never touched.
 
-**Data**: tables `tbltradelog`, `tbltradelog_leg`, `tbltradelog_day`, `tbltradediary` (diary) and `tblportfolio_txn`
+**Data**: tables `tbltradelog`, `tbltradelog_leg`, `tbltradelog_day`, `tbltradediary` (diary), `tbltradenote` (notes) and `tblportfolio_txn`
 (portfolio trades) in rcstock (created on first use). F&O prices from
 `tblfo` - valued at the **last traded price** (`lst`, NSE LastPric - what Dhan / ICICI show as LTP), NSE's closing price `cls` only
 when the contract did not trade that day; cash prices from the market module's `security` + `price_daily`. Files: `trade.php` (page), `trade_api.php`

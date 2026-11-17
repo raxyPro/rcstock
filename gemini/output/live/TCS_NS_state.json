@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "TCS.NS",
+  "safe_symbol": "TCS_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 2392.2,
+    "high": 2399.0,
+    "low": 2390.1,
+    "close": 2399.0,
+    "sma_50": 2454.52,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 36.45
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2060.0,
+    "nearest_resistance": 2449.88,
+    "reason": "Below FALLING 50 SMA (2454.52), consolidating mid-range between support 2060.0 and resistance 2449.88."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 2623.2,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 2532.7,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2523.4,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 2502.83,
+      "touches": 6,
+      "score": 6.5
+    },
+    {
+      "level": 2449.88,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 2060.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TCS_NS_hourly.csv",
+    "chart_png_filename": "TCS_NS_chart.png",
+    "json_filename": "TCS_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TCS_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TCS_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TCS_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TCS_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\TCS_NS_state.json"
+  }
+}

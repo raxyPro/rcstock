@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "ULTRACEMCO.NS",
+  "safe_symbol": "ULTRACEMCO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 12150.0,
+    "high": 12315.0,
+    "low": 12105.0,
+    "close": 12270.0,
+    "day_change_pct": 1.4,
+    "volume": 169374
+  },
+  "moving_averages": {
+    "ema_20": 11718.07,
+    "sma_50": 11172.02,
+    "sma_200": 11471.7,
+    "dist_ema20_pct": 4.71,
+    "dist_sma50_pct": 9.83,
+    "dist_sma200_pct": 6.96,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "RISING",
+    "sma50_slope_momentum": "Accelerating",
+    "sma50_slope_pts_per_day": 12.841,
+    "sma50_slope_pct_per_day": 0.115,
+    "sma50_5d_change_pct": 0.63,
+    "sma50_10d_change_pct": 0.98,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is RISING (Accelerating, +0.63% over 5D, +0.115%/day). Price sits +9.83% from 50 SMA and +6.96% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 66.42,
+    "prev_day": 63.67,
+    "change_5d": -10.19,
+    "slope_14d_pts_per_day": 1.294,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 66.4 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +1.29 pts/day; 5D change: -10.2). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 169374,
+    "avg_20d_volume": 282887,
+    "rvol_20d": 0.6,
+    "volume_trend_label": "CONTRACTING",
+    "volume_slope_pct_per_day": -6.97,
+    "up_down_volume_ratio": 2.05,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 2.05x Down-day vol over 20D)",
+    "participation_note": "Subdued / Dry Volume (0.60x 20D avg)",
+    "summary": "Subdued / Dry Volume (0.60x 20D avg). 10D volume trend is CONTRACTING (-7.0%/day vs 20D avg). Accumulation Bias (Up-day vol 2.05x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 12847.76,
+    "ath_date": "2026-02-10",
+    "days_since_ath": 187,
+    "pct_from_ath": -4.5,
+    "ath_status": "-4.50% below ATH 12847.76 (set 2026-02-10, 187 sessions ago)",
+    "high_52w": 12847.76,
+    "low_52w": 10118.47,
+    "pct_from_52w_high": -4.5,
+    "pct_from_52w_low": 21.26,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "No major classical reversal or breakout pattern detected in the current window."
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 1.4,
+    "atr_14": 264.82,
+    "atr_14_pct": 2.16,
+    "adx_14": 41.61,
+    "adx_regime": "Strong Trend Regime (ADX 41.6 >= 25)",
+    "macd": 361.06,
+    "macd_signal": 276.92,
+    "macd_hist": 84.14,
+    "macd_state": "Bullish (MACD 361.06 vs Signal 276.92, Hist +84.14 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 12838.94,
+      "role": "RESISTANCE",
+      "touches": 4,
+      "score": 4.5,
+      "distance_pct": 4.64
+    },
+    {
+      "level": 11869.05,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.5,
+      "distance_pct": -3.27
+    },
+    {
+      "level": 11548.53,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": -5.88
+    },
+    {
+      "level": 11284.69,
+      "role": "SUPPORT",
+      "touches": 6,
+      "score": 7.5,
+      "distance_pct": -8.03
+    },
+    {
+      "level": 11021.04,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": -10.18
+    },
+    {
+      "level": 10426.34,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 5.0,
+      "distance_pct": -15.03
+    },
+    {
+      "level": 10131.53,
+      "role": "SUPPORT",
+      "touches": 3,
+      "score": 3.5,
+      "distance_pct": -17.43
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ULTRACEMCO_NS_daily.csv",
+    "chart_png_filename": "ULTRACEMCO_NS_daily_chart.png",
+    "json_filename": "ULTRACEMCO_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ULTRACEMCO_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\ULTRACEMCO_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ULTRACEMCO_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ULTRACEMCO_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\ULTRACEMCO_NS_daily_state.json"
+  }
+}

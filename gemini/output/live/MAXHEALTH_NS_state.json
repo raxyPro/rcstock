@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "MAXHEALTH.NS",
+  "safe_symbol": "MAXHEALTH_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 997.75,
+    "high": 1008.0,
+    "low": 996.95,
+    "close": 1008.0,
+    "sma_50": 935.98,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 83.15
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 937.07,
+    "nearest_resistance": 1008.0,
+    "reason": "Uptrend above 50 SMA (935.98), but RSI (83.2) is overbought \u2014 wait for pullback."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 937.07,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 919.57,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 911.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 849.63,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 842.32,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 797.05,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "MAXHEALTH_NS_hourly.csv",
+    "chart_png_filename": "MAXHEALTH_NS_chart.png",
+    "json_filename": "MAXHEALTH_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MAXHEALTH_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MAXHEALTH_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\MAXHEALTH_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\MAXHEALTH_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\MAXHEALTH_NS_state.json"
+  }
+}

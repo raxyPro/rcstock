@@ -128,7 +128,9 @@ kbd { font:11px var(--sans); border:1px solid var(--line); border-bottom-width:2
 .dlist a:hover { background:var(--soft); text-decoration:none; } .dlist a.on { background:var(--accent-bg); }
 .dlist .sn { color:var(--muted); font-size:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .dhead { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.dhead h2 { margin:0; font-size:17px; letter-spacing:-.2px; } .dstat { font-size:12px; color:var(--muted); margin-left:auto; }
+.dhead h2 { margin:0; font-size:17px; letter-spacing:-.2px; }
+.d-title { font-size:17px; font-weight:650; letter-spacing:-.2px; border:1px solid transparent; background:transparent; padding:3px 6px; min-width:240px; flex:0 1 420px; }
+.d-title:hover { border-color:var(--line); } .d-title:focus { border-color:var(--accent); background:var(--card); } .dstat { font-size:12px; color:var(--muted); margin-left:auto; }
 .tbar { display:flex; flex-wrap:wrap; gap:2px; padding:6px 8px; border-bottom:1px solid var(--line); background:var(--soft); position:sticky; top:53px; z-index:4; align-items:center; }
 .tbar button { border:0; background:transparent; padding:4px 8px; min-width:30px; border-radius:6px; font-size:13px; }
 .tbar button:hover { background:var(--soft2); } .tbar button.on { background:var(--accent-bg); color:var(--accent); }
@@ -236,11 +238,12 @@ function route() {
   if (DI.dirty) diarySave();              // leaving / changing a diary page: save what was typed first
   const h = location.hash.replace(/^#\/?/, "");
   const [p, id] = h.split("/");
-  $$("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === (p === "t" || !p ? "list" : p)));
+  $$("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === (p === "t" || !p ? "list" : p === "note" ? "diary" : p)));
   if (p === "t" && id) return viewTrade(+id);
   if (p === "insights") return viewInsights();
   if (p === "lessons") return viewLessons();
   if (p === "diary") return viewDiary(id);
+  if (p === "note" && id) return viewDiary(null, +id);
   if (p === "portfolio") return viewPortfolio();
   return viewList();
 }
@@ -824,9 +827,16 @@ async function diarySave() {
   const ed = $("#ed");
   if (!DI.dirty || !ed) return DI.saving;
   DI.dirty = false;
-  const dt = DI.dt, html = cleanHTML(ed.innerHTML), plain = ed.innerText.replace(/\s+/g, " ").trim();
+  const dt = DI.dt, nid = DI.nid, html = cleanHTML(ed.innerHTML), plain = ed.innerText.replace(/\s+/g, " ").trim();
   if (html.length > 14e6) toast("This page is very large (pictures) - it may not save. Use smaller pictures.", true);
   diaryStatus("Saving…");
+  if (nid) {                                 // a note: kept even when empty (delete it with 🗑)
+    DI.saving = api("note_save", {}, { id: nid, html, plain }).then(r => {
+      if (DI.nid === nid) diaryStatus(`Saved ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${r.words} words`);
+      diaryLoadList(true);
+    }).catch(e => { DI.dirty = true; diaryStatus("Not saved!"); toast("Note not saved: " + e.message, true); });
+    return DI.saving;
+  }
   DI.saving = api("diary_save", {}, { dt, html, plain }).then(r => {
     if (DI.dt === dt) diaryStatus(r.deleted ? "Empty page - nothing saved" : `Saved ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${r.words} words`);
     diaryMarks(dt, !r.deleted);
@@ -842,8 +852,8 @@ function diaryMarks(dt, has) {           // refresh the calendar dot + side list
 window.addEventListener("beforeunload", e => {
   if (!DI.dirty || !$("#ed")) return;
   const ed = $("#ed");
-  try { fetch(API + "?a=diary_save", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ dt: DI.dt, html: cleanHTML(ed.innerHTML), plain: ed.innerText.replace(/\s+/g, " ").trim() }) }); } catch (x) {}
+  try { fetch(API + "?a=" + (DI.nid ? "note_save" : "diary_save"), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dt: DI.dt, id: DI.nid, html: cleanHTML(ed.innerHTML), plain: ed.innerText.replace(/\s+/g, " ").trim() }) }); } catch (x) {}
   e.preventDefault(); e.returnValue = "";
 });
 
@@ -877,25 +887,57 @@ async function diaryLoadList(keep = false) {
       <div class="b">${DAYN[dObj(r.dt).getDay()].slice(0, 3)}, ${dmy(r.dt)} <span class="sub" style="float:right">${r.words} w</span></div>
       <div class="sn">${esc(r.snippet) || "<i>(picture)</i>"}</div></a>`).join("")
     : `<div class="empty" style="padding:20px">${DI.q ? "Nothing found." : "No pages yet - start writing today."}</div>`;
+  const NL = L.notes || [];
+  $("#n-count").textContent = L.notes_total ? `${L.notes_total}` : "";
+  $("#nlist").innerHTML = NL.length ? NL.map(n => `<a href="#/note/${n.id}" class="${n.id === DI.nid ? "on" : ""}">
+      <div class="b">📝 ${esc(n.title)} <span class="sub" style="float:right">${n.words} w</span></div>
+      <div class="sn">${esc(n.snippet) || `<i>edited ${dmy(n.updated_at)}</i>`}</div></a>`).join("")
+    : `<div class="empty" style="padding:14px">${DI.q ? "No note matches." : "No notes yet - press “+ New note”, or type a title (not a date) on a day page."}</div>`;
+}
+/** "2026-11-16", "16-Nov-26", "16-Nov-2026", "16/11/2026", "Monday, 16-Nov-26" -> "2026-11-16" (else null). */
+function titleDate(v) {
+  v = String(v || "").trim().replace(/^[A-Za-z]+,\s*/, "");
+  let m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return v;
+  m = v.match(/^(\d{1,2})[-\s/]([A-Za-z]{3})[a-z]*[-\s/](\d{2}|\d{4})$/);
+  if (m) { const mi = MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()); if (mi >= 0) { const y = m[3].length === 2 ? "20" + m[3] : m[3]; return `${y}-${String(mi + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`; } }
+  m = v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return null;
+}
+const dayTitle = dt => `${DAYN[dObj(dt).getDay()]}, ${dmy(dt)}`;
+async function newNote(title) {
+  if (DI.dirty) await diarySave();
+  const r = await api("note_create", {}, { title });
+  if (r.existing) toast(`“${r.title}” already exists - opened it`);
+  location.hash = "#/note/" + r.id;
+  return r;
 }
 
-async function viewDiary(dt) {
-  dt = /^\d{4}-\d{2}-\d{2}$/.test(dt || "") ? dt : today();
+async function viewDiary(dt, nid) {
   if (DI.dirty) await diarySave();
   const fresh = !$("#ed");
-  DI.dt = dt;
-  if (!DI.month || DI.month !== dt.slice(0, 7)) DI.month = dt.slice(0, 7);
+  if (nid) { DI.dt = null; DI.nid = nid; if (!DI.month) DI.month = today().slice(0, 7); }
+  else {
+    dt = /^\d{4}-\d{2}-\d{2}$/.test(dt || "") ? dt : today();
+    DI.dt = dt; DI.nid = null;
+    if (!DI.month || DI.month !== dt.slice(0, 7)) DI.month = dt.slice(0, 7);
+  }
   if (fresh) {
     $("#app").innerHTML = `<div class="diary">
       <div><div class="card"><div id="cal" class="cal"></div>
         <div style="padding:0 12px 10px;display:flex;gap:6px"><button class="sm" id="d-today">Today</button>
           <input id="d-q" placeholder="Search the diary…" value="${esc(DI.q)}" style="flex:1"></div>
-        <div class="hd" style="border-top:1px solid var(--line)">Pages <span class="sub" id="d-count"></span></div>
-        <div class="dlist" id="dlist"></div></div></div>
+        <div class="hd" style="border-top:1px solid var(--line)">Days <span class="sub" id="d-count"></span></div>
+        <div class="dlist" id="dlist"></div>
+        <div class="hd" style="border-top:1px solid var(--line)">Notes <span class="sub" id="n-count"></span><span style="flex:1"></span>
+          <button class="sm" id="n-new" title="A page with its own title, not tied to a day">+ New note</button></div>
+        <div class="dlist" id="nlist"></div></div></div>
       <div class="card" style="overflow:visible">
-        <div class="dhead"><button class="ghost sm" id="d-prev" title="Previous day (Alt+←)">‹</button><h2 id="d-title"></h2>
-          <button class="ghost sm" id="d-next" title="Next day (Alt+→)">›</button><input type="date" id="d-pick" style="width:140px">
-          <span class="dstat" id="d-stat"></span></div>
+        <div class="dhead"><button class="ghost sm d-day" id="d-prev" title="Previous day (Alt+←)">‹</button>
+          <input id="d-title" class="d-title" spellcheck="false" title="Day page: type a title that is not a date to start a new note (Enter). Note: edit to rename.">
+          <button class="ghost sm d-day" id="d-next" title="Next day (Alt+→)">›</button><input type="date" id="d-pick" class="d-day" style="width:140px">
+          <span class="dstat" id="d-stat"></span><button class="ghost sm danger" id="d-del" title="Delete this note" hidden>🗑</button></div>
         <div class="tbar" id="tbar">
           <button data-c="undo" title="Undo (Ctrl+Z)">↶</button><button data-c="redo" title="Redo (Ctrl+Y)">↷</button><i class="sep"></i>
           <select id="t-block" title="Style"><option value="P">Normal</option><option value="H1">Heading 1</option><option value="H2">Heading 2</option>
@@ -915,10 +957,23 @@ async function viewDiary(dt) {
       </div></div>`;
     diaryWire();
   }
-  $("#d-title").textContent = `${DAYN[dObj(dt).getDay()]}, ${dmy(dt)}`;
-  $("#d-pick").value = dt;
+  $$(".d-day").forEach(x => x.hidden = !!nid);
+  $("#d-del").hidden = !nid;
   const ed = $("#ed");
   ed.contentEditable = "false"; ed.innerHTML = ""; diaryStatus("Loading…");
+  if (nid) {
+    $("#d-title").value = ""; ed.dataset.ph = "Write your note - rules, setups, ideas, checklists…  (paste screenshots straight in)";
+    let n; try { n = await api("note_get", { id: nid }); } catch (e) { diaryStatus(""); toast(e.message, true); return (location.hash = "#/diary"); }
+    if (DI.nid !== nid) return;
+    DI.title = n.title; $("#d-title").value = n.title;
+    ed.innerHTML = cleanHTML(n.html || ""); ed.contentEditable = "true"; DI.dirty = false;
+    diaryStatus(`Note · ${n.words} words · edited ${dmy(n.updated_at)}`);
+    if (!n.html) ed.focus();
+    return diaryLoadList(true);
+  }
+  ed.dataset.ph = "Write about today - the market, your trades, what you felt, what you learned…  (paste screenshots straight in)";
+  DI.title = dayTitle(dt); $("#d-title").value = DI.title;
+  $("#d-pick").value = dt;
   let d; try { d = await api("diary_get", { dt }); } catch (e) { diaryStatus(""); return toast(e.message, true); }
   if (DI.dt !== dt) return;
   ed.innerHTML = cleanHTML(d.html || ""); ed.contentEditable = "true"; DI.dirty = false;
@@ -929,6 +984,34 @@ async function viewDiary(dt) {
 
 function diaryWire() {
   const ed = $("#ed");
+  const ti = $("#d-title");
+  ti.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ti.blur(); } if (e.key === "Escape") { ti.value = DI.title || ""; ti.blur(); } };
+  ti.onchange = async () => {
+    const v = ti.value.trim().replace(/\s+/g, " ");
+    if (!v || v === DI.title) { ti.value = DI.title || ""; return; }
+    try {
+      if (DI.nid) {                                       // a note: rename (titles are unique)
+        const r = await api("note_rename", {}, { id: DI.nid, title: v });
+        DI.title = r.title; ti.value = r.title; toast("Note renamed"); diaryLoadList(true);
+        return;
+      }
+      const d = titleDate(v);                             // a day page: a date goes to that day, anything else = a new note
+      ti.value = DI.title;
+      if (d) { location.hash = "#/diary/" + d; return; }
+      await newNote(v);
+    } catch (e) { ti.value = DI.title || ""; toast(e.message, true); }
+  };
+  $("#n-new").onclick = async () => {
+    const t = new Date(), stamp = `${dmy(today())} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    try { await newNote("New note " + stamp); setTimeout(() => { const x = $("#d-title"); if (x) { x.focus(); x.select(); } }, 400); }
+    catch (e) { toast(e.message, true); }
+  };
+  $("#d-del").onclick = async () => {
+    if (!DI.nid) return;
+    if (!confirm(`Delete the note “${DI.title}”? This cannot be undone.`)) return;
+    try { DI.dirty = false; clearTimeout(DI.timer); await api("note_delete", {}, { id: DI.nid }); toast("Note deleted"); location.hash = "#/diary"; }
+    catch (e) { toast(e.message, true); }
+  };
   document.execCommand("styleWithCSS", false, true);
   const changed = () => { DI.dirty = true; diaryStatus("Editing…"); clearTimeout(DI.timer); DI.timer = setTimeout(diarySave, 1000); syncBar(); };
   ed.addEventListener("input", changed);
@@ -1161,7 +1244,7 @@ $("#expBtn").onclick = async () => {
       setTimeout(() => openDialog({ title: "Export done", ok: "Close",
         body: `<div class="sub" style="margin-bottom:8px">${esc(r.dir)} · ${esc(r.at)}</div>
           <table class="t"><thead><tr><th></th><th class="r">Files</th><th class="r">New</th><th class="r">Updated</th><th class="r">Unchanged</th><th class="r">Removed</th></tr></thead>
-          <tbody>${line("diary", r.diary)}${line("trades", r.trades)}</tbody></table>
+          <tbody>${line("diary", r.diary)}${r.notes ? line("notes", r.notes) : ""}${line("trades", r.trades)}</tbody></table>
           <div class="sub" style="margin-top:8px">portfolio.json: ${r.portfolio.trades} trades, ${r.portfolio.positions} positions (${r.portfolio.file === "same" ? "unchanged" : r.portfolio.file})</div>`,
         onOk: () => true }), 50);
     } });

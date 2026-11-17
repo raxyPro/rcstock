@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ITC.NS",
+  "safe_symbol": "ITC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 293.25,
+    "high": 296.15,
+    "low": 292.95,
+    "close": 294.55,
+    "sma_50": 282.94,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 72.93
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 283.42,
+    "nearest_resistance": 296.15,
+    "reason": "Above RISING 50 SMA (282.94), consolidating mid-range between support 283.42 and resistance 296.15."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 283.42,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 277.6,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 263.93,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 260.17,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 256.82,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 252.97,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ITC_NS_hourly.csv",
+    "chart_png_filename": "ITC_NS_chart.png",
+    "json_filename": "ITC_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ITC_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ITC_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\ITC_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\ITC_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\ITC_NS_state.json"
+  }
+}

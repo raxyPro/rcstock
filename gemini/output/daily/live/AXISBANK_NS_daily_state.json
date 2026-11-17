@@ -1,0 +1,158 @@
+{
+  "mode": "LIVE",
+  "symbol": "AXISBANK.NS",
+  "safe_symbol": "AXISBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 1344.0,
+    "high": 1351.7,
+    "low": 1333.1,
+    "close": 1342.4,
+    "day_change_pct": 0.86,
+    "volume": 5346656
+  },
+  "moving_averages": {
+    "ema_20": 1278.9,
+    "sma_50": 1249.8,
+    "sma_200": 1282.91,
+    "dist_ema20_pct": 4.97,
+    "dist_sma50_pct": 7.41,
+    "dist_sma200_pct": 4.64,
+    "ma_alignment": "Mixed / Transitional MA Structure",
+    "sma50_slope_label": "RISING",
+    "sma50_slope_momentum": "Accelerating",
+    "sma50_slope_pts_per_day": 1.074,
+    "sma50_slope_pct_per_day": 0.086,
+    "sma50_5d_change_pct": 0.53,
+    "sma50_10d_change_pct": 0.65,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Mixed / Transitional MA Structure. 50 SMA is RISING (Accelerating, +0.53% over 5D, +0.086%/day). Price sits +7.41% from 50 SMA and +4.64% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 67.68,
+    "prev_day": 65.9,
+    "change_5d": -0.91,
+    "slope_14d_pts_per_day": 2.483,
+    "trend_label": "RISING",
+    "regime": "Bullish Momentum Zone (55\u201370)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 67.7 (Bullish Momentum Zone (55\u201370)), trending RISING (14D slope: +2.48 pts/day; 5D change: -0.9). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 5346656,
+    "avg_20d_volume": 6897027,
+    "rvol_20d": 0.78,
+    "volume_trend_label": "STEADY",
+    "volume_slope_pct_per_day": 2.36,
+    "up_down_volume_ratio": 2.01,
+    "accumulation_distribution": "Accumulation Bias (Up-day vol 2.01x Down-day vol over 20D)",
+    "participation_note": "Normal Participation (0.78x 20D avg)",
+    "summary": "Normal Participation (0.78x 20D avg). 10D volume trend is STEADY (+2.4%/day vs 20D avg). Accumulation Bias (Up-day vol 2.01x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 1417.21,
+    "ath_date": "2026-02-03",
+    "days_since_ath": 192,
+    "pct_from_ath": -5.28,
+    "ath_status": "-5.28% below ATH 1417.21 (set 2026-02-03, 192 sessions ago)",
+    "high_52w": 1417.21,
+    "low_52w": 1149.41,
+    "pct_from_52w_high": -5.28,
+    "pct_from_52w_low": 16.79,
+    "double_top": null,
+    "double_bottom": {
+      "pattern": "DOUBLE BOTTOM",
+      "status": "CONFIRMED (Closed above neckline)",
+      "trough_1": {
+        "date": "2026-08-14",
+        "price": 1208.6
+      },
+      "trough_2": {
+        "date": "2026-10-23",
+        "price": 1196.9
+      },
+      "neckline": 1300.0,
+      "separation_days": 47
+    },
+    "patterns_list": [
+      "Double Bottom (CONFIRMED (Closed above neckline)): Troughs at 1208.60 (14 Aug) & 1196.90 (23 Oct), Neckline 1300.00"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": 0.86,
+    "atr_14": 28.3,
+    "atr_14_pct": 2.11,
+    "adx_14": 28.08,
+    "adx_regime": "Strong Trend Regime (ADX 28.1 >= 25)",
+    "macd": 25.74,
+    "macd_signal": 13.3,
+    "macd_hist": 12.43,
+    "macd_state": "Bullish (MACD 25.74 vs Signal 13.30, Hist +12.43 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 1417.21,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 5.57
+    },
+    {
+      "level": 1392.63,
+      "role": "RESISTANCE",
+      "touches": 4,
+      "score": 4.0,
+      "distance_pct": 3.74
+    },
+    {
+      "level": 1315.54,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.0,
+      "distance_pct": -2.0
+    },
+    {
+      "level": 1296.93,
+      "role": "SUPPORT",
+      "touches": 6,
+      "score": 7.0,
+      "distance_pct": -3.39
+    },
+    {
+      "level": 1252.8,
+      "role": "SUPPORT",
+      "touches": 4,
+      "score": 4.5,
+      "distance_pct": -6.67
+    },
+    {
+      "level": 1213.03,
+      "role": "SUPPORT",
+      "touches": 7,
+      "score": 8.0,
+      "distance_pct": -9.64
+    },
+    {
+      "level": 1149.41,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": -14.38
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "AXISBANK_NS_daily.csv",
+    "chart_png_filename": "AXISBANK_NS_daily_chart.png",
+    "json_filename": "AXISBANK_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\AXISBANK_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\AXISBANK_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\AXISBANK_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\AXISBANK_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\AXISBANK_NS_daily_state.json"
+  }
+}

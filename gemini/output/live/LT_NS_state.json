@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "LT.NS",
+  "safe_symbol": "LT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 4122.0,
+    "high": 4131.5,
+    "low": 4118.6,
+    "close": 4127.1,
+    "sma_50": 4100.95,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 46.85
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 4114.75,
+    "nearest_resistance": 4259.0,
+    "reason": "Above RISING 50 SMA (4100.95), consolidating mid-range between support 4114.75 and resistance 4259.0."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 4259.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 4114.75,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3992.35,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 3684.04,
+      "touches": 5,
+      "score": 5.0
+    },
+    {
+      "level": 3607.27,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 3594.62,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "LT_NS_hourly.csv",
+    "chart_png_filename": "LT_NS_chart.png",
+    "json_filename": "LT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\LT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\LT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\LT_NS_state.json"
+  }
+}

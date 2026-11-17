@@ -1,0 +1,145 @@
+{
+  "mode": "LIVE",
+  "symbol": "TMPV.NS",
+  "safe_symbol": "TMPV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1d",
+  "latest_session": {
+    "date": "2026-11-16",
+    "open": 272.1,
+    "high": 272.95,
+    "low": 260.35,
+    "close": 262.4,
+    "day_change_pct": -8.7,
+    "volume": 46715016
+  },
+  "moving_averages": {
+    "ema_20": 281.96,
+    "sma_50": 287.83,
+    "sma_200": 332.29,
+    "dist_ema20_pct": -6.94,
+    "dist_sma50_pct": -8.84,
+    "dist_sma200_pct": -21.03,
+    "ma_alignment": "Full Bearish Stack (Close < 20 EMA < 50 SMA < 200 SMA)",
+    "sma50_slope_label": "STRONGLY FALLING",
+    "sma50_slope_momentum": "Decelerating / Flattening",
+    "sma50_slope_pts_per_day": -0.495,
+    "sma50_slope_pct_per_day": -0.172,
+    "sma50_5d_change_pct": -0.87,
+    "sma50_10d_change_pct": -2.05,
+    "ma_crossover_event": "None in last 10 sessions",
+    "summary": "Full Bearish Stack (Close < 20 EMA < 50 SMA < 200 SMA). 50 SMA is STRONGLY FALLING (Decelerating / Flattening, -0.87% over 5D, -0.172%/day). Price sits -8.84% from 50 SMA and -21.03% from 200 SMA."
+  },
+  "rsi_analysis": {
+    "current": 36.63,
+    "prev_day": 52.46,
+    "change_5d": -23.14,
+    "slope_14d_pts_per_day": 2.107,
+    "trend_label": "RISING",
+    "regime": "Bearish Momentum Zone (30\u201345)",
+    "divergence": "No clear RSI divergence",
+    "summary": "RSI(14) at 36.6 (Bearish Momentum Zone (30\u201345)), trending RISING (14D slope: +2.11 pts/day; 5D change: -23.1). No clear RSI divergence."
+  },
+  "volume_analysis": {
+    "available": true,
+    "latest_volume": 46715016,
+    "avg_20d_volume": 9950687,
+    "rvol_20d": 4.69,
+    "volume_trend_label": "EXPANDING",
+    "volume_slope_pct_per_day": 20.64,
+    "up_down_volume_ratio": 0.43,
+    "accumulation_distribution": "Distribution Bias (Up-day vol 0.43x Down-day vol over 20D)",
+    "participation_note": "High-Volume Spike (4.69x 20D avg) on -8.70% daily move",
+    "summary": "High-Volume Spike (4.69x 20D avg) on -8.70% daily move. 10D volume trend is EXPANDING (+20.6%/day vs 20D avg). Distribution Bias (Up-day vol 0.43x Down-day vol over 20D)."
+  },
+  "patterns_and_ath": {
+    "ath_price": 1159.33,
+    "ath_date": "2024-07-30",
+    "days_since_ath": 569,
+    "pct_from_ath": -77.37,
+    "ath_status": "-77.37% below ATH 1159.33 (set 2024-07-30, 569 sessions ago)",
+    "high_52w": 410.3,
+    "low_52w": 259.1,
+    "pct_from_52w_high": -36.05,
+    "pct_from_52w_low": 1.27,
+    "double_top": null,
+    "double_bottom": null,
+    "patterns_list": [
+      "Session Gap Down (-5.32% vs prior close 287.40)"
+    ]
+  },
+  "momentum_and_volatility": {
+    "day_change_pct": -8.7,
+    "atr_14": 9.12,
+    "atr_14_pct": 3.48,
+    "adx_14": 26.0,
+    "adx_regime": "Strong Trend Regime (ADX 26.0 >= 25)",
+    "macd": -0.32,
+    "macd_signal": -1.56,
+    "macd_hist": 1.25,
+    "macd_state": "Bullish (MACD -0.32 vs Signal -1.56, Hist +1.25 Contracting)"
+  },
+  "support_resistance_levels": [
+    {
+      "level": 363.62,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 38.57
+    },
+    {
+      "level": 351.28,
+      "role": "RESISTANCE",
+      "touches": 3,
+      "score": 3.0,
+      "distance_pct": 33.87
+    },
+    {
+      "level": 332.68,
+      "role": "RESISTANCE",
+      "touches": 5,
+      "score": 5.0,
+      "distance_pct": 26.78
+    },
+    {
+      "level": 319.2,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 21.65
+    },
+    {
+      "level": 290.16,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 2.5,
+      "distance_pct": 10.58
+    },
+    {
+      "level": 272.6,
+      "role": "RESISTANCE",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": 3.89
+    },
+    {
+      "level": 259.1,
+      "role": "SUPPORT",
+      "touches": 2,
+      "score": 3.0,
+      "distance_pct": -1.26
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TMPV_NS_daily.csv",
+    "chart_png_filename": "TMPV_NS_daily_chart.png",
+    "json_filename": "TMPV_NS_daily_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TMPV_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\daily\\TMPV_NS_daily_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TMPV_NS_daily.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TMPV_NS_daily_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\daily\\live\\TMPV_NS_daily_state.json"
+  }
+}

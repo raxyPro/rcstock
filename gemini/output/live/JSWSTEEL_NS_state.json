@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "JSWSTEEL.NS",
+  "safe_symbol": "JSWSTEEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 1325.4,
+    "high": 1333.8,
+    "low": 1324.3,
+    "close": 1333.8,
+    "sma_50": 1344.64,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 44.88
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1229.13,
+    "nearest_resistance": 1338.7,
+    "reason": "Below RISING 50 SMA (1344.64), consolidating mid-range between support 1229.13 and resistance 1338.7."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 1367.1,
+      "touches": 4,
+      "score": 6.0
+    },
+    {
+      "level": 1359.15,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1338.7,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1229.13,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1187.97,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1163.98,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "JSWSTEEL_NS_hourly.csv",
+    "chart_png_filename": "JSWSTEEL_NS_chart.png",
+    "json_filename": "JSWSTEEL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JSWSTEEL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JSWSTEEL_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\JSWSTEEL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\JSWSTEEL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\JSWSTEEL_NS_state.json"
+  }
+}

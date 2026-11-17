@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "EICHERMOT.NS",
+  "safe_symbol": "EICHERMOT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-16 14:15:00+05:30",
+    "end_ist": "2026-11-16 14:15:00+05:30",
+    "candles_in_window": 241
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-16 14:15:00+05:30",
+    "open": 7595.0,
+    "high": 7617.0,
+    "low": 7534.0,
+    "close": 7559.0,
+    "sma_50": 7589.26,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 46.01
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-16 11:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "SUPPORT_BOUNCE",
+    "entry": 7653.0,
+    "stop_loss": 7516.81,
+    "target_1": 7925.38,
+    "target_2": 7927.0,
+    "risk_reward": 2.0,
+    "nearest_support": 7547.0,
+    "nearest_resistance": 7927.0,
+    "reason": "[2026-11-16 11:15:00+05:30] Bullish H1 bounce off support 7547.0 / 50 SMA (7570.73) with RSI 54.7."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-16 11:15:00+05:30",
+      "close": 7653.0,
+      "sma_50": 7570.73,
+      "rsi_14": 54.69,
+      "trigger_timestamp_ist": "2026-11-16 11:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 7653.0,
+      "stop_loss": 7516.81,
+      "target_1": 7925.38,
+      "target_2": 7927.0,
+      "risk_reward": 2.0,
+      "nearest_support": 7547.0,
+      "nearest_resistance": 7927.0,
+      "reason": "Bullish H1 bounce off support 7547.0 / 50 SMA (7570.73) with RSI 54.7."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 7927.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7547.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7452.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7221.67,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 7170.75,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 7036.0,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "EICHERMOT_NS_hourly.csv",
+    "chart_png_filename": "EICHERMOT_NS_chart.png",
+    "json_filename": "EICHERMOT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\EICHERMOT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\EICHERMOT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\live\\EICHERMOT_NS_state.json"
+  }
+}

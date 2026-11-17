@@ -113,6 +113,8 @@ For cash trades, ICICI's `average_cost` is the total value of the trade, so the 
 
 **Tagging trades.** Each trade row has a tcode box, with ⧉ to copy the code (the Analysis tab has the same icon). Type the code (a plain text box, no dropdown) and press **Enter** or **Save**. Capitals don't matter. The code is checked when you save: one that doesn't exist turns the box red and is refused, so create it first. Saving to a closed tcode works but shows a note. Clear the box and save to remove the tag. **without tcode only** shows the trades you haven't tagged, and ↗ opens the tcode on the Analysis tab.
 
+**Remarks.** Each trade row also has a **Remark** box for your own note on that trade (why you took it, what went wrong ...). Type and press **Enter** (or click away) to save; **Esc** undoes the typing; clear it and press Enter to remove it. Remarks are saved in `trade_analysis.db` (column `remark` on `ic_trade_fo` / `ic_trade_cash`), are kept when trades are fetched again, and the filter box searches them. They are shown with each trade when you expand a tcode on the Analysis tab, and they travel with **Export / Import tcodes** (CSV/JSON column `remark`, 6th column in TXT) - an import fills in empty remarks and only replaces a different one when you choose overwrite.
+
 **Analysis tab.** One row per tcode:
 - type and status (active or closed, from dropdowns), and notes (saved when you press Enter)
 - symbols, trades, open legs, **start date** (first trade in the tcode) and **end date** (last trade)
