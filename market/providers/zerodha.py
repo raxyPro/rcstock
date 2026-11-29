@@ -88,7 +88,7 @@ class ZerodhaProvider(MarketDataProvider):
             eq = df[(df["segment"] == ex) & (df["instrument_type"] == "EQ")].copy()
             eq["sec_type"] = "EQ"
             parts.append(eq)
-            if ex == "NSE":
+            if True:                                         # NSE and BSE index lists
                 idx = df[df["segment"] == "INDICES"].copy()
                 idx["sec_type"] = "INDEX"
                 parts.append(idx)

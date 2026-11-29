@@ -25,6 +25,7 @@ ABOUT = {
     "indicator_monthly": "Monthly SMA 20/50 and RSI(14), same key as price_monthly.",
     "candle_pattern": "Candlestick patterns found, one row per pattern per bar. timeframe D/W/M; bar_date = trade_date / week_start / month_start.",
     "corp_action": "Splits / bonuses / corrections detected by the daily job (history was re-downloaded).",
+    "index_price": "Price-only indices from the Kite index list (India VIX, Nifty Next 50, SENSEX ...): no member lists, just the index price series; added by market master.",
     "index_master": "Indices: Nifty 50, Nifty 500 and NSE sectoral indices. security_id = the index's own price series (NULL price if the provider has none).",
     "index_membership": "Which stocks are in which index. valid_to NULL = current member; members that leave keep their row with valid_to set.",
     "sync_state": "Per-security load status (first/last date loaded). Operational.",

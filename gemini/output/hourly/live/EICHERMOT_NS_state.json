@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "EICHERMOT.NS",
+  "safe_symbol": "EICHERMOT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 8132.0,
+    "high": 8142.0,
+    "low": 8127.5,
+    "close": 8135.0,
+    "sma_50": 8008.92,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 48.61
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 7841.0,
+    "nearest_resistance": 8356.0,
+    "reason": "Above RISING 50 SMA (8008.92), consolidating mid-range between support 7841.0 and resistance 8356.0."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 8356.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 7841.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 7668.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 7542.67,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 7221.67,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 6923.67,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "EICHERMOT_NS_hourly.csv",
+    "chart_png_filename": "EICHERMOT_NS_chart.png",
+    "json_filename": "EICHERMOT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\EICHERMOT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\EICHERMOT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\EICHERMOT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\EICHERMOT_NS_state.json"
+  }
+}

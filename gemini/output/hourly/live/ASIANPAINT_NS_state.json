@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ASIANPAINT.NS",
+  "safe_symbol": "ASIANPAINT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 2543.4,
+    "high": 2546.5,
+    "low": 2542.8,
+    "close": 2543.0,
+    "sma_50": 2590.03,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 38.57
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2538.33,
+    "nearest_resistance": 2568.33,
+    "reason": "Below falling 50 SMA (2590.03), sitting directly on support 2538.33 \u2014 wait for breakdown below 2538.33 or bounce to SMA."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 2665.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2619.05,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 2568.33,
+      "touches": 6,
+      "score": 7.5
+    },
+    {
+      "level": 2538.33,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2313.53,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2220.0,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ASIANPAINT_NS_hourly.csv",
+    "chart_png_filename": "ASIANPAINT_NS_chart.png",
+    "json_filename": "ASIANPAINT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ASIANPAINT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ASIANPAINT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ASIANPAINT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ASIANPAINT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ASIANPAINT_NS_state.json"
+  }
+}

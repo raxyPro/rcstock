@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "MARUTI.NS",
+  "safe_symbol": "MARUTI_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 13835.0,
+    "high": 13844.0,
+    "low": 13802.0,
+    "close": 13830.0,
+    "sma_50": 13517.86,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 46.64
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 12774.5,
+    "nearest_resistance": 14325.0,
+    "reason": "Above RISING 50 SMA (13517.86), consolidating mid-range between support 12774.5 and resistance 14325.0."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 14325.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 12774.5,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 11594.0,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 11347.0,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 11258.5,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 10994.0,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "MARUTI_NS_hourly.csv",
+    "chart_png_filename": "MARUTI_NS_chart.png",
+    "json_filename": "MARUTI_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MARUTI_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\MARUTI_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\MARUTI_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\MARUTI_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\MARUTI_NS_state.json"
+  }
+}

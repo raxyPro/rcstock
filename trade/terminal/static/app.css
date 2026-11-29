@@ -271,3 +271,4 @@ button.bd-clear { color: var(--sell); border-color: color-mix(in srgb, var(--sel
 .ev-form h4 { margin: 14px 0 6px; font-size: 13px; color: var(--accent); } .ev-form h4:first-child { margin-top: 0; }
 .ev-form label { flex-direction: row; align-items: center; gap: 5px; } .ev-help { margin-top: 4px; }
 .w60 { width: 60px; } .w100 { width: 100px; } .nowrap { white-space: nowrap; }
+.pill.acct { background: var(--accent-bg, #e8f0fd); color: var(--accent); font-weight: 700; }

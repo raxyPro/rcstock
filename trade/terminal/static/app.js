@@ -10,9 +10,28 @@ function B() {                               // the draft of the stock currently
   if (!S.bcode) return newDraft("");
   return S.builders[S.bcode] || (S.builders[S.bcode] = newDraft(S.bcode));
 }
+const draftKey = () => "builders." + (S.status?.account || "");   // builder drafts are kept per account
 function saveDrafts() {
+  if (!S.status?.account) return;
   for (const k of Object.keys(S.builders)) if (!S.builders[k].legs.length && !S.builders[k].id) delete S.builders[k];
-  store("builders", S.builders);
+  store(draftKey(), S.builders);
+}
+function loadDrafts() {
+  S.builders = store(draftKey()) || {};
+  const first = Object.values(S.builders).find(x => x.legs.length);
+  S.bcode = first ? first.underlying : "";
+  renderBuilder();
+}
+/** The account changed (connected with another profile): everything on screen belongs to that account now. */
+function accountChanged(prev) {
+  loadDrafts();
+  S.trades = null; S.strategies = null;
+  for (const id of ["#tr-table", "#tr-summary", "#an-table", "#an-summary", "#pos-table", "#or-table"]) { const el = $(id); if (el) el.innerHTML = ""; }
+  if ($("#sg-list")) $("#sg-list").innerHTML = "";
+  if (typeof EV !== "undefined") EV.data = null;
+  const tab = store("tab") || "positions";
+  showTab(tab);
+  if (prev) toast(`Now showing ${S.status.account}'s data - trades, tcodes, strategies, event bot and the DRY RUN switch are per account`, false, 6000);
 }
 
 // ------------------------------------------------------------------ helpers
@@ -147,6 +166,9 @@ async function refreshStatus() {
 }
 function renderStatus() {
   const s = S.status;
+  const ap = $("#acct-pill");
+  if (ap) { ap.textContent = `Account: ${s.account || "-"}`; ap.title = `Trades, tcodes, strategies, the event bot and the DRY RUN switch of ${s.account}\n${s.data_dir || ""}`; }
+  if (s.account && s.account !== S.acct) { const prev = S.acct; S.acct = s.account; accountChanged(prev); }
   const pill = $("#conn-pill");
   const name = s.customer?.idirect_user_name || s.customer?.idirect_userid || "";
   pill.className = "pill " + (s.connected ? "on" : "off");
@@ -323,8 +345,9 @@ async function loadTrades(btn, source = "icici") {
     $("#tr-saved").textContent = sv
       ? `Fetched ${sv.fetched} from ICICI: ${sv.inserted} new saved, ${sv.updated} had brokerage/taxes filled in, ${sv.unchanged} already saved` +
         `${sv.tagged_from_import ? `, ${sv.tagged_from_import} tagged from an imported mapping` : ""}` +
-        `${sv.remarks_from_import ? `, ${sv.remarks_from_import} remarks restored from an import` : ""}. Showing the saved trades.`
-      : `Showing saved trades (no ICICI call).`;
+        `${sv.remarks_from_import ? `, ${sv.remarks_from_import} remarks restored from an import` : ""}` +
+        `${sv.moved ? `, ${Object.entries(sv.moved).map(([k, n]) => `${n} moved here from ${k}'s trades (ICICI says they are this account's)`).join(", ")}` : ""}. Showing ${S.status?.account || "this account"}'s saved trades.`
+      : `Showing ${S.status?.account || "this account"}'s saved trades (no ICICI call).`;
     $("#an-dbpath").textContent = r.db;
     renderTrades();
     loadTcodeList();
@@ -1039,13 +1062,14 @@ setInterval(async () => {
   $("#tr-from").value = isoDay(wk); $("#tr-to").value = isoDay(today);
   $("#or-from").value = isoDay(today); $("#or-to").value = isoDay(today);
   renderRecent();
-  S.builders = store("builders") || {};
+  const legacy = store("builders");                               // drafts saved before accounts existed -> ic-rax
+  if (legacy && !store("builders.ic-rax")) store("builders.ic-rax", legacy);
+  if (legacy) localStorage.removeItem("builders");
   const old = store("builder");                                   // earlier single draft
-  if (old?.legs?.length) { const c = old.underlying || old.legs[0].code; if (!S.builders[c]) S.builders[c] = { ...old, underlying: c }; store("builder", null); }
-  const first = Object.values(S.builders).find(x => x.legs.length);
-  if (first) { S.bcode = first.underlying; setBuilderMin(!!store("bdMin")); renderBuilder(); }
+  if (old?.legs?.length) { const d = store("builders.ic-rax") || {}, c = old.underlying || old.legs[0].code; if (!d[c]) d[c] = { ...old, underlying: c }; store("builders.ic-rax", d); store("builder", null); }
+  setBuilderMin(!!store("bdMin"));
   await loadConfig().catch(e => toast(e.message, true));
-  await refreshStatus();
+  await refreshStatus();                                          // opens the account's data (drafts, tab) via accountChanged
   if (!S.status?.connected) $("#conn-form").hidden = false;
   showTab(store("tab") || "positions");
   loadStrategies();

@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "INDIGO.NS",
+  "safe_symbol": "INDIGO_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 5654.8,
+    "high": 5660.5,
+    "low": 5651.6,
+    "close": 5656.6,
+    "sma_50": 5582.88,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 54.8
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "SUPPORT_BOUNCE",
+    "entry": 5655.0,
+    "stop_loss": 5603.4,
+    "target_1": 5758.2,
+    "target_2": 5765.0,
+    "risk_reward": 2.0,
+    "nearest_support": 5625.9,
+    "nearest_resistance": 5765.0,
+    "reason": "[2026-11-27 11:15:00+05:30] Bullish H1 bounce off support 5625.9 / 50 SMA (5580.45) with RSI 54.6."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "close": 5655.0,
+      "sma_50": 5580.45,
+      "rsi_14": 54.61,
+      "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 5655.0,
+      "stop_loss": 5603.4,
+      "target_1": 5758.2,
+      "target_2": 5765.0,
+      "risk_reward": 2.0,
+      "nearest_support": 5625.9,
+      "nearest_resistance": 5765.0,
+      "reason": "Bullish H1 bounce off support 5625.9 / 50 SMA (5580.45) with RSI 54.6."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 5765.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 5708.1,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 5605.03,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 5482.78,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 4666.8,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 4464.4,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "INDIGO_NS_hourly.csv",
+    "chart_png_filename": "INDIGO_NS_chart.png",
+    "json_filename": "INDIGO_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\INDIGO_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\INDIGO_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\INDIGO_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\INDIGO_NS_state.json"
+  }
+}

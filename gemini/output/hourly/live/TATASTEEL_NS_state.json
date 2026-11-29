@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "TATASTEEL.NS",
+  "safe_symbol": "TATASTEEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 165.11,
+    "high": 165.13,
+    "low": 164.17,
+    "close": 164.26,
+    "sma_50": 172.74,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 42.69
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 156.77,
+    "nearest_resistance": 174.16,
+    "reason": "Below FALLING 50 SMA (172.74), consolidating mid-range between support 156.77 and resistance 174.16."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 183.24,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 181.41,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 178.65,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 177.59,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 174.16,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 156.77,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TATASTEEL_NS_hourly.csv",
+    "chart_png_filename": "TATASTEEL_NS_chart.png",
+    "json_filename": "TATASTEEL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATASTEEL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TATASTEEL_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TATASTEEL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TATASTEEL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TATASTEEL_NS_state.json"
+  }
+}

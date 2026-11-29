@@ -26,6 +26,38 @@ DATA_DIR = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "autotrade" / "
 CACHE_DIR = DATA_DIR / "cache"
 CONFIG_FILE = DATA_DIR / "config.json"          # settings: last ICICI profile used, dry run
 STRATEGY_FILE = DATA_DIR / "strategies.json"
+LEGACY_ACCOUNT = os.environ.get("TERMINAL_LEGACY_ACCOUNT", "ic-rax")   # owner of the data saved before accounts existed
+
+
+def account_key(name: str) -> str:
+    """Folder-safe account name (the libs profile: ic-rax, rc-llp ...)."""
+    import re
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name or "").strip()) or LEGACY_ACCOUNT
+
+
+def migrate_legacy(base: Path, dest: Path) -> None:
+    """Data saved before accounts existed (one store for every login) -> dest (LEGACY_ACCOUNT's folder).
+    The old files are kept, renamed *.before-accounts, as a backup."""
+    import shutil
+    import sqlite3
+    old_db = base / "trade_analysis.db"
+    if old_db.exists():
+        src = sqlite3.connect(old_db)
+        dst = sqlite3.connect(dest / "trade_analysis.db")
+        with dst:
+            src.backup(dst)                                  # complete copy, including what is still in the -wal file
+        src.close(); dst.close()
+    for name in ("strategies.json", "eventbot.db"):
+        if (base / name).exists() and not (dest / name).exists():
+            shutil.copy2(base / name, dest / name)
+    for name in ("trade_analysis.db", "trade_analysis.db-wal", "trade_analysis.db-shm", "strategies.json",
+                 "eventbot.db", "eventbot.db-wal", "eventbot.db-shm"):
+        p = base / name
+        if p.exists():
+            try:
+                p.rename(base / (name + ".before-accounts"))
+            except OSError:
+                pass
 
 INDEX_INFO = {      # ICICI code -> strike step, lot size, weekly expiries?
     "NIFTY": {"step": 50, "lot": 65, "weekly": True},
@@ -141,14 +173,51 @@ class Service:
         self.connected_at: str | None = None
         self.lock = threading.RLock()    # one ICICI call at a time
         self.cache: dict[str, dict] = {}
-        base = DATA_DIR / "demo" if demo else DATA_DIR      # demo strategies never mix with real ones
-        self.config_file, self.strategy_file, self.cache_dir = base / "config.json", base / "strategies.json", base / "cache"
+        base = DATA_DIR / "demo" if demo else DATA_DIR      # demo data never mixes with real accounts
+        self.base = base
+        self.config_file, self.cache_dir = base / "config.json", base / "cache"   # shared: last profile, market data cache
         self.config = read_json(self.config_file, {})
-        self.config.setdefault("dry_run", True)
-        self.strategies: dict[str, dict] = read_json(self.strategy_file, {})
-        from tradedb import TradeDB
-        self.db = TradeDB(base / "trade_analysis.db")
+        self.account = ""                # whose data is open: trades, tcodes, strategies, DRY RUN switch, event bot
+        self.acc_dir: Path = base
+        self.acc_cfg: dict = {}
+        self.strategies: dict[str, dict] = {}
+        self.db = None
         self.api_calls = 0
+        self.open_account("demo" if demo else (self.config.get("profile") or LEGACY_ACCOUNT))
+
+    # -------------------------------------------------------------- accounts: every account has its own data
+    def open_account(self, name: str) -> None:
+        """Switch to the account's own store: accounts\\<name>\\ (trade_analysis.db, strategies.json, account.json,
+        eventbot.db). The first time, the data saved before accounts existed is moved to LEGACY_ACCOUNT."""
+        name = account_key(name)
+        if name == self.account and self.db is not None:
+            return
+        from tradedb import TradeDB
+        d = self.base / "accounts" / name
+        d.mkdir(parents=True, exist_ok=True)
+        fresh = not (d / "trade_analysis.db").exists()
+        if fresh and name == ("demo" if self.demo else LEGACY_ACCOUNT):
+            migrate_legacy(self.base, d)
+        self.account, self.acc_dir = name, d
+        self.db = TradeDB(d / "trade_analysis.db")
+        self.strategies = read_json(d / "strategies.json", {})
+        self.acc_cfg = read_json(d / "account.json", {})
+        if "dry_run" not in self.acc_cfg:                     # a new account starts on DRY RUN
+            self.acc_cfg["dry_run"] = bool(self.config.get("dry_run", True)) if name == LEGACY_ACCOUNT else True
+            atomic_write(d / "account.json", self.acc_cfg)
+        log.info("account %s: data in %s", name, d)
+
+    @property
+    def strategy_file(self) -> Path:
+        return self.acc_dir / "strategies.json"
+
+    @property
+    def dry_run(self) -> bool:
+        return bool(self.acc_cfg.get("dry_run", True))
+
+    def accounts(self) -> list[str]:
+        root = self.base / "accounts"
+        return sorted(p.name for p in root.iterdir() if (p / "trade_analysis.db").exists()) if root.exists() else []
 
     # -------------------------------------------------------------- config
     def save_config(self):
@@ -170,8 +239,9 @@ class Service:
         return {"demo": False, "profiles": profiles, "selected": sel}
 
     def set_dry_run(self, on: bool):
-        self.config["dry_run"] = bool(on)
-        self.save_config()
+        """DRY RUN / LIVE of the account in use (each account remembers its own)."""
+        self.acc_cfg["dry_run"] = bool(on)
+        atomic_write(self.acc_dir / "account.json", self.acc_cfg)
 
     # -------------------------------------------------------------- connection
     def connect(self, profile: str = "") -> dict:
@@ -215,6 +285,7 @@ class Service:
                 self.funds = {"error": str(e)}
         self.connected_at = now_str()
         self.profile, self.allow_trading = prof, allow
+        self.open_account(prof)                             # its own trades, tcodes, strategies, DRY RUN switch
         if not self.demo:
             self.config["profile"] = prof
         for k in ("api_key", "api_secret"):                # keys are no longer kept by the terminal
@@ -255,7 +326,8 @@ class Service:
                 pass
         return {"connected": self.sdk is not None, "demo": self.demo, "connected_at": self.connected_at,
                 "profile": self.profile, "allow_trading": self.allow_trading,
-                "customer": self.customer, "funds": self.funds, "dry_run": self.config.get("dry_run", True),
+                "customer": self.customer, "funds": self.funds, "dry_run": self.dry_run, "account": self.account,
+                "accounts": self.accounts(), "data_dir": str(self.acc_dir),
                 "api_calls": self.api_calls, "limiter": limiter}
 
     def refresh_funds(self) -> dict:
@@ -354,10 +426,53 @@ class Service:
             rows = self._call(lambda: self.sdk.get_trade_list(from_date=iso_expiry(frm), to_date=iso_expiry(to),
                                                              exchange_code=exchange, product_type="", action="",
                                                              stock_code=""), "trade list") or []
+            moved = self.claim_trades(rows, exchange)        # this account's orders saved under another account -> here
             saved = self.db.save_trades(rows, exchange)
             saved["fetched"] = len(rows)
+            if moved:
+                saved["moved"] = moved
         return {"rows": self.db.trades(frm, to, exchange, untagged=untagged), "saved": saved,
                 "db": str(self.db.path)}
+
+    def claim_trades(self, rows: list[dict], exchange: str) -> dict:
+        """ICICI says these orders are this account's: move any of them saved in another account's store (with their
+        tcode, remark and the tcode's details) into this account. Returns {account: n moved}."""
+        ids = {str(r.get("order_id")) for r in rows if r.get("order_id")}
+        root = self.base / "accounts"
+        if not ids or not root.exists():
+            return {}
+        table = "ic_trade_cash" if exchange.upper() in ("NSE", "BSE") else "ic_trade_fo"
+        out = {}
+        for other in root.iterdir():
+            f = other / "trade_analysis.db"
+            if other.name == self.account or not f.exists():
+                continue
+            import sqlite3
+            src = sqlite3.connect(f, timeout=10)
+            src.row_factory = sqlite3.Row
+            try:
+                q = ",".join("?" * len(ids))
+                found = [dict(r) for r in src.execute(f"SELECT * FROM {table} WHERE order_id IN ({q})", list(ids))]
+                if not found:
+                    continue
+                codes = {r["tcode"] for r in found if r.get("tcode")}
+                tc = [dict(r) for r in src.execute(f"SELECT * FROM tcode WHERE code IN ({','.join('?' * len(codes))})", list(codes))] if codes else []
+                with self.db.conn() as dst:
+                    cols = [r[1] for r in dst.execute(f"PRAGMA table_info({table})")]
+                    for r in found:
+                        use = [c for c in cols if c in r]
+                        dst.execute(f"INSERT OR IGNORE INTO {table} ({','.join(use)}) VALUES ({','.join('?' * len(use))})", [r[c] for c in use])
+                    tcols = [r[1] for r in dst.execute("PRAGMA table_info(tcode)")]
+                    for t in tc:
+                        use = [c for c in tcols if c in t]
+                        dst.execute(f"INSERT OR IGNORE INTO tcode ({','.join(use)}) VALUES ({','.join('?' * len(use))})", [t[c] for c in use])
+                with src:
+                    src.execute(f"DELETE FROM {table} WHERE order_id IN ({','.join('?' * len(found))})", [r["order_id"] for r in found])
+                out[other.name] = len(found)
+                log.info("moved %d %s trade(s) from account %s to %s", len(found), table, other.name, self.account)
+            finally:
+                src.close()
+        return out
 
     def orders(self, frm: str, to: str, exchange: str = "NFO") -> list[dict]:
         exchanges = ["NSE", "NFO"] if exchange == "ALL" else [exchange]
@@ -385,7 +500,7 @@ class Service:
         return lower_keys(rows[0]) if rows else {}
 
     def cancel_order(self, exchange: str, order_id: str):
-        if self.config.get("dry_run") and str(order_id).startswith("DRY"):
+        if self.dry_run and str(order_id).startswith("DRY"):
             return {"message": "dry-run order cancelled"}
         self._trading_allowed(f"cancel {order_id}")
         return self._call(lambda: self.sdk.cancel_order(exchange_code=exchange, order_id=order_id), "cancel")
@@ -424,7 +539,7 @@ class Service:
             args.update(product="futures" if seg == "future" else "options", expiry_date=iso_expiry(leg["expiry"]),
                         right="others" if seg == "future" else leg["right"],
                         strike_price="0" if seg == "future" else str(int(num(leg["strike"]))))
-        if self.config.get("dry_run"):
+        if self.dry_run:
             oid = f"DRY{uuid.uuid4().hex[:8].upper()}"
             log.info("DRY RUN %s %s x%d %s %s", leg["action"], leg_label(leg), qty, order_type, args["price"])
             return oid
@@ -684,7 +799,7 @@ class Service:
         if not s["legs"]:
             raise ApiError("no legs")
         s["placed"] = now_str()
-        s["dry_run"] = bool(self.config.get("dry_run"))
+        s["dry_run"] = self.dry_run
         # buys first: hedges are in place before the short legs need margin
         order = sorted(range(len(s["legs"])), key=lambda i: s["legs"][i]["action"] != "buy")
         for i in order:

@@ -1,0 +1,157 @@
+Symbol,Industry,Timeframe,Bar_Date,Close,SMA20,SMA50,Range_Pct,Range_vs_ATR,1_SR_Breakout,2_Sustain_50SMA_5Bars,3_Support_On_50SMA,4_Clean_Long_Shadow_Doji,5_Clean_Hammer_HangingMan,6_Cross_20SMA_Above_50SMA,7_Cross_50SMA,8_Evening_Star_Res_ATH,9_Morning_Star_Sup_ATL,10_ATH_LongShadow_10Pct,Triggered_Count,Summary
+APOLLOHOSP,Healthcare,Weekly,2026-11-16,9200.0,8626.55,8057.72,8.76,1.74,Resistance Breakout (>9070.50),False,False,False,None,True,None,None,None,None,2,Resistance Breakout (>9070.50) | 20SMA Cross (>50SMA)
+BAJAJFINSV,Financial Services,Weekly,2026-11-16,1892.0,1868.28,1864.74,4.1,0.83,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+BANDHANBNK,Financial Services,Weekly,2026-11-16,175.07,173.97,173.73,4.91,0.55,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+BLUESTARCO,Consumer Durables,Weekly,2026-11-16,1791.0,1574.66,1680.77,17.09,2.12,Resistance Breakout (>1763.20),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>1763.20) | Bullish Cross (>50 SMA)
+BOSCHLTD,Automobile and Auto Components,Monthly,2026-10-01,47200.0,37469.92,29753.97,11.78,1.08,Inside Range,False,False,True,Clean Hanging Man,False,None,None,None,None,2,Clean Long Shadow Doji | Clean Hanging Man
+CANBK,Financial Services,Weekly,2026-11-16,138.92,125.36,132.04,6.78,1.24,Resistance Breakout (>133.30),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>133.30) | Bullish Cross (>50 SMA)
+CIPLA,Healthcare,Weekly,2026-11-16,1415.0,1397.81,1377.76,3.89,0.98,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+COCHINSHIP,Capital Goods,Monthly,2026-10-01,1114.2,1583.61,1182.74,19.5,0.71,Support Breakdown (<1180.20),False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,2,Support Breakdown (<1180.20) | Bearish Cross (<50 SMA)
+DELHIVERY,Services,Weekly,2026-11-16,458.9,442.38,439.15,7.11,1.05,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+DLF,Realty,Monthly,2026-10-01,691.55,682.56,654.15,10.32,0.74,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+DRREDDY,Healthcare,Monthly,2026-10-01,1352.0,1248.74,1170.56,16.84,1.42,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+HAVELLS,Consumer Durables,Monthly,2026-10-01,1013.8,1354.05,1418.56,13.96,0.84,Support Breakdown (<1015.10),False,False,True,None,False,None,None,None,None,2,Support Breakdown (<1015.10) | Clean Long Shadow Doji
+HDFCBANK,Financial Services,Weekly,2026-11-16,846.0,745.24,806.46,5.98,1.22,Resistance Breakout (>843.00),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>843.00) | Bullish Cross (>50 SMA)
+HYUNDAI,Automobile and Auto Components,Weekly,2026-11-16,2215.0,2091.9,2062.73,8.89,1.35,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+IOC,Oil Gas & Consumable Fuels,Weekly,2026-11-16,150.5,137.37,146.54,5.79,1.16,Resistance Breakout (>150.05),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>150.05) | Bullish Cross (>50 SMA)
+IREDA,Financial Services,Weekly,2026-11-16,131.7,114.72,122.78,16.64,2.19,Resistance Breakout (>130.60),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>130.60) | Bullish Cross (>50 SMA)
+ITC,Fast Moving Consumer Goods,Weekly,2026-11-16,299.1,272.92,293.99,6.34,1.43,Resistance Breakout (>292.55),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>292.55) | Bullish Cross (>50 SMA)
+LICI,Financial Services,Weekly,2026-11-16,410.7,408.28,405.17,4.67,0.89,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+MAXHEALTH,Healthcare,Weekly,2026-11-16,1081.0,992.76,1014.54,15.08,2.07,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+MAZDOCK,Capital Goods,Monthly,2026-10-01,1705.3,2584.39,1755.49,27.11,1.07,Support Breakdown (<1918.05),False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,2,Support Breakdown (<1918.05) | Bearish Cross (<50 SMA)
+MPHASIS,Information Technology,Monthly,2026-10-01,2525.6,2448.92,2320.29,21.22,1.29,Inside Range,False,False,False,None,True,Bullish Cross (>50 SMA),None,None,None,2,20SMA Cross (>50SMA) | Bullish Cross (>50 SMA)
+NBCC,Construction,Monthly,2026-10-01,69.66,99.38,77.26,17.67,0.72,Support Breakdown (<70.80),False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,2,Support Breakdown (<70.80) | Bearish Cross (<50 SMA)
+PIDILITIND,Chemicals,Weekly,2026-11-16,1620.0,1569.31,1498.64,6.86,1.29,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+RELIANCE,Oil Gas & Consumable Fuels,Weekly,2026-11-16,1377.5,1272.29,1348.08,3.69,0.79,Resistance Breakout (>1350.70),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>1350.70) | Bullish Cross (>50 SMA)
+TATACONSUM,Fast Moving Consumer Goods,Weekly,2026-11-16,1155.9,1039.94,1098.22,7.75,1.62,Resistance Breakout (>1142.70),False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,2,Resistance Breakout (>1142.70) | Bullish Cross (>50 SMA)
+UNITDSPR,Fast Moving Consumer Goods,Monthly,2026-10-01,1333.7,1390.87,1224.52,15.36,1.25,Inside Range,False,True,True,None,False,None,None,None,None,2,Support on 50SMA | Clean Long Shadow Doji
+UNITDSPR,Fast Moving Consumer Goods,Weekly,2026-11-16,1466.4,1424.12,1371.46,7.36,1.27,Inside Range,False,True,False,None,True,None,None,None,None,2,Support on 50SMA | 20SMA Cross (>50SMA)
+VOLTAS,Consumer Durables,Monthly,2026-10-01,1028.0,1309.25,1201.08,15.92,0.74,Support Breakdown (<1066.00),False,False,False,Clean Hammer,False,None,None,None,None,2,Support Breakdown (<1066.00) | Clean Hammer
+YESBANK,Financial Services,Monthly,2026-10-01,15.15,20.57,19.98,41.72,1.91,Support Breakdown (<16.02),False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,2,Support Breakdown (<16.02) | Bearish Cross (<50 SMA)
+ADANIENSOL,Power,Weekly,2026-11-16,1491.8,1477.74,1288.52,6.92,0.82,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+ADANIENT,Metals & Mining,Monthly,2026-10-01,2579.4,2451.01,2593.95,19.46,1.21,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+ADANIGREEN,Power,Monthly,2026-10-01,1298.7,1099.68,1292.69,17.66,0.84,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+ALKEM,Healthcare,Monthly,2026-10-01,5113.5,5346.74,4766.68,12.39,1.14,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+AMBER,Consumer Durables,Weekly,2026-11-16,6740.5,7006.02,7119.62,10.93,1.16,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+AMBUJACEM,Construction Materials,Monthly,2026-10-01,348.05,494.39,506.9,9.65,0.58,Support Breakdown (<365.75),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<365.75)
+APLAPOLLO,Capital Goods,Monthly,2026-10-01,2165.1,1857.62,1591.8,12.28,1.04,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+APLAPOLLO,Capital Goods,Weekly,2026-11-16,2121.6,2088.01,2011.0,13.48,1.97,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+ASHOKLEY,Capital Goods,Weekly,2026-11-16,163.35,161.37,169.08,10.66,1.34,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+ATHERENERG,Automobile and Auto Components,Monthly,2026-10-01,1756.0,,,32.61,2.38,Resistance Breakout (>1744.00),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>1744.00)
+AUROPHARMA,Healthcare,Monthly,2026-10-01,1681.4,1312.51,1092.8,10.81,1.12,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+AXISBANK,Financial Services,Monthly,2026-10-01,1217.0,1224.71,1102.93,8.1,0.76,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+AXISBANK,Financial Services,Weekly,2026-11-16,1446.0,1268.3,1284.47,8.77,1.78,Resistance Breakout (>1392.60),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>1392.60)
+BAJAJFINSV,Financial Services,Monthly,2026-10-01,1667.6,1923.0,1726.92,8.38,0.66,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+BANKBARODA,Financial Services,Weekly,2026-11-16,287.0,244.91,262.18,7.31,1.44,Resistance Breakout (>279.90),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>279.90)
+BANKINDIA,Financial Services,Weekly,2026-11-16,164.7,141.26,143.66,9.45,1.58,Resistance Breakout (>155.25),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>155.25)
+BDL,Capital Goods,Monthly,2026-10-01,974.0,1413.85,1063.07,17.23,0.65,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+BHARTIARTL,Telecommunication,Monthly,2026-10-01,1973.7,1905.98,1446.12,14.99,1.53,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+BHARTIARTL,Telecommunication,Weekly,2026-11-16,2161.7,1924.99,1921.49,2.35,0.55,Resistance Breakout (>2122.90),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>2122.90)
+BHEL,Capital Goods,Monthly,2026-10-01,387.6,305.36,225.77,22.85,1.7,Inside Range,False,False,False,None,False,None,None,None,ATH Long Upper Shadow (22.9% range),1,ATH Long Upper Shadow (22.9% range)
+BIOCON,Healthcare,Monthly,2026-10-01,351.8,374.2,321.27,17.54,1.17,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+BLUESTARCO,Consumer Durables,Monthly,2026-10-01,1627.9,1730.14,1398.95,15.86,0.88,Inside Range,False,False,False,None,False,None,None,Morning Star @ Sup (1450.00),None,1,Morning Star @ Sup (1450.00)
+CAMS,Financial Services,Monthly,2026-10-01,653.6,747.39,663.62,11.2,0.68,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+CAMS,Financial Services,Weekly,2026-11-16,724.65,727.96,730.7,9.27,1.32,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+CDSL,Financial Services,Monthly,2026-10-01,1263.0,1383.6,1101.13,12.72,0.72,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+CGPOWER,Capital Goods,Weekly,2026-11-16,792.0,862.82,794.74,5.57,0.72,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+CHOLAFIN,Financial Services,Monthly,2026-10-01,1586.0,1618.58,1313.46,14.7,0.94,Inside Range,False,False,False,Clean Hanging Man,False,None,None,None,None,1,Clean Hanging Man
+COFORGE,Information Technology,Monthly,2026-10-01,2045.0,1633.44,1327.15,16.91,1.1,Resistance Breakout (>2021.20),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>2021.20)
+COLPAL,Fast Moving Consumer Goods,Monthly,2026-10-01,1596.5,2138.59,2244.49,18.52,1.11,Support Breakdown (<1763.30),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<1763.30)
+CONCOR,Services,Monthly,2026-10-01,413.85,515.5,587.87,12.43,0.71,Support Breakdown (<421.45),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<421.45)
+CROMPTON,Consumer Durables,Monthly,2026-10-01,191.55,278.57,315.13,15.76,0.74,Support Breakdown (<208.67),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<208.67)
+DABUR,Fast Moving Consumer Goods,Monthly,2026-10-01,365.6,465.16,518.63,10.97,0.81,Support Breakdown (<368.05),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<368.05)
+DELHIVERY,Services,Monthly,2026-10-01,386.0,416.96,398.4,16.41,1.01,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+DIVISLAB,Healthcare,Monthly,2026-10-01,9780.0,6902.87,5235.23,12.14,1.35,Resistance Breakout (>9740.00),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>9740.00)
+DLF,Realty,Weekly,2026-11-16,785.0,679.85,638.34,5.75,1.03,Resistance Breakout (>770.45),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>770.45)
+DMART,Consumer Services,Monthly,2026-10-01,3199.0,4071.22,4026.48,25.07,1.51,Support Breakdown (<3340.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<3340.00)
+ENRIN,Capital Goods,Weekly,2026-11-16,2944.0,3189.49,3057.81,9.33,0.97,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+FEDERALBNK,Financial Services,Weekly,2026-11-16,373.5,344.25,309.33,4.8,0.99,Resistance Breakout (>371.70),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>371.70)
+FORCEMOT,Automobile and Auto Components,Monthly,2026-10-01,17355.0,17333.76,9579.32,10.93,0.62,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+GAIL,Oil Gas & Consumable Fuels,Weekly,2026-11-16,191.44,174.18,166.47,3.65,0.84,Resistance Breakout (>189.90),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>189.90)
+GLENMARK,Healthcare,Monthly,2026-10-01,2298.7,2026.68,1375.37,12.3,1.06,Inside Range,False,False,False,Clean Hanging Man,False,None,None,None,None,1,Clean Hanging Man
+GMRAIRPORT,Services,Weekly,2026-11-16,105.0,99.25,98.75,8.62,1.35,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+GODFRYPHLP,Fast Moving Consumer Goods,Monthly,2026-10-01,1690.2,2510.38,1636.33,16.57,0.66,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+GODREJCP,Fast Moving Consumer Goods,Monthly,2026-10-01,818.0,1104.35,1103.77,12.89,0.76,Support Breakdown (<848.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<848.00)
+GRASIM,Construction Materials,Monthly,2026-10-01,2981.4,2859.32,2408.43,7.67,0.85,Inside Range,False,False,False,Clean Hammer,False,None,None,None,None,1,Clean Hammer
+HCLTECH,Information Technology,Monthly,2026-10-01,1428.1,1441.01,1404.01,25.13,1.53,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+HCLTECH,Information Technology,Weekly,2026-11-16,1344.4,1309.12,1355.98,6.81,1.07,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+HDFCAMC,Financial Services,Monthly,2026-10-01,2309.5,2494.91,1884.34,10.97,0.8,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+HDFCLIFE,Financial Services,Monthly,2026-10-01,524.9,674.15,637.4,11.38,0.87,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+HEROMOTOCO,Automobile and Auto Components,Weekly,2026-11-16,5536.0,5308.73,5319.84,6.93,1.18,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+HINDPETRO,Oil Gas & Consumable Fuels,Weekly,2026-11-16,396.35,362.01,376.79,4.25,0.69,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+HINDUNILVR,Fast Moving Consumer Goods,Monthly,2026-10-01,1864.6,2243.54,2383.7,9.59,0.79,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+ICICIBANK,Financial Services,Monthly,2026-10-01,1398.0,1370.75,1176.87,8.29,0.96,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+ICICIBANK,Financial Services,Weekly,2026-11-16,1640.0,1425.31,1366.37,4.31,1.1,Resistance Breakout (>1616.00),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>1616.00)
+ICICIGI,Financial Services,Monthly,2026-10-01,1580.8,1812.62,1632.51,14.98,1.15,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+ICICILIFE,Financial Services,Monthly,2026-10-01,410.0,569.1,566.93,16.1,0.9,Support Breakdown (<442.40),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<442.40)
+IDEA,Telecommunication,Weekly,2026-11-16,12.15,13.33,12.21,7.28,0.85,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+IDFCFIRSTB,Financial Services,Monthly,2026-10-01,72.0,73.76,72.65,18.38,1.29,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+IDFCFIRSTB,Financial Services,Weekly,2026-11-16,87.26,81.78,77.75,10.13,1.7,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+IEX,Financial Services,Monthly,2026-10-01,100.9,139.65,148.2,9.23,0.43,Support Breakdown (<106.35),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<106.35)
+INDHOTEL,Consumer Services,Weekly,2026-11-16,912.0,761.11,706.58,4.46,0.95,Resistance Breakout (>902.60),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>902.60)
+INDIGO,Services,Monthly,2026-10-01,4877.6,5155.54,3941.64,13.55,0.98,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+INDUSINDBK,Financial Services,Weekly,2026-11-16,1003.0,953.9,915.06,10.8,1.81,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+INOXWIND,Capital Goods,Monthly,2026-10-01,55.2,118.38,108.71,28.68,0.66,Support Breakdown (<68.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<68.00)
+IREDA,Financial Services,Monthly,2026-10-01,99.5,137.57,,13.24,0.57,Support Breakdown (<107.40),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<107.40)
+IRFC,Financial Services,Monthly,2026-10-01,73.37,109.66,102.38,11.02,0.48,Support Breakdown (<77.07),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<77.07)
+JSWENERGY,Power,Monthly,2026-10-01,500.35,514.43,478.89,17.84,1.0,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+JSWSTEEL,Metals & Mining,Monthly,2026-10-01,1246.0,1165.16,959.23,9.37,1.01,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+KAYNES,Capital Goods,Weekly,2026-11-16,2910.0,3459.31,3599.12,12.5,0.99,Support Breakdown (<3110.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<3110.00)
+KOTAKBANK,Financial Services,Monthly,2026-10-01,461.6,410.99,381.11,11.88,1.29,Resistance Breakout (>460.40),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>460.40)
+KOTAKBANK,Financial Services,Weekly,2026-11-16,515.8,424.74,409.57,5.53,1.27,Resistance Breakout (>494.05),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>494.05)
+LAURUSLABS,Healthcare,Monthly,2026-10-01,2405.5,1167.41,720.28,24.41,2.62,Resistance Breakout (>2055.30),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>2055.30)
+LICHSGFIN,Financial Services,Weekly,2026-11-16,614.9,536.99,534.04,7.41,1.1,Resistance Breakout (>592.50),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>592.50)
+LT,Construction,Monthly,2026-10-01,3871.7,3841.14,3333.68,8.38,0.78,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+LUPIN,Healthcare,Monthly,2026-10-01,2011.0,2115.74,1663.13,7.99,0.77,Inside Range,False,False,False,Clean Hammer,False,None,None,None,None,1,Clean Hammer
+M&M,Automobile and Auto Components,Weekly,2026-11-16,3545.0,3166.67,3244.85,7.76,1.38,Resistance Breakout (>3534.60),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>3534.60)
+MAHABANK,Financial Services,Weekly,2026-11-16,99.45,83.15,76.21,9.13,1.36,Resistance Breakout (>94.50),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>94.50)
+MANAPPURAM,Financial Services,Weekly,2026-11-16,280.5,328.49,307.84,13.09,1.32,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+MANKIND,Healthcare,Monthly,2026-10-01,2492.8,2370.7,,16.07,1.17,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+MARUTI,Automobile and Auto Components,Monthly,2026-10-01,11397.0,13708.61,11850.84,8.39,0.66,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+MARUTI,Automobile and Auto Components,Weekly,2026-11-16,14011.0,12800.45,13669.5,12.06,2.1,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+MAXHEALTH,Healthcare,Monthly,2026-10-01,860.0,1074.8,853.55,19.2,1.04,Support Breakdown (<903.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<903.00)
+MFSL,Financial Services,Monthly,2026-10-01,1200.0,1530.46,1162.29,19.51,1.18,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+MPHASIS,Information Technology,Weekly,2026-11-16,2420.0,2400.89,2375.52,5.87,0.83,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+NAM-INDIA,Financial Services,Weekly,2026-11-16,1050.0,1116.35,1025.92,9.42,1.1,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+NAUKRI,Consumer Services,Monthly,2026-10-01,1189.6,1250.45,1148.86,11.49,0.8,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+NAUKRI,Consumer Services,Weekly,2026-11-16,1177.7,1237.79,1150.17,5.2,0.75,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+NESTLEIND,Fast Moving Consumer Goods,Monthly,2026-10-01,1167.0,1278.56,1196.1,20.79,1.83,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+OBEROIRLTY,Realty,Weekly,2026-11-16,1843.0,1794.95,1688.26,5.6,0.88,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+ONGC,Oil Gas & Consumable Fuels,Monthly,2026-10-01,217.71,235.63,208.97,5.18,0.42,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+PAGEIND,Textiles,Weekly,2026-11-16,31020.0,36496.75,36074.2,4.4,0.61,Support Breakdown (<31290.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<31290.00)
+PERSISTENT,Information Technology,Monthly,2026-10-01,6048.0,5439.07,4334.06,15.76,0.98,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+PFC,Financial Services,Monthly,2026-10-01,313.6,392.5,342.39,12.63,0.7,Support Breakdown (<320.80),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<320.80)
+PHOENIXLTD,Realty,Monthly,2026-10-01,1957.2,1711.4,1393.38,12.64,0.98,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+PIDILITIND,Chemicals,Monthly,2026-10-01,1461.6,1486.62,1416.68,13.58,1.27,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+PIIND,Chemicals,Monthly,2026-10-01,2100.0,3180.74,3448.56,14.82,0.73,Support Breakdown (<2191.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<2191.00)
+PIIND,Chemicals,Weekly,2026-11-16,1597.4,2307.2,2731.63,7.46,0.67,Support Breakdown (<1699.40),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<1699.40)
+PNB,Financial Services,Weekly,2026-11-16,155.33,118.82,114.54,9.43,1.84,Resistance Breakout (>145.14),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>145.14)
+PNBHOUSING,Financial Services,Monthly,2026-10-01,1060.0,966.67,791.18,15.96,1.14,Inside Range,False,False,False,None,False,None,None,None,ATH Long Upper Shadow (16.0% range),1,ATH Long Upper Shadow (16.0% range)
+PNBHOUSING,Financial Services,Weekly,2026-11-16,1191.3,1125.42,1007.05,8.26,1.23,Inside Range,False,False,False,None,True,None,None,None,None,1,20SMA Cross (>50SMA)
+POLICYBZR,Financial Services,Monthly,2026-10-01,1000.1,1630.85,1269.9,15.54,0.51,Support Breakdown (<1031.40),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<1031.40)
+POWERGRID,Power,Monthly,2026-10-01,265.0,283.82,257.63,10.32,0.89,Inside Range,False,False,False,Clean Hammer,False,None,None,None,None,1,Clean Hammer
+RECLTD,Financial Services,Monthly,2026-10-01,285.6,361.01,347.17,11.25,0.6,Support Breakdown (<292.20),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<292.20)
+RVNL,Construction,Monthly,2026-10-01,179.67,300.52,269.44,13.83,0.43,Support Breakdown (<195.15),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<195.15)
+SAGILITY,Information Technology,Monthly,2026-10-01,42.08,43.96,,12.57,0.68,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+SAGILITY,Information Technology,Weekly,2026-11-16,45.25,43.89,44.13,6.95,1.0,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+SAIL,Metals & Mining,Weekly,2026-11-16,164.11,173.65,167.8,10.43,1.18,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+SBICARD,Financial Services,Monthly,2026-10-01,525.0,758.5,762.88,12.22,0.71,Support Breakdown (<565.45),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<565.45)
+SBIN,Financial Services,Weekly,2026-11-16,1165.1,1021.61,1034.56,8.59,1.94,Resistance Breakout (>1124.50),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>1124.50)
+SHREECEM,Construction Materials,Weekly,2026-11-16,25475.0,24192.75,24934.1,4.08,0.81,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+SIEMENS,Capital Goods,Monthly,2026-10-01,3303.0,3382.29,3515.06,21.35,1.24,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+SIEMENS,Capital Goods,Weekly,2026-11-16,3582.6,3735.09,3511.5,6.45,0.91,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+SONACOMS,Automobile and Auto Components,Monthly,2026-10-01,890.5,569.26,570.35,21.27,1.79,Resistance Breakout (>844.00),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>844.00)
+SRF,Chemicals,Monthly,2026-10-01,2335.5,2773.28,2554.33,16.41,1.16,Support Breakdown (<2355.00),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<2355.00)
+SUZLON,Capital Goods,Monthly,2026-10-01,33.9,53.08,42.73,26.7,0.93,Support Breakdown (<38.19),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<38.19)
+SWIGGY,Consumer Services,Monthly,2026-10-01,176.6,321.18,,45.58,1.12,Support Breakdown (<235.75),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<235.75)
+TATACONSUM,Fast Moving Consumer Goods,Monthly,2026-10-01,1025.9,1097.72,1001.29,12.33,1.08,Inside Range,False,False,False,None,False,Bullish Cross (>50 SMA),None,None,None,1,Bullish Cross (>50 SMA)
+TATAELXSI,Information Technology,Weekly,2026-11-16,3850.0,3593.43,4205.71,8.25,1.18,Inside Range,False,False,True,None,False,None,None,None,None,1,Clean Long Shadow Doji
+TATAPOWER,Power,Monthly,2026-10-01,345.05,384.92,344.05,7.19,0.54,Inside Range,False,True,False,None,False,None,None,None,None,1,Support on 50SMA
+TIINDIA,Automobile and Auto Components,Monthly,2026-10-01,2120.0,2795.6,3103.37,23.31,0.99,Support Breakdown (<2164.90),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<2164.90)
+TMPV,Automobile and Auto Components,Monthly,2026-10-01,265.4,385.63,446.5,12.08,0.51,Support Breakdown (<272.20),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<272.20)
+UJJIVANSFB,Financial Services,Weekly,2026-11-16,59.74,64.86,60.2,5.01,0.59,Inside Range,False,False,False,None,False,Bearish Cross (<50 SMA),None,None,None,1,Bearish Cross (<50 SMA)
+ULTRACEMCO,Construction Materials,Weekly,2026-11-16,12939.0,11493.3,11503.72,6.89,1.44,Resistance Breakout (>12600.00),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>12600.00)
+UNIONBANK,Financial Services,Weekly,2026-11-16,218.85,181.14,172.86,7.88,1.43,Resistance Breakout (>205.25),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>205.25)
+UPL,Chemicals,Monthly,2026-10-01,513.35,646.57,613.31,15.36,0.91,Support Breakdown (<532.60),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<532.60)
+VMM,Consumer Services,Monthly,2026-10-01,84.4,122.52,,20.61,1.02,Support Breakdown (<95.99),False,False,False,None,False,None,None,None,None,1,Support Breakdown (<95.99)
+ZYDUSLIFE,Healthcare,Monthly,2026-10-01,1245.5,995.73,845.99,14.21,1.44,Resistance Breakout (>1232.10),False,False,False,None,False,None,None,None,None,1,Resistance Breakout (>1232.10)

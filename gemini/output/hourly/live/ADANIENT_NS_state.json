@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ADANIENT.NS",
+  "safe_symbol": "ADANIENT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 2654.3,
+    "high": 2654.3,
+    "low": 2649.6,
+    "close": 2652.0,
+    "sma_50": 2686.48,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 41.01
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2642.6,
+    "nearest_resistance": 2672.6,
+    "reason": "Below falling 50 SMA (2686.48), sitting directly on support 2642.6 \u2014 wait for breakdown below 2642.6 or bounce to SMA."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 2753.3,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 2712.85,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2696.2,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 2672.6,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 2642.6,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 2433.4,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ADANIENT_NS_hourly.csv",
+    "chart_png_filename": "ADANIENT_NS_chart.png",
+    "json_filename": "ADANIENT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIENT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIENT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIENT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIENT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIENT_NS_state.json"
+  }
+}

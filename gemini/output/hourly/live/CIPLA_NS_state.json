@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "CIPLA.NS",
+  "safe_symbol": "CIPLA_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 1443.1,
+    "high": 1443.5,
+    "low": 1441.1,
+    "close": 1442.4,
+    "sma_50": 1418.92,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 54.91
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1427.1,
+    "nearest_resistance": 1471.9,
+    "reason": "Above RISING 50 SMA (1418.92), consolidating mid-range between support 1427.1 and resistance 1471.9."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 1471.9,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1427.1,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 1419.77,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 1406.92,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 1399.46,
+      "touches": 7,
+      "score": 9.0
+    },
+    {
+      "level": 1372.43,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "CIPLA_NS_hourly.csv",
+    "chart_png_filename": "CIPLA_NS_chart.png",
+    "json_filename": "CIPLA_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CIPLA_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\CIPLA_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\CIPLA_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\CIPLA_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\CIPLA_NS_state.json"
+  }
+}

@@ -37,7 +37,7 @@ def sync_mapping(provider):
                 for ex, g in eq.groupby("provider_exchange")}
     empty = eq.iloc[0:0].set_index("symbol", drop=False)
     ix = inst[inst.sec_type == "INDEX"].copy()
-    ix_by_sym = ix.drop_duplicates("provider_symbol").set_index("provider_symbol", drop=False)
+    ix_by_sym = ix[ix.provider_exchange == "NSE"].drop_duplicates("provider_symbol").set_index("provider_symbol", drop=False)
     ix["k1"], ix["k2"] = ix.provider_symbol.map(_norm), ix.name.map(_norm)
 
     idx_cfg = pd.read_csv(settings.INDICES_FILE, dtype=str).fillna("")
@@ -62,11 +62,15 @@ def sync_mapping(provider):
             if want == "-":          # marked in indices.csv: no index price at this provider
                 no_price.append(s.symbol)
                 continue
+            ex_ix = ix[ix.provider_exchange == (s.exchange or "NSE")]
+            exact = ex_ix[ex_ix.provider_symbol == s.symbol]
             if want and want in ix_by_sym.index:
                 hit = ix_by_sym.loc[want]
+            elif len(exact):         # price-only indices are stored under their Kite symbol
+                hit = exact.iloc[0]
             else:
                 for key in {_norm(s.symbol), _norm(iname or ""), _norm("NIFTY " + str(iname or "").replace("Nifty", ""))}:
-                    m = ix[(ix.k1 == key) | (ix.k2 == key)]
+                    m = ex_ix[(ex_ix.k1 == key) | (ex_ix.k2 == key)]
                     if len(m):
                         hit = m.iloc[0]
                         break

@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "LT.NS",
+  "safe_symbol": "LT_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 4127.9,
+    "high": 4134.3,
+    "low": 4122.0,
+    "close": 4122.0,
+    "sma_50": 4157.14,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 43.85
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 4109.45,
+    "nearest_resistance": 4130.95,
+    "reason": "Below falling 50 SMA (4157.14), sitting directly on support 4109.45 \u2014 wait for breakdown below 4109.45 or bounce to SMA."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 4212.35,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 4190.5,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 4160.7,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 4130.95,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 4109.45,
+      "touches": 6,
+      "score": 8.0
+    },
+    {
+      "level": 3595.7,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "LT_NS_hourly.csv",
+    "chart_png_filename": "LT_NS_chart.png",
+    "json_filename": "LT_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\LT_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\LT_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\LT_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\LT_NS_state.json"
+  }
+}

@@ -12,7 +12,7 @@ Older libraries were moved to `archive30Oct26\` on 30-Oct-2026 and are being bro
 
 | File | Purpose |
 |---|---|
-| `broker.config` | JSON: one entry per broker account (`ic-rax`, `ic-ray`, `ic-rita`, `ic-jigu`, `dhan-rax`, `zerodha-rax`, `yahoo`) |
+| `broker.config` | JSON: one entry per broker account (`ic-rax`, `ic-ray`, `ic-rita`, `ic-jigu`, `ic-llp`, `dhan-rax`, `zerodha-rax`, `yahoo`) |
 | `.env` | Secrets (API keys, access tokens, REST API keys). **Never share or commit** (git-ignored). |
 | `srv_env.py` | Loads `.env` (`rcstock\.env`, then `libs\.env`, then `~\.rcstock.env`) |
 | `broker_cfg.py` | Reads `broker.config`, resolves `${VAR}` from `.env`, stores session state |

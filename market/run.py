@@ -150,6 +150,7 @@ def main(argv=None):
         steps = {"all": ["universe", "master", "map", "daily", "bars", "scans"],
                  "fetch": ["universe", "master", "map", "daily"],
                  "watch": ["map", "backfill", "bars"]}.get(a.command, [a.command])   # watch load: new stocks only
+        master_failed = False
         for step in steps:
             if step == "universe":
                 from agents.universe_sync import sync_universe
@@ -165,8 +166,16 @@ def main(argv=None):
                     raise
                 except Exception as e:          # never stop the daily run for the stock list
                     log.warning("master list not refreshed: %s", e)
-                    if a.command == "master":  # only fatal when run on its own
-                        return 1
+                    master_failed = True
+                try:                            # price-only indices (Kite index list), independent of the stock lists
+                    from agents import index_extra
+                    index_extra.refresh(provider)
+                except AuthError:
+                    raise
+                except Exception as e:
+                    log.warning("index list not refreshed: %s", e)
+                if master_failed and a.command == "master":   # only fatal when run on its own
+                    return 1
             elif step == "map":
                 from agents.mapping import sync_mapping
                 provider.connect()

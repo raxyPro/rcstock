@@ -92,6 +92,7 @@ know each stock's listing date:
 | NSE main board | NSE `EQUITY_L.csv` | symbol, name, series, ISIN, date of listing |
 | NSE SME (Emerge) | NSE `SME_EQUITY_L.csv` | same |
 | BSE | BSE scrip list (if bseindia.com refuses: Kite's BSE instrument list) | scrip id, scrip code, ISIN, industry |
+| Price-only indices | Kite's NSE / BSE index list | every NSE equity index not in `universe\indices.csv` (India VIX, Nifty Next 50, Fin Nifty ...) + SENSEX and BANKEX; bond, leveraged / inverse, USD and NAV indices skipped. Their prices are downloaded by the next `market daily` (full history the first time) |
 
 A company on both exchanges is kept once, as its NSE stock (matched by ISIN). The lists are downloaded once a
 day (`MASTER_REFRESH_DAYS`) and saved in `data\master\`; if a download fails the saved copy is used, and a file
@@ -253,6 +254,7 @@ The **Reports** page lists the reports; each one is a file in `web\reports\` (`_
 | Monthly performance | Heatmap of every stock's monthly move (close to close, or biggest swing from the previous close), the number of months that moved ≥ the big-move threshold either way, average move, biggest up / down month and how much the coming calendar month has moved in past years. For long-straddle shortlists; *F&O stocks* universe or *F&O stocks only* filter, 6–36 months, any end month, CSV download. |
 | Trades | Every trade created in the journal with totals, filters and CSV. |
 | ATH candidates | Stocks closing within 10% (5–20%) of their all-time high: close, each of the last 5 months' % gain, 5-month gain, the all-time high with its date, and the distance from it. Any universe and date, CSV download. |
+| Indices | Every tracked index (incl. price-only ones: India VIX, Nifty Next 50, Fin Nifty, Sensex, Bankex ...): returns 1D-1Y, distance from the 50 / 200 SMA, RSI, distance from the 52-week high / low. Filter NSE / BSE / members / price only, sortable, CSV. |
 | 50 SMA distance | Close vs 50 SMA in % now, with the highest above and lowest below (with dates): daily over 3 months, weekly over 6 months, monthly over 24 months (running week / month). Any universe and date, sortable, CSV. |
 | 50 SMA cross trades | Pick a stock: every trade from a 50 SMA bullish cross to the next bearish cross on daily, weekly and monthly charts, the top trade, and how the big winners looked at the cross. Saved by data date; **Refresh** recalculates (run `market init-db` once to add its tables, or the page creates them). |
 

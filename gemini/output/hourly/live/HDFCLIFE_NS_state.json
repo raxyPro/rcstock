@@ -1,0 +1,117 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "HDFCLIFE.NS",
+  "safe_symbol": "HDFCLIFE_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 586.9,
+    "high": 587.75,
+    "low": 586.35,
+    "close": 586.5,
+    "sma_50": 589.23,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 43.94
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SMA_RESISTANCE_REJECTION",
+    "entry": 586.5,
+    "stop_loss": 591.59,
+    "target_1": 576.32,
+    "target_2": 573.77,
+    "risk_reward": 2.0,
+    "nearest_support": 573.77,
+    "nearest_resistance": 609.2,
+    "reason": "Bearish H1 rejection at 50 SMA (589.23) / resistance 609.2 with RSI 43.9."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "close": 586.9,
+      "sma_50": 589.63,
+      "rsi_14": 44.33,
+      "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 586.9,
+      "stop_loss": 591.99,
+      "target_1": 576.72,
+      "target_2": 573.77,
+      "risk_reward": 2.0,
+      "nearest_support": 573.77,
+      "nearest_resistance": 609.2,
+      "reason": "Bearish H1 rejection at 50 SMA (589.63) / resistance 609.2 with RSI 44.3."
+    },
+    {
+      "timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "close": 586.5,
+      "sma_50": 589.23,
+      "rsi_14": 43.94,
+      "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 586.5,
+      "stop_loss": 591.59,
+      "target_1": 576.32,
+      "target_2": 573.77,
+      "risk_reward": 2.0,
+      "nearest_support": 573.77,
+      "nearest_resistance": 609.2,
+      "reason": "Bearish H1 rejection at 50 SMA (589.23) / resistance 609.2 with RSI 43.9."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 609.2,
+      "touches": 4,
+      "score": 6.0
+    },
+    {
+      "level": 573.77,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 528.6,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 519.58,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 511.51,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 508.4,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HDFCLIFE_NS_hourly.csv",
+    "chart_png_filename": "HDFCLIFE_NS_chart.png",
+    "json_filename": "HDFCLIFE_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCLIFE_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HDFCLIFE_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HDFCLIFE_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HDFCLIFE_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HDFCLIFE_NS_state.json"
+  }
+}

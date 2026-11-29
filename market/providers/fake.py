@@ -17,6 +17,11 @@ from providers.base import MarketDataProvider, INSTRUMENT_COLS
 import settings
 
 
+FAKE_EXTRA_INDICES = [("NSE", "INDIA VIX"), ("NSE", "NIFTY NEXT 50"), ("NSE", "NIFTY FIN SERVICE"),
+                      ("NSE", "NIFTY GS 10YR"), ("NSE", "BHARATBOND-APR30"), ("NSE", "NIFTY50 PR 2X LEV"),
+                      ("BSE", "SENSEX"), ("BSE", "BANKEX"), ("BSE", "BSE500")]
+
+
 class FakeProvider(MarketDataProvider):
     code = "fake"
     name = "Offline test generator"
@@ -42,6 +47,10 @@ class FakeProvider(MarketDataProvider):
             ks = str(r.get("zerodha_symbol") or r["name"]).upper()
             rows.append(dict(provider_token=f"I{r['code']}", provider_symbol=ks, provider_exchange="NSE",
                              symbol=ks, sec_type="INDEX", name=r["name"]))
+        for ex, ks in FAKE_EXTRA_INDICES:                     # a few more like Kite's list (some to be skipped)
+            if ex in exchanges:
+                rows.append(dict(provider_token=f"X{ex}{ks}", provider_symbol=ks, provider_exchange=ex,
+                                 symbol=ks, sec_type="INDEX", name=ks))
         return pd.DataFrame(rows, columns=INSTRUMENT_COLS)
 
     def _master(self, exchange):

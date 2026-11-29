@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "BHARTIARTL.NS",
+  "safe_symbol": "BHARTIARTL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 2068.2,
+    "high": 2068.8,
+    "low": 2062.4,
+    "close": 2063.6,
+    "sma_50": 2132.25,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 24.66
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 10:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SUPPORT_BREAKDOWN",
+    "entry": 2076.0,
+    "stop_loss": 2130.8,
+    "target_1": 1966.4,
+    "target_2": 1911.6,
+    "risk_reward": 2.0,
+    "nearest_support": 2043.97,
+    "nearest_resistance": 2080.43,
+    "reason": "[2026-11-27 10:15:00+05:30] H1 closed red below support 2080.43 with FALLING 50 SMA (2135.9) & RSI 27.9."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "close": 2076.0,
+      "sma_50": 2135.9,
+      "rsi_14": 27.86,
+      "trigger_timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SUPPORT_BREAKDOWN",
+      "entry": 2076.0,
+      "stop_loss": 2130.8,
+      "target_1": 1966.4,
+      "target_2": 1911.6,
+      "risk_reward": 2.0,
+      "nearest_support": 2043.97,
+      "nearest_resistance": 2080.43,
+      "reason": "H1 closed red below support 2080.43 with FALLING 50 SMA (2135.9) & RSI 27.9."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 2170.4,
+      "touches": 5,
+      "score": 7.0
+    },
+    {
+      "level": 2101.38,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 2080.43,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 2043.97,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1977.13,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 1863.2,
+      "touches": 4,
+      "score": 4.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BHARTIARTL_NS_hourly.csv",
+    "chart_png_filename": "BHARTIARTL_NS_chart.png",
+    "json_filename": "BHARTIARTL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BHARTIARTL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BHARTIARTL_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BHARTIARTL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BHARTIARTL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BHARTIARTL_NS_state.json"
+  }
+}

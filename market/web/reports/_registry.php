@@ -23,6 +23,12 @@ const REPORTS = [
         'blurb' => 'Stocks closing within 10% (5-20%) of their all-time high: close, each of the last 5 months\' % gain, '
                  . '5-month gain, the all-time high and its date, and the distance from it. Any universe and date; CSV.',
     ],
+    'indices' => [
+        'file'  => 'indices.php',
+        'title' => 'Indices',
+        'blurb' => 'Every tracked index incl. India VIX, Nifty Next 50, Fin Nifty, factor / thematic indices, Sensex and Bankex: '
+                 . 'returns 1D to 1Y, distance from the 50 / 200 SMA, RSI and from the 52-week high / low. Sortable; CSV.',
+    ],
     'sma_dist' => [
         'file'  => 'sma_dist.php',
         'title' => '50 SMA distance',

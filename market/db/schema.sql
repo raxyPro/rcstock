@@ -359,8 +359,17 @@ CREATE TABLE IF NOT EXISTS sma_cross_trade (
   PRIMARY KEY (run_id, tf, seq)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- price-only indices (Kite index list, no member lists): kept up to date like index price series
+CREATE TABLE IF NOT EXISTS index_price (
+  security_id      INT UNSIGNED NOT NULL PRIMARY KEY COMMENT 'security row, sec_type INDEX',
+  provider_symbol  VARCHAR(60)  NOT NULL COMMENT 'Kite tradingsymbol, e.g. INDIA VIX or SENSEX',
+  exchange         VARCHAR(10)  NOT NULL,
+  active           TINYINT(1)   NOT NULL DEFAULT 1,
+  added_on         DATE         NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ---------------- views for dashboards ----------------
--- universe = current members of active indices + the indices themselves + stocks in active watchlists
+-- universe = current members of active indices + the indices themselves + price-only indices + stocks in active watchlists
 CREATE OR REPLACE VIEW v_universe AS
 SELECT s.security_id, s.symbol, s.sec_type, s.name, s.industry, s.exchange
 FROM security s
@@ -368,6 +377,7 @@ WHERE s.security_id IN (SELECT m.security_id FROM index_membership m
                         JOIN index_master i ON i.index_id = m.index_id AND i.active = 1
                         WHERE m.valid_to IS NULL)
    OR s.security_id IN (SELECT i.security_id FROM index_master i WHERE i.active = 1 AND i.security_id IS NOT NULL)
+   OR s.security_id IN (SELECT x.security_id FROM index_price x WHERE x.active = 1)
    OR s.security_id IN (SELECT w.security_id FROM watchlist_item w
                         JOIN watchlist l ON l.watchlist_id = w.watchlist_id AND l.active = 1
                         WHERE w.removed_on IS NULL);

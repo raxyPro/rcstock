@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "GC=F",
+  "safe_symbol": "GC_F",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 03:30:00+05:30",
+    "end_ist": "2026-11-26 09:30:00+05:30",
+    "candles_in_window": 999
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-26 09:30:00+05:30",
+    "open": 3602.1,
+    "high": 3626.7,
+    "low": 3601.4,
+    "close": 3620.4,
+    "sma_50": 3576.38,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 60.54
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-26 09:30:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 3612.23,
+    "nearest_resistance": 3894.0,
+    "reason": "Above FALLING 50 SMA (3576.38), consolidating mid-range between support 3612.23 and resistance 3894.0."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 3894.0,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 3612.23,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 3594.53,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 3573.37,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 3509.7,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 3453.8,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "GC_F_hourly.csv",
+    "chart_png_filename": "GC_F_chart.png",
+    "json_filename": "GC_F_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GC_F.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\GC_F_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\GC_F_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\GC_F_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\GC_F_state.json"
+  }
+}

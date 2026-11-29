@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "POWERGRID.NS",
+  "safe_symbol": "POWERGRID_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 268.55,
+    "high": 268.9,
+    "low": 267.9,
+    "close": 268.1,
+    "sma_50": 263.37,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 56.89
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "RESISTANCE_BREAKOUT",
+    "entry": 269.5,
+    "stop_loss": 262.55,
+    "target_1": 283.4,
+    "target_2": 290.35,
+    "risk_reward": 2.0,
+    "nearest_support": 268.35,
+    "nearest_resistance": 272.0,
+    "reason": "[2026-11-27 09:15:00+05:30] H1 closed green above resistance 268.35 with RISING 50 SMA (262.68) & RSI 62.2."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "close": 269.5,
+      "sma_50": 262.68,
+      "rsi_14": 62.16,
+      "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "RESISTANCE_BREAKOUT",
+      "entry": 269.5,
+      "stop_loss": 262.55,
+      "target_1": 283.4,
+      "target_2": 290.35,
+      "risk_reward": 2.0,
+      "nearest_support": 268.35,
+      "nearest_resistance": 272.0,
+      "reason": "H1 closed green above resistance 268.35 with RISING 50 SMA (262.68) & RSI 62.2."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 268.35,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 266.13,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 262.0,
+      "touches": 7,
+      "score": 8.5
+    },
+    {
+      "level": 259.83,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 255.45,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 253.52,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "POWERGRID_NS_hourly.csv",
+    "chart_png_filename": "POWERGRID_NS_chart.png",
+    "json_filename": "POWERGRID_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\POWERGRID_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\POWERGRID_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\POWERGRID_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\POWERGRID_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\POWERGRID_NS_state.json"
+  }
+}

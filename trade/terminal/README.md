@@ -139,6 +139,19 @@ The tab sets **check every N min**, **max long / max short** open trades, **kill
 time, and starts / stops the bot in **paper** (real prices, no orders) or **LIVE** mode. Below: the rules (on / off,
 edit, re-arm), today's bot trades with **close**, and the activity log. Details: `trade\eventbot\README.md`.
 
+## Accounts - every account has its own data
+
+Each ICICI profile you connect with (ic-rax, rc-llp …) has its **own** trades, tcodes, type / status lists, remarks,
+prices, strategies, builder drafts, event bot (rules, trades, settings, kill switch) and **DRY RUN / LIVE switch**
+(a new account starts on DRY RUN). The header shows **Account: …** - whose data is on screen. Connecting with another
+profile switches everything to that account. Before connecting, the last account used is shown.
+
+- Data: `%LOCALAPPDATA%\autotrade\terminal\accounts\<account>\` - `trade_analysis.db`, `strategies.json`,
+  `account.json` (DRY RUN), `eventbot.db`, `backups\`. Market data (cache) is shared - it is the same for every account.
+- The data saved before accounts existed went to **ic-rax** (the old files are kept as `*.before-accounts`).
+- **Fetch from ICICI & save** also cleans up: any order in this account's trade book that is saved under another
+  account is moved here, with its tcode, remark and the tcode's details (the Trades line says how many).
+
 ## Data and cache
 
 - **Cache:** each symbol's cash price, futures, expiry list and option chains are cached in memory and in `%LOCALAPPDATA%\autotrade\terminal\cache\`. Each part has its own **refresh** button; **Refresh everything** reloads them all. Expiries with a green dot are already cached. The cache resets each day.

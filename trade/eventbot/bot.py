@@ -48,11 +48,11 @@ def num(v, d=0.0) -> float:
 class Bot:
     def __init__(self, mode: str, demo: bool, profile: str):
         self.mode, self.demo = mode, demo
-        self.store = Store(demo=demo)
         from service import Service
         self.svc = Service(demo=demo)
-        st = self.svc.connect(profile)                       # today's libs login (NotLoggedIn if none)
-        self.svc.config["dry_run"] = mode != "live"          # in memory only - the terminal's own switch is not touched
+        st = self.svc.connect(profile)                       # today's libs login (NotLoggedIn if none); opens that account's data
+        self.svc.acc_cfg["dry_run"] = mode != "live"         # in memory only - the terminal's own switch is not touched
+        self.store = Store(path=self.svc.acc_dir / "eventbot.db", account=self.svc.account)   # this account's rules / trades
         self.engine = Engine(self.svc, self.store, mode)
         self.profile = st.get("profile") or self.svc.profile
         self.next_check = 0.0
@@ -195,6 +195,17 @@ class Bot:
                 self.store.event(f"rule {r['id']} {r['sym']}: trade failed - {e}", "error", r["id"])
 
 
+def resolve_account(profile: str, demo: bool) -> str:
+    """The account whose rules the bot runs: --profile, else IC_PROFILE / ic-rax (demo: 'demo')."""
+    if demo:
+        return "demo"
+    try:
+        from tdef import ic as icx
+        return icx.profile(profile or None)
+    except Exception:  # noqa: BLE001
+        return profile or "ic-rax"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=["paper", "live"], default="paper")
@@ -207,7 +218,8 @@ def main() -> int:
     if a.mode == "live" and not a.yes:
         if input("LIVE mode places REAL orders on ICICI. Type LIVE to go on: ").strip() != "LIVE":
             return 1
-    store = Store(demo=a.demo)
+    account = resolve_account(a.profile, a.demo)
+    store = Store(demo=a.demo, account=account)
     st = store.status()
     if not a.force and st.get("running") == "1" and time.time() - num(st.get("beat")) < 30 and str(st.get("pid")) != str(os.getpid()):
         print(f"another event bot is running (pid {st.get('pid')}) - stop it first, or use --force")
@@ -220,7 +232,8 @@ def main() -> int:
         store.set_status(running=0, message=f"could not start: {e}"[:300])
         print(f"could not start: {e}")
         return 1
-    store.event(f"event bot started ({a.mode}{', demo' if a.demo else ''}, profile {bot.profile}, pid {os.getpid()})")
+    store = bot.store
+    store.event(f"event bot started ({a.mode}{', demo' if a.demo else ''}, account {bot.profile}, pid {os.getpid()})")
     print(f"event bot running - {a.mode}{' (REAL ORDERS)' if a.mode == 'live' else ''} - Ctrl+C or Stop in the terminal to end")
     try:
         if a.once:

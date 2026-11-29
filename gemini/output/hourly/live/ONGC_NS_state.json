@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ONGC.NS",
+  "safe_symbol": "ONGC_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 223.13,
+    "high": 223.2,
+    "low": 222.9,
+    "close": 223.0,
+    "sma_50": 223.82,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 48.38
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SMA_RESISTANCE_REJECTION",
+    "entry": 223.12,
+    "stop_loss": 224.74,
+    "target_1": 219.91,
+    "target_2": 219.88,
+    "risk_reward": 1.98,
+    "nearest_support": 219.91,
+    "nearest_resistance": 223.29,
+    "reason": "[2026-11-27 11:15:00+05:30] Bearish H1 rejection at 50 SMA (223.84) / resistance 223.29 with RSI 49.1."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "close": 223.12,
+      "sma_50": 223.84,
+      "rsi_14": 49.09,
+      "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 223.12,
+      "stop_loss": 224.74,
+      "target_1": 219.91,
+      "target_2": 219.88,
+      "risk_reward": 1.98,
+      "nearest_support": 219.91,
+      "nearest_resistance": 223.29,
+      "reason": "Bearish H1 rejection at 50 SMA (223.84) / resistance 223.29 with RSI 49.1."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 236.41,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 228.4,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 226.65,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 225.36,
+      "touches": 7,
+      "score": 8.5
+    },
+    {
+      "level": 224.13,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 223.29,
+      "touches": 8,
+      "score": 9.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ONGC_NS_hourly.csv",
+    "chart_png_filename": "ONGC_NS_chart.png",
+    "json_filename": "ONGC_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ONGC_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ONGC_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ONGC_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ONGC_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ONGC_NS_state.json"
+  }
+}

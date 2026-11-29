@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "^DJI",
+  "safe_symbol": "DJI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 19:00:00+05:30",
+    "end_ist": "2026-11-26 02:00:00+05:30",
+    "candles_in_window": 301
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-26 02:00:00+05:30",
+    "open": 50184.2,
+    "high": 50336.36,
+    "low": 50096.62,
+    "close": 50180.34,
+    "sma_50": 49857.39,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 56.36
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-26 02:00:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 50052.24,
+    "nearest_resistance": 51615.66,
+    "reason": "Above FALLING 50 SMA (49857.39), consolidating mid-range between support 50052.24 and resistance 51615.66."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 52653.29,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 52368.04,
+      "touches": 7,
+      "score": 7.0
+    },
+    {
+      "level": 52034.05,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 51615.66,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 50052.24,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 47998.86,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "DJI_hourly.csv",
+    "chart_png_filename": "DJI_chart.png",
+    "json_filename": "DJI_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\DJI_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\DJI_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\DJI_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\DJI_state.json"
+  }
+}

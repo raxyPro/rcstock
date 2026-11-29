@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "SHRIRAMFIN.NS",
+  "safe_symbol": "SHRIRAMFIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 922.9,
+    "high": 923.45,
+    "low": 921.1,
+    "close": 921.25,
+    "sma_50": 974.79,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 24.83
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SUPPORT_BREAKDOWN",
+    "entry": 933.75,
+    "stop_loss": 1011.2,
+    "target_1": 778.85,
+    "target_2": 701.4,
+    "risk_reward": 2.0,
+    "nearest_support": 810.3,
+    "nearest_resistance": 953.93,
+    "reason": "[2026-11-27 09:15:00+05:30] H1 closed red below support 953.93 with FALLING 50 SMA (977.71) & RSI 28.1."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "close": 933.75,
+      "sma_50": 977.71,
+      "rsi_14": 28.14,
+      "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SUPPORT_BREAKDOWN",
+      "entry": 933.75,
+      "stop_loss": 1011.2,
+      "target_1": 778.85,
+      "target_2": 701.4,
+      "risk_reward": 2.0,
+      "nearest_support": 810.3,
+      "nearest_resistance": 953.93,
+      "reason": "H1 closed red below support 953.93 with FALLING 50 SMA (977.71) & RSI 28.1."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 1024.7,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 974.85,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 970.65,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 953.93,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 822.25,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 810.3,
+      "touches": 3,
+      "score": 3.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "SHRIRAMFIN_NS_hourly.csv",
+    "chart_png_filename": "SHRIRAMFIN_NS_chart.png",
+    "json_filename": "SHRIRAMFIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SHRIRAMFIN_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\SHRIRAMFIN_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\SHRIRAMFIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\SHRIRAMFIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\SHRIRAMFIN_NS_state.json"
+  }
+}

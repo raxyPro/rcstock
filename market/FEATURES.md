@@ -127,6 +127,11 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
   the all-time high and its date, and the distance from it. Closest to the high first; sort by 5-month gain or stock.
 - Any universe (default all stocks) and any date; CSV download.
 
+**Indices** (`reports\indices.php`)
+- Every tracked index: the indices.csv ones (with member lists) and the price-only ones (see Universe): close,
+  1D / 1W / 1M / 3M / 1Y return, distance from the 50 and 200 day SMA, RSI 14, distance from the 52-week high / low.
+- Show all / NSE / BSE / with member lists / price only; any date; sort by any column; CSV; click for the chart page.
+
 **50 SMA distance** (`reports\sma_dist.php`)
 - Distance of the close from its 50 SMA in % ((close - SMA) / SMA), now and its peaks: highest above and lowest below,
   each with its date - daily over 3 months, weekly over 6 months, monthly over 24 months.
@@ -198,6 +203,15 @@ A **Reports** page in the dashboard; every report is its own file in `web\report
 - One broker failing doesn't stop the others; every run is logged in `job_log`.
 
 ## Change log
+
+**2026-11-21**
+- **Price-only indices**: `market master` (so also `market fetch`) adds every NSE equity index on Kite that is not in
+  indices.csv (about 88: India VIX, Nifty Next 50, Fin Nifty, Nifty 100 / 200, Midcap Select, factor and thematic
+  indices ...) plus BSE SENSEX and BANKEX. Bond, Bharat Bond, leveraged / inverse, USD, dividend-point and ETF-NAV
+  indices are skipped (rules in `agents\index_extra.py`). Prices, weekly / monthly bars, SMAs and RSI like any
+  index; table `index_price`; part of the universe. Index mapping now matches within the index's own exchange.
+- Report: **Indices** - all tracked indices with returns, SMA distance, RSI and 52-week high / low distance.
+- `market master` now always runs the index step, even when the NSE / BSE stock lists cannot be refreshed.
 
 **2026-11-11**
 - Report: **50 SMA distance** - close vs 50 SMA now plus highest above / lowest below: daily 3 months,

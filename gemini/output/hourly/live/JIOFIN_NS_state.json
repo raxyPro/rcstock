@@ -1,0 +1,134 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "JIOFIN.NS",
+  "safe_symbol": "JIOFIN_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 224.62,
+    "high": 224.62,
+    "low": 224.34,
+    "close": 224.35,
+    "sma_50": 224.87,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 49.35
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SMA_RESISTANCE_REJECTION",
+    "entry": 224.35,
+    "stop_loss": 225.77,
+    "target_1": 221.51,
+    "target_2": 204.48,
+    "risk_reward": 2.0,
+    "nearest_support": 204.48,
+    "nearest_resistance": 225.58,
+    "reason": "Bearish H1 rejection at 50 SMA (224.87) / resistance 225.58 with RSI 49.3."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "close": 224.73,
+      "sma_50": 224.97,
+      "rsi_14": 50.58,
+      "trigger_timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SUPPORT_BREAKDOWN",
+      "entry": 224.73,
+      "stop_loss": 229.96,
+      "target_1": 214.27,
+      "target_2": 204.48,
+      "risk_reward": 2.0,
+      "nearest_support": 204.48,
+      "nearest_resistance": 225.58,
+      "reason": "H1 closed red below support 225.58 with FALLING 50 SMA (224.97) & RSI 50.6."
+    },
+    {
+      "timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "close": 224.6,
+      "sma_50": 224.91,
+      "rsi_14": 50.17,
+      "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 224.6,
+      "stop_loss": 225.81,
+      "target_1": 222.18,
+      "target_2": 204.48,
+      "risk_reward": 2.0,
+      "nearest_support": 204.48,
+      "nearest_resistance": 225.58,
+      "reason": "Bearish H1 rejection at 50 SMA (224.91) / resistance 225.58 with RSI 50.2."
+    },
+    {
+      "timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "close": 224.35,
+      "sma_50": 224.87,
+      "rsi_14": 49.35,
+      "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 224.35,
+      "stop_loss": 225.77,
+      "target_1": 221.51,
+      "target_2": 204.48,
+      "risk_reward": 2.0,
+      "nearest_support": 204.48,
+      "nearest_resistance": 225.58,
+      "reason": "Bearish H1 rejection at 50 SMA (224.87) / resistance 225.58 with RSI 49.3."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 233.64,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 230.21,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 228.66,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 227.05,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 225.58,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 204.48,
+      "touches": 5,
+      "score": 5.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "JIOFIN_NS_hourly.csv",
+    "chart_png_filename": "JIOFIN_NS_chart.png",
+    "json_filename": "JIOFIN_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JIOFIN_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\JIOFIN_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\JIOFIN_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\JIOFIN_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\JIOFIN_NS_state.json"
+  }
+}

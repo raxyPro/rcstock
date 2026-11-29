@@ -47,6 +47,11 @@ class MarketDataProvider(ABC):
         """Stocks with futures & options: DataFrame symbol (NSE symbol of the underlying), lot_size.
         None = not supported (NSE's lot-size file is used instead)."""
         return None
+    def list_indices(self, exchanges=("NSE", "BSE")) -> pd.DataFrame:
+        """Every index the provider has on these exchanges (INSTRUMENT_COLS, sec_type INDEX)."""
+        df = self.list_instruments(list(exchanges))
+        return df[df["sec_type"] == "INDEX"].reset_index(drop=True)
+
 
     @abstractmethod
     def _get_daily_chunk(self, token, from_date, to_date) -> pd.DataFrame: ...

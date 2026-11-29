@@ -1,0 +1,117 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "TMPV.NS",
+  "safe_symbol": "TMPV_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 260.8,
+    "high": 260.95,
+    "low": 260.55,
+    "close": 260.6,
+    "sma_50": 260.87,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 46.65
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SMA_RESISTANCE_REJECTION",
+    "entry": 260.6,
+    "stop_loss": 261.99,
+    "target_1": 257.82,
+    "target_2": 256.55,
+    "risk_reward": 2.0,
+    "nearest_support": 256.55,
+    "nearest_resistance": 262.2,
+    "reason": "Bearish H1 rejection at 50 SMA (260.87) / resistance 262.2 with RSI 46.7."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "close": 260.8,
+      "sma_50": 260.9,
+      "rsi_14": 47.26,
+      "trigger_timestamp_ist": "2026-11-27 11:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 260.8,
+      "stop_loss": 262.04,
+      "target_1": 258.32,
+      "target_2": 256.55,
+      "risk_reward": 2.0,
+      "nearest_support": 256.55,
+      "nearest_resistance": 262.2,
+      "reason": "Bearish H1 rejection at 50 SMA (260.9) / resistance 262.2 with RSI 47.3."
+    },
+    {
+      "timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "close": 260.6,
+      "sma_50": 260.87,
+      "rsi_14": 46.65,
+      "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SMA_RESISTANCE_REJECTION",
+      "entry": 260.6,
+      "stop_loss": 261.99,
+      "target_1": 257.82,
+      "target_2": 256.55,
+      "risk_reward": 2.0,
+      "nearest_support": 256.55,
+      "nearest_resistance": 262.2,
+      "reason": "Bearish H1 rejection at 50 SMA (260.87) / resistance 262.2 with RSI 46.7."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 301.42,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 268.55,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 266.75,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 262.2,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 256.55,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 251.95,
+      "touches": 2,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "TMPV_NS_hourly.csv",
+    "chart_png_filename": "TMPV_NS_chart.png",
+    "json_filename": "TMPV_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\TMPV_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TMPV_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TMPV_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\TMPV_NS_state.json"
+  }
+}

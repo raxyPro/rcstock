@@ -24,8 +24,8 @@ LIVE_TRIGGER_DAYS = 1                    # In LIVE mode, scan all 1H bars across
 
 # Folders
 DATA_DIR = os.path.join("data", "hourly")
-BASE_OUTPUT_DIR = "output"
-BACKTEST_SUBFOLDER = "02Nov"             # Used only when RUN_MODE == "BACKTEST" -> output\backtest\02Nov
+BASE_OUTPUT_DIR = os.path.join("output", "hourly")
+BACKTEST_SUBFOLDER = "bktest"             # Used only when RUN_MODE == "BACKTEST" -> output\backtest\02Nov
 HTML_FILENAME = "dashboard.html"
 USE_DELTA_DATA = True                    # True = merge <SYMBOL>_delta.csv with base <SYMBOL>.csv
 

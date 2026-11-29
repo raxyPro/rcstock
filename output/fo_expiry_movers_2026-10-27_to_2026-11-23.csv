@@ -1,0 +1,67 @@
+Symbol,Industry,Start_Close,End_Close,Series_Pct_Chg,Is_Nifty50
+CHOLAFIN,Financial Services,1469.0,1836.1,24.99,False
+360ONE,Financial Services,973.0,1187.65,22.06,False
+BANKINDIA,Financial Services,132.02,159.0,20.44,False
+BAJFINANCE,Financial Services,912.0,1095.0,20.07,True
+DIXON,Consumer Durables,11233.0,13422.0,19.49,False
+DELHIVERY,Services,382.0,455.0,19.11,False
+APOLLOHOSP,Healthcare,7791.5,9260.0,18.85,True
+DIVISLAB,Healthcare,9505.5,11249.0,18.34,False
+DLF,Realty,671.0,793.1,18.2,False
+ATHERENERG,Automobile and Auto Components,1674.0,1975.5,18.01,False
+BANKBARODA,Financial Services,233.93,275.02,17.57,False
+ABCAPITAL,Financial Services,353.55,415.65,17.56,False
+BLUESTARCO,Consumer Durables,1526.0,1793.0,17.5,False
+ANGELONE,Financial Services,289.2,337.1,16.56,False
+AUBANK,Financial Services,848.0,987.05,16.4,False
+AXISBANK,Financial Services,1205.7,1392.1,15.46,True
+CUB,Financial Services,213.12,245.25,15.08,False
+CDSL,Financial Services,1222.0,1396.0,14.24,False
+EICHERMOT,Automobile and Auto Components,7165.0,8162.0,13.91,True
+AMBER,Consumer Durables,6030.0,6852.0,13.63,False
+CANBK,Financial Services,118.01,133.7,13.3,False
+BANDHANBNK,Financial Services,151.91,172.06,13.26,False
+COROMANDEL,Chemicals,1738.4,1965.1,13.04,False
+ASIANPAINT,Consumer Durables,2277.0,2571.2,12.92,True
+ADANIENSOL,Power,1311.6,1475.3,12.48,False
+AMBUJACEM,Construction Materials,348.8,391.95,12.37,False
+DABUR,Fast Moving Consumer Goods,357.8,401.35,12.17,False
+BAJAJFINSV,Financial Services,1677.0,1880.0,12.1,True
+CROMPTON,Consumer Durables,196.25,219.89,12.05,False
+ASHOKLEY,Capital Goods,142.0,159.0,11.97,False
+AUROPHARMA,Healthcare,1627.5,1798.0,10.48,False
+COLPAL,Fast Moving Consumer Goods,1603.4,1767.9,10.26,False
+ADANIPOWER,Power,188.69,207.5,9.97,False
+ETERNAL,Consumer Services,331.0,363.7,9.88,True
+ADANIPORTS,Services,1754.5,1919.0,9.38,True
+BSE,Financial Services,3441.1,3751.0,9.01,False
+ADANIGREEN,Power,1289.0,1395.1,8.23,False
+BEL,Capital Goods,367.95,396.95,7.88,True
+BHARTIARTL,Telecommunication,1978.8,2131.7,7.73,True
+COFORGE,Information Technology,1997.0,2150.6,7.69,False
+ADANIENT,Metals & Mining,2490.0,2673.9,7.39,True
+CAMS,Financial Services,677.4,727.0,7.32,False
+BIOCON,Healthcare,332.45,356.0,7.08,False
+BOSCHLTD,Automobile and Auto Components,45600.0,48800.0,7.02,False
+DMART,Consumer Services,3200.0,3406.8,6.46,False
+BRITANNIA,Fast Moving Consumer Goods,4560.0,4848.8,6.33,True
+BAJAJHLDNG,Financial Services,10901.0,11518.0,5.66,False
+DRREDDY,Healthcare,1310.0,1381.6,5.47,True
+ABB,Capital Goods,6550.0,6870.0,4.89,False
+ANANDRATHI,Financial Services,2259.0,2359.0,4.43,False
+ENRIN,Capital Goods,2843.9,2962.2,4.16,False
+BHEL,Capital Goods,399.9,415.7,3.95,False
+CIPLA,Healthcare,1350.0,1399.7,3.68,True
+BPCL,Oil Gas & Consumable Fuels,295.6,305.5,3.35,True
+BAJAJ-AUTO,Automobile and Auto Components,10390.0,10650.0,2.5,True
+DATAPATTNS,Capital Goods,4119.4,4220.0,2.44,False
+BDL,Capital Goods,1006.0,1020.35,1.43,False
+CONCOR,Services,425.15,427.15,0.47,False
+ALKEM,Healthcare,5078.0,5071.5,-0.13,False
+COALINDIA,Oil Gas & Consumable Fuels,388.0,382.3,-1.47,True
+BHARATFORG,Automobile and Auto Components,1763.0,1725.0,-2.16,False
+COCHINSHIP,Capital Goods,1123.5,1088.2,-3.14,False
+CGPOWER,Capital Goods,835.4,786.75,-5.82,False
+CUMMINSIND,Capital Goods,4532.0,4064.0,-10.33,False
+ASTRAL,Capital Goods,1376.0,1228.0,-10.76,False
+APLAPOLLO,Capital Goods,2213.9,1658.9,-25.07,False

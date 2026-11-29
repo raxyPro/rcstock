@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "^NSEI",
+  "safe_symbol": "NSEI",
+  "groups": [
+    "keystock"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 25721.0,
+    "high": 25727.75,
+    "low": 25695.4,
+    "close": 25695.4,
+    "sma_50": 25542.22,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 50.0
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 25371.67,
+    "nearest_resistance": 25977.61,
+    "reason": "Above RISING 50 SMA (25542.22), consolidating mid-range between support 25371.67 and resistance 25977.61."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 25977.61,
+      "touches": 4,
+      "score": 6.0
+    },
+    {
+      "level": 25371.67,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 25082.78,
+      "touches": 5,
+      "score": 5.5
+    },
+    {
+      "level": 22800.47,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 22526.5,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 22372.15,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "NSEI_hourly.csv",
+    "chart_png_filename": "NSEI_chart.png",
+    "json_filename": "NSEI_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NSEI.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\NSEI_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\NSEI_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\NSEI_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\NSEI_state.json"
+  }
+}

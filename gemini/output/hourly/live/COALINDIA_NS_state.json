@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "COALINDIA.NS",
+  "safe_symbol": "COALINDIA_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 386.5,
+    "high": 386.95,
+    "low": 386.3,
+    "close": 386.3,
+    "sma_50": 388.86,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 46.4
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 10:15:00+05:30",
+    "signal": "SELL",
+    "setup_type": "SUPPORT_BREAKDOWN",
+    "entry": 385.15,
+    "stop_loss": 390.15,
+    "target_1": 375.15,
+    "target_2": 370.15,
+    "risk_reward": 2.0,
+    "nearest_support": 380.73,
+    "nearest_resistance": 386.37,
+    "reason": "[2026-11-27 10:15:00+05:30] H1 closed red below support 386.37 with FALLING 50 SMA (389.39) & RSI 42.4."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "close": 385.15,
+      "sma_50": 389.39,
+      "rsi_14": 42.4,
+      "trigger_timestamp_ist": "2026-11-27 10:15:00+05:30",
+      "signal": "SELL",
+      "setup_type": "SUPPORT_BREAKDOWN",
+      "entry": 385.15,
+      "stop_loss": 390.15,
+      "target_1": 375.15,
+      "target_2": 370.15,
+      "risk_reward": 2.0,
+      "nearest_support": 380.73,
+      "nearest_resistance": 386.37,
+      "reason": "H1 closed red below support 386.37 with FALLING 50 SMA (389.39) & RSI 42.4."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 396.5,
+      "touches": 4,
+      "score": 4.0
+    },
+    {
+      "level": 393.35,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 391.27,
+      "touches": 6,
+      "score": 7.0
+    },
+    {
+      "level": 388.27,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 386.37,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 380.73,
+      "touches": 3,
+      "score": 4.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "COALINDIA_NS_hourly.csv",
+    "chart_png_filename": "COALINDIA_NS_chart.png",
+    "json_filename": "COALINDIA_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\COALINDIA_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\COALINDIA_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\COALINDIA_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\COALINDIA_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\COALINDIA_NS_state.json"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "HINDUNILVR.NS",
+  "safe_symbol": "HINDUNILVR_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 2140.7,
+    "high": 2145.5,
+    "low": 2140.2,
+    "close": 2140.2,
+    "sma_50": 2056.07,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 65.71
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 2075.0,
+    "nearest_resistance": 2170.0,
+    "reason": "Above RISING 50 SMA (2056.07), consolidating mid-range between support 2075.0 and resistance 2170.0."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 2170.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2075.0,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2041.65,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 2015.1,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 1977.02,
+      "touches": 4,
+      "score": 4.5
+    },
+    {
+      "level": 1758.2,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "HINDUNILVR_NS_hourly.csv",
+    "chart_png_filename": "HINDUNILVR_NS_chart.png",
+    "json_filename": "HINDUNILVR_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\HINDUNILVR_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HINDUNILVR_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HINDUNILVR_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\HINDUNILVR_NS_state.json"
+  }
+}

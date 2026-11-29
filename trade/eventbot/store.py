@@ -1,7 +1,7 @@
 """
 Event bot - shared store (SQLite) used by the bot process and by the terminal's Events tab.
 
-    %LOCALAPPDATA%\\autotrade\\terminal\\eventbot.db         (demo: ...\\terminal\\demo\\eventbot.db)
+    %LOCALAPPDATA%\\autotrade\\terminal\\accounts\\<account>\\eventbot.db   - one bot per ICICI account (ic-rax, rc-llp ...)
 
 Tables
     settings   key / value: check_min, sltp_sec, max_long, max_short, kill_profit, kill_loss, eod_time
@@ -28,8 +28,13 @@ RULE_COLS = ["enabled", "sym", "cond_type", "cond_op", "tf", "period", "level", 
              "strike_ofs", "fut_expiry", "lots", "qty", "product", "sltp_on", "sl", "sl_unit", "tgt", "tgt_unit", "carry", "note"]
 
 
-def db_path(demo: bool = False) -> Path:
-    return (DATA_DIR / "demo" if demo else DATA_DIR) / "eventbot.db"
+def db_path(demo: bool = False, account: str = "") -> Path:
+    """Each account has its own bot: ...\\terminal\\accounts\\<account>\\eventbot.db (demo: ...\\terminal\\demo\\accounts\\demo)."""
+    base = DATA_DIR / "demo" if demo else DATA_DIR
+    if not account:
+        return base / "eventbot.db"                                   # before accounts existed
+    import re
+    return base / "accounts" / (re.sub(r"[^A-Za-z0-9_.-]+", "_", account.strip()) or "default") / "eventbot.db"
 
 
 def now_s() -> str:
@@ -37,8 +42,9 @@ def now_s() -> str:
 
 
 class Store:
-    def __init__(self, demo: bool = False, path: Path | None = None):
-        self.path = Path(path) if path else db_path(demo)
+    def __init__(self, demo: bool = False, path: Path | None = None, account: str = ""):
+        self.path = Path(path) if path else db_path(demo, account)
+        self.account = account
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript("""

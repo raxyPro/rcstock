@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "BEL.NS",
+  "safe_symbol": "BEL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 411.3,
+    "high": 411.85,
+    "low": 411.0,
+    "close": 411.5,
+    "sma_50": 401.31,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "ABOVE",
+    "rsi_14": 66.45
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 405.15,
+    "nearest_resistance": 414.5,
+    "reason": "Above RISING 50 SMA (401.31), consolidating mid-range between support 405.15 and resistance 414.5."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 405.15,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 403.04,
+      "touches": 7,
+      "score": 9.0
+    },
+    {
+      "level": 399.25,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 395.38,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 392.35,
+      "touches": 2,
+      "score": 2.5
+    },
+    {
+      "level": 354.65,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "BEL_NS_hourly.csv",
+    "chart_png_filename": "BEL_NS_chart.png",
+    "json_filename": "BEL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BEL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\BEL_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BEL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BEL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\BEL_NS_state.json"
+  }
+}

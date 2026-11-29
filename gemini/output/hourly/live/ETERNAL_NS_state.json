@@ -1,0 +1,100 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ETERNAL.NS",
+  "safe_symbol": "ETERNAL_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 365.35,
+    "high": 365.6,
+    "low": 364.6,
+    "close": 364.85,
+    "sma_50": 367.62,
+    "sma_50_slope": "FALLING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 45.28
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+    "signal": "BUY",
+    "setup_type": "SUPPORT_BOUNCE",
+    "entry": 369.8,
+    "stop_loss": 365.96,
+    "target_1": 377.48,
+    "target_2": 377.85,
+    "risk_reward": 2.0,
+    "nearest_support": 367.43,
+    "nearest_resistance": 377.85,
+    "reason": "[2026-11-27 09:15:00+05:30] Bullish H1 bounce off support 367.43 / 50 SMA (367.77) with RSI 55.1."
+  },
+  "recent_triggers": [
+    {
+      "timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "close": 369.8,
+      "sma_50": 367.77,
+      "rsi_14": 55.06,
+      "trigger_timestamp_ist": "2026-11-27 09:15:00+05:30",
+      "signal": "BUY",
+      "setup_type": "SUPPORT_BOUNCE",
+      "entry": 369.8,
+      "stop_loss": 365.96,
+      "target_1": 377.48,
+      "target_2": 377.85,
+      "risk_reward": 2.0,
+      "nearest_support": 367.43,
+      "nearest_resistance": 377.85,
+      "reason": "Bullish H1 bounce off support 367.43 / 50 SMA (367.77) with RSI 55.1."
+    }
+  ],
+  "detected_sr_levels": [
+    {
+      "level": 377.85,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 371.93,
+      "touches": 3,
+      "score": 4.0
+    },
+    {
+      "level": 367.43,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 362.48,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 358.87,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 331.05,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ETERNAL_NS_hourly.csv",
+    "chart_png_filename": "ETERNAL_NS_chart.png",
+    "json_filename": "ETERNAL_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ETERNAL_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ETERNAL_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ETERNAL_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ETERNAL_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ETERNAL_NS_state.json"
+  }
+}

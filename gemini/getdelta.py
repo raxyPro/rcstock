@@ -15,6 +15,10 @@ CONFIG_FILE = os.path.join(BASE_DIR, "symbols_config.json")
 # The script will download everything strictly AFTER this date.
 BASE_CUTOFF_DATE = "2026-11-13"
 
+# Download flags (set True or False independently)
+DOWNLOAD_DAILY = False
+DOWNLOAD_HOURLY = True
+
 # Output directories (matching getdata.py structure)
 DAILY_DIR = os.path.join(BASE_DIR, "data", "daily")
 HOURLY_DIR = os.path.join(BASE_DIR, "data", "hourly")
@@ -115,8 +119,14 @@ def sanitize_filename(symbol):
 
 
 def main():
-    os.makedirs(DAILY_DIR, exist_ok=True)
-    os.makedirs(HOURLY_DIR, exist_ok=True)
+    if not DOWNLOAD_DAILY and not DOWNLOAD_HOURLY:
+        print("Both DOWNLOAD_DAILY and DOWNLOAD_HOURLY are False. Nothing to do.")
+        return
+
+    if DOWNLOAD_DAILY:
+        os.makedirs(DAILY_DIR, exist_ok=True)
+    if DOWNLOAD_HOURLY:
+        os.makedirs(HOURLY_DIR, exist_ok=True)
 
     cutoff_dt = datetime.strptime(BASE_CUTOFF_DATE, "%Y-%m-%d")
     start_dt = cutoff_dt + timedelta(days=1)
@@ -132,6 +142,7 @@ def main():
 
     symbols = load_symbols(CONFIG_FILE)
     print(f"Loaded {len(symbols)} symbols from {CONFIG_FILE}")
+    print(f"Flags -> Daily: {DOWNLOAD_DAILY} | Hourly: {DOWNLOAD_HOURLY}")
     print(f"Downloading delta data from {start_str} to {datetime.now().strftime('%Y-%m-%d')}...\n")
 
     for idx, symbol in enumerate(symbols, start=1):
@@ -139,34 +150,35 @@ def main():
         print(f"[{idx}/{len(symbols)}] Processing {symbol}...")
 
         # 1. Daily Delta
-        try:
-            daily_df = fetch_daily_delta(symbol, start_str, end_str)
-            if not daily_df.empty:
-                daily_path = os.path.join(DAILY_DIR, f"{safe_name}_daily_delta.csv")
-                daily_df.to_csv(daily_path, index=False)
-                print(f"   -> Daily delta saved: {len(daily_df)} rows ({os.path.basename(daily_path)})")
-            else:
-                print("   -> Daily delta: No new rows found.")
-        except Exception as e:
-            print(f"   -> Daily error for {symbol}: {e}")
+        if DOWNLOAD_DAILY:
+            try:
+                daily_df = fetch_daily_delta(symbol, start_str, end_str)
+                if not daily_df.empty:
+                    daily_path = os.path.join(DAILY_DIR, f"{safe_name}_daily_delta.csv")
+                    daily_df.to_csv(daily_path, index=False)
+                    print(f"   -> Daily delta saved: {len(daily_df)} rows ({os.path.basename(daily_path)})")
+                else:
+                    print("   -> Daily delta: No new rows found.")
+            except Exception as e:
+                print(f"   -> Daily error for {symbol}: {e}")
 
         # 2. Hourly Delta
-        try:
-            hourly_df = fetch_hourly_delta(symbol, start_str, end_str)
-            if not hourly_df.empty:
-                hourly_path = os.path.join(HOURLY_DIR, f"{safe_name}_hourly_delta.csv")
-                hourly_df.to_csv(hourly_path, index=False)
-                print(f"   -> Hourly delta saved: {len(hourly_df)} rows ({os.path.basename(hourly_path)})")
-            else:
-                print("   -> Hourly delta: No new rows found.")
-        except Exception as e:
-            print(f"   -> Hourly error for {symbol}: {e}")
+        if DOWNLOAD_HOURLY:
+            try:
+                hourly_df = fetch_hourly_delta(symbol, start_str, end_str)
+                if not hourly_df.empty:
+                    hourly_path = os.path.join(HOURLY_DIR, f"{safe_name}_hourly_delta.csv")
+                    hourly_df.to_csv(hourly_path, index=False)
+                    print(f"   -> Hourly delta saved: {len(hourly_df)} rows ({os.path.basename(hourly_path)})")
+                else:
+                    print("   -> Hourly delta: No new rows found.")
+            except Exception as e:
+                print(f"   -> Hourly error for {symbol}: {e}")
 
         # Polite pause to prevent Yahoo Finance rate-limiting
         time.sleep(0.5)
 
     print("\nDelta download complete.")
-
-
+    
 if __name__ == "__main__":
-    main()
+        main()

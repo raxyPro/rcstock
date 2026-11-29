@@ -279,10 +279,11 @@ _bot_store = None
 
 
 def bot_store():
+    """The event bot of the account in use (each account has its own rules, trades and settings)."""
     global _bot_store
-    if _bot_store is None:
+    if _bot_store is None or _bot_store.path != svc.acc_dir / "eventbot.db":
         from store import Store
-        _bot_store = Store(demo=svc.demo)
+        _bot_store = Store(path=svc.acc_dir / "eventbot.db", account=svc.account)
     return _bot_store
 
 
@@ -306,7 +307,7 @@ def bot_state():
         rules.append({**r, "cond_text": cond, "trade_text": what})
     day = dt.date.today().isoformat()
     real, opn = s.day_pl(day)
-    return done({"status": st, "settings": s.settings(), "rules": rules, "trades": s.trades(day=day),
+    return done({"account": svc.account, "status": st, "settings": s.settings(), "rules": rules, "trades": s.trades(day=day),
                  "events": s.events(int(request.args.get("after") or 0), 150), "day": {"real": real, "open": opn},
                  "control": s.control()})
 
@@ -355,24 +356,24 @@ def bot_start():
         raise ValueError("type LIVE to start the bot with real orders")
     s = bot_store()
     if _bot_alive(s.status()):
-        raise ValueError(f"the event bot is already running (pid {s.status().get('pid')})")
+        raise ValueError(f"the event bot of {svc.account} is already running (pid {s.status().get('pid')})")
     args = [sys.executable, str(EVENTBOT / "bot.py"), "--mode", mode, "--force"]
     if mode == "live":
         args.append("--yes")
     if svc.demo:
         args.append("--demo")
-    elif svc.profile:
-        args += ["--profile", svc.profile]
+    else:
+        args += ["--profile", svc.account]                              # the account whose rules are on screen
     s.take("stop")
     kw = {"cwd": str(HERE.parent)}
     if sys.platform == "win32":
         kw["creationflags"] = subprocess.CREATE_NEW_CONSOLE          # its own window, keeps running on its own
     else:
         kw["start_new_session"] = True
-        log = open(DATA_DIR / "eventbot.log", "a", encoding="utf-8")
+        log = open(svc.acc_dir / "eventbot.log", "a", encoding="utf-8")
         kw.update(stdout=log, stderr=subprocess.STDOUT)
     p = subprocess.Popen(args, **kw)
-    s.event(f"terminal started the event bot ({mode}, pid {p.pid})")
+    s.event(f"terminal started the event bot ({mode}, account {svc.account}, pid {p.pid})")
     return done({"pid": p.pid, "mode": mode})
 
 

@@ -1,6 +1,6 @@
 # rcstock – handover for a new Claude chat
 
-Read this first, then only the files the task needs. Last updated 2026-11-11.
+Read this first, then only the files the task needs. Last updated 2026-11-21.
 
 ## How Ramu wants work done
 - **Understanding first**: restate the request and ask the open questions (multiple choice) before building.
@@ -29,13 +29,14 @@ Read this first, then only the files the task needs. Last updated 2026-11-11.
 - **Production DB**: XAMPP MariaDB 10.4 on Windows Server; pure-Python MySQL driver (`DB_USE_PURE=1`, C driver crashes).
   PHP there is 8.4 (deprecations show on pages).
 - **Schema**: `db\schema.sql`, applied by `market init-db`. COMMENT strings must not contain `;` or `--`.
-- **Universe**: `v_universe` = active index members + indices + active watchlist stocks. Codes `ALL`, `FNO`, `wl:CODE`, index codes.
+- **Universe**: `v_universe` = active index members + indices (indices.csv) + price-only indices (`index_price`:
+  ~88 NSE equity indices on Kite + SENSEX, BANKEX, added by `market master`) + active watchlist stocks. Codes `ALL`, `FNO`, `wl:CODE`, index codes.
 - **Scans** (`agents\scans.py`, page `web\scans.php`), stored per date in `scan_result`; dates as `YYYY-MM-DD`:
   1 New highs (3M/6M/12M/all-time) · 2 50 SMA support D/W/M · 3 RSI (M>60 W>60 D<40; D>80) · 4 50 SMA alignment ·
   5 50 SMA cross D/W/M · 6 Hammer D/W/M (shape + 5-bar fall, any colour, running W/M bar).
   Removing a scan from `SCANS` deletes its stored hits on the next run.
 - **Reports module** (`web\reports\`, registered in `_registry.php`, one file per report returning render + csv):
-  Monthly performance, Trades, ATH candidates, 50 SMA distance (D 3M / W 6M / M 24M peaks),
+  Monthly performance, Trades, ATH candidates, Indices, 50 SMA distance (D 3M / W 6M / M 24M peaks),
   50 SMA cross trades (saved per date in `sma_cross_run/_trade`).
 - **Journal**: notes + trades (`journal_lib.php`, `journal_act.php`, `journal.php`); Trade button on stock page.
 - **Charts**: Lightweight Charts v5 in `web\assets\app.js`; candle-pattern markers removed; legend has fixed height.

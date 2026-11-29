@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "ADANIPORTS.NS",
+  "safe_symbol": "ADANIPORTS_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 1898.7,
+    "high": 1899.0,
+    "low": 1894.0,
+    "close": 1896.2,
+    "sma_50": 1912.12,
+    "sma_50_slope": "FLAT",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 39.28
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 1889.53,
+    "nearest_resistance": 1922.53,
+    "reason": "Below falling 50 SMA (1912.12), sitting directly on support 1889.53 \u2014 wait for breakdown below 1889.53 or bounce to SMA."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 1944.08,
+      "touches": 4,
+      "score": 5.0
+    },
+    {
+      "level": 1922.53,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 1889.53,
+      "touches": 3,
+      "score": 4.5
+    },
+    {
+      "level": 1873.23,
+      "touches": 3,
+      "score": 3.5
+    },
+    {
+      "level": 1760.0,
+      "touches": 3,
+      "score": 3.0
+    },
+    {
+      "level": 1748.0,
+      "touches": 3,
+      "score": 3.0
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "ADANIPORTS_NS_hourly.csv",
+    "chart_png_filename": "ADANIPORTS_NS_chart.png",
+    "json_filename": "ADANIPORTS_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIPORTS_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\ADANIPORTS_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIPORTS_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIPORTS_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\ADANIPORTS_NS_state.json"
+  }
+}

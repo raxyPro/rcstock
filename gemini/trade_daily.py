@@ -11,7 +11,7 @@ import mplfinance as mpf
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
 # ==============================================================================
-# DAILY TECHNICAL ANALYSIS CONFIGURATION
+# DAILY TECHNICAL ANALYSIS & TRADE SIGNAL CONFIGURATION
 # ==============================================================================
 CONFIG_FILE = "symbols_config.json"
 
@@ -25,6 +25,7 @@ DATA_DIR = os.path.join("data", "daily")
 BASE_OUTPUT_DIR = os.path.join("output", "daily")
 BACKTEST_SUBFOLDER = "02Nov"             # Used only when RUN_MODE == "BACKTEST"
 HTML_FILENAME = "daily_analysis.html"
+SIGNALS_JSON_FILENAME = "daily_trade_signals.json"
 USE_DELTA_DATA = True                    # True = merge <SYMBOL>_delta.csv with base <SYMBOL>.csv
 
 # Date & Window Parameters
@@ -32,6 +33,7 @@ BACKTEST_LAST_DATE = "2026-09-01"        # Ignored in LIVE mode. e.g. "2026-11-1
 ANALYSIS_LOOKBACK_DAYS = 252             # ~1 trading year for S&R, 52W high/low, and pattern scan
 CHART_CANDLES = 160                      # Daily candles plotted on PNG chart
 EXPORT_CSV_ROWS = 300                    # Rows saved to processed <SYMBOL>_daily.csv
+TRIGGER_LOOKBACK_DAYS = 2                # Scan last N trading days for actionable triggers
 
 # Indicator Parameters
 EMA_FAST = 20
@@ -48,6 +50,11 @@ SR_MAX_LEVELS = 7                        # Max horizontal S&R lines plotted
 PATTERN_TOLERANCE_PCT = 0.015            # 1.50% tolerance for Double Top / Double Bottom peaks/troughs
 PATTERN_MIN_SEP_DAYS = 8                 # Minimum trading days between the two peaks/troughs
 ATH_RECENT_DAYS = 5                      # Window to flag "ATH touched recently"
+
+# Trade Signal Risk/Reward Parameters
+DEFAULT_RR_RATIO = 2.0                   # Default Target 1 Risk:Reward multiple
+MIN_RR_RATIO = 1.5                       # Minimum acceptable R:R when capping at next major S&R
+ATR_SL_BUFFER_MULT = 0.35                # Buffer below support / above resistance for Stop Loss
 # ==============================================================================
 
 
@@ -76,6 +83,7 @@ def resolve_runtime_settings(mode_override: str | None = None, date_override: st
         "backtest_last_date": eff_last_date,
         "analysis_lookback_days": ANALYSIS_LOOKBACK_DAYS,
         "chart_candles": CHART_CANDLES,
+        "trigger_lookback_days": TRIGGER_LOOKBACK_DAYS,
         "ema_fast": EMA_FAST,
         "sma_mid": SMA_MID,
         "sma_slow": SMA_SLOW,
@@ -197,7 +205,6 @@ def compute_adx(df: pd.DataFrame, period: int = 14) -> pd.Series:
 
 
 def linear_slope(values: np.ndarray) -> float:
-    """Returns linear regression slope per bar."""
     clean = np.asarray(values, dtype=float)
     clean = clean[~np.isnan(clean)]
     n = len(clean)
@@ -232,7 +239,6 @@ def detect_support_resistance(
         if lows[i] == np.min(lows[i - window : i + window + 1]):
             raw_pivots.append((float(lows[i]), recency_weight))
 
-    # Anchor extremes of the lookback window
     raw_pivots.append((float(np.max(highs)), 1.5))
     raw_pivots.append((float(np.min(lows)), 1.5))
 
@@ -271,7 +277,7 @@ def detect_support_resistance(
 
 
 # ==============================================================================
-# DETAILED TECHNICAL DIAGNOSTICS (PURE ANALYSIS, NO RECOMMENDATIONS)
+# DETAILED TECHNICAL DIAGNOSTICS
 # ==============================================================================
 def analyze_ma_and_50sma_slope(df: pd.DataFrame) -> dict:
     curr = df.iloc[-1]
@@ -280,7 +286,6 @@ def analyze_ma_and_50sma_slope(df: pd.DataFrame) -> dict:
     sma50 = float(curr["SMA_50"])
     sma200 = float(curr["SMA_200"]) if not np.isnan(curr["SMA_200"]) else None
 
-    # 50 SMA Slope metrics
     sma50_series = df["SMA_50"].dropna()
     slope_10d_pts = linear_slope(sma50_series.tail(10).values)
     slope_10d_pct_per_day = (slope_10d_pts / sma50) * 100 if sma50 else 0.0
@@ -290,7 +295,6 @@ def analyze_ma_and_50sma_slope(df: pd.DataFrame) -> dict:
     chg_5d_pct = ((sma50 - prev_5_sma) / prev_5_sma) * 100
     chg_10d_pct = ((sma50 - prev_10_sma) / prev_10_sma) * 100
 
-    # Prior 5d slope to check acceleration vs deceleration
     prior_slope_pts = linear_slope(sma50_series.iloc[-15:-5].values) if len(sma50_series) >= 15 else slope_10d_pts
     if abs(slope_10d_pts) > abs(prior_slope_pts) * 1.15:
         slope_momentum = "Accelerating"
@@ -310,7 +314,6 @@ def analyze_ma_and_50sma_slope(df: pd.DataFrame) -> dict:
     else:
         slope_label = "FLAT / SIDEWAYS"
 
-    # MA Alignment
     if sma200 is not None:
         if close > ema20 > sma50 > sma200:
             ma_alignment = "Full Bullish Stack (Close > 20 EMA > 50 SMA > 200 SMA)"
@@ -330,7 +333,6 @@ def analyze_ma_and_50sma_slope(df: pd.DataFrame) -> dict:
         else:
             ma_alignment = "Mixed Short/Mid MA Structure"
 
-    # Recent Golden / Death Cross (50 SMA vs 200 SMA in last 10 sessions)
     cross_note = "None in last 10 sessions"
     if sma200 is not None and len(df.dropna(subset=["SMA_50", "SMA_200"])) >= 11:
         sub = df.dropna(subset=["SMA_50", "SMA_200"]).tail(11)
@@ -397,7 +399,6 @@ def analyze_rsi_trend(df: pd.DataFrame) -> dict:
     else:
         regime = "Oversold (<= 30)"
 
-    # Divergence check across last 30 sessions (comparing two 15-bar halves)
     divergence = "No clear RSI divergence"
     if len(df) >= 30:
         first_half = df.iloc[-30:-15]
@@ -448,7 +449,6 @@ def analyze_volume_trend(df: pd.DataFrame) -> dict:
     vol_sma20 = float(df["Vol_SMA_20"].iloc[-1]) if not np.isnan(df["Vol_SMA_20"].iloc[-1]) else float(vol_series.tail(20).mean())
     rvol = curr_vol / vol_sma20 if vol_sma20 > 0 else 1.0
 
-    # 10-day linear trend of volume normalized by 20D avg
     vol_slope_10d = linear_slope(vol_series.tail(10).values)
     vol_slope_pct = (vol_slope_10d / vol_sma20) * 100 if vol_sma20 > 0 else 0.0
 
@@ -459,7 +459,6 @@ def analyze_volume_trend(df: pd.DataFrame) -> dict:
     else:
         vol_trend = "STEADY"
 
-    # Accumulation vs Distribution over last 20 sessions
     recent_20 = df.tail(20)
     up_vol = float(recent_20.loc[recent_20["Close"] >= recent_20["Open"], "Volume"].sum())
     down_vol = float(recent_20.loc[recent_20["Close"] < recent_20["Open"], "Volume"].sum())
@@ -472,7 +471,6 @@ def analyze_volume_trend(df: pd.DataFrame) -> dict:
     else:
         acc_dist = f"Balanced Volume Flow (Up/Down vol ratio {ud_ratio}x over 20D)"
 
-    # Latest bar participation note
     price_chg_pct = ((float(df["Close"].iloc[-1]) - float(df["Close"].iloc[-2])) / float(df["Close"].iloc[-2])) * 100
     if rvol >= 2.0:
         spike_note = f"High-Volume Spike ({rvol:.2f}x 20D avg) on {price_chg_pct:+.2f}% daily move"
@@ -502,12 +500,6 @@ def analyze_volume_trend(df: pd.DataFrame) -> dict:
 
 
 def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFrame) -> dict:
-    """
-    Detects:
-      1. All-Time High (ATH) & 52-Week High status (touched today, within 5D, or drawdown %)
-      2. Double Top & Double Bottom formations with neckline status
-      3. Volatility Squeeze (Bollinger Band compression), Gaps, and 52W High/Low breaks
-    """
     curr = lookback_df.iloc[-1]
     prev = lookback_df.iloc[-2]
     curr_date = lookback_df.index[-1]
@@ -515,7 +507,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
     curr_high = float(curr["High"])
     curr_low = float(curr["Low"])
 
-    # 1. ALL-TIME HIGH (ATH) ANALYSIS (across full available daily history)
     ath_price = float(full_df["High"].max())
     ath_date = full_df["High"].idxmax()
     days_since_ath = int((full_df.index.get_loc(curr_date)) - (full_df.index.get_loc(ath_date)))
@@ -530,34 +521,24 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
     else:
         ath_status = f"{pct_from_ath:+.2f}% below ATH {ath_price:.2f} (set {ath_date.strftime('%Y-%m-%d')}, {days_since_ath} sessions ago)"
 
-    # 52-Week High / Low (252 trading days)
     high_52w = float(lookback_df["High"].max())
     low_52w = float(lookback_df["Low"].min())
     pct_from_52w_high = round(((curr_close - high_52w) / high_52w) * 100, 2)
     pct_from_52w_low = round(((curr_close - low_52w) / low_52w) * 100, 2)
 
-    # 2. DOUBLE TOP & DOUBLE BOTTOM DETECTION (on last ~130 trading days)
     scan_df = lookback_df.tail(130)
     highs = scan_df["High"].values
     lows = scan_df["Low"].values
-    closes = scan_df["Close"].values
     dates = scan_df.index
     n = len(scan_df)
     w = 4
 
-    swing_highs = [
-        i for i in range(w, n - w)
-        if highs[i] == np.max(highs[i - w : i + w + 1])
-    ]
-    swing_lows = [
-        i for i in range(w, n - w)
-        if lows[i] == np.min(lows[i - w : i + w + 1])
-    ]
+    swing_highs = [i for i in range(w, n - w) if highs[i] == np.max(highs[i - w : i + w + 1])]
+    swing_lows = [i for i in range(w, n - w) if lows[i] == np.min(lows[i - w : i + w + 1])]
 
     detected_patterns = []
     chart_markers = []
 
-    # Check most recent Double Top pair
     double_top = None
     for idx_b in range(len(swing_highs) - 1, 0, -1):
         p2 = swing_highs[idx_b]
@@ -573,7 +554,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
                 valley_idx = p1 + int(np.argmin(lows[p1 : p2 + 1]))
                 neckline = float(lows[valley_idx])
                 peak_avg = (h1 + h2) / 2.0
-                # Ensure meaningful valley depth (>= 2.5%)
                 if (peak_avg - neckline) / peak_avg >= 0.025 and curr_close <= peak_avg * 1.01:
                     status = (
                         "CONFIRMED (Closed below neckline)"
@@ -598,7 +578,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
         if double_top:
             break
 
-    # Check most recent Double Bottom pair
     double_bottom = None
     for idx_b in range(len(swing_lows) - 1, 0, -1):
         t2 = swing_lows[idx_b]
@@ -638,8 +617,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
         if double_bottom:
             break
 
-    # 3. ADDITIONAL DAILY STRUCTURAL PATTERNS
-    # A) ATH / 52W High Event
     if days_since_ath == 0:
         detected_patterns.insert(0, f"All-Time High Breakout / Touch Today ({ath_price:.2f})")
         chart_markers.append(("ATH", curr_date, curr_high))
@@ -650,7 +627,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
     elif curr_high >= high_52w:
         detected_patterns.insert(0, f"52-Week High Touched Today ({high_52w:.2f})")
 
-    # B) Bollinger Band Volatility Squeeze (20D BB width in bottom 15% of 120D)
     bb_mid = lookback_df["Close"].rolling(20).mean()
     bb_std = lookback_df["Close"].rolling(20).std()
     bb_width = ((4 * bb_std) / bb_mid).dropna()
@@ -662,7 +638,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
                 f"Volatility Squeeze / Tight Range (20D Bollinger Band width at {curr_bbw*100:.1f}%, {bbw_pct_rank:.0f}th percentile)"
             )
 
-    # C) Inside Day or Wide-Range Expansion Bar
     prev_high = float(prev["High"])
     prev_low = float(prev["Low"])
     prev_close = float(prev["Close"])
@@ -675,7 +650,6 @@ def detect_chart_patterns_and_ath(full_df: pd.DataFrame, lookback_df: pd.DataFra
         bar_dir = "Bullish" if curr_close >= curr_open else "Bearish"
         detected_patterns.append(f"{bar_dir} Range Expansion Bar ({(curr_high - curr_low)/atr_val:.1f}x ATR(14))")
 
-    # D) Daily Opening Gap (> 1.0%)
     gap_pct = ((curr_open - prev_close) / prev_close) * 100
     if abs(gap_pct) >= 1.0:
         gap_type = "Gap Up" if gap_pct > 0 else "Gap Down"
@@ -743,13 +717,283 @@ def analyze_momentum_and_volatility(df: pd.DataFrame) -> dict:
 
 
 # ==============================================================================
+# DAILY ACTIONABLE TRADE SIGNAL ENGINE
+# ==============================================================================
+def _compute_targets_and_rr(
+    direction: str,
+    entry: float,
+    sl: float,
+    sr_levels: list[dict],
+    default_rr: float = DEFAULT_RR_RATIO,
+    min_rr: float = MIN_RR_RATIO
+) -> tuple[float, float, float] | None:
+    """Computes Target 1, Target 2, and effective R:R while respecting major S&R walls."""
+    risk = abs(entry - sl)
+    if risk <= 0:
+        return None
+
+    if direction == "BUY":
+        raw_t1 = entry + default_rr * risk
+        # Check if a strong resistance wall sits between entry and raw_t1
+        blocking_res = sorted(
+            [x["level"] for x in sr_levels if x["level"] > entry * 1.004 and x["touches"] >= 2]
+        )
+        t1 = raw_t1
+        if blocking_res and blocking_res[0] < raw_t1:
+            rr_to_res = (blocking_res[0] - entry) / risk
+            if rr_to_res >= min_rr:
+                t1 = blocking_res[0]
+            else:
+                return None
+        t2 = entry + (default_rr + 1.0) * risk
+    else:
+        raw_t1 = entry - default_rr * risk
+        blocking_sup = sorted(
+            [x["level"] for x in sr_levels if x["level"] < entry * 0.996 and x["touches"] >= 2],
+            reverse=True
+        )
+        t1 = raw_t1
+        if blocking_sup and blocking_sup[0] > raw_t1:
+            rr_to_sup = (entry - blocking_sup[0]) / risk
+            if rr_to_sup >= min_rr:
+                t1 = blocking_sup[0]
+            else:
+                return None
+        t2 = entry - (default_rr + 1.0) * risk
+
+    eff_rr = round(abs(t1 - entry) / risk, 2)
+    return round(t1, 2), round(t2, 2), eff_rr
+
+
+def evaluate_daily_trade_signals(
+    symbol: str,
+    lookback_df: pd.DataFrame,
+    sr_levels: list[dict],
+    ma_analysis: dict,
+    pattern_analysis: dict,
+    trigger_days: int = TRIGGER_LOOKBACK_DAYS
+) -> tuple[dict, list[dict]]:
+    """
+    Scans the last `trigger_days` daily bars for actionable BUY / SELL setups
+    and determines the latest overall trade stance (BUY / SELL / WAIT).
+    """
+    n = len(lookback_df)
+    start_idx = max(2, n - trigger_days)
+    triggers = []
+
+    sma50_slope = ma_analysis["sma50_slope_label"]
+    all_levels = sorted([x["level"] for x in sr_levels])
+
+    for i in range(start_idx, n):
+        bar = lookback_df.iloc[i]
+        prev = lookback_df.iloc[i - 1]
+        bar_date = lookback_df.index[i].strftime("%Y-%m-%d")
+
+        o = float(bar["Open"])
+        h = float(bar["High"])
+        l = float(bar["Low"])
+        c = float(bar["Close"])
+        prev_c = float(prev["Close"])
+        ema20 = float(bar["EMA_20"])
+        sma50 = float(bar["SMA_50"])
+        sma200 = float(bar["SMA_200"]) if not np.isnan(bar["SMA_200"]) else None
+        rsi = float(bar["RSI_14"])
+        atr = float(bar["ATR_14"]) if not np.isnan(bar["ATR_14"]) else c * 0.015
+
+        bullish_candle = c > o and c > prev_c
+        bearish_candle = c < o and c < prev_c
+        above_200 = (sma200 is None) or (c > sma200)
+        below_200 = (sma200 is None) or (c < sma200)
+
+        # ------------------------------------------------------------------
+        # 1. BULLISH SETUPS (Requires price > 50 SMA & non-falling 50 SMA)
+        # ------------------------------------------------------------------
+        if c > sma50 and "FALLING" not in sma50_slope and above_200 and 45 <= rsi <= 73:
+            # A) Confirmed Double Bottom Neckline Breakout
+            db = pattern_analysis.get("double_bottom")
+            if db and i == n - 1 and c > db["neckline"] and prev_c <= db["neckline"] and bullish_candle:
+                sl = round(min(l, db["neckline"]) - ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("BUY", c, sl, sr_levels)
+                if targets:
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "BUY",
+                        "setup": "DOUBLE_BOTTOM_BREAKOUT",
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Confirmed Double Bottom breakout above neckline {db['neckline']} with rising 50 SMA."
+                    })
+                    continue
+
+            # B) Horizontal Resistance Breakout
+            broken_res = [lvl for lvl in all_levels if prev_c <= lvl < c]
+            if broken_res and bullish_candle:
+                res_lvl = broken_res[-1]
+                sl = round(min(l, res_lvl) - ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("BUY", c, sl, sr_levels)
+                if targets:
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "BUY",
+                        "setup": "RESISTANCE_BREAKOUT",
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Daily close broke above resistance {res_lvl} in an uptrend (50 SMA {sma50_slope})."
+                    })
+                    continue
+
+            # C) Pullback Bounce off 20 EMA / 50 SMA / Support Zone
+            near_support = any(abs(l - lvl) / lvl <= 0.012 and c > lvl for lvl in all_levels)
+            touched_ma = (l <= ema20 * 1.008 and c > ema20) or (l <= sma50 * 1.008 and c > sma50)
+            if (near_support or touched_ma) and bullish_candle and rsi <= 66:
+                sl = round(min(l, ema20, sma50) - ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("BUY", c, sl, sr_levels)
+                if targets:
+                    setup_name = "SUPPORT_BOUNCE" if near_support else "PULLBACK_EMA_BOUNCE"
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "BUY",
+                        "setup": setup_name,
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Bullish daily bounce from dynamic/horizontal support (20 EMA {ema20:.2f} / 50 SMA {sma50:.2f})."
+                    })
+                    continue
+
+        # ------------------------------------------------------------------
+        # 2. BEARISH SETUPS (Requires price < 50 SMA & non-rising 50 SMA)
+        # ------------------------------------------------------------------
+        if c < sma50 and "RISING" not in sma50_slope and below_200 and 27 <= rsi <= 55:
+            # A) Confirmed Double Top Neckline Breakdown
+            dt = pattern_analysis.get("double_top")
+            if dt and i == n - 1 and c < dt["neckline"] and prev_c >= dt["neckline"] and bearish_candle:
+                sl = round(max(h, dt["neckline"]) + ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("SELL", c, sl, sr_levels)
+                if targets:
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "SELL",
+                        "setup": "DOUBLE_TOP_BREAKDOWN",
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Confirmed Double Top breakdown below neckline {dt['neckline']} with falling 50 SMA."
+                    })
+                    continue
+
+            # B) Horizontal Support Breakdown
+            broken_sup = [lvl for lvl in all_levels if prev_c >= lvl > c]
+            if broken_sup and bearish_candle:
+                sup_lvl = broken_sup[0]
+                sl = round(max(h, sup_lvl) + ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("SELL", c, sl, sr_levels)
+                if targets:
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "SELL",
+                        "setup": "SUPPORT_BREAKDOWN",
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Daily close broke below support {sup_lvl} in a downtrend (50 SMA {sma50_slope})."
+                    })
+                    continue
+
+            # C) Rejection from Falling 20 EMA / 50 SMA / Overhead Resistance
+            near_res = any(abs(h - lvl) / lvl <= 0.012 and c < lvl for lvl in all_levels)
+            rejected_ma = (h >= ema20 * 0.992 and c < ema20) or (h >= sma50 * 0.992 and c < sma50)
+            if (near_res or rejected_ma) and bearish_candle and rsi >= 34:
+                sl = round(max(h, ema20, sma50) + ATR_SL_BUFFER_MULT * atr, 2)
+                targets = _compute_targets_and_rr("SELL", c, sl, sr_levels)
+                if targets:
+                    setup_name = "RESISTANCE_REJECTION" if near_res else "SMA_RESISTANCE_REJECTION"
+                    triggers.append({
+                        "trigger_date": bar_date,
+                        "symbol": symbol,
+                        "signal": "SELL",
+                        "setup": setup_name,
+                        "entry": round(c, 2),
+                        "sl": sl,
+                        "target_1": targets[0],
+                        "target_2": targets[1],
+                        "rr": targets[2],
+                        "rsi": round(rsi, 1),
+                        "rationale": f"Bearish rejection off overhead resistance / falling MAs (20 EMA {ema20:.2f} / 50 SMA {sma50:.2f})."
+                    })
+                    continue
+
+    # Build current actionable summary for the symbol
+    if triggers:
+        latest_trig = triggers[-1]
+        current_stance = {
+            "signal": latest_trig["signal"],
+            "setup": latest_trig["setup"],
+            "trigger_date": latest_trig["trigger_date"],
+            "entry": latest_trig["entry"],
+            "sl": latest_trig["sl"],
+            "target_1": latest_trig["target_1"],
+            "target_2": latest_trig["target_2"],
+            "rr": latest_trig["rr"],
+            "rationale": latest_trig["rationale"]
+        }
+    else:
+        curr_close = float(lookback_df["Close"].iloc[-1])
+        sma50_curr = float(lookback_df["SMA_50"].iloc[-1])
+        rsi_curr = float(lookback_df["RSI_14"].iloc[-1])
+        if curr_close > sma50_curr and "RISING" in sma50_slope and rsi_curr > 70:
+            wait_reason = f"Uptrend intact, but RSI ({rsi_curr:.1f}) is overbought — wait for pullback toward 20 EMA ({ma_analysis['ema_20']})."
+        elif curr_close > sma50_curr and "FALLING" in sma50_slope:
+            wait_reason = f"Counter-trend bounce above 50 SMA ({sma50_curr:.2f}), but 50 SMA is still {sma50_slope} — wait for slope turn or pullback confirmation."
+        elif curr_close < sma50_curr and "RISING" in sma50_slope:
+            wait_reason = f"Pullback below rising 50 SMA ({sma50_curr:.2f}) — wait for bullish reclaim candle before entering."
+        else:
+            wait_reason = "No clean S&R breakout, pullback bounce, or pattern trigger on the latest daily bars."
+
+        current_stance = {
+            "signal": "WAIT",
+            "setup": "NO_ACTIVE_TRIGGER",
+            "trigger_date": lookback_df.index[-1].strftime("%Y-%m-%d"),
+            "entry": None,
+            "sl": None,
+            "target_1": None,
+            "target_2": None,
+            "rr": None,
+            "rationale": wait_reason
+        }
+
+    return current_stance, triggers
+
+
+# ==============================================================================
 # PER-SYMBOL PROCESSING & CHART RENDERING
 # ==============================================================================
 def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str, run_cfg: dict) -> dict:
     s_name = safe_name(symbol)
     df, raw_csv_path, delta_csv_path = load_combined_daily_df(s_name, data_dir)
 
-    # Point-in-time cutoff ONLY in BACKTEST mode
     if run_cfg["mode"] == "BACKTEST" and run_cfg["backtest_last_date"]:
         cutoff_ts = pd.Timestamp(str(run_cfg["backtest_last_date"]).strip()).normalize()
         df = df[df.index <= cutoff_ts]
@@ -759,7 +1003,6 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
     if len(df) < SMA_MID + 15:
         raise ValueError(f"Insufficient daily rows ({len(df)}) to compute indicators")
 
-    # Compute Daily Technical Indicators across full history
     df["EMA_20"] = df["Close"].ewm(span=EMA_FAST, adjust=False).mean()
     df["SMA_50"] = df["Close"].rolling(window=SMA_MID).mean()
     df["SMA_200"] = df["Close"].rolling(window=SMA_SLOW).mean()
@@ -778,27 +1021,31 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
     lookback_df = valid_df.tail(ANALYSIS_LOOKBACK_DAYS).copy()
     chart_df = lookback_df.tail(CHART_CANDLES).copy()
 
-    # Run Technical Analysis Modules
     sr_levels = detect_support_resistance(lookback_df)
     ma_analysis = analyze_ma_and_50sma_slope(lookback_df)
     rsi_analysis = analyze_rsi_trend(lookback_df)
     vol_analysis = analyze_volume_trend(lookback_df)
     pattern_analysis = detect_chart_patterns_and_ath(df, lookback_df)
     mom_vol_analysis = analyze_momentum_and_volatility(lookback_df)
+    trade_stance, recent_triggers = evaluate_daily_trade_signals(
+        symbol=symbol,
+        lookback_df=lookback_df,
+        sr_levels=sr_levels,
+        ma_analysis=ma_analysis,
+        pattern_analysis=pattern_analysis,
+        trigger_days=run_cfg["trigger_lookback_days"]
+    )
 
-    # Save Processed Daily CSV
     out_csv_filename = f"{s_name}_daily.csv"
     out_csv_path = os.path.join(out_dir, out_csv_filename)
     lookback_df.tail(EXPORT_CSV_ROWS).round(2).to_csv(out_csv_path)
 
-    # Build Multi-Panel Daily Technical Chart (Price+MAs+S&R | Volume | RSI+Trendline)
     png_filename = f"{s_name}_daily_chart.png"
     png_path = os.path.join(out_dir, png_filename)
 
     has_volume = bool(chart_df["Volume"].sum() > 0)
     rsi_panel_idx = 2 if has_volume else 1
 
-    # RSI 14-bar linear regression trendline series for visual overlay
     rsi_trend_series = pd.Series(np.nan, index=chart_df.index)
     if len(chart_df) >= 14:
         y_rsi = chart_df["RSI_14"].tail(14).values
@@ -815,7 +1062,6 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
             mpf.make_addplot(chart_df["SMA_200"], panel=0, color="#111827", width=1.6, linestyle="--", label=f"{SMA_SLOW} SMA")
         )
 
-    # Plot pattern markers (Double Top / Double Bottom / ATH) on Panel 0
     top_markers = pd.Series(np.nan, index=chart_df.index)
     bot_markers = pd.Series(np.nan, index=chart_df.index)
     ath_markers = pd.Series(np.nan, index=chart_df.index)
@@ -867,7 +1113,7 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
     )
 
     chart_title = (
-        f"\n{symbol} | DAILY TECHNICAL ANALYSIS ({run_cfg['mode']}) | "
+        f"\n{symbol} [{trade_stance['signal']}] | DAILY ({run_cfg['mode']}) | "
         f"50 SMA: {ma_analysis['sma50_slope_label']} | RSI: {rsi_analysis['current']} ({rsi_analysis['trend_label']})"
     )
 
@@ -891,13 +1137,11 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
 
     mpf.plot(chart_df, **plot_kwargs)
 
-    # Save Per-Symbol Technical State JSON
     latest = lookback_df.iloc[-1]
     latest_date_str = lookback_df.index[-1].strftime("%Y-%m-%d")
     json_filename = f"{s_name}_daily_state.json"
     json_path = os.path.join(out_dir, json_filename)
 
-    # Remove non-serializable Timestamp tuples from chart_markers before JSON dump
     clean_patterns = {k: v for k, v in pattern_analysis.items() if k != "chart_markers"}
 
     state_payload = {
@@ -915,6 +1159,8 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
             "day_change_pct": mom_vol_analysis["day_change_pct"],
             "volume": int(latest["Volume"])
         },
+        "trade_recommendation": trade_stance,
+        "recent_triggers": recent_triggers,
         "moving_averages": ma_analysis,
         "rsi_analysis": rsi_analysis,
         "volume_analysis": vol_analysis,
@@ -940,12 +1186,14 @@ def process_daily_symbol(symbol: str, groups: list, data_dir: str, out_dir: str,
 
 
 # ==============================================================================
-# HTML TECHNICAL ANALYSIS DASHBOARD
+# HTML TECHNICAL ANALYSIS & TRADE SIGNAL DASHBOARD
 # ==============================================================================
-def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str, run_cfg: dict) -> str:
+def generate_daily_html_dashboard(states: list, all_triggers: list, out_dir: str, generated_at: str, run_cfg: dict) -> str:
     ordered_states = sorted(states, key=lambda s: s["symbol"])
 
-    # Quick-filter highlights (Notable technical events — observational only)
+    # Actionable Signal Pills
+    buy_states = [s for s in ordered_states if s["trade_recommendation"]["signal"] == "BUY"]
+    sell_states = [s for s in ordered_states if s["trade_recommendation"]["signal"] == "SELL"]
     ath_highlights = [s for s in ordered_states if s["patterns_and_ath"]["days_since_ath"] <= ATH_RECENT_DAYS]
     pattern_highlights = [
         s for s in ordered_states
@@ -960,6 +1208,16 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
             for s in items
         )
 
+    buy_pills_html = build_pills(
+        buy_states,
+        "pill-buy",
+        lambda s: f"{s['symbol']} ({s['trade_recommendation']['setup']} @ {s['trade_recommendation']['entry']})"
+    )
+    sell_pills_html = build_pills(
+        sell_states,
+        "pill-sell",
+        lambda s: f"{s['symbol']} ({s['trade_recommendation']['setup']} @ {s['trade_recommendation']['entry']})"
+    )
     ath_pills_html = build_pills(
         ath_highlights,
         "pill-ath",
@@ -978,9 +1236,42 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
     )
     all_pills_html = "\n".join(
         f'<a class="pill-link" href="#card-{html.escape(s["safe_symbol"])}">{html.escape(s["symbol"])} '
-        f'<span class="mini-tag">{html.escape(s["moving_averages"]["sma50_slope_label"].split()[0])}</span></a>'
+        f'<span class="mini-tag">[{html.escape(s["trade_recommendation"]["signal"])}]</span></a>'
         for s in ordered_states
     )
+
+    # Actionable Triggers Summary Table
+    if all_triggers:
+        trig_rows = []
+        for t in all_triggers:
+            sig_cls = "pos" if t["signal"] == "BUY" else "neg"
+            anchor = html.escape(safe_name(t["symbol"]))
+            trig_rows.append(
+                f"<tr>"
+                f"<td>{html.escape(t['trigger_date'])}</td>"
+                f"<td><a href='#card-{anchor}'><strong>{html.escape(t['symbol'])}</strong></a></td>"
+                f"<td class='{sig_cls}'>{html.escape(t['signal'])}</td>"
+                f"<td>{html.escape(t['setup'])}</td>"
+                f"<td>{t['entry']}</td>"
+                f"<td>{t['sl']}</td>"
+                f"<td>{t['target_1']}</td>"
+                f"<td>{t['target_2']}</td>"
+                f"<td>{t['rr']}</td>"
+                f"</tr>"
+            )
+        triggers_table_html = f"""
+        <table class="metrics-table" style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th>Trigger Date</th><th>Symbol</th><th>Signal</th><th>Setup</th>
+              <th>Entry</th><th>Stop Loss</th><th>Target 1</th><th>Target 2</th><th>R:R</th>
+            </tr>
+          </thead>
+          <tbody>{"".join(trig_rows)}</tbody>
+        </table>
+        """
+    else:
+        triggers_table_html = '<div class="muted" style="margin-top:6px;">No actionable daily triggers fired within the lookback window.</div>'
 
     cards_html = []
     for s in ordered_states:
@@ -988,6 +1279,7 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
         anchor = html.escape(s["safe_symbol"])
         groups_esc = html.escape(", ".join(s["groups"]))
         ls = s["latest_session"]
+        tr = s["trade_recommendation"]
         ma = s["moving_averages"]
         rsi = s["rsi_analysis"]
         vol = s["volume_analysis"]
@@ -1006,11 +1298,40 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
         patterns_li = "".join(f"<li>{html.escape(p)}</li>" for p in pat["patterns_list"])
         chg_cls = "pos" if ls["day_change_pct"] >= 0 else "neg"
 
+        if tr["signal"] == "BUY":
+            card_cls = "card card-buy"
+            badge_cls = "badge-buy"
+            trade_box_html = (
+                f"<strong>Setup:</strong> {html.escape(tr['setup'])} ({html.escape(tr['trigger_date'])}) &bull; "
+                f"<strong>Entry:</strong> {tr['entry']} &bull; "
+                f"<strong>Stop Loss:</strong> {tr['sl']} &bull; "
+                f"<strong>Target 1:</strong> {tr['target_1']} &bull; "
+                f"<strong>Target 2:</strong> {tr['target_2']} &bull; "
+                f"<strong>R:R:</strong> {tr['rr']}<br>"
+                f"<span class='obs-detail'>{html.escape(tr['rationale'])}</span>"
+            )
+        elif tr["signal"] == "SELL":
+            card_cls = "card card-sell"
+            badge_cls = "badge-sell"
+            trade_box_html = (
+                f"<strong>Setup:</strong> {html.escape(tr['setup'])} ({html.escape(tr['trigger_date'])}) &bull; "
+                f"<strong>Entry:</strong> {tr['entry']} &bull; "
+                f"<strong>Stop Loss:</strong> {tr['sl']} &bull; "
+                f"<strong>Target 1:</strong> {tr['target_1']} &bull; "
+                f"<strong>Target 2:</strong> {tr['target_2']} &bull; "
+                f"<strong>R:R:</strong> {tr['rr']}<br>"
+                f"<span class='obs-detail'>{html.escape(tr['rationale'])}</span>"
+            )
+        else:
+            card_cls = "card"
+            badge_cls = "badge-wait"
+            trade_box_html = f"<strong>Status:</strong> WAIT &mdash; {html.escape(tr['rationale'])}"
+
         cards_html.append(f"""
-        <section class="card" id="card-{anchor}">
+        <section class="{card_cls}" id="card-{anchor}">
           <div class="card-header">
             <div>
-              <h2>{sym_esc} <span class="group-tag">{groups_esc}</span></h2>
+              <h2>{sym_esc} <span class="badge {badge_cls}">{html.escape(tr['signal'])}</span> <span class="group-tag">{groups_esc}</span></h2>
               <div class="sub-meta">
                 Session: <strong>{html.escape(ls['date'])}</strong> &bull;
                 Close: <strong>{ls['close']}</strong> (<span class="{chg_cls}">{ls['day_change_pct']:+.2f}%</span>) &bull;
@@ -1030,6 +1351,11 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
           </div>
 
           <div class="analysis-grid">
+            <div class="obs-box full-span">
+              <div class="obs-title">Actionable Daily Trade Setup</div>
+              <p>{trade_box_html}</p>
+            </div>
+
             <div class="obs-box">
               <div class="obs-title">1. Moving Averages &amp; 50 SMA Slope</div>
               <p>{html.escape(ma['summary'])}</p>
@@ -1090,9 +1416,9 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
         else str(run_cfg.get("backtest_last_date") or "Latest")
     )
     cfg_summary = (
-        f"Mode: {run_cfg['mode']} | Cutoff: {cutoff_label} | Lookback: {run_cfg['analysis_lookback_days']}D | "
-        f"Chart Bars: {run_cfg['chart_candles']} | MAs: {EMA_FAST} EMA / {SMA_MID} SMA / {SMA_SLOW} SMA | "
-        f"RSI: {RSI_PERIOD} | Out: {run_cfg['output_dir']}"
+        f"Mode: {run_cfg['mode']} | Cutoff: {cutoff_label} | Trigger Window: Last {run_cfg['trigger_lookback_days']}D | "
+        f"Lookback: {run_cfg['analysis_lookback_days']}D | MAs: {EMA_FAST} EMA / {SMA_MID} SMA / {SMA_SLOW} SMA | "
+        f"Out: {run_cfg['output_dir']}"
     )
 
     html_doc = f"""<!DOCTYPE html>
@@ -1100,7 +1426,7 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[{html.escape(run_cfg['mode'])}] Daily Technical Analysis Dashboard</title>
+  <title>[{html.escape(run_cfg['mode'])}] Daily Technical Analysis &amp; Trade Signals</title>
   <style>
     :root {{
       --bg: #f4f6f9;
@@ -1108,7 +1434,6 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
-      --accent: #1d4ed8;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -1160,18 +1485,32 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
       background: #fff;
     }}
     .pill-link:hover {{ background: #f1f5f9; }}
+    .pill-buy {{ background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }}
+    .pill-sell {{ background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 600; }}
     .pill-ath {{ background: #fef3c7; border-color: #fcd34d; color: #92400e; }}
     .pill-pat {{ background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }}
     .mini-tag {{ font-size: 0.72rem; color: var(--muted); }}
     .card {{
       background: var(--card);
       border: 1px solid var(--border);
-      border-left: 5px solid #3b82f6;
+      border-left: 5px solid #94a3b8;
       border-radius: 10px;
       padding: 16px;
       margin-bottom: 24px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }}
+    .card-buy {{ border-left-color: #089981; }}
+    .card-sell {{ border-left-color: #f23645; }}
+    .badge {{
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      vertical-align: middle;
+    }}
+    .badge-buy {{ background: #dcfce7; color: #166534; }}
+    .badge-sell {{ background: #fee2e2; color: #991b1b; }}
+    .badge-wait {{ background: #f1f5f9; color: #475569; }}
     .card-header {{
       display: flex;
       justify-content: space-between;
@@ -1248,7 +1587,8 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
       padding: 6px 9px;
       text-align: left;
     }}
-    .metrics-table th {{ background: #f1f5f9; color: var(--muted); font-weight: 600; width: 14%; }}
+    .metrics-table th {{ background: #f1f5f9; color: var(--muted); font-weight: 600; }}
+    .metrics-table a {{ color: #1d4ed8; text-decoration: none; }}
     @media (max-width: 780px) {{
       .analysis-grid {{ grid-template-columns: 1fr; }}
     }}
@@ -1257,9 +1597,24 @@ def generate_daily_html_dashboard(states: list, out_dir: str, generated_at: str,
 <body id="top">
   <div class="container">
     <div class="nav-panel">
-      <h1>Daily Technical Chart &amp; Pattern Analysis Dashboard</h1>
-      <div class="timestamp">Generated at: {html.escape(generated_at)} &bull; Symbols Analyzed: {len(ordered_states)} &bull; Pure Technical Observation (No Trade Recommendations)</div>
+      <h1>Daily Technical Analysis &amp; Actionable Trade Signals Dashboard</h1>
+      <div class="timestamp">Generated at: {html.escape(generated_at)} &bull; Symbols Analyzed: {len(ordered_states)} &bull; Actionable Signals: {len(buy_states)} BUY, {len(sell_states)} SELL</div>
       <div class="cfg-bar">{html.escape(cfg_summary)}</div>
+
+      <div class="nav-section">
+        <div class="nav-title">Actionable BUY Signals ({len(buy_states)})</div>
+        <div class="pill-wrap">{buy_pills_html}</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Actionable SELL Signals ({len(sell_states)})</div>
+        <div class="pill-wrap">{sell_pills_html}</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Recent Daily Trade Triggers ({len(all_triggers)})</div>
+        {triggers_table_html}
+      </div>
 
       <div class="nav-section">
         <div class="nav-title">All-Time High Touched Today / Within {ATH_RECENT_DAYS} Sessions ({len(ath_highlights)})</div>
@@ -1304,7 +1659,7 @@ def run_daily_analysis(mode_override: str | None = None, date_override: str | No
     active_groups, symbols, symbol_to_groups = load_active_symbols(config_path)
     print(
         f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
-        f"[{run_cfg['mode']}] Running Daily Technical Analysis on {len(symbols)} symbols -> '{run_cfg['output_dir']}\\'..."
+        f"[{run_cfg['mode']}] Running Daily Technical & Trade Signal Analysis on {len(symbols)} symbols -> '{run_cfg['output_dir']}\\'..."
     )
 
     processed_at = datetime.now().astimezone().isoformat()
@@ -1318,27 +1673,44 @@ def run_daily_analysis(mode_override: str | None = None, date_override: str | No
         "failed": []
     }
 
+    all_triggers = []
+
     for symbol in symbols:
         try:
             state = process_daily_symbol(symbol, symbol_to_groups[symbol], data_dir, out_dir, run_cfg)
             manifest["succeeded"].append(state)
+            all_triggers.extend(state["recent_triggers"])
         except Exception as exc:
             manifest["failed"].append({"symbol": symbol, "error": str(exc)})
             print(f"  [ERROR] {symbol}: {exc}")
+
+    # Sort triggers chronologically, then alphabetically by symbol
+    all_triggers.sort(key=lambda t: (t["trigger_date"], t["symbol"]))
 
     manifest_path = os.path.join(out_dir, "daily_master_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 
-    html_path = generate_daily_html_dashboard(manifest["succeeded"], out_dir, processed_at, run_cfg)
+    signals_json_path = os.path.join(out_dir, SIGNALS_JSON_FILENAME)
+    with open(signals_json_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "mode": run_cfg["mode"],
+            "generated_at_ist": processed_at,
+            "trigger_lookback_days": run_cfg["trigger_lookback_days"],
+            "total_triggers": len(all_triggers),
+            "triggers": all_triggers
+        }, f, indent=2)
 
-    print("\n" + "=" * 116)
+    html_path = generate_daily_html_dashboard(manifest["succeeded"], all_triggers, out_dir, processed_at, run_cfg)
+
+    print("\n" + "=" * 124)
     print(f"[{run_cfg['mode']}] DAILY TECHNICAL SUMMARY ({len(manifest['succeeded'])}/{len(symbols)} symbols | Output: {run_cfg['output_dir']})")
-    print("=" * 116)
-    print(f"{'SYMBOL':<14} {'CLOSE':>9} {'50 SMA SLOPE':<18} {'RSI(14)':>8} {'RSI TREND':<12} {'VOL TREND':<12} {'ATH / KEY PATTERN'}")
-    print("-" * 116)
+    print("=" * 124)
+    print(f"{'SYMBOL':<14} {'STANCE':<7} {'CLOSE':>9} {'50 SMA SLOPE':<18} {'RSI(14)':>8} {'RSI TREND':<12} {'VOL TREND':<12} {'ATH / KEY PATTERN'}")
+    print("-" * 124)
     for s in sorted(manifest["succeeded"], key=lambda x: x["symbol"]):
         ls = s["latest_session"]
+        tr = s["trade_recommendation"]
         ma = s["moving_averages"]
         rsi = s["rsi_analysis"]
         vol = s["volume_analysis"]
@@ -1357,17 +1729,35 @@ def run_daily_analysis(mode_override: str | None = None, date_override: str | No
             note_parts.append(f"{pat['pct_from_ath']:+.1f}% from ATH")
 
         print(
-            f"{s['symbol']:<14} {ls['close']:>9.2f} {ma['sma50_slope_label']:<18} "
+            f"{s['symbol']:<14} {tr['signal']:<7} {ls['close']:>9.2f} {ma['sma50_slope_label']:<18} "
             f"{rsi['current']:>8.1f} {rsi['trend_label'].split()[0]:<12} "
             f"{vol['volume_trend_label'].split()[0]:<12} {', '.join(note_parts)}"
         )
+
+    print("\n" + "=" * 116)
+    print(
+        f"[{run_cfg['mode']}] ACTIONABLE DAILY TRADE SIGNALS "
+        f"({len(all_triggers)} triggers across last {run_cfg['trigger_lookback_days']} trading day(s) | Output: {run_cfg['output_dir']})"
+    )
     print("=" * 116)
-    print(f"HTML Report    : {html_path}")
+    print(f"{'TRIGGER DATE':<14} {'SYMBOL':<14} {'SIGNAL':<6} {'SETUP':<26} {'ENTRY':>9} {'SL':>9} {'TARGET 1':>9} {'R:R':>5}")
+    print("-" * 116)
+    if all_triggers:
+        for t in all_triggers:
+            print(
+                f"{t['trigger_date']:<14} {t['symbol']:<14} {t['signal']:<6} {t['setup']:<26} "
+                f"{t['entry']:>9.2f} {t['sl']:>9.2f} {t['target_1']:>9.2f} {t['rr']:>5.2f}"
+            )
+    else:
+        print("No actionable daily trade signals detected in the selected window.")
+    print("=" * 116)
+    print(f"HTML Dashboard : {html_path}")
+    print(f"JSON Shortlist : {signals_json_path}")
     print(f"JSON Manifest  : {manifest_path}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Daily Technical Chart & Pattern Analyzer")
+    parser = argparse.ArgumentParser(description="Daily Technical Chart, Pattern & Trade Signal Analyzer")
     parser.add_argument(
         "--mode",
         choices=["live", "backtest", "LIVE", "BACKTEST"],

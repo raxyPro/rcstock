@@ -1,0 +1,52 @@
+Rank,Symbol,Industry,Start_Close,End_Close,Series_Pct_Chg
+1,MARUTI,Automobile and Auto Components,11450.0,14071.0,22.89
+2,M&M,Automobile and Auto Components,2858.4,3490.0,22.1
+3,SHRIRAMFIN,Financial Services,823.6,993.9,20.68
+4,HDFCBANK,Financial Services,680.2,816.85,20.09
+5,BAJFINANCE,Financial Services,912.0,1095.0,20.07
+6,SBIN,Financial Services,945.1,1130.45,19.61
+7,APOLLOHOSP,Healthcare,7791.5,9260.0,18.85
+8,ITC,Fast Moving Consumer Goods,260.0,301.1,15.81
+9,INDUSINDBK,Financial Services,833.3,963.55,15.63
+10,AXISBANK,Financial Services,1205.7,1392.1,15.46
+11,ICICIBANK,Financial Services,1386.9,1588.1,14.51
+12,EICHERMOT,Automobile and Auto Components,7165.0,8162.0,13.91
+13,KOTAKBANK,Financial Services,442.5,503.35,13.75
+14,TRENT,Consumer Services,2820.6,3200.0,13.45
+15,ULTRACEMCO,Construction Materials,11150.0,12650.0,13.45
+16,TATACONSUM,Fast Moving Consumer Goods,1000.0,1134.4,13.44
+17,RELIANCE,Oil Gas & Consumable Fuels,1196.2,1353.0,13.11
+18,ASIANPAINT,Consumer Durables,2277.0,2571.2,12.92
+19,LT,Construction,3665.1,4115.4,12.29
+20,BAJAJFINSV,Financial Services,1677.0,1880.0,12.1
+21,HDFCLIFE,Financial Services,513.6,574.45,11.85
+22,NESTLEIND,Fast Moving Consumer Goods,1180.5,1311.5,11.1
+23,HINDUNILVR,Fast Moving Consumer Goods,1818.0,2017.3,10.96
+24,SBILIFE,Financial Services,1633.0,1803.0,10.41
+25,ETERNAL,Consumer Services,331.0,363.7,9.88
+26,ADANIPORTS,Services,1754.5,1919.0,9.38
+27,BEL,Capital Goods,367.95,396.95,7.88
+28,BHARTIARTL,Telecommunication,1978.8,2131.7,7.73
+29,ADANIENT,Metals & Mining,2490.0,2673.9,7.39
+30,TITAN,Consumer Durables,4365.9,4683.0,7.26
+31,BRITANNIA,Fast Moving Consumer Goods,4560.0,4848.8,6.33
+32,GRASIM,Construction Materials,2900.8,3079.1,6.15
+33,JIOFIN,Financial Services,207.24,219.61,5.97
+34,HEROMOTOCO,Automobile and Auto Components,5218.5,5529.5,5.96
+35,SUNPHARMA,Healthcare,1751.2,1855.0,5.93
+36,DRREDDY,Healthcare,1310.0,1381.6,5.47
+37,NTPC,Power,301.8,317.2,5.1
+38,POWERGRID,Power,251.75,264.1,4.91
+39,JSWSTEEL,Metals & Mining,1252.7,1307.8,4.4
+40,CIPLA,Healthcare,1350.0,1399.7,3.68
+41,BPCL,Oil Gas & Consumable Fuels,295.6,305.5,3.35
+42,BAJAJ-AUTO,Automobile and Auto Components,10390.0,10650.0,2.5
+43,HINDALCO,Metals & Mining,891.2,900.5,1.04
+44,ONGC,Oil Gas & Consumable Fuels,222.02,223.0,0.44
+45,WIPRO,Information Technology,187.0,187.7,0.37
+46,TCS,Information Technology,2496.9,2463.3,-1.35
+47,TECHM,Information Technology,1811.4,1785.0,-1.46
+48,COALINDIA,Oil Gas & Consumable Fuels,388.0,382.3,-1.47
+49,INFY,Information Technology,1137.0,1107.4,-2.6
+50,HCLTECH,Information Technology,1420.0,1363.3,-3.99
+51,TATASTEEL,Metals & Mining,171.42,162.9,-4.97

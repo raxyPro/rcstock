@@ -51,7 +51,9 @@ The bot works Mon-Fri 09:15-15:30 and only trades it opened (manual positions ar
 - All ICICI calls go through the terminal's own service (`terminal\service.py`): the same login, rate limiter,
   expiry list (with Nifty weeklies), option chain (ATM = strike nearest spot) and order placement.
 - Orders are **market** orders. In live mode the fill price is read from ICICI's order detail; in paper mode it is the LTP.
-- Rules, settings, trades and the activity log live in `%LOCALAPPDATA%\autotrade\terminal\eventbot.db` (SQLite),
+- **One bot per account**: rules, settings, trades and the activity log live in
+  `%LOCALAPPDATA%\autotrade\terminal\accounts\<account>\eventbot.db` (SQLite). The terminal starts the bot for the account on screen;
+  `start_eventbot.bat --profile rc-llp` runs rc-llp's rules. The database is
   shared by the bot and the terminal. The terminal sends stop / kill / close requests through it.
 
 ## Files

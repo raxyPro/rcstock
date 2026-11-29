@@ -1,0 +1,82 @@
+{
+  "mode": "LIVE",
+  "live_trigger_days": 1,
+  "symbol": "KOTAKBANK.NS",
+  "safe_symbol": "KOTAKBANK_NS",
+  "groups": [
+    "nse50"
+  ],
+  "timeframe": "1h",
+  "window_range": {
+    "start_ist": "2026-09-28 09:15:00+05:30",
+    "end_ist": "2026-11-27 12:15:00+05:30",
+    "candles_in_window": 244
+  },
+  "latest_candle": {
+    "timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "open": 501.25,
+    "high": 501.65,
+    "low": 500.8,
+    "close": 501.15,
+    "sma_50": 502.92,
+    "sma_50_slope": "RISING",
+    "price_vs_sma50": "BELOW",
+    "rsi_14": 42.77
+  },
+  "trade_plan": {
+    "trigger_timestamp_ist": "2026-11-27 12:15:00+05:30",
+    "signal": "WAIT",
+    "setup_type": "NONE",
+    "entry": null,
+    "stop_loss": null,
+    "target_1": null,
+    "target_2": null,
+    "risk_reward": null,
+    "nearest_support": 500.5,
+    "nearest_resistance": 504.5,
+    "reason": "Below falling 50 SMA (502.92), sitting directly on support 500.5 \u2014 wait for breakdown below 500.5 or bounce to SMA."
+  },
+  "recent_triggers": [],
+  "detected_sr_levels": [
+    {
+      "level": 521.2,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 504.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 500.5,
+      "touches": 2,
+      "score": 3.0
+    },
+    {
+      "level": 491.76,
+      "touches": 4,
+      "score": 5.5
+    },
+    {
+      "level": 438.55,
+      "touches": 2,
+      "score": 2.0
+    },
+    {
+      "level": 427.7,
+      "touches": 2,
+      "score": 2.5
+    }
+  ],
+  "artifacts": {
+    "csv_filename": "KOTAKBANK_NS_hourly.csv",
+    "chart_png_filename": "KOTAKBANK_NS_chart.png",
+    "json_filename": "KOTAKBANK_NS_state.json",
+    "raw_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\KOTAKBANK_NS.csv",
+    "delta_csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\data\\hourly\\KOTAKBANK_NS_hourly_delta.csv",
+    "csv_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\KOTAKBANK_NS_hourly.csv",
+    "chart_png_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\KOTAKBANK_NS_chart.png",
+    "json_path": "C:\\Users\\Hp\\Dropbox\\AppDev\\rcstock\\gemini\\output\\hourly\\live\\KOTAKBANK_NS_state.json"
+  }
+}
