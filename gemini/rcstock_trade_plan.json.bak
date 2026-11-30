@@ -1,0 +1,448 @@
+{
+  "strategy_name": "rcstock_mtf_positional_v1",
+  "generated_date": "2026-11-29",
+  "capital_config": {
+    "total_capital_inr": 1000000,
+    "max_concurrent_slots": 8,
+    "capital_per_slot_inr": 125000.0,
+    "max_risk_per_trade_inr": 10000.0,
+    "sector_cap_max_positions": 3
+  },
+  "bot_settings": {
+    "poll_interval_seconds": 30,
+    "market_open": "09:16",
+    "market_close": "15:25",
+    "eod_sl_check_time": "15:15",
+    "dry_run": true
+  },
+  "trades": [
+    {
+      "rank": 1,
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "A+ Breakout",
+      "status": "OPEN",
+      "entry_zone": {
+        "min": 1365.0,
+        "max": 1390.0
+      },
+      "exit_rules": {
+        "initial_sl": 1325.0,
+        "target_1": 1440.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1485.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 89,
+        "est_deployment": 123710.0,
+        "max_risk_inr": 5785.0,
+        "reward_to_risk_t2": 1.46
+      },
+      "execution_state": {
+        "filled_qty": 90,
+        "avg_buy_price": 1385.4,
+        "current_sl": 1325.0,
+        "t1_booked": false,
+        "highest_ltp": 1388.2,
+        "order_ids": [
+          "PAPER_BUY_1796021402"
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "symbol": "HDFCBANK",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "A+ Breakout",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 840.0,
+        "max": 858.0
+      },
+      "exit_rules": {
+        "initial_sl": 805.0,
+        "target_1": 895.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 925.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 145,
+        "est_deployment": 124410.0,
+        "max_risk_inr": 7685.0,
+        "reward_to_risk_t2": 1.26
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 805.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 3,
+      "symbol": "ICICIBANK",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1570.0,
+        "max": 1595.0
+      },
+      "exit_rules": {
+        "initial_sl": 1525.0,
+        "target_1": 1645.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1690.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 78,
+        "est_deployment": 124410.0,
+        "max_risk_inr": 5460.0,
+        "reward_to_risk_t2": 1.36
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1525.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 4,
+      "symbol": "KOTAKBANK",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 490.0,
+        "max": 502.0
+      },
+      "exit_rules": {
+        "initial_sl": 472.0,
+        "target_1": 522.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 538.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 249,
+        "est_deployment": 124998.0,
+        "max_risk_inr": 7470.0,
+        "reward_to_risk_t2": 1.2
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 472.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 5,
+      "symbol": "TECHM",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "INVALIDATED",
+      "entry_zone": {
+        "min": 1800.0,
+        "max": 1845.0
+      },
+      "exit_rules": {
+        "initial_sl": 1745.0,
+        "target_1": 1905.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1960.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 67,
+        "est_deployment": 123615.0,
+        "max_risk_inr": 6700.0,
+        "reward_to_risk_t2": 1.15
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1745.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 6,
+      "symbol": "AXISBANK",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1365.0,
+        "max": 1385.0
+      },
+      "exit_rules": {
+        "initial_sl": 1320.0,
+        "target_1": 1435.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1475.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 90,
+        "est_deployment": 124650.0,
+        "max_risk_inr": 5850.0,
+        "reward_to_risk_t2": 1.38
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1320.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 7,
+      "symbol": "SBIN",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1110.0,
+        "max": 1130.0
+      },
+      "exit_rules": {
+        "initial_sl": 1075.0,
+        "target_1": 1175.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1215.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 110,
+        "est_deployment": 124300.0,
+        "max_risk_inr": 6050.0,
+        "reward_to_risk_t2": 1.55
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1075.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 8,
+      "symbol": "EICHERMOT",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "OPEN",
+      "entry_zone": {
+        "min": 7850.0,
+        "max": 8000.0
+      },
+      "exit_rules": {
+        "initial_sl": 7600.0,
+        "target_1": 8250.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 8450.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 15,
+        "est_deployment": 120000.0,
+        "max_risk_inr": 6000.0,
+        "reward_to_risk_t2": 1.12
+      },
+      "execution_state": {
+        "filled_qty": 15,
+        "avg_buy_price": 7999.0,
+        "current_sl": 7600.0,
+        "t1_booked": false,
+        "highest_ltp": 8063.0,
+        "order_ids": [
+          "PAPER_BUY_1796021402"
+        ]
+      }
+    },
+    {
+      "rank": 9,
+      "symbol": "HCLTECH",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "A+ Breakout",
+      "status": "OPEN",
+      "entry_zone": {
+        "min": 1430.0,
+        "max": 1460.0
+      },
+      "exit_rules": {
+        "initial_sl": 1375.0,
+        "target_1": 1515.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1575.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 85,
+        "est_deployment": 124100.0,
+        "max_risk_inr": 7225.0,
+        "reward_to_risk_t2": 1.35
+      },
+      "execution_state": {
+        "filled_qty": 86,
+        "avg_buy_price": 1442.8,
+        "current_sl": 1375.0,
+        "t1_booked": false,
+        "highest_ltp": 1447.7,
+        "order_ids": [
+          "PAPER_BUY_1796021402"
+        ]
+      }
+    },
+    {
+      "rank": 10,
+      "symbol": "CIPLA",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "A+ Breakout",
+      "status": "STANDBY",
+      "entry_zone": {
+        "min": 1420.0,
+        "max": 1445.0
+      },
+      "exit_rules": {
+        "initial_sl": 1375.0,
+        "target_1": 1490.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1540.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 86,
+        "est_deployment": 124270.0,
+        "max_risk_inr": 6020.0,
+        "reward_to_risk_t2": 1.36
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1375.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 11,
+      "symbol": "ETERNAL",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "STANDBY",
+      "entry_zone": {
+        "min": 355.0,
+        "max": 365.0
+      },
+      "exit_rules": {
+        "initial_sl": 342.0,
+        "target_1": 380.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 395.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 342,
+        "est_deployment": 124830.0,
+        "max_risk_inr": 7866.0,
+        "reward_to_risk_t2": 1.3
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 342.0,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 12,
+      "symbol": "DRREDDY",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "OPEN",
+      "entry_zone": {
+        "min": 1375.0,
+        "max": 1390.0
+      },
+      "exit_rules": {
+        "initial_sl": 1335.0,
+        "target_1": 1425.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1460.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 89,
+        "est_deployment": 123710.0,
+        "max_risk_inr": 4895.0,
+        "reward_to_risk_t2": 1.27
+      },
+      "execution_state": {
+        "filled_qty": 90,
+        "avg_buy_price": 1378.8,
+        "current_sl": 1335.0,
+        "t1_booked": false,
+        "highest_ltp": 1384.1,
+        "order_ids": [
+          "PAPER_BUY_1796021483"
+        ]
+      }
+    }
+  ]
+}
