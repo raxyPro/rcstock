@@ -24,15 +24,15 @@ warnings.filterwarnings("ignore", message=".*pandas only supports SQLAlchemy.*")
 # 1. USER CONFIGURATION PARAMETERS (EDIT THESE AS NEEDED)
 # ==============================================================================
 PERIOD = "D"                  # "D" = Daily (default), "W" = Weekly, "M" = Monthly
-FROM_DATE = "2026-01-01"                # Start date "YYYY-MM-DD" | "" (blank) = full available data
+FROM_DATE = "2022-01-01"      # Start date "YYYY-MM-DD" | "" (blank) = full available data
 TO_DATE = ""                  # End date "YYYY-MM-DD"   | "" (blank) = up to latest date
 
 # Moving Averages (Set to 0 to hide that SMA)
 SMA_1 = 50                    # First SMA period (e.g., 20; 0 = disabled)
-SMA_2 = 0                    # Second SMA period (e.g., 50; 0 = disable
+SMA_2 = 0                     # Second SMA period (e.g., 50; 0 = disabled)
 
 # Bollinger Bands
-SHOW_BB = False                # True = display Bollinger Bands, False = hide
+SHOW_BB = False               # True = display Bollinger Bands, False = hide
 BB_PERIOD = 20                # Bollinger Band moving average length
 BB_STD = 2.0                  # Standard deviation multiplier
 
@@ -45,9 +45,15 @@ RSI_OVERSOLD = 30             # Lower reference line
 # Display & Volume
 SHOW_VOLUME = True            # True = display volume bars, False = hide
 CHART_STYLE = "yahoo"         # mplfinance style: "yahoo", "charles", "nightclouds", "classic"
-FIG_RATIO = (16, 9)           # Width-to-height aspect ratio
-FIG_SCALE = 1.25              # Overall chart scaling / font size
+FIG_RATIO = (16, 9)           # Base width-to-height aspect ratio
+FIG_SCALE = 1.25              # Base overall chart scaling / font size
 DPI = 150                     # Saved image resolution
+
+# Dynamic Sizing for Daily ("D") Charts Based on Number of Years Plotted
+AUTO_SCALE_DAILY_BY_YEARS = True
+DAILY_WIDTH_PER_YEAR = 3.2    # Added width ratio per year beyond year 1
+MIN_DAILY_WIDTH_RATIO = 16.0  # Minimum width ratio for <= 1 year
+MAX_DAILY_WIDTH_RATIO = 48.0  # Cap width ratio for very long histories
 
 # Paths (Aligned with runprg.py / dailypat.py)
 BASE_DIR = r"C:\Users\Hp\Dropbox\AppDev\rcstock"
@@ -186,6 +192,29 @@ def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
 # ==============================================================================
 # 4. CHART BUILDER & SAVER
 # ==============================================================================
+def get_daily_fig_params(df: pd.DataFrame) -> tuple[tuple[float, float], float]:
+    """Computes (figratio, figscale) for daily charts based on years spanned."""
+    base_w, base_h = float(FIG_RATIO[0]), float(FIG_RATIO[1])
+    base_scale = float(FIG_SCALE)
+
+    if not AUTO_SCALE_DAILY_BY_YEARS or len(df) < 2:
+        return (base_w, base_h), base_scale
+
+    span_days = max((df.index[-1] - df.index[0]).days, 1)
+    years_asked = span_days / 365.25
+
+    extra_years = max(0.0, years_asked - 1.0)
+    target_w = min(
+        float(MAX_DAILY_WIDTH_RATIO),
+        max(float(MIN_DAILY_WIDTH_RATIO), base_w + extra_years * float(DAILY_WIDTH_PER_YEAR)),
+    )
+
+    # Gently scale up overall size/text for longer spans while keeping a safe ceiling
+    scale_boost = 1.0 + min(0.35, 0.04 * extra_years)
+    eff_scale = min(1.75, round(base_scale * scale_boost, 3))
+    return (round(target_w, 2), base_h), eff_scale
+
+
 def build_and_save_chart(df: pd.DataFrame, symbol: str, period: str, from_dt: str, to_dt: str) -> str:
     addplots = []
     legend_labels = []
@@ -204,7 +233,7 @@ def build_and_save_chart(df: pd.DataFrame, symbol: str, period: str, from_dt: st
         addplots.append(mpf.make_addplot(df["BB_LOWER"], color="#7f7f7f", linestyle="--", width=1.0))
         legend_labels.append(f"BB({BB_PERIOD}, {BB_STD})")
 
-    has_vol = bool(SHOW_VOLUME and (df["volume"].sum() > 0))    
+    has_vol = bool(SHOW_VOLUME and (df["volume"].sum() > 0))
     rsi_panel = 2 if has_vol else 1
 
     if SHOW_RSI and "RSI" in df.columns and df["RSI"].notna().any():
@@ -228,6 +257,11 @@ def build_and_save_chart(df: pd.DataFrame, symbol: str, period: str, from_dt: st
     else:
         panel_ratios = (1,)
 
+    if period.strip().upper() == "D":
+        fig_ratio, fig_scale = get_daily_fig_params(df)
+    else:
+        fig_ratio, fig_scale = FIG_RATIO, FIG_SCALE
+
     period_names = {"D": "Daily", "W": "Weekly", "M": "Monthly"}
     tf_label = period_names.get(period.upper(), period.upper())
     start_str = df.index[0].strftime("%Y-%m-%d")
@@ -250,8 +284,8 @@ def build_and_save_chart(df: pd.DataFrame, symbol: str, period: str, from_dt: st
         ylabel="Price",
         volume=has_vol,
         panel_ratios=panel_ratios,
-        figratio=FIG_RATIO,
-        figscale=FIG_SCALE,
+        figratio=fig_ratio,
+        figscale=fig_scale,
         datetime_format="%d-%b-%y",
         xrotation=20,
         warn_too_much_data=10000,
@@ -262,6 +296,7 @@ def build_and_save_chart(df: pd.DataFrame, symbol: str, period: str, from_dt: st
 
     mpf.plot(df, **plot_kwargs)
     return out_path
+
 
 # ==============================================================================
 # 5. PUBLIC CALLABLE INTERFACE (FOR runprg.py BATCH RUNNER)

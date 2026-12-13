@@ -1,0 +1,560 @@
+{
+  "strategy_name": "rcstock_mtf_positional_v1",
+  "generated_date": "2026-12-11",
+  "capital_config": {
+    "total_capital_inr": 1000000,
+    "max_concurrent_slots": 15,
+    "capital_per_slot_inr": 125000.0,
+    "max_risk_per_trade_inr": 10000.0,
+    "sector_cap_max_positions": 3
+  },
+  "bot_settings": {
+    "poll_interval_seconds": 30,
+    "market_open": "09:16",
+    "market_close": "15:25",
+    "eod_sl_check_time": "15:15",
+    "dry_run": true
+  },
+  "trades": [
+    {
+      "rank": 1,
+      "symbol": "INDIGO",
+      "sector": "Aviation",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "A+ Breakout",
+      "status": "STANDBY",
+      "entry_zone": {
+        "min": 5569.9,
+        "max": 5715.0
+      },
+      "exit_rules": {
+        "initial_sl": 5544.1,
+        "target_1": 5971.3,
+        "target_1_exit_pct": 0.5,
+        "target_2": 6142.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 21,
+        "est_deployment": 120015.0,
+        "max_risk_inr": 3588.9,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 5544.1,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 2,
+      "symbol": "HINDPETRO",
+      "sector": "Energy",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 387.9,
+        "max": 399.7
+      },
+      "exit_rules": {
+        "initial_sl": 376.9,
+        "target_1": 433.9,
+        "target_1_exit_pct": 0.5,
+        "target_2": 456.7,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 312,
+        "est_deployment": 124706.4,
+        "max_risk_inr": 7113.6,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 376.9,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 3,
+      "symbol": "RBLBANK",
+      "sector": "Banking",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 410.1,
+        "max": 422.5
+      },
+      "exit_rules": {
+        "initial_sl": 391.8,
+        "target_1": 468.5,
+        "target_1_exit_pct": 0.5,
+        "target_2": 499.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 295,
+        "est_deployment": 124637.5,
+        "max_risk_inr": 9056.5,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 391.8,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 4,
+      "symbol": "ZYDUSLIFE",
+      "sector": "Pharma",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1235.3,
+        "max": 1272.9
+      },
+      "exit_rules": {
+        "initial_sl": 1190.4,
+        "target_1": 1396.7,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1479.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 98,
+        "est_deployment": 124744.2,
+        "max_risk_inr": 8085.0,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1190.4,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 5,
+      "symbol": "PIDILITIND",
+      "sector": "Consumer",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1614.6,
+        "max": 1663.8
+      },
+      "exit_rules": {
+        "initial_sl": 1562.3,
+        "target_1": 1816.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1917.5,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 75,
+        "est_deployment": 124785.0,
+        "max_risk_inr": 7612.5,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1562.3,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 6,
+      "symbol": "MANKIND",
+      "sector": "Pharma",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 2708.8,
+        "max": 2791.2
+      },
+      "exit_rules": {
+        "initial_sl": 2647.7,
+        "target_1": 3006.4,
+        "target_1_exit_pct": 0.5,
+        "target_2": 3149.9,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 44,
+        "est_deployment": 122812.8,
+        "max_risk_inr": 6314.0,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 2647.7,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 7,
+      "symbol": "BHEL",
+      "sector": "Capital Goods",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 427.0,
+        "max": 440.0
+      },
+      "exit_rules": {
+        "initial_sl": 416.4,
+        "target_1": 475.4,
+        "target_1_exit_pct": 0.5,
+        "target_2": 499.0,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 284,
+        "est_deployment": 124960.0,
+        "max_risk_inr": 6702.4,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 416.4,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 8,
+      "symbol": "IOC",
+      "sector": "Energy",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 145.0,
+        "max": 149.4
+      },
+      "exit_rules": {
+        "initial_sl": 141.1,
+        "target_1": 161.9,
+        "target_1_exit_pct": 0.5,
+        "target_2": 170.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 836,
+        "est_deployment": 124898.4,
+        "max_risk_inr": 6938.8,
+        "reward_to_risk_t2": 2.51
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 141.1,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 9,
+      "symbol": "ASIANPAINT",
+      "sector": "Consumer",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 2583.5,
+        "max": 2662.1
+      },
+      "exit_rules": {
+        "initial_sl": 2507.5,
+        "target_1": 2894.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 3048.6,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 46,
+        "est_deployment": 122456.6,
+        "max_risk_inr": 7111.6,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 2507.5,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 10,
+      "symbol": "BEL",
+      "sector": "Defence",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 413.7,
+        "max": 426.3
+      },
+      "exit_rules": {
+        "initial_sl": 400.4,
+        "target_1": 465.2,
+        "target_1_exit_pct": 0.5,
+        "target_2": 491.1,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 293,
+        "est_deployment": 124905.9,
+        "max_risk_inr": 7588.7,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 400.4,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 11,
+      "symbol": "TITAN",
+      "sector": "Consumer",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 4728.0,
+        "max": 4872.0
+      },
+      "exit_rules": {
+        "initial_sl": 4560.9,
+        "target_1": 5338.7,
+        "target_1_exit_pct": 0.5,
+        "target_2": 5649.8,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 25,
+        "est_deployment": 121800.0,
+        "max_risk_inr": 7777.5,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 4560.9,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 12,
+      "symbol": "DATAPATTNS",
+      "sector": "Defence",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "STANDBY",
+      "entry_zone": {
+        "min": 4504.3,
+        "max": 4621.6
+      },
+      "exit_rules": {
+        "initial_sl": 4283.8,
+        "target_1": 5128.3,
+        "target_1_exit_pct": 0.5,
+        "target_2": 5466.1,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 27,
+        "est_deployment": 124783.2,
+        "max_risk_inr": 9120.6,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 4283.8,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 13,
+      "symbol": "LT",
+      "sector": "Infrastructure",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 4102.5,
+        "max": 4227.5
+      },
+      "exit_rules": {
+        "initial_sl": 4039.2,
+        "target_1": 4510.0,
+        "target_1_exit_pct": 0.5,
+        "target_2": 4698.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 29,
+        "est_deployment": 122597.5,
+        "max_risk_inr": 5460.7,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 4039.2,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 14,
+      "symbol": "SUNPHARMA",
+      "sector": "Pharma",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1902.7,
+        "max": 1960.7
+      },
+      "exit_rules": {
+        "initial_sl": 1847.7,
+        "target_1": 2130.2,
+        "target_1_exit_pct": 0.5,
+        "target_2": 2243.2,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 63,
+        "est_deployment": 123524.1,
+        "max_risk_inr": 7119.0,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1847.7,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    },
+    {
+      "rank": 15,
+      "symbol": "SYRMA",
+      "sector": "Capital Goods",
+      "exchange": "NSE",
+      "product": "cash",
+      "tier": "3-TF Leader",
+      "status": "PENDING_ENTRY",
+      "entry_zone": {
+        "min": 1612.3,
+        "max": 1661.5
+      },
+      "exit_rules": {
+        "initial_sl": 1545.4,
+        "target_1": 1835.6,
+        "target_1_exit_pct": 0.5,
+        "target_2": 1951.7,
+        "move_sl_to_breakeven_after_t1": true,
+        "trailing_sl_pct": 0.035
+      },
+      "position_sizing": {
+        "allocated_capital": 125000.0,
+        "qty": 75,
+        "est_deployment": 124612.5,
+        "max_risk_inr": 8707.5,
+        "reward_to_risk_t2": 2.5
+      },
+      "execution_state": {
+        "filled_qty": 0,
+        "avg_buy_price": 0.0,
+        "current_sl": 1545.4,
+        "t1_booked": false,
+        "highest_ltp": 0.0,
+        "order_ids": []
+      }
+    }
+  ]
+}

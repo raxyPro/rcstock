@@ -5,8 +5,11 @@ Usage:
     python runprg.py chartpat.py
     python runprg.py chartpat.py --universe FNO
     python runprg.py dailypat.py --universe NIFTY50 --from 2026-11-17 --to 2026-11-23 --only-triggered
-    python runprg.py genchart.py --universe NIFTY50 --period W --from 2026-01-01
+    python runprg.py genchart.py --universe NIFTY50 --period D --from 2024-01-01
+    python runprg.py genchart.py --universe NIFTY50 --period W --from 2020-01-01
+    python runprg.py genchart.py --universe NFO --period D --from 2022-01-01
 """
+
 import argparse
 import datetime as dt
 import importlib.util
@@ -213,14 +216,18 @@ def invoke_analyzer(module, cn_rc, sym: str, args) -> list[dict]:
 # ==============================================================================
 # 4. CHART PDF CONSOLIDATOR
 # ==============================================================================
-def consolidate_charts_to_pdf(df: pd.DataFrame, out_pdf_path: str) -> tuple[str | None, int]:
-    """Collects generated chart images from df and merges them into a single PDF."""
+def consolidate_charts_to_pdf(
+    df: pd.DataFrame,
+    out_pdf_path: str,
+    charts_per_pdf: int | None = None,
+) -> list[tuple[str, int]]:
+    """Collects generated chart images from df and merges them into one or more PDFs."""
     chart_col = next(
         (c for c in ["Chart_File", "Chart_Path", "Image_Path", "Chart"] if c in df.columns),
         None,
     )
     if not chart_col:
-        return None, 0
+        return []
 
     raw_paths = df[chart_col].dropna().astype(str).tolist()
     seen = set()
@@ -231,7 +238,6 @@ def consolidate_charts_to_pdf(df: pd.DataFrame, out_pdf_path: str) -> tuple[str 
         if not p or p.lower() in ("none", "nan", "null"):
             continue
 
-        # Resolve relative paths against common output/data directories if needed
         candidates = [
             p,
             os.path.join(OUTPUT_DIR, p),
@@ -247,42 +253,48 @@ def consolidate_charts_to_pdf(df: pd.DataFrame, out_pdf_path: str) -> tuple[str 
             valid_paths.append(resolved)
 
     if not valid_paths:
-        return None, 0
+        return []
 
     if Image is None:
         print("Warning: Pillow (PIL) is not installed; skipping PDF consolidation. Run `pip install pillow`.")
-        return None, 0
+        return []
 
-    pages = []
-    try:
-        for img_path in valid_paths:
-            with Image.open(img_path) as im:
-                # Flatten alpha channel onto white background if image is RGBA/LA/P
-                if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
-                    rgba = im.convert("RGBA")
-                    bg = Image.new("RGB", rgba.size, (255, 255, 255))
-                    bg.paste(rgba, mask=rgba.split()[3])
-                    pages.append(bg)
-                elif im.mode != "RGB":
-                    pages.append(im.convert("RGB"))
-                else:
-                    pages.append(im.copy())
+    chunk_size = charts_per_pdf if (charts_per_pdf and charts_per_pdf > 0) else len(valid_paths)
+    chunks = [valid_paths[i : i + chunk_size] for i in range(0, len(valid_paths), chunk_size)]
 
-        if not pages:
-            return None, 0
+    base_root, ext = os.path.splitext(out_pdf_path)
+    results = []
 
-        pages[0].save(
-            out_pdf_path,
-            "PDF",
-            resolution=150.0,
-            save_all=True,
-            append_images=pages[1:],
-        )
-        return out_pdf_path, len(pages)
-    finally:
-        for page in pages:
-            page.close()
+    for idx, chunk in enumerate(chunks, start=1):
+        target_pdf = out_pdf_path if len(chunks) == 1 else f"{base_root}_part{idx}{ext}"
+        pages = []
+        try:
+            for img_path in chunk:
+                with Image.open(img_path) as im:
+                    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                        rgba = im.convert("RGBA")
+                        bg = Image.new("RGB", rgba.size, (255, 255, 255))
+                        bg.paste(rgba, mask=rgba.split()[3])
+                        pages.append(bg)
+                    elif im.mode != "RGB":
+                        pages.append(im.convert("RGB"))
+                    else:
+                        pages.append(im.copy())
 
+            if pages:
+                pages[0].save(
+                    target_pdf,
+                    "PDF",
+                    resolution=150.0,
+                    save_all=True,
+                    append_images=pages[1:],
+                )
+                results.append((target_pdf, len(pages)))
+        finally:
+            for page in pages:
+                page.close()
+
+    return results
 
 # ==============================================================================
 # 5. MAIN ENTRYPOINT
@@ -301,6 +313,7 @@ def main():
     parser.add_argument("--include-partial", action="store_true", help="Include running partial week/month bar")
     parser.add_argument("--only-triggered", action="store_true", help="Filter output CSV/PDF to rows with >= 1 signal")
     parser.add_argument("--no-pdf", action="store_true", help="Skip consolidating generated chart images into a PDF")
+    parser.add_argument("--ncpdf", type=int, default=None, help="Max charts per PDF (splits into multiple PDFs if exceeded)")
     args = parser.parse_args()
 
     module, prog_name = load_program_module(args.program)
@@ -347,10 +360,10 @@ def main():
     out_csv = os.path.join(OUTPUT_DIR, f"{base_out_name}.csv")
     out_df.to_csv(out_csv, index=False)
 
-    pdf_path, pdf_page_count = (None, 0)
+    pdf_results = []
     if not args.no_pdf:
         out_pdf = os.path.join(OUTPUT_DIR, f"{base_out_name}.pdf")
-        pdf_path, pdf_page_count = consolidate_charts_to_pdf(out_df, out_pdf)
+        pdf_results = consolidate_charts_to_pdf(out_df, out_pdf, charts_per_pdf=args.ncpdf)
 
     print(f"\nCompleted: {len(all_records)} rows across {len(symbols) - len(errors)} symbols.")
     if errors:
@@ -369,9 +382,8 @@ def main():
         print(triggered[show_cols].head(40).to_string(index=False))
 
     print(f"\nConsolidated CSV saved to: {out_csv}")
-    if pdf_path:
-        print(f"Consolidated PDF saved to: {pdf_path} ({pdf_page_count} charts)")
-
+    for pdf_path, page_count in pdf_results:
+        print(f"Consolidated PDF saved to: {pdf_path} ({page_count} charts)")
 
 if __name__ == "__main__":
     main()

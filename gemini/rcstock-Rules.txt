@@ -1,0 +1,106 @@
+================================================================================
+SYSTEM: daily_breakout (rcstock-Rules.txt)
+STRATEGY: rcstock_mtf_positional_v1
+TYPE: Rule-Based Multi-Timeframe (MTF) Positional Swing Trading (NSE Cash)
+SCANNER: rcstock_trade_scan.py -> rcstock_trade_scan.json
+EXECUTOR: rcstock_kite_paper_bot.py (reads rcstock_trade_plan.json)
+================================================================================
+
+1. UNIVERSE & MULTI-TIMEFRAME (MTF) SELECTION CRITERIA
+--------------------------------------------------------------------------------
+- Universe: Nifty 50 (NIFTY50_SECTORS) or NSE F&O (FNO_SECTORS) cash equity.
+- Data Requirement: Minimum 260 daily trading bars (~3 years recommended for
+  Monthly/Weekly/Daily 50-SMA calculation).
+- 3-Timeframe Alignment (Mandatory):
+  * Daily Close > Daily 50-SMA
+  * Daily Close > Weekly 50-SMA (resampled W-FRI)
+  * Daily Close > Monthly 50-SMA (resampled ME; 20-SMA fallback if < 50 months)
+- Momentum Filter: Daily RSI(14) must be between 50.0 and 78.0.
+
+2. SETUP TIERS & RANKING SCORE
+--------------------------------------------------------------------------------
+- Horizontal Resistance & Volume Check:
+  * Prior 20-day high and Prior 60-day high (excluding current bar).
+  * Volume Ratio = Current Volume / 20-day Volume SMA.
+- Tier Classification:
+  * A+ Breakout: Close > Prior 20-day High OR Close > Prior 60-day High, AND
+    Volume Ratio >= 1.2x.
+  * 3-TF Leader: Meets all MTF and RSI(14) rules without a fresh breakout.
+- Ranking Score (descending sort for top candidates):
+  * +25.0 pts if tier == "A+ Breakout"
+  * +min(20.0, Volume Ratio * 8.0)
+  * +max(0.0, 20.0 - abs(RSI(14) - 62.0))
+  * +max(0.0, 15.0 - Distance from Daily 50-SMA %)
+
+3. ENTRY ZONES, STATUS & PRE-ENTRY INVALIDATION
+--------------------------------------------------------------------------------
+- Extended vs. Actionable Classification:
+  * If Distance from Daily 50-SMA > 10.0% OR RSI(14) > 72.0:
+      status = "STANDBY" (wait for pullback)
+      entry_zone = [Close * 0.960, Close * 0.985]
+  * Otherwise:
+      status = "PENDING_ENTRY"
+      entry_zone = [Close * 0.985, Close * 1.015]
+- Initial Stop-Loss (initial_sl):
+  * max(15-day Swing Low * 0.99, Close - 2 * ATR(14), Daily 50-SMA * 0.98)
+  * Capped at entry_zone.min * 0.96 if computed SL >= entry_zone.min.
+- Targets:
+  * risk_per_share = max(0.5, entry_zone.max - initial_sl)
+  * target_1 = entry_zone.max + (1.5 * risk_per_share)
+  * target_2 = entry_zone.max + (2.5 * risk_per_share)
+- No Chasing: Paper buy triggers ONLY when entry_zone.min <= LTP <= entry_zone.max
+  and active open positions < max_concurrent_slots.
+- Pre-Entry Invalidation: If LTP <= initial_sl while PENDING_ENTRY or STANDBY,
+  status becomes INVALIDATED and an alert is sent.
+
+4. CAPITAL ALLOCATION, SECTOR CAP & POSITION SIZING
+--------------------------------------------------------------------------------
+- Total Capital: Rs 10,00,000
+- Capital Per Slot: Rs 1,25,000
+- Max Concurrent Slots: 15 (configurable in capital_config)
+- Max Risk Per Trade: Rs 10,000 (1% of total capital)
+- Sector Cap: Maximum 3 concurrent OPEN / PARTIAL_EXIT positions per sector.
+- Dynamic Position Sizing Formula:
+    qty = min(
+        floor(min(allocated_capital, available_cash) / LTP),
+        floor(max_risk_per_trade / max(0.5, LTP - initial_sl))
+    )
+
+5. EXIT, TARGET & TRAILING STOP-LOSS MECHANICS
+--------------------------------------------------------------------------------
+1) Dual Stop-Loss Protection:
+   - Hard Intraday SL: Triggers immediately if LTP <= current_sl * 0.985
+     (1.5% intraday buffer below current_sl).
+   - EOD Closing SL: Triggers at or after 15:15 IST if LTP <= current_sl.
+   - Action: 100% of remaining shares sold -> status becomes STOPPED_OUT.
+
+2) Target 1 (50% Partial Booking + Breakeven SL):
+   - Triggers when LTP >= target_1 (and t1_booked is false).
+   - Sells 50% of position -> status becomes PARTIAL_EXIT.
+   - Moves current_sl to breakeven (avg_buy_price).
+
+3) 3.5% Trailing Stop-Loss (Post-T1):
+   - After T1 is booked, whenever LTP makes a new highest_ltp:
+     trail_sl = highest_ltp * (1 - 0.035)
+   - If trail_sl > current_sl, current_sl ratchets upward and sends an alert.
+
+4) Target 2 (Full Exit):
+   - Triggers when LTP >= target_2.
+   - Sells remaining 50% quantity -> status becomes TARGET_ACHIEVED.
+
+5) Stale-Trade Check (EOD):
+   - Flags any OPEN position (t1_booked == false) held >= 21 calendar days
+     (~15 trading days) in the 15:20 IST EOD summary.
+
+6. DAILY WORKFLOW & EXECUTION ARCHITECTURE
+--------------------------------------------------------------------------------
+- Step 1 (Scan): Run `python rcstock_trade_scan.py` after market close to
+  generate ranked candidates in `rcstock_trade_scan.json`.
+- Step 2 (Plan): Merge top candidates into `rcstock_trade_plan.json` alongside
+  existing OPEN / PARTIAL_EXIT positions.
+- Step 3 (Execute): Run `python rcstock_kite_paper_bot.py` during NSE hours
+  (09:16 - 15:25 IST, Mon-Fri, 30s polling).
+- API & State Safety: Single batched `kite.quote()` per cycle; atomic writes
+  (.bak + .tmp + os.replace) to `rcstock_trade_plan.json` and
+  `rcstock_paper_ledger.json`; mobile alerts via ntfy.sh / Telegram.
+================================================================================

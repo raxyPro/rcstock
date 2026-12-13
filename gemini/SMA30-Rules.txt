@@ -1,0 +1,136 @@
+# 30 SMA + RSI + Volume Trend Strategy: Detailed Rules
+
+This turns the playbook into something you can run as a checklist. The thresholds come from reading the Nifty and Adani charts by eye, not from a backtest, so treat every number as a starting parameter to test.
+
+---
+
+## Step 1: Classify the regime (daily chart)
+
+| Regime | Conditions | Action |
+|---|---|---|
+| **Bull** | Close above the SMA, SMA above its value 10 bars ago, RSI hasn't closed below 40 in the last 20 bars | Longs only |
+| **Bear** | Close below the SMA, SMA below its value 10 bars ago, RSI hasn't closed above 60 in the last 20 bars | Shorts only |
+| **No-trade** | SMA is flat, or price crossed it 3+ times in the last 20 bars | Stand aside |
+
+Most of the whipsaws on both charts fell in the no-trade regime (Nifty Apr-May 2024, Adani 2021 H2, 2023 H2, 2025). Skipping those periods is the biggest edge in the system.
+
+**Volume terms used below:**
+- **Average:** the 20-day average volume.
+- **Expansion:** volume at least 1.5x average.
+- **Dry:** volume at 0.8x average or less.
+
+---
+
+## Step 2: Entry (three types, ranked by quality)
+
+| Type | Trigger | Initial size | Stop |
+|---|---|---|---|
+| **A. Pullback (best)** | Bull regime. Price is within ~2% of the SMA, RSI is 40-55 and has not closed below 40, pullback volume is dry or at least lighter than the prior rally. **Enter on the first close above the prior day's high.** | Full (1R risk) | Below the pullback's lowest low, and never tighter than the SMA |
+| **B. Breakout** | Close above a 20+ session high, volume expansion, RSI above 60, SMA turning up or rising | Half | Below the breakout bar's low or the SMA, whichever is lower |
+| **C. Reversal (early)** | RSI was under 30-35, now makes a **higher low**. Price closes above the SMA, RSI crosses above 50, volume is above average | Half | Below the swing low that formed the RSI divergence |
+
+For shorts, mirror all of it: price under a falling SMA, RSI capped near 60, and a close below the prior day's low.
+
+Examples from your charts:
+- **Type A:** Nifty Aug 2024 and Mar 2024, Adani Oct 2022.
+- **Type B:** Adani Aug-Sep 2020, May 2023 and Apr-May 2026, Nifty Dec 2023.
+- **Type C:** Nifty Nov 2023, Apr 2025 and Oct 2026.
+
+---
+
+## Step 3: Add-ons (max 2)
+
+Add only when **all** of these hold:
+1. The trade is at least +1R open profit.
+2. Price has pulled back to within ~2% of the SMA (3% for stocks), and RSI is at 40-55.
+3. Pullback volume is dry.
+4. RSI is not showing a lower peak against a new price high.
+
+Add 50% of the previous position each time. After each add, raise the stop for the whole position to just below the new pullback low. Total open risk must never exceed the original 1R, so adds are funded by the stop moving up.
+
+**Never add when:**
+- Price is more than ~5% above the SMA (more than ~10% for volatile stocks).
+- RSI is above 75 and volume is fading.
+- Price makes a new high after a divergence has already printed (Nifty Dec 2025 and Jan 2026, Adani Dec 2022).
+
+---
+
+## Step 4: Hold rules (what NOT to do)
+
+- Ignore RSI above 80. In a rising SMA regime it signals strength.
+- Ignore a one-day flush that closes back above the SMA (Nifty Jun 4 2024, Adani Jun 2024).
+- Ignore a single close below the SMA if RSI is still above 45 and the next bar reclaims it.
+- Don't take profit just because a stock is "up 5x". Only the exit rules decide.
+
+---
+
+## Step 5: Exit (three tiers)
+
+| Tier | Signal | Action |
+|---|---|---|
+| **1. Warning** | RSI divergence (a lower RSI peak on a higher price high) **plus** fading volume | Stop adding. Sell 1/3. Trail the stop under the last swing low. |
+| **2. Climax** | RSI above 85, a wide-range reversal bar on 2x volume, and a close in the bottom third of the bar (Nifty Feb 2026) | Sell 1/2 |
+| **3. Full exit** | A close below the SMA **with RSI below 45**, or two consecutive closes below the SMA | Exit everything |
+
+For shorts, cover on a close above the SMA with RSI above 55, or at RSI below 25-30 with a volume climax (cover half, then trail the rest).
+
+**Time stop:** if the trade hasn't made 1R within 15-20 sessions and the SMA has gone flat, exit.
+
+---
+
+## Step 6: Position sizing
+
+```
+Quantity = (Capital × risk %) ÷ (Entry − Stop)
+```
+
+Example: capital ₹10,00,000, risk 0.75% = ₹7,500.
+- **Index-style trade:** entry 25,000, stop 24,400 means 600 points of risk, so size the position to lose ₹7,500 at that distance. This applies the same way to futures or to options, where you size from the index stop and not the premium.
+- **Single stock (Adani-type):** entry 2,850, stop 2,650 means ₹200 of risk, so 37 shares. This stock gapped 20-40% against positions three times, so cut that to ~18 shares (half size) to survive a gap.
+
+**Account-level limits:**
+- Risk 0.5-1% per trade.
+- Total open risk across all positions is 2% maximum.
+- Never widen or remove a stop.
+- After 3 consecutive stop-outs, cut size by half until a trade works.
+
+---
+
+## Step 7: Daily routine (10 minutes)
+
+1. Check the regime for each symbol (Bull, Bear or No-trade).
+2. In a No-trade regime, close the chart and move on.
+3. In an active regime, check the distance to the SMA, the RSI level and the volume ratio.
+4. Check whether any entry type has triggered. If so, compute the size and place the stop.
+5. For open trades, check the exit tiers and whether an add condition is met.
+6. Log the trade: entry reason, stop, RSI, volume ratio and outcome.
+
+---
+
+## Step 8: Timeframes (optional refinement)
+
+- **Daily:** regime, stops and exits. This is the decision chart.
+- **Hourly:** timing only. In your hourly Nifty charts, the Dec 3 close below the hourly SMA was a warning, but it doesn't override a daily Bull regime. Use hourly SMA reclaims after a pullback to time Type A entries.
+
+---
+
+## What to expect (honest numbers)
+
+- **Win rate:** typically 35-45%. This is a few big winners paying for many small losses.
+- **Payoff:** target an average winner of 3R or more. On these charts the best legs were about 6R (Nifty Oct 2023) and far more on Adani 2020-21.
+- **Realistic capture:** about 50-60% of major swings, and roughly 45% after whipsaws, costs and gaps.
+- **Drawdown:** expect 5-8 losing trades in a row at times, and plan for it in advance.
+- **Overfitting risk:** these rules were fitted to charts I could see, so they will look better than they will perform live. Before trading real capital, backtest on at least 10-15 other symbols and on periods outside these charts. If expectancy per trade isn't clearly positive after costs, change the rules rather than the sizing.
+
+---
+
+## Where each symbol stands today (rules read, not a forecast)
+
+| | Regime | Action |
+|---|---|---|
+| **Nifty (daily)** | Bull. Price is ~3.9% above a rising SMA, RSI 61.6 | Hold existing longs. No add until a pullback to within ~2% of the SMA (~24,900-25,200) with RSI 40-55 on dry volume. A breakout above ~26,125 needs volume expansion. |
+| **Adani (daily)** | No-trade, leaning bear. Price is at a falling SMA, RSI 42, lower highs | Stand aside. A short needs a close below ~2,430 with rising volume. A long needs a close above ~2,780 with RSI above 55. |
+
+*Educational chart analysis, not trading advice. I'm not a financial advisor, and sizing and risk limits are your call.*
+
+I can also put this into a one-page checklist doc or a spreadsheet trade log if you'd like.

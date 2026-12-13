@@ -6,7 +6,8 @@ Features:
 1. Startup DIAGNOSTICS: verifies environment, network, Kite login, market-data (quote) access,
    plan-file structure, file permissions and ntfy/Telegram push before trading starts.
 2. Batches all NSE instruments into ONE single `kite.quote()` call per cycle (1 req/sec limit safe).
-3. Simulates paper trades (cash, realized/unrealized P&L, T1 partial exit, breakeven SL, trailing SL).
+3. Simulates paper trades (cash, realized/unrealized P&L, T1 partial exit, breakeven SL, trailing SL,
+   sector cap enforcement, and stale-trade EOD reminders).
 4. Sends mobile push notifications via ntfy.sh (and optional Telegram).
 
 Usage:
@@ -35,7 +36,7 @@ import socket
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Tuple, Optional
 
 import requests
 from dotenv import find_dotenv, load_dotenv
@@ -318,7 +319,6 @@ class KitePaperBot:
 
     # ------------------------------------------------------------------ push
     def _ntfy_post(self, title: str, message: str, priority: str, tags: str) -> Tuple[bool, str]:
-        # HTTP headers must be latin-1: strip characters like the rupee sign from the title
         safe_title = title.replace("₹", "Rs ").encode("ascii", "ignore").decode().strip() or "rcstock alert"
         try:
             r = requests.post(
@@ -384,34 +384,78 @@ class KitePaperBot:
             logger.exception(f"Error fetching batch Kite quotes for {instruments}: {e}")
             return {}
 
+    def _calc_recommended_qty(self, trade: Dict[str, Any], ltp: Optional[float]) -> int:
+        if trade["status"] in ("OPEN", "PARTIAL_EXIT"):
+            return int(trade["execution_state"].get("filled_qty", 0))
+
+        price = ltp if (ltp is not None and ltp > 0) else float(trade["entry_zone"]["max"])
+        if price <= 0:
+            return 0
+
+        alloc_cap = min(
+            float(trade["position_sizing"]["allocated_capital"]),
+            float(self.ledger["available_cash"]),
+        )
+        max_risk = float(self.plan["capital_config"]["max_risk_per_trade_inr"])
+        init_sl = float(trade["exit_rules"]["initial_sl"])
+        risk_per_share = max(0.5, price - init_sl)
+        return max(0, min(math.floor(alloc_cap / price), math.floor(max_risk / risk_per_share)))
+
     def print_cycle_snapshot(self, ltp_map: Dict[str, float]) -> None:
         now_str = now_ist().strftime("%Y-%m-%d %H:%M:%S")
-        print(f"\n--- MARKET SNAPSHOT [{now_str} IST] | Cash: ₹{self.ledger['available_cash']:,.2f} | Realized P&L: ₹{self.ledger['realized_pnl']:+,.2f} ---")
-        print(f"{'SYMBOL':<14} {'STATUS':<14} {'LTP':>10} {'ENTRY ZONE':>21} {'CURR/INIT SL':>13} {'T1 / T2':>21}")
-        print("-" * 98)
+        print(
+            f"\n--- MARKET SNAPSHOT [{now_str} IST] | "
+            f"Cash: ₹{self.ledger['available_cash']:,.2f} | "
+            f"Realized P&L: ₹{self.ledger['realized_pnl']:+,.2f} ---"
+        )
 
-        for t in self.plan["trades"]:
-            sym = t["symbol"]
-            status = t["status"]
-            ltp = ltp_map.get(sym)
-            ltp_str = f"₹{ltp:,.2f}" if ltp is not None else "N/A"
-            ez_str = f"₹{t['entry_zone']['min']:.1f} - ₹{t['entry_zone']['max']:.1f}"
+        open_trades = [t for t in self.plan["trades"] if t["status"] in ("OPEN", "PARTIAL_EXIT")]
+        other_trades = [t for t in self.plan["trades"] if t["status"] not in ("OPEN", "PARTIAL_EXIT")]
 
-            if status in ("OPEN", "PARTIAL_EXIT"):
-                sl_val = t["execution_state"]["current_sl"]
-            else:
-                sl_val = t["exit_rules"]["initial_sl"]
-            sl_str = f"₹{sl_val:,.2f}"
-            t_str = f"₹{t['exit_rules']['target_1']:.1f} / ₹{t['exit_rules']['target_2']:.1f}"
+        def _print_table(title: str, trades: List[Dict[str, Any]], is_open: bool) -> None:
+            print(f"\n[{title}] ({len(trades)})")
+            if not trades:
+                print("  (none)")
+                return
 
-            print(f"{sym:<14} {status:<14} {ltp_str:>10} {ez_str:>21} {sl_str:>13} {t_str:>21}")
-        print("-" * 98)
+            sl_hdr = "CURR SL" if is_open else "INIT SL"
+            print(f"{'SYMBOL':<14} {'STATUS':<14} {'QTY':>6} {'LTP':>10} {'ENTRY ZONE':>21} {sl_hdr:>13} {'T1 / T2':>21}")
+            print("-" * 105)
+
+            for t in trades:
+                sym = t["symbol"]
+                status = t["status"]
+                ltp = ltp_map.get(sym)
+                ltp_str = f"₹{ltp:,.2f}" if ltp is not None else "N/A"
+                qty = self._calc_recommended_qty(t, ltp)
+                qty_str = str(qty) if status in ("OPEN", "PARTIAL_EXIT", "PENDING_ENTRY", "STANDBY") else "-"
+                ez_str = f"₹{t['entry_zone']['min']:.1f} - ₹{t['entry_zone']['max']:.1f}"
+
+                sl_val = t["execution_state"]["current_sl"] if is_open else t["exit_rules"]["initial_sl"]
+                sl_str = f"₹{sl_val:,.2f}"
+                t_str = f"₹{t['exit_rules']['target_1']:.1f} / ₹{t['exit_rules']['target_2']:.1f}"
+
+                print(f"{sym:<14} {status:<14} {qty_str:>6} {ltp_str:>10} {ez_str:>21} {sl_str:>13} {t_str:>21}")
+            print("-" * 105)
+
+        _print_table("OPEN TRADES", open_trades, is_open=True)
+        _print_table("OTHER SETUPS", other_trades, is_open=False)
 
     def count_active_positions(self) -> int:
         return sum(1 for t in self.plan["trades"] if t["status"] in ("OPEN", "PARTIAL_EXIT"))
 
+    def count_sector_positions(self, sector: str) -> int:
+        if not sector or sector.upper() == "UNKNOWN":
+            return 0
+        return sum(
+            1 for t in self.plan["trades"]
+            if t["status"] in ("OPEN", "PARTIAL_EXIT")
+            and t.get("sector", "").strip().upper() == sector.strip().upper()
+        )
+
     def evaluate_entries(self, ltp_map: Dict[str, float]) -> None:
         max_slots = self.plan["capital_config"]["max_concurrent_slots"]
+        sector_cap = int(self.plan["capital_config"].get("sector_cap_max_positions", 3))
         active_count = self.count_active_positions()
 
         for trade in self.plan["trades"]:
@@ -442,6 +486,11 @@ class KitePaperBot:
                 continue
 
             if low <= ltp <= high:
+                sector = trade.get("sector", "")
+                if sector and self.count_sector_positions(sector) >= sector_cap:
+                    logger.info(f"Skipping {symbol}: sector cap ({sector_cap}) reached for {sector}.")
+                    continue
+
                 alloc_cap = min(
                     float(trade["position_sizing"]["allocated_capital"]),
                     float(self.ledger["available_cash"]),
@@ -462,6 +511,7 @@ class KitePaperBot:
                 trade["execution_state"]["avg_buy_price"] = ltp
                 trade["execution_state"]["current_sl"] = init_sl
                 trade["execution_state"]["highest_ltp"] = ltp
+                trade["execution_state"]["entry_date"] = now_ist().strftime("%Y-%m-%d")
                 trade["execution_state"]["order_ids"].append(f"PAPER_BUY_{int(time.time())}")
                 active_count += 1
 
@@ -628,13 +678,15 @@ class KitePaperBot:
                 )
 
     def send_eod_summary_if_due(self, ltp_map: Dict[str, float]) -> None:
-        today_str = now_ist().strftime("%Y-%m-%d")
-        now_t = now_ist().time()
+        today_dt = now_ist()
+        today_str = today_dt.strftime("%Y-%m-%d")
+        now_t = today_dt.time()
         summary_t = datetime.strptime("15:20", "%H:%M").time()
 
         if now_t >= summary_t and self.eod_summary_sent_date != today_str:
             unrealized = 0.0
             open_lines = []
+            stale_symbols = []
             for t in self.plan["trades"]:
                 if t["status"] in ("OPEN", "PARTIAL_EXIT"):
                     sym = t["symbol"]
@@ -645,6 +697,15 @@ class KitePaperBot:
                     unrealized += u_pnl
                     open_lines.append(f"{sym}: {qty}q @ ₹{ltp:.1f} ({u_pnl:+,.0f})")
 
+                    entry_d = t["execution_state"].get("entry_date")
+                    if entry_d and not t["execution_state"].get("t1_booked"):
+                        try:
+                            days_held = (today_dt.date() - datetime.strptime(entry_d, "%Y-%m-%d").date()).days
+                            if days_held >= 21:
+                                stale_symbols.append(f"{sym} ({days_held}d)")
+                        except ValueError:
+                            pass
+
             self.eod_summary_sent_date = today_str
             summary_body = (
                 f"Realized P&L: ₹{self.ledger['realized_pnl']:+,.2f}\n"
@@ -652,6 +713,9 @@ class KitePaperBot:
                 f"Cash Balance: ₹{self.ledger['available_cash']:,.0f}\n"
                 f"Open ({len(open_lines)}): " + (", ".join(open_lines) if open_lines else "None")
             )
+            if stale_symbols:
+                summary_body += "\nStale (>=21d, no T1): " + ", ".join(stale_symbols)
+
             self.send_push_alert(
                 title=f"EOD Paper Portfolio ({today_str})",
                 message=summary_body,
@@ -669,9 +733,17 @@ class KitePaperBot:
             tags="rocket",
         )
 
+        # Print initial strategy status & last known LTPs immediately on start
+        initial_ltp = self.fetch_batch_ltp()
+        self.print_cycle_snapshot(initial_ltp)
+
         while True:
             try:
-                self.plan = self._load_json(self.plan_path)
+                try:
+                    self.plan = self._load_json(self.plan_path)
+                except json.JSONDecodeError:
+                    logger.warning("Plan JSON temporarily unreadable (manual edit in progress?); keeping previous plan.")
+
                 if self.is_market_open():
                     ltp_map = self.fetch_batch_ltp()
                     if ltp_map:
