@@ -1,15 +1,14 @@
 """
 rcstock_trade_scan.py - Daily Breakout Scanner (rcstock_mtf_positional_v1 / daily_breakout).
 
-Reads Daily OHLCV from MySQL (rcstock.price_daily), resamples to Weekly & Monthly,
-evaluates 50-SMA alignment, Volume, RSI(14), and horizontal resistance breakouts,
-and outputs ranked candidates in CSV format (rcstock_trade_scan.csv) or via runprg.py.
+Reads Daily OHLCV from MySQL (rcstock.price_daily), evaluates 3-TF 50-SMA alignment,
+RSI(14), and volume breakouts, upserts candidates into MySQL `db_scan_candidates`,
+and returns rows compatible with `runprg.py` (CSV + console summary).
 
 Usage:
     python rcstock_trade_scan.py RELIANCE
-    python rcstock_trade_scan.py RELIANCE --date 2026-12-08
-    python rcstock_trade_scan.py RELIANCE --to 2026-12-08 --out rcstock_trade_scan.csv
-    python runprg.py rcstock_trade_scan.py --universe FNO --date 2026-12-08 --only-triggered
+    python rcstock_trade_scan.py RELIANCE --date 2026-12-11
+    python runprg.py rcstock_trade_scan.py --universe NIFTY50 --only-triggered
 """
 
 import argparse
@@ -25,25 +24,14 @@ import pandas as pd
 
 warnings.filterwarnings("ignore", message=".*pandas only supports SQLAlchemy.*")
 
-# UTF-8 console/pipe safety on Windows (prevents UnicodeEncodeError in runprg.py)
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
 
-# ==============================================================================
-# 1. CONFIGURATION & UNIVERSE SECTORS
-# ==============================================================================
 BASE_DIR = r"C:\Users\Hp\Dropbox\AppDev\rcstock"
 MARKET_ENV = os.path.join(BASE_DIR, "market", ".env")
-
-CAPITAL_CONFIG = {
-    "total_capital_inr": 1000000.0,
-    "max_concurrent_slots": 15,
-    "capital_per_slot_inr": 125000.0,
-    "max_risk_per_trade_inr": 10000.0,
-    "sector_cap_max_positions": 3,
-}
+STRATEGY_NAME = "rcstock_mtf_positional_v1"
 
 FNO_SECTORS: Dict[str, str] = {
     "ASHOKLEY": "Auto", "ATHERENERG": "Auto", "BAJAJ-AUTO": "Auto", "BALKRISIND": "Auto",
@@ -114,9 +102,6 @@ FNO_SECTORS: Dict[str, str] = {
 }
 
 
-# ==============================================================================
-# 2. DATABASE CONNECTION & DATA LOADING (Aligned with getsma30trade.py)
-# ==============================================================================
 def load_env(filepath: str) -> dict:
     cfg = {}
     if not os.path.exists(filepath):
@@ -141,6 +126,16 @@ def get_rcstock_conn():
         database=env.get("DB_NAME", "rcstock"),
         use_pure=True,
     )
+
+
+def get_strategy_config(cn) -> dict:
+    cur = cn.cursor(dictionary=True)
+    cur.execute("SELECT * FROM db_strategy_config WHERE strategy_name = %s LIMIT 1", (STRATEGY_NAME,))
+    row = cur.fetchone()
+    cur.close()
+    if not row:
+        raise RuntimeError(f"Strategy '{STRATEGY_NAME}' not found. Run db_migrate_daily_breakout.py first.")
+    return row
 
 
 def get_security_meta(cn, symbol: str) -> dict:
@@ -182,9 +177,6 @@ def fetch_daily_ohlcv(cn, security_id: int, to_date: Optional[str]) -> pd.DataFr
     return df
 
 
-# ==============================================================================
-# 3. INDICATORS & STRATEGY EVALUATION (rcstock_mtf_positional_v1)
-# ==============================================================================
 def compute_rsi(series: pd.Series, period: int = 14) -> pd.Series:
     delta = series.diff()
     gain = delta.clip(lower=0.0)
@@ -203,9 +195,68 @@ def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     return tr.rolling(period).mean()
 
 
-# ==============================================================================
-# 4. PUBLIC CALLABLE INTERFACE (FOR runprg.py & CLI)
-# ==============================================================================
+def upsert_candidate_to_db(cn, cfg: dict, row: Dict[str, Any]) -> None:
+    cur = cn.cursor()
+    cur.execute(
+        """
+        INSERT INTO db_scan_candidates
+            (strategy_id, scan_date, security_id, symbol, sector, exchange, scan_rank,
+             tier, status, entry_min, entry_max, initial_sl, target_1, target_2,
+             allocated_capital, recommended_qty, score, vol_ratio, rsi14, sma50_d)
+        VALUES (%s, %s, %s, %s, %s, 'NSE', 999, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+            tier = VALUES(tier),
+            status = IF(status = 'TRIGGERED', 'TRIGGERED', VALUES(status)),
+            entry_min = VALUES(entry_min),
+            entry_max = VALUES(entry_max),
+            initial_sl = VALUES(initial_sl),
+            target_1 = VALUES(target_1),
+            target_2 = VALUES(target_2),
+            allocated_capital = VALUES(allocated_capital),
+            recommended_qty = VALUES(recommended_qty),
+            score = VALUES(score),
+            vol_ratio = VALUES(vol_ratio),
+            rsi14 = VALUES(rsi14),
+            sma50_d = VALUES(sma50_d)
+        """,
+        (
+            cfg["strategy_id"],
+            row["Bar_Date"],
+            row["_security_id"],
+            row["Symbol"],
+            row["Sector"],
+            row["Pattern"],
+            row["Status"],
+            row["Entry_Min"],
+            row["Entry_Max"],
+            row["Stop_Loss"],
+            row["Target_1"],
+            row["Target_2"],
+            float(cfg["capital_per_slot_inr"]),
+            row["Qty"],
+            row["Score"],
+            row["Vol_Ratio"],
+            row["RSI14"],
+            row["SMA50_D"],
+        ),
+    )
+    # Recompute scan_rank for this scan_date ordered by score DESC
+    cur.execute(
+        """
+        UPDATE db_scan_candidates c
+        JOIN (
+            SELECT candidate_id, ROW_NUMBER() OVER (ORDER BY score DESC, symbol ASC) AS rnk
+            FROM db_scan_candidates
+            WHERE strategy_id = %s AND scan_date = %s
+        ) ranked ON ranked.candidate_id = c.candidate_id
+        SET c.scan_rank = ranked.rnk
+        """,
+        (cfg["strategy_id"], row["Bar_Date"]),
+    )
+    cn.commit()
+    cur.close()
+
+
 def analyze_symbol(
     cn,
     symbol: str,
@@ -215,11 +266,13 @@ def analyze_symbol(
     period: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     eff_to = to_date or as_of_date or ""
+    cfg = get_strategy_config(cn)
     meta = get_security_meta(cn, symbol)
     sym = meta["symbol"]
+    sec_id = int(meta["security_id"])
     sector = FNO_SECTORS.get(sym, "Other")
 
-    df_d = fetch_daily_ohlcv(cn, int(meta["security_id"]), eff_to)
+    df_d = fetch_daily_ohlcv(cn, sec_id, eff_to)
     if df_d.empty or len(df_d) < 260:
         return [{
             "Symbol": sym, "Sector": sector, "Timeframe": "D", "Bar_Date": "",
@@ -296,8 +349,8 @@ def analyze_symbol(
     target_1 = round(ez_max + (1.5 * risk_per_share), 1)
     target_2 = round(ez_max + (2.5 * risk_per_share), 1)
 
-    alloc_cap = CAPITAL_CONFIG["capital_per_slot_inr"]
-    max_risk = CAPITAL_CONFIG["max_risk_per_trade_inr"]
+    alloc_cap = float(cfg["capital_per_slot_inr"])
+    max_risk = float(cfg["max_risk_per_trade_inr"])
     qty = max(1, min(math.floor(alloc_cap / ez_max), math.floor(max_risk / risk_per_share)))
 
     score = round(
@@ -308,7 +361,8 @@ def analyze_symbol(
         2,
     )
 
-    return [{
+    result_row = {
+        "_security_id": sec_id,
         "Symbol": sym,
         "Sector": sector,
         "Timeframe": "D",
@@ -333,19 +387,20 @@ def analyze_symbol(
             f"{status} | {tier} | Zone {ez_min}-{ez_max} | SL {initial_sl} | "
             f"T1 {target_1} | T2 {target_2} | Qty {qty} | Score {score}"
         ),
-    }]
+    }
+
+    upsert_candidate_to_db(cn, cfg, result_row)
+    clean_row = {k: v for k, v in result_row.items() if not k.startswith("_")}
+    return [clean_row]
 
 
-# ==============================================================================
-# 5. CLI ENTRYPOINT (Outputs rcstock_trade_scan.csv)
-# ==============================================================================
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Daily Breakout Scanner (rcstock_mtf_positional_v1)")
+    parser = argparse.ArgumentParser(description="Daily Breakout Scanner (MySQL + CSV)")
     parser.add_argument("symbol", type=str, help="Symbol (e.g., RELIANCE)")
     parser.add_argument("--date", type=str, default=None, help="As-of date YYYY-MM-DD")
     parser.add_argument("--from", dest="from_date", type=str, default=None, help="Start date YYYY-MM-DD")
     parser.add_argument("--to", dest="to_date", type=str, default=None, help="End date YYYY-MM-DD")
-    parser.add_argument("--out", type=str, default="rcstock_trade_scan.csv", help="Output CSV file")
+    parser.add_argument("--out", type=str, default="rcstock_trade_scan.csv", help="Optional CSV output")
     args = parser.parse_args()
 
     cn = get_rcstock_conn()
@@ -360,15 +415,13 @@ def main() -> None:
     finally:
         cn.close()
 
-    df_out = pd.DataFrame(rows)
-    df_out.to_csv(args.out, index=False)
-
+    pd.DataFrame(rows).to_csv(args.out, index=False)
     res = rows[0]
     print(f"\n=== {res['Symbol']} (As of {res['Bar_Date']}) ===")
     for k, v in res.items():
         if k not in ("Symbol", "Bar_Date", "Timeframe"):
             print(f"  {k:15s}: {v}")
-    print(f"\nSaved to {args.out}")
+    print(f"\nUpserted into MySQL `db_scan_candidates` & saved to {args.out}")
 
 
 if __name__ == "__main__":

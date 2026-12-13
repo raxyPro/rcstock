@@ -189,3 +189,10 @@ Open (4): RELIANCE: 90q @ ₹1386.1 (+63), EICHERMOT: 15q @ ₹8044.5 (+682), HC
 2026-12-08 20:27:20,008 | INFO | [PUSH ALERT] rcstock Kite Paper Bot Started | Monitoring 17 setups | Capital: ₹507,156
 2026-12-08 20:27:22,668 | INFO | NSE closed (20:27:22 IST). Market window: 09:16 - 15:25. Waiting...
 2026-12-08 20:27:52,670 | INFO | NSE closed (20:27:52 IST). Market window: 09:16 - 15:25. Waiting...
+2026-12-13 21:09:12,330 | INFO | package: mysql.connector.plugins
+2026-12-13 21:09:12,345 | INFO | plugin_name: caching_sha2_password
+2026-12-13 21:09:12,346 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-13 21:09:12,349 | INFO | package: mysql.connector.plugins
+2026-12-13 21:09:12,350 | INFO | plugin_name: mysql_native_password
+2026-12-13 21:09:12,353 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-13 21:09:16,242 | ERROR | Startup diagnostics failed - bot NOT started.
