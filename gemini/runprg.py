@@ -63,12 +63,18 @@ CUSTOM_UNIVERSE = [
     "TECHM", "TITAN", "TRENT", "ULTRACEMCO", "WIPRO"
 ]
 
-BASE_DIR = r"C:\Users\Hp\Dropbox\AppDev\rcstock"
+# --- REPLACE lines 68-75 in runprg.py ---
+from dotenv import find_dotenv, load_dotenv
+
+LOCAL_ENV = find_dotenv(usecwd=True) or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+load_dotenv(LOCAL_ENV, override=True)
+
+BASE_DIR = os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock").strip()
 GEMINI_DIR = os.path.join(BASE_DIR, "gemini")
-MARKET_ENV = os.path.join(BASE_DIR, "market", ".env")
-TRADE_ENV = os.path.join(BASE_DIR, "trade", ".env")
-WEB_ENV = os.path.join(BASE_DIR, "web", ".env")
-DATA_DIR = r"C:\Users\Hp\ramsc-od\OneDrive\Data"
+MARKET_ENV = os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env")).strip()
+TRADE_ENV = os.getenv("TRADE_ENV", os.path.join(BASE_DIR, "trade", ".env")).strip()
+WEB_ENV = os.getenv("WEB_ENV", os.path.join(BASE_DIR, "web", ".env")).strip()
+DATA_DIR = os.getenv("DATA_DIR", r"C:\Users\Hp\ramsc-od\OneDrive\Data").strip()
 OUTPUT_DIR = os.path.join(DATA_DIR, "output", "batch")
 
 
@@ -89,31 +95,33 @@ def load_env(filepath: str) -> dict:
     return cfg
 
 
+# --- REPLACE get_rcstock_conn() and get_stockdata_conn() in runprg.py ---
 def get_rcstock_conn():
     env = load_env(MARKET_ENV)
     return mysql.connector.connect(
-        host=env.get("DB_HOST", "localhost"),
-        port=int(env.get("DB_PORT", 3306)),
-        user=env.get("DB_USER"),
-        password=env.get("DB_PASS"),
-        database=env.get("DB_NAME", "rcstock"),
+        host=os.getenv("DB_HOST") or env.get("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT") or env.get("DB_PORT", 3306)),
+        user=os.getenv("DB_USER") or env.get("DB_USER"),
+        password=os.getenv("DB_PASS") or env.get("DB_PASS"),
+        database=os.getenv("DB_NAME") or env.get("DB_NAME", "rcstock"),
         use_pure=True,
     )
 
 
 def get_stockdata_conn():
     env = load_env(TRADE_ENV) or load_env(WEB_ENV)
-    if not env:
+    host = os.getenv("FO_DB_HOST") or env.get("FO_DB_HOST") or os.getenv("DB_HOST") or env.get("DB_HOST")
+    user = os.getenv("FO_DB_USER") or env.get("FO_DB_USER") or os.getenv("DB_USER") or env.get("DB_USER")
+    if not host or not user:
         return None
     return mysql.connector.connect(
-        host=env.get("FO_DB_HOST", env.get("DB_HOST", "localhost")),
-        port=int(env.get("FO_DB_PORT", env.get("DB_PORT", 3306))),
-        user=env.get("FO_DB_USER", env.get("DB_USER")),
-        password=env.get("FO_DB_PASS", env.get("DB_PASS")),
-        database=env.get("FO_DB_NAME", "stockdata"),
+        host=host,
+        port=int(os.getenv("FO_DB_PORT") or env.get("FO_DB_PORT") or os.getenv("DB_PORT") or env.get("DB_PORT", 3306)),
+        user=user,
+        password=os.getenv("FO_DB_PASS") or env.get("FO_DB_PASS") or os.getenv("DB_PASS") or env.get("DB_PASS"),
+        database=os.getenv("FO_DB_NAME") or env.get("FO_DB_NAME", "stockdata"),
         use_pure=True,
     )
-
 
 def resolve_universe(cn_rc, universe_code: str) -> list[str]:
     u = universe_code.strip().upper()

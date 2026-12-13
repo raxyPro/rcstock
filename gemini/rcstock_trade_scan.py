@@ -29,9 +29,14 @@ try:
 except Exception:
     pass
 
-BASE_DIR = r"C:\Users\Hp\Dropbox\AppDev\rcstock"
-MARKET_ENV = os.path.join(BASE_DIR, "market", ".env")
-STRATEGY_NAME = "rcstock_mtf_positional_v1"
+from dotenv import find_dotenv, load_dotenv
+
+LOCAL_ENV = find_dotenv(usecwd=True) or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+load_dotenv(LOCAL_ENV, override=True)
+
+BASE_DIR = os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock").strip()
+MARKET_ENV = os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env")).strip()
+STRATEGY_NAME = os.getenv("STRATEGY_NAME", "rcstock_mtf_positional_v1").strip()
 
 FNO_SECTORS: Dict[str, str] = {
     "ASHOKLEY": "Auto", "ATHERENERG": "Auto", "BAJAJ-AUTO": "Auto", "BALKRISIND": "Auto",
@@ -105,7 +110,7 @@ FNO_SECTORS: Dict[str, str] = {
 def load_env(filepath: str) -> dict:
     cfg = {}
     if not os.path.exists(filepath):
-        raise FileNotFoundError(f"Missing .env file at {filepath}")
+        return cfg
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -119,11 +124,11 @@ def load_env(filepath: str) -> dict:
 def get_rcstock_conn():
     env = load_env(MARKET_ENV)
     return mysql.connector.connect(
-        host=env.get("DB_HOST", "localhost"),
-        port=int(env.get("DB_PORT", 3306)),
-        user=env.get("DB_USER"),
-        password=env.get("DB_PASS"),
-        database=env.get("DB_NAME", "rcstock"),
+        host=os.getenv("DB_HOST") or env.get("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT") or env.get("DB_PORT", 3306)),
+        user=os.getenv("DB_USER") or env.get("DB_USER"),
+        password=os.getenv("DB_PASS") or env.get("DB_PASS"),
+        database=os.getenv("DB_NAME") or env.get("DB_NAME", "rcstock"),
         use_pure=True,
     )
 

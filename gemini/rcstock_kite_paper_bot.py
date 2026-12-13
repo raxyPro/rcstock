@@ -27,13 +27,14 @@ import requests
 from dotenv import find_dotenv, load_dotenv
 from kiteconnect import KiteConnect
 
-ENV_PATH = find_dotenv(usecwd=True)
+# --- REPLACE lines 28-35 in rcstock_kite_paper_bot.py ---
+ENV_PATH = find_dotenv(usecwd=True) or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 load_dotenv(ENV_PATH, override=True)
 
-BASE_DIR = r"C:\Users\Hp\Dropbox\AppDev\rcstock"
-MARKET_ENV = os.path.join(BASE_DIR, "market", ".env")
-STRATEGY_NAME = "rcstock_mtf_positional_v1"
-LOG_FILE = "rcstock_kite_paper.log"
+BASE_DIR = os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock").strip()
+MARKET_ENV = os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env")).strip()
+STRATEGY_NAME = os.getenv("STRATEGY_NAME", "rcstock_mtf_positional_v1").strip()
+LOG_FILE = os.getenv("LOG_FILE", "rcstock_kite_paper.log").strip()
 
 try:
     from zoneinfo import ZoneInfo
@@ -103,11 +104,11 @@ class KitePaperBotDB:
     # ------------------------------------------------------------------ MySQL
     def _connect_db(self):
         return mysql.connector.connect(
-            host=self.db_cfg.get("DB_HOST", os.getenv("DB_HOST", "localhost")),
-            port=int(self.db_cfg.get("DB_PORT", os.getenv("DB_PORT", 3306))),
-            user=self.db_cfg.get("DB_USER", os.getenv("DB_USER")),
-            password=self.db_cfg.get("DB_PASS", os.getenv("DB_PASS")),
-            database=self.db_cfg.get("DB_NAME", os.getenv("DB_NAME", "rcstock")),
+            host=os.getenv("DB_HOST") or self.db_cfg.get("DB_HOST", "localhost"),
+            port=int(os.getenv("DB_PORT") or self.db_cfg.get("DB_PORT", 3306)),
+            user=os.getenv("DB_USER") or self.db_cfg.get("DB_USER"),
+            password=os.getenv("DB_PASS") or self.db_cfg.get("DB_PASS"),
+            database=os.getenv("DB_NAME") or self.db_cfg.get("DB_NAME", "rcstock"),
             use_pure=True,
         )
 
