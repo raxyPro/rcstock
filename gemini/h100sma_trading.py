@@ -4,19 +4,21 @@ Hourly 100-SMA Paper-Trading & Mobile Push Alert Bot (Zerodha Kite Connect).
 
 Features:
 - Reads watchlist & optional Support/Resistance levels from `h100sma_trading.json`.
-- Runs every 15 minutes during NSE market hours (09:15 - 15:30 IST).
-- Fetches 60-minute historical candles (~45 calendar days) to compute:
-    * 100-period Hourly SMA (`SMA100`)
-    * 14-period Wilder RSI (`RSI14`)
-    * 20-period Hourly Average Volume (`VOL_SMA20`) & Volume Ratio
+- Auto-resolves active near-month MCX futures (e.g., GOLDM, CRUDEOILM) daily.
+- Runs every 15 minutes during NSE (09:15 - 15:30 IST) and MCX (09:00 - 23:30 IST).
+- Fetches 60-minute historical candles (~48 calendar days) to compute:
+  - 100-period Hourly SMA (`SMA100`)
+  - 14-period Wilder RSI (`RSI14`)
+  - 20-period Hourly Average Volume (`VOL_SMA20`) & Volume Ratio
 - Evaluates 4 Core Signal Conditions:
-    1. Resistance Breakout (LTP > Resistance) + SMA100, RSI & Volume confirmation
-    2. Support Breakdown (LTP < Support) + SMA100, RSI & Volume confirmation
-    3. 100-SMA Breakout / Breakdown (>= 1.0% above or below Hourly 100 SMA)
-    4. Support / Resistance Bounce at 100 SMA (wick/shadow rejection or green candle
-       touching/near 100 SMA)
-- Executes paper LONG/SHORT trades with configurable SL/Target and logs all activity
-  to `h100sma_trading.log` and `h100sma_paper_ledger.json`.
+  1. Resistance (R1 / R2) Breakout (LTP > Resistance) + SMA100, RSI & Volume confirmation
+  2. Support Breakdown (LTP < Support) + SMA100, RSI & Volume confirmation
+  3. 100-SMA Breakout / Breakdown (>= 1.0% above or below Hourly 100 SMA)
+  4. Support / Resistance Bounce at 100 SMA (wick/shadow rejection or green/red candle
+     touching/near 100 SMA)
+- Executes paper LONG/SHORT trades (skipping spot indices where `paper_trade: false`)
+  with configurable SL/Target and logs all activity to `h100sma_trading.log` and
+  `h100sma_paper_ledger.json`.
 
 Usage:
     python h100sma_trading.py              # diagnostics, then run every 15 min
@@ -101,7 +103,7 @@ class Hourly100SMABot:
         self.cfg = self._load_config()
         self.ledger = self._load_ledger()
 
-        # Notification queue read from .env (supports NTFY_H100_TOPIC or NTFY_TOPIC)
+        # Notification queue read from .env (supports NTFY_H100_TOPIC, NTFY_QUEUE, or NTFY_TOPIC)
         self.ntfy_topic = (
             os.getenv("NTFY_H100_TOPIC")
             or os.getenv("NTFY_QUEUE")
@@ -115,6 +117,8 @@ class Hourly100SMABot:
         self.kite = self._init_kite()
 
         self.instrument_tokens: Dict[str, int] = {}
+        self.resolved_symbols: Dict[str, str] = {}
+        self._tokens_loaded_date: str = ""
         # Deduplication map: { "RELIANCE:SMA100_UP": "2026-12-14 11:00" }
         self.alert_cooldown: Dict[str, str] = {}
 
@@ -151,26 +155,69 @@ class Hourly100SMABot:
             kite.set_access_token(self.access_token)
         return kite
 
-    def resolve_instrument_tokens(self) -> None:
+    def resolve_instrument_tokens(self, force_refresh: bool = False) -> None:
         stocks = self.cfg.get("stocks", [])
+        today = now_ist().date()
+        today_str = today.strftime("%Y-%m-%d")
+
+        # Re-apply cached resolutions if already fetched today
+        if (
+            not force_refresh
+            and self._tokens_loaded_date == today_str
+            and self.instrument_tokens
+        ):
+            for s in stocks:
+                exch = s.get("exchange", "NSE").upper()
+                base_sym = s["symbol"].strip().upper()
+                cache_key = f"{exch}:{base_sym}"
+                if cache_key in self.resolved_symbols:
+                    s["resolved_symbol"] = self.resolved_symbols[cache_key]
+            return
+
         exchanges = {s.get("exchange", "NSE").upper() for s in stocks}
-        token_lookup: Dict[str, int] = {}
+        exact_lookup: Dict[str, int] = {}
+        mcx_futs: Dict[str, List[Dict[str, Any]]] = {}
 
         for exch in exchanges:
             logger.info(f"Loading Kite instrument master for {exch}...")
             inst_list = self.kite.instruments(exch)
             for item in inst_list:
-                key = f"{exch}:{item['tradingsymbol']}"
-                token_lookup[key] = int(item["instrument_token"])
+                tsym = item["tradingsymbol"]
+                exact_lookup[f"{exch}:{tsym}"] = int(item["instrument_token"])
+
+                if exch == "MCX" and item.get("instrument_type") == "FUT":
+                    exp = item.get("expiry")
+                    if exp and exp >= today:
+                        mcx_futs.setdefault(item["name"].upper(), []).append(item)
+
+        self.instrument_tokens.clear()
+        self.resolved_symbols.clear()
 
         for s in stocks:
             exch = s.get("exchange", "NSE").upper()
-            sym = s["symbol"].strip().upper()
-            key = f"{exch}:{sym}"
-            if key in token_lookup:
-                self.instrument_tokens[key] = token_lookup[key]
+            base_sym = s["symbol"].strip().upper()
+            cache_key = f"{exch}:{base_sym}"
+
+            if s.get("auto_near_future"):
+                contracts = sorted(mcx_futs.get(base_sym, []), key=lambda x: x["expiry"])
+                if contracts:
+                    near = contracts[0]
+                    resolved_sym = near["tradingsymbol"]
+                    s["resolved_symbol"] = resolved_sym
+                    self.resolved_symbols[cache_key] = resolved_sym
+                    self.instrument_tokens[f"{exch}:{resolved_sym}"] = int(near["instrument_token"])
+                    logger.info(f"Resolved {base_sym} -> {exch}:{resolved_sym} (Expiry: {near['expiry']})")
+                else:
+                    logger.warning(f"No active MCX future found for {base_sym}")
             else:
-                logger.warning(f"Instrument token not found for {key}")
+                s["resolved_symbol"] = base_sym
+                self.resolved_symbols[cache_key] = base_sym
+                if cache_key in exact_lookup:
+                    self.instrument_tokens[cache_key] = exact_lookup[cache_key]
+                else:
+                    logger.warning(f"Instrument token not found for {cache_key}")
+
+        self._tokens_loaded_date = today_str
 
     # ---------------------------------------------------------- Diagnostics
     def run_startup_diagnostics(self) -> bool:
@@ -189,7 +236,11 @@ class Hourly100SMABot:
         ist_now = now_ist()
         report(True, "Machine", f"{platform.node()} | Python {platform.python_version()}")
         report(bool(ENV_PATH), ".env file", ENV_PATH or "NOT FOUND")
-        report(os.path.exists(self.config_path), "Watchlist JSON", f"{self.config_path} ({len(self.cfg.get('stocks', []))} stocks)")
+        report(
+            os.path.exists(self.config_path),
+            "Watchlist JSON",
+            f"{self.config_path} ({len(self.cfg.get('stocks', []))} symbols)",
+        )
         report(True, "Log File", LOG_FILE, critical=False)
         report(bool(self.ntfy_topic), "Notification Queue", self.ntfy_topic or "NOT SET in .env", critical=False)
 
@@ -210,7 +261,7 @@ class Hourly100SMABot:
             try:
                 profile = self.kite.profile()
                 report(True, "Kite login (profile)", f"{profile.get('user_name', '?')} ({profile.get('user_id', '?')})")
-                self.resolve_instrument_tokens()
+                self.resolve_instrument_tokens(force_refresh=True)
                 report(
                     len(self.instrument_tokens) > 0,
                     "Instrument Tokens",
@@ -224,7 +275,7 @@ class Hourly100SMABot:
         if self.ntfy_topic:
             ok, detail = self._ntfy_post(
                 "H100SMA Bot Check",
-                f"Startup OK on {platform.node()} at {ist_now.strftime('%H:%M:%S IST')}",
+                f"Diagnostics OK on {platform.node()} at {ist_now.strftime('%H:%M:%S IST')}",
                 "low",
                 "white_check_mark",
             )
@@ -250,7 +301,15 @@ class Hourly100SMABot:
         except Exception as e:
             return False, f"{type(e).__name__}: {e}"
 
-    def send_alert(self, alert_key: str, candle_stamp: str, title: str, message: str, priority: str = "default", tags: str = "chart_with_upwards_trend") -> None:
+    def send_alert(
+        self,
+        alert_key: str,
+        candle_stamp: str,
+        title: str,
+        message: str,
+        priority: str = "default",
+        tags: str = "chart_with_upwards_trend",
+    ) -> None:
         # Prevent duplicate spam within the same hourly candle
         if self.alert_cooldown.get(alert_key) == candle_stamp:
             logger.debug(f"Suppressed duplicate alert for {alert_key} on candle {candle_stamp}")
@@ -274,6 +333,47 @@ class Hourly100SMABot:
             except Exception as e:
                 logger.error(f"Telegram push failed: {e}")
 
+    def send_startup_alert(self, mode_label: str = "LOOP") -> None:
+        """Unconditionally sends a startup push alert on every launch."""
+        now_dt = now_ist()
+        stocks = self.cfg.get("stocks", [])
+        symbols_preview = ", ".join(
+            s.get("resolved_symbol", s["symbol"]).strip().upper() for s in stocks[:8]
+        )
+        if len(stocks) > 8:
+            symbols_preview += f" (+{len(stocks) - 8} more)"
+
+        open_cnt = len(self.ledger.get("open_positions", []))
+        rpnl = float(self.ledger.get("realized_pnl", 0.0))
+        interval_min = max(1, int(self.cfg.get("check_interval_minutes", 15)))
+
+        title = f"H100SMA Bot RUNNING ({mode_label})"
+        message = (
+            f"Host: {platform.node()} | Time: {now_dt.strftime('%Y-%m-%d %H:%M:%S IST')}\n"
+            f"Queue: {self.ntfy_topic or 'NONE'} | Interval: {interval_min}m\n"
+            f"Watchlist ({len(stocks)}): {symbols_preview or 'None'}\n"
+            f"Open Trades: {open_cnt} | Realized P&L: ₹{rpnl:+,.2f}"
+        )
+
+        logger.info(f"[STARTUP ALERT] {title} | {message.replace(chr(10), ' ; ')}")
+
+        if self.ntfy_topic:
+            ok, detail = self._ntfy_post(title, message, priority="high", tags="rocket")
+            if not ok:
+                logger.error(f"Startup ntfy push failed: {detail}")
+        else:
+            logger.warning("Startup alert skipped for ntfy: queue topic is empty in .env")
+
+        if self.tg_token and self.tg_chat_id:
+            try:
+                requests.post(
+                    f"https://api.telegram.org/bot{self.tg_token}/sendMessage",
+                    json={"chat_id": self.tg_chat_id, "text": f"*{title}*\n{message}", "parse_mode": "Markdown"},
+                    timeout=10,
+                )
+            except Exception as e:
+                logger.error(f"Startup Telegram push failed: {e}")
+
     # -------------------------------------------------- Indicators & Candles
     @staticmethod
     def compute_rsi(close: pd.Series, period: int = 14) -> pd.Series:
@@ -285,12 +385,15 @@ class Hourly100SMABot:
         rs = avg_gain / avg_loss.replace(0, np.nan)
         return 100.0 - (100.0 / (1.0 + rs))
 
-    def fetch_hourly_indicators(self, token: int) -> Optional[pd.DataFrame]:
+    def fetch_hourly_indicators(self, token: Optional[int]) -> Optional[pd.DataFrame]:
+        if not token:
+            return None
+
         sma_period = int(self.cfg.get("sma_period", 100))
         rsi_period = int(self.cfg.get("rsi_period", 14))
 
         to_dt = now_ist()
-        # ~45 days of 60-minute candles guarantees >= 180-220 bars for clean 100 SMA & RSI
+        # ~48 days of 60-minute candles guarantees >= 180-220 bars for clean 100 SMA & RSI
         from_dt = to_dt - timedelta(days=48)
 
         candles = self.kite.historical_data(
@@ -311,14 +414,13 @@ class Hourly100SMABot:
     # --------------------------------------------------- Signal Evaluation
     def analyze_symbol(self, stock_cfg: Dict[str, Any], ltp: float) -> Dict[str, Any]:
         exch = stock_cfg.get("exchange", "NSE").upper()
-        sym = stock_cfg["symbol"].strip().upper()
+        sym = stock_cfg.get("resolved_symbol", stock_cfg["symbol"]).strip().upper()
         key = f"{exch}:{sym}"
         token = self.instrument_tokens.get(key)
 
-        support = stock_cfg.get("support")
-        resistance = stock_cfg.get("resistance")
-        support = float(support) if support is not None else None
-        resistance = float(resistance) if resistance is not None else None
+        support = float(stock_cfg["support"]) if stock_cfg.get("support") is not None else None
+        resistance = float(stock_cfg["resistance"]) if stock_cfg.get("resistance") is not None else None
+        resistance_2 = float(stock_cfg["resistance_2"]) if stock_cfg.get("resistance_2") is not None else None
 
         buf_pct = float(self.cfg.get("sma_breakout_buffer_pct", 1.0)) / 100.0
         touch_tol_pct = float(self.cfg.get("sma_touch_tolerance_pct", 0.35)) / 100.0
@@ -335,18 +437,26 @@ class Hourly100SMABot:
         prev_sma100 = float(prev["sma100"])
         rsi14 = float(curr["rsi14"]) if not pd.isna(curr["rsi14"]) else 50.0
         vol_curr = float(curr["volume"])
-        vol_avg = float(curr["vol_sma20"]) if not pd.isna(curr["vol_sma20"]) and curr["vol_sma20"] > 0 else max(1.0, vol_curr)
+        vol_avg = (
+            float(curr["vol_sma20"])
+            if not pd.isna(curr["vol_sma20"]) and curr["vol_sma20"] > 0
+            else max(1.0, vol_curr)
+        )
         vol_ratio = round(vol_curr / vol_avg, 2)
 
         c_open = float(curr["open"])
         c_high = float(curr["high"])
         c_low = float(curr["low"])
-        c_close = float(ltp)  # Use real-time LTP for current forming hourly candle
+        c_close = float(ltp)  # Real-time LTP for current forming hourly candle
         candle_stamp = str(curr["date"])
 
         # Contextual interpretations
         sma_diff_pct = ((c_close - sma100) / sma100) * 100.0
-        sma_pos = f"ABOVE 100-SMA ({sma_diff_pct:+.2f}%)" if c_close >= sma100 else f"BELOW 100-SMA ({sma_diff_pct:+.2f}%)"
+        sma_pos = (
+            f"ABOVE 100-SMA ({sma_diff_pct:+.2f}%)"
+            if c_close >= sma100
+            else f"BELOW 100-SMA ({sma_diff_pct:+.2f}%)"
+        )
 
         if rsi14 >= 60:
             rsi_state = f"Bullish ({rsi14:.1f})"
@@ -355,15 +465,20 @@ class Hourly100SMABot:
         else:
             rsi_state = f"Neutral ({rsi14:.1f})"
 
-        vol_state = f"High ({vol_ratio:.2f}x avg)" if vol_ratio >= 1.25 else f"Normal ({vol_ratio:.2f}x avg)"
+        vol_state = (
+            "N/A (Spot Index)"
+            if vol_curr == 0
+            else (f"High ({vol_ratio:.2f}x avg)" if vol_ratio >= 1.25 else f"Normal ({vol_ratio:.2f}x avg)")
+        )
+        vol_confirmed = True if vol_curr == 0 else (vol_ratio >= 1.1)
 
         signals: List[Dict[str, str]] = []
 
         # ------------------------------------------------------------------
-        # RULE 1: Support / Resistance Break Up or Down + Confirmations
+        # RULE 1: Support / Resistance (R1 & R2) Break Up or Down
         # ------------------------------------------------------------------
         if resistance is not None and c_close > resistance and float(prev["close"]) <= resistance:
-            confirmed = (c_close > sma100) and (rsi14 > 55) and (vol_ratio >= 1.1)
+            confirmed = (c_close > sma100) and (rsi14 > 55) and vol_confirmed
             tag_txt = "CONFIRMED" if confirmed else "UNCONFIRMED"
             signals.append({
                 "code": "RES_BREAKUP",
@@ -376,8 +491,22 @@ class Hourly100SMABot:
                 ),
             })
 
+        if resistance_2 is not None and c_close > resistance_2 and float(prev["close"]) <= resistance_2:
+            confirmed = (c_close > sma100) and (rsi14 > 55) and vol_confirmed
+            tag_txt = "CONFIRMED" if confirmed else "UNCONFIRMED"
+            signals.append({
+                "code": "RES2_BREAKUP",
+                "direction": "LONG" if confirmed else "WATCH",
+                "title": f"{sym}: Resistance-2 Break UP ({tag_txt})",
+                "detail": (
+                    f"LTP ₹{c_close:.2f} broke R2 ₹{resistance_2:.2f}\n"
+                    f"100-SMA (₹{sma100:.2f}): {sma_pos}\n"
+                    f"RSI(14): {rsi_state} | Volume: {vol_state}"
+                ),
+            })
+
         if support is not None and c_close < support and float(prev["close"]) >= support:
-            confirmed = (c_close < sma100) and (rsi14 < 45) and (vol_ratio >= 1.1)
+            confirmed = (c_close < sma100) and (rsi14 < 45) and vol_confirmed
             tag_txt = "CONFIRMED" if confirmed else "UNCONFIRMED"
             signals.append({
                 "code": "SUP_BREAKDOWN",
@@ -396,7 +525,6 @@ class Hourly100SMABot:
         upper_1pct = sma100 * (1.0 + buf_pct)
         lower_1pct = sma100 * (1.0 - buf_pct)
 
-        # Crossed from below/near 100 SMA to >= +1% above 100 SMA
         if c_close >= upper_1pct and float(prev["close"]) < prev_sma100 * (1.0 + buf_pct):
             signals.append({
                 "code": "SMA100_BREAK_UP_1PCT",
@@ -408,7 +536,6 @@ class Hourly100SMABot:
                 ),
             })
 
-        # Crossed from above/near 100 SMA to <= -1% below 100 SMA
         if c_close <= lower_1pct and float(prev["close"]) > prev_sma100 * (1.0 - buf_pct):
             signals.append({
                 "code": "SMA100_BREAK_DOWN_1PCT",
@@ -422,7 +549,7 @@ class Hourly100SMABot:
 
         # ------------------------------------------------------------------
         # RULE 3: Support / Resistance Taken at 100-SMA
-        # (Shadow/wick rejection OR green candle touching/near 100 SMA)
+        # (Shadow/wick rejection OR green/red candle touching/near 100 SMA)
         # ------------------------------------------------------------------
         candle_range = max(0.05, c_high - c_low)
         body_low = min(c_open, c_close)
@@ -434,14 +561,13 @@ class Hourly100SMABot:
 
         near_band = sma100 * touch_tol_pct
 
-        # Bullish Support at 100-SMA:
-        # Low touches or dips slightly through 100-SMA while close stays above 100-SMA,
-        # AND either lower shadow >= 40% of candle range OR it's a green candle near/touching 100-SMA
         touched_support_sma = (c_low <= sma100 + near_band) and (c_close >= sma100 - near_band * 0.5)
         bullish_wick = lower_shadow >= (0.40 * candle_range)
         if touched_support_sma and (bullish_wick or is_green):
-            pattern = "Lower Shadow Rejection + Green" if (bullish_wick and is_green) else (
-                "Lower Shadow Rejection" if bullish_wick else "Green Candle Near/Touch"
+            pattern = (
+                "Lower Shadow Rejection + Green"
+                if (bullish_wick and is_green)
+                else ("Lower Shadow Rejection" if bullish_wick else "Green Candle Near/Touch")
             )
             signals.append({
                 "code": "SMA100_SUPPORT_BOUNCE",
@@ -454,14 +580,13 @@ class Hourly100SMABot:
                 ),
             })
 
-        # Bearish Resistance at 100-SMA:
-        # High touches or pokes above 100-SMA while close stays below 100-SMA,
-        # with upper shadow >= 40% of candle range or red rejection candle
         touched_res_sma = (c_high >= sma100 - near_band) and (c_close <= sma100 + near_band * 0.5)
         bearish_wick = upper_shadow >= (0.40 * candle_range)
         if touched_res_sma and (bearish_wick or is_red):
-            pattern = "Upper Shadow Rejection + Red" if (bearish_wick and is_red) else (
-                "Upper Shadow Rejection" if bearish_wick else "Red Candle Near/Touch"
+            pattern = (
+                "Upper Shadow Rejection + Red"
+                if (bearish_wick and is_red)
+                else ("Upper Shadow Rejection" if bearish_wick else "Red Candle Near/Touch")
             )
             signals.append({
                 "code": "SMA100_RESISTANCE_REJECT",
@@ -484,16 +609,23 @@ class Hourly100SMABot:
                 tags="rotating_light" if sig["direction"] == "SHORT" else "chart_with_upwards_trend",
             )
 
+        res_display = (
+            f"{resistance}/{resistance_2}"
+            if (resistance is not None and resistance_2 is not None)
+            else (f"{resistance}" if resistance is not None else "-")
+        )
+
         return {
             "symbol": sym,
             "exchange": exch,
+            "paper_trade": stock_cfg.get("paper_trade", True),
             "ltp": c_close,
             "sma100": round(sma100, 2),
             "sma_diff_pct": round(sma_diff_pct, 2),
             "rsi14": round(rsi14, 1),
             "vol_ratio": vol_ratio,
             "support": support,
-            "resistance": resistance,
+            "resistance_display": res_display,
             "signals": signals,
         }
 
@@ -558,7 +690,9 @@ class Hourly100SMABot:
         self._save_ledger()
 
     def maybe_open_paper_trade(self, analysis: Dict[str, Any]) -> None:
-        if not analysis or not analysis.get("signals"):
+        if not analysis or not analysis.get("paper_trade", True):
+            return
+        if not analysis.get("signals"):
             return
 
         sym = analysis["symbol"]
@@ -570,7 +704,6 @@ class Hourly100SMABot:
         if any(p["symbol"] == sym for p in open_pos):
             return
 
-        # Pick first actionable LONG or SHORT signal
         actionable = [s for s in analysis["signals"] if s["direction"] in ("LONG", "SHORT")]
         if not actionable:
             return
@@ -622,34 +755,56 @@ class Hourly100SMABot:
         )
 
     # ------------------------------------------------------------ Main Cycle
-    def is_market_open(self) -> bool:
+    def is_nse_open(self) -> bool:
         now = now_ist()
         if now.weekday() >= 5:
             return False
         t = now.time()
         return datetime.strptime("09:15", "%H:%M").time() <= t <= datetime.strptime("15:30", "%H:%M").time()
 
+    def is_mcx_open(self) -> bool:
+        now = now_ist()
+        if now.weekday() >= 5:
+            return False
+        t = now.time()
+        return datetime.strptime("09:00", "%H:%M").time() <= t <= datetime.strptime("23:30", "%H:%M").time()
+
+    def is_market_open(self) -> bool:
+        return self.is_nse_open() or self.is_mcx_open()
+
     def run_cycle(self) -> None:
         self.cfg = self._load_config()
+        self.resolve_instrument_tokens()
         stocks = self.cfg.get("stocks", [])
         if not stocks:
             logger.warning("No stocks configured in h100sma_trading.json.")
             return
 
-        instruments = [f"{s.get('exchange', 'NSE').upper()}:{s['symbol'].strip().upper()}" for s in stocks]
+        active_stocks = [
+            s for s in stocks
+            if (s.get("exchange", "NSE").upper() == "NSE" and self.is_nse_open())
+            or (s.get("exchange", "NSE").upper() == "MCX" and self.is_mcx_open())
+        ]
+        if not active_stocks:
+            return
+
+        instruments = [
+            f"{s.get('exchange', 'NSE').upper()}:{s.get('resolved_symbol', s['symbol']).strip().upper()}"
+            for s in active_stocks
+        ]
         quotes = self.kite.quote(instruments)
         ltp_map = {k.split(":")[1]: float(v["last_price"]) for k, v in quotes.items()}
 
         # 1. Check exits on existing paper positions first
         self.manage_paper_positions(ltp_map)
 
-        # 2. Scan hourly candles for each stock
+        # 2. Scan hourly candles for each active symbol
         print(f"\n--- H100-SMA SCAN [{now_ist().strftime('%Y-%m-%d %H:%M:%S IST')}] ---")
-        print(f"{'SYMBOL':<12} {'LTP':>10} {'100-SMA':>10} {'DIFF%':>8} {'RSI14':>7} {'VOL_X':>7} {'SUP / RES':>20}")
-        print("-" * 82)
+        print(f"{'SYMBOL':<16} {'LTP':>10} {'100-SMA':>10} {'DIFF%':>8} {'RSI14':>7} {'VOL_X':>7} {'SUP / RES':>22}")
+        print("-" * 88)
 
-        for s in stocks:
-            sym = s["symbol"].strip().upper()
+        for s in active_stocks:
+            sym = s.get("resolved_symbol", s["symbol"]).strip().upper()
             ltp = ltp_map.get(sym)
             if ltp is None:
                 continue
@@ -658,14 +813,14 @@ class Hourly100SMABot:
             if not res:
                 continue
 
-            sr_str = f"{res['support'] or '-'} / {res['resistance'] or '-'}"
+            sr_str = f"{res['support'] or '-'} / {res['resistance_display']}"
             print(
-                f"{sym:<12} ₹{res['ltp']:>9,.2f} ₹{res['sma100']:>9,.2f} "
-                f"{res['sma_diff_pct']:>+7.2f}% {res['rsi14']:>7.1f} {res['vol_ratio']:>6.2f}x {sr_str:>20}"
+                f"{sym:<16} ₹{res['ltp']:>9,.2f} ₹{res['sma100']:>9,.2f} "
+                f"{res['sma_diff_pct']:>+7.2f}% {res['rsi14']:>7.1f} {res['vol_ratio']:>6.2f}x {sr_str:>22}"
             )
             self.maybe_open_paper_trade(res)
 
-        print("-" * 82)
+        print("-" * 88)
         logger.info(
             f"Cycle complete | Open Positions: {len(self.ledger.get('open_positions', []))} | "
             f"Realized P&L: ₹{self.ledger.get('realized_pnl', 0.0):+,.2f}"
@@ -673,17 +828,12 @@ class Hourly100SMABot:
 
     def run(self, run_once: bool = False) -> None:
         if not self.instrument_tokens:
-            self.resolve_instrument_tokens()
+            self.resolve_instrument_tokens(force_refresh=True)
 
         interval_min = max(1, int(self.cfg.get("check_interval_minutes", 15)))
-        self.send_alert(
-            alert_key="BOT_START",
-            candle_stamp=now_ist().strftime("%Y-%m-%d"),
-            title="H100SMA Paper Bot Started",
-            message=f"Tracking {len(self.cfg.get('stocks', []))} stocks every {interval_min} min.",
-            priority="low",
-            tags="rocket",
-        )
+
+        # Always fire startup notification on every start (no daily deduplication)
+        self.send_startup_alert(mode_label="ONCE" if run_once else "15M_LOOP")
 
         if run_once:
             self.run_cycle()

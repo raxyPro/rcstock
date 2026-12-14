@@ -31,6 +31,35 @@
     {
       "symbol": "SBIN",
       "exchange": "NSE"
+    },
+    {
+      "symbol": "NIFTY 50",
+      "exchange": "NSE",
+      "support": 25547.0,
+      "resistance": 26170.0,
+      "paper_trade": false
+    },
+    {
+      "symbol": "NIFTY BANK",
+      "exchange": "NSE",
+      "support": 62585.0,
+      "resistance": 65176.0,
+      "paper_trade": false
+    },
+    {
+      "symbol": "GOLDM",
+      "exchange": "MCX",
+      "auto_near_future": true,
+      "support": 126985.0,
+      "resistance": 128484.0
+    },
+    {
+      "symbol": "CRUDEOILM",
+      "exchange": "MCX",
+      "auto_near_future": true,
+      "support": null,
+      "resistance": 7069.0,
+      "resistance_2": 7405.0
     }
   ]
 }
