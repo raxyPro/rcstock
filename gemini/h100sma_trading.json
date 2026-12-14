@@ -1,0 +1,36 @@
+{
+  "capital_inr": 500000,
+  "allocation_per_trade_inr": 100000,
+  "max_open_positions": 5,
+  "check_interval_minutes": 15,
+  "sma_period": 100,
+  "rsi_period": 14,
+  "sma_breakout_buffer_pct": 1.0,
+  "sma_touch_tolerance_pct": 0.35,
+  "sl_pct": 1.5,
+  "target_pct": 3.0,
+  "stocks": [
+    {
+      "symbol": "RELIANCE",
+      "exchange": "NSE",
+      "support": 1265.0,
+      "resistance": 1310.0
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "exchange": "NSE",
+      "support": 1740.0,
+      "resistance": 1815.0
+    },
+    {
+      "symbol": "INFY",
+      "exchange": "NSE",
+      "support": null,
+      "resistance": 1890.0
+    },
+    {
+      "symbol": "SBIN",
+      "exchange": "NSE"
+    }
+  ]
+}
