@@ -196,3 +196,25 @@ Open (4): RELIANCE: 90q @ ₹1386.1 (+63), EICHERMOT: 15q @ ₹8044.5 (+682), HC
 2026-12-13 21:09:12,350 | INFO | plugin_name: mysql_native_password
 2026-12-13 21:09:12,353 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
 2026-12-13 21:09:16,242 | ERROR | Startup diagnostics failed - bot NOT started.
+2026-12-14 22:57:12,557 | INFO | package: mysql.connector.plugins
+2026-12-14 22:57:12,564 | INFO | plugin_name: caching_sha2_password
+2026-12-14 22:57:12,565 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-14 22:57:12,591 | INFO | package: mysql.connector.plugins
+2026-12-14 22:57:12,592 | INFO | plugin_name: mysql_native_password
+2026-12-14 22:57:12,599 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-14 22:57:15,376 | ERROR | Startup diagnostics failed - bot NOT started.
+2026-12-14 23:15:47,891 | INFO | package: mysql.connector.plugins
+2026-12-14 23:15:47,903 | INFO | plugin_name: caching_sha2_password
+2026-12-14 23:15:47,903 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-14 23:15:47,906 | INFO | package: mysql.connector.plugins
+2026-12-14 23:15:47,906 | INFO | plugin_name: mysql_native_password
+2026-12-14 23:15:47,909 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-14 23:15:50,095 | ERROR | Startup diagnostics failed - bot NOT started.
+2026-12-14 23:17:55,764 | INFO | package: mysql.connector.plugins
+2026-12-14 23:17:55,765 | INFO | plugin_name: caching_sha2_password
+2026-12-14 23:17:55,766 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-14 23:17:55,768 | INFO | package: mysql.connector.plugins
+2026-12-14 23:17:55,768 | INFO | plugin_name: mysql_native_password
+2026-12-14 23:17:55,770 | INFO | AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-14 23:17:57,827 | INFO | [PUSH ALERT] rcstock DB Paper Bot Started | Open: 15 | Cash: ₹-428,966
+2026-12-14 23:17:59,030 | INFO | NSE closed (23:17:59 IST). Waiting...
