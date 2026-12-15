@@ -1,5 +1,4 @@
 """
---
 h100sma_trading.py
 Hourly 100-SMA Paper-Trading & Mobile Push Alert Bot (Zerodha Kite Connect).
 
@@ -42,25 +41,113 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 import requests
-from dotenv import find_dotenv, load_dotenv
 from kiteconnect import KiteConnect
 
+
 # ---------------------------------------------------------------------- ENV
-ENV_PATH = find_dotenv(usecwd=True) or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-load_dotenv(ENV_PATH, override=True)
+def load_env(filepath: str) -> dict:
+    cfg = {}
+    if os.path.exists(filepath):
+        with open(filepath, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                if line.startswith("[") and line.endswith("]"):
+                    continue
+                k, v = line.split("=", 1)
+                val = v.strip().strip('"').strip("'")
+                if val != "...":
+                    cfg[k.strip()] = val
+    return cfg
+
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-BASE_DIR = os.getenv("BASE_DIR", SCRIPT_DIR).strip()
+LOCAL_ENV = os.path.join(SCRIPT_DIR, ".env")
+_local_boot = load_env(LOCAL_ENV)
 
-CONFIG_FILE = os.getenv(
-    "H100_CONFIG_FILE",
-    os.path.join(SCRIPT_DIR, "h100sma_trading.json")
-    if os.path.exists(os.path.join(SCRIPT_DIR, "h100sma_trading.json"))
-    else os.path.join(BASE_DIR, "h100sma_trading.json"),
+BASE_DIR = (
+    _local_boot.get("BASE_DIR")
+    or os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock")
+).strip()
+DATA_DIR = (
+    _local_boot.get("DATA_DIR")
+    or os.getenv("DATA_DIR", r"C:\Users\Hp\ramsc-od\OneDrive\Data")
 ).strip()
 
-LEDGER_FILE = os.getenv("H100_LEDGER_FILE", os.path.join(SCRIPT_DIR, "h100sma_paper_ledger.json")).strip()
-LOG_FILE = os.getenv("H100_LOG_FILE", os.path.join(SCRIPT_DIR, "h100sma_trading.log")).strip()
+MARKET_ENV = (
+    _local_boot.get("MARKET_ENV")
+    or os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env"))
+).strip()
+LIBS_ENV = (
+    _local_boot.get("LIBS_ENV")
+    or os.getenv("LIBS_ENV", os.path.join(BASE_DIR, "libs", ".env"))
+).strip()
+BROKER_SESSION_KEY = (
+    _local_boot.get("BROKER_SESSION_KEY")
+    or os.getenv("BROKER_SESSION_KEY", "zerodha-rax")
+).strip()
+
+
+def _resolve_broker_session_path() -> str:
+    explicit = (_local_boot.get("BROKER_SESSION") or os.getenv("BROKER_SESSION", "")).strip()
+    if explicit and os.path.exists(explicit):
+        return explicit
+
+    candidates = [
+        os.path.join(BASE_DIR, "libs", "broker_session.json"),
+        os.path.join(BASE_DIR, "broker_session.json"),
+        os.path.join(BASE_DIR, "market", "broker_session.json"),
+        os.path.join(BASE_DIR, "autotrade", "broker_session.json"),
+        os.path.join(SCRIPT_DIR, "broker_session.json"),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return explicit or candidates[0]
+
+
+def _resolve_config_file() -> str:
+    explicit = (_local_boot.get("H100_CONFIG_FILE") or os.getenv("H100_CONFIG_FILE", "")).strip()
+    if explicit:
+        return explicit
+    for candidate in (
+        os.path.join(SCRIPT_DIR, "h100sma_trading.json"),
+        os.path.join(BASE_DIR, "h100sma_trading.json"),
+        os.path.join(BASE_DIR, "market", "h100sma_trading.json"),
+    ):
+        if os.path.exists(candidate):
+            return candidate
+    return os.path.join(SCRIPT_DIR, "h100sma_trading.json")
+
+
+def _resolve_ledger_file() -> str:
+    explicit = (_local_boot.get("H100_LEDGER_FILE") or os.getenv("H100_LEDGER_FILE", "")).strip()
+    if explicit:
+        return explicit
+    local_ledger = os.path.join(SCRIPT_DIR, "h100sma_paper_ledger.json")
+    if os.path.exists(local_ledger):
+        return local_ledger
+    if DATA_DIR and os.path.isdir(DATA_DIR):
+        return os.path.join(DATA_DIR, "h100sma_paper_ledger.json")
+    return local_ledger
+
+
+def _resolve_log_file() -> str:
+    explicit = (_local_boot.get("H100_LOG_FILE") or os.getenv("H100_LOG_FILE", "")).strip()
+    if explicit:
+        return explicit
+    if DATA_DIR and os.path.isdir(DATA_DIR):
+        log_dir = os.path.join(DATA_DIR, "logs")
+        os.makedirs(log_dir, exist_ok=True)
+        return os.path.join(log_dir, "h100sma_trading.log")
+    return os.path.join(SCRIPT_DIR, "h100sma_trading.log")
+
+
+BROKER_SESSION = _resolve_broker_session_path()
+CONFIG_FILE = _resolve_config_file()
+LEDGER_FILE = _resolve_ledger_file()
+LOG_FILE = _resolve_log_file()
 
 try:
     from zoneinfo import ZoneInfo
@@ -97,24 +184,54 @@ def _mask_secret(val: str, visible: int = 4) -> str:
     return f"{val[:visible]}...{val[-visible:]} (len={len(val)})"
 
 
+def load_zerodha_session(session_file: str, session_key: str = BROKER_SESSION_KEY) -> Dict[str, Any]:
+    """Reads the Zerodha session block (e.g., 'zerodha-rax') from broker_session.json."""
+    if not os.path.exists(session_file):
+        return {}
+    try:
+        with open(session_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        entry = data.get(session_key, {})
+        return entry if isinstance(entry, dict) else {}
+    except Exception as e:
+        logger.error(f"Failed reading {session_file}: {e}")
+        return {}
+
+
 class Hourly100SMABot:
     def __init__(self, config_path: str = CONFIG_FILE, ledger_path: str = LEDGER_FILE):
+        self.local_cfg = load_env(LOCAL_ENV)
+        self.market_cfg = {**load_env(MARKET_ENV), **load_env(LIBS_ENV)}
+
+        self.base_dir = self._get_local_cfg("BASE_DIR", BASE_DIR)
+        self.data_dir = self._get_local_cfg("DATA_DIR", DATA_DIR)
+        self.broker_session_path = _resolve_broker_session_path()
+
         self.config_path = config_path
         self.ledger_path = ledger_path
         self.cfg = self._load_config()
         self.ledger = self._load_ledger()
 
-        # Notification queue read from .env (supports NTFY_H100_TOPIC, NTFY_QUEUE, or NTFY_TOPIC)
+        # Notification queue read from local .env (NTFY_TOPIC_H100 first)
         self.ntfy_topic = (
-            os.getenv("NTFY_H100_TOPIC")
-            or os.getenv("NTFY_QUEUE")
-            or os.getenv("NTFY_TOPIC", "")
-        ).strip()
-        self.tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-        self.tg_chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+            self._get_local_cfg("NTFY_TOPIC_H100")
+            or self._get_local_cfg("NTFY_H100_TOPIC")
+            or self._get_local_cfg("NTFY_QUEUE")
+            or self._get_cfg("NTFY_TOPIC")
+        )
+        self.tg_token = self._get_local_cfg("TELEGRAM_BOT_TOKEN") or self._get_cfg("TELEGRAM_BOT_TOKEN")
+        self.tg_chat_id = self._get_local_cfg("TELEGRAM_CHAT_ID") or self._get_cfg("TELEGRAM_CHAT_ID")
 
-        self.api_key = os.getenv("KITE_API_KEY", "").strip()
-        self.access_token = os.getenv("KITE_ACCESS_TOKEN", "").strip()
+        # Zerodha credentials from libs\.env + libs\broker_session.json
+        self.session_meta = load_zerodha_session(self.broker_session_path, BROKER_SESSION_KEY)
+        self.api_key = (
+            str(self.session_meta.get("api_key", "")).strip()
+            or self._get_first_cfg(["ZERODHA_RAX_API_KEY", "KITE_API_KEY", "ZERODHA_API_KEY", "API_KEY"])
+        )
+        self.access_token = (
+            str(self.session_meta.get("token", "")).strip()
+            or self._get_first_cfg(["ZERODHA_RAX_ACCESS_TOKEN", "KITE_ACCESS_TOKEN", "ZERODHA_ACCESS_TOKEN"])
+        )
         self.kite = self._init_kite()
 
         self.instrument_tokens: Dict[str, int] = {}
@@ -122,6 +239,28 @@ class Hourly100SMABot:
         self._tokens_loaded_date: str = ""
         # Deduplication map: { "RELIANCE:SMA100_UP": "2026-12-14 11:00" }
         self.alert_cooldown: Dict[str, str] = {}
+
+    def _get_local_cfg(self, key: str, default: str = "") -> str:
+        val = self.local_cfg.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+        return default
+
+    def _get_cfg(self, key: str, default: str = "") -> str:
+        val = self.market_cfg.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+        val_local = self.local_cfg.get(key)
+        if val_local is not None and str(val_local).strip() != "":
+            return str(val_local).strip()
+        return os.getenv(key, default).strip()
+
+    def _get_first_cfg(self, keys: List[str], default: str = "") -> str:
+        for k in keys:
+            val = self._get_cfg(k)
+            if val:
+                return val
+        return default
 
     # ------------------------------------------------------------ Config/IO
     def _load_config(self) -> Dict[str, Any]:
@@ -155,6 +294,20 @@ class Hourly100SMABot:
         if self.access_token:
             kite.set_access_token(self.access_token)
         return kite
+
+    def _refresh_kite_token(self) -> None:
+        """Hot-reloads token from broker_session.json if updated on disk."""
+        self.broker_session_path = _resolve_broker_session_path()
+        meta = load_zerodha_session(self.broker_session_path, BROKER_SESSION_KEY)
+        latest_token = str(meta.get("token", "")).strip()
+        if latest_token and latest_token != self.access_token:
+            self.session_meta = meta
+            self.access_token = latest_token
+            self.kite.set_access_token(self.access_token)
+            logger.info(
+                f"Reloaded Zerodha token from {self.broker_session_path} "
+                f"[{BROKER_SESSION_KEY} | {meta.get('client_code', '?')} | expires {meta.get('expires', '?')}]"
+            )
 
     def resolve_instrument_tokens(self, force_refresh: bool = False) -> None:
         stocks = self.cfg.get("stocks", [])
@@ -224,8 +377,8 @@ class Hourly100SMABot:
     def run_startup_diagnostics(self) -> bool:
         results: List[Tuple[str, str, str, bool]] = []
 
-        def report(ok: bool, name: str, detail: str = "", critical: bool = True) -> bool:
-            status = "PASS" if ok else ("WARN" if not critical else "FAIL")
+        def report(ok: bool, name: str, detail: str = "", critical: bool = True, warn: bool = False) -> bool:
+            status = "PASS" if ok else ("WARN" if (warn or not critical) else "FAIL")
             results.append((status, name, detail, critical))
             print(f" [{status}] {name:<26} {detail}")
             return ok
@@ -236,17 +389,47 @@ class Hourly100SMABot:
 
         ist_now = now_ist()
         report(True, "Machine", f"{platform.node()} | Python {platform.python_version()}")
-        report(bool(ENV_PATH), ".env file", ENV_PATH or "NOT FOUND")
+        report(os.path.exists(LOCAL_ENV), "LOCAL_ENV", LOCAL_ENV, critical=False)
+        report(os.path.isdir(self.base_dir), "BASE_DIR", self.base_dir, critical=False)
+        report(os.path.isdir(self.data_dir), "DATA_DIR", self.data_dir, critical=False)
+        report(os.path.exists(LIBS_ENV), "LIBS_ENV", LIBS_ENV, critical=False)
+        report(os.path.exists(self.broker_session_path), "BROKER_SESSION", self.broker_session_path)
         report(
             os.path.exists(self.config_path),
             "Watchlist JSON",
             f"{self.config_path} ({len(self.cfg.get('stocks', []))} symbols)",
         )
+        report(True, "Ledger File", self.ledger_path, critical=False)
         report(True, "Log File", LOG_FILE, critical=False)
-        report(bool(self.ntfy_topic), "Notification Queue", self.ntfy_topic or "NOT SET in .env", critical=False)
+        report(bool(self.ntfy_topic), "Notification Queue", self.ntfy_topic or "NTFY_TOPIC_H100 not set", critical=False)
 
-        report(bool(self.api_key), "KITE_API_KEY", _mask_secret(self.api_key))
-        report(bool(self.access_token), "KITE_ACCESS_TOKEN", _mask_secret(self.access_token))
+        report(bool(self.api_key), "ZERODHA_RAX_API_KEY", _mask_secret(self.api_key))
+
+        sess_info = ""
+        if self.session_meta:
+            sess_info = (
+                f" | {BROKER_SESSION_KEY} ({self.session_meta.get('client_code', '?')} - "
+                f"{self.session_meta.get('client_name', '?')}, exp={self.session_meta.get('expires', '?')})"
+            )
+        report(bool(self.access_token), "KITE_ACCESS_TOKEN", _mask_secret(self.access_token) + sess_info)
+
+        exp_str = str(self.session_meta.get("expires", "")).strip()
+        if exp_str:
+            try:
+                exp_dt = datetime.fromisoformat(exp_str)
+                if exp_dt.tzinfo is None:
+                    exp_dt = exp_dt.replace(tzinfo=IST)
+                is_fresh = ist_now < exp_dt
+                report(
+                    is_fresh,
+                    "Session expiry",
+                    f"{exp_str} IST ({'valid' if is_fresh else 'EXPIRED - refresh token'})",
+                    critical=False,
+                    warn=not is_fresh,
+                )
+            except Exception:
+                pass
+
         creds_ok = bool(self.api_key and self.access_token)
 
         net_ok = False
@@ -272,15 +455,6 @@ class Hourly100SMABot:
                 report(False, "Kite login / tokens", f"{type(e).__name__}: {e}")
         else:
             report(False, "Kite login (profile)", "skipped")
-
-        if self.ntfy_topic:
-            ok, detail = self._ntfy_post(
-                "H100SMA Bot Check",
-                f"Diagnostics OK on {platform.node()} at {ist_now.strftime('%H:%M:%S IST')}",
-                "low",
-                "white_check_mark",
-            )
-            report(ok, "ntfy Queue Test", f"{detail} | queue={self.ntfy_topic}", critical=False)
 
         crit_fail = [r for r in results if r[0] == "FAIL"]
         print("=" * 78)
@@ -335,7 +509,7 @@ class Hourly100SMABot:
                 logger.error(f"Telegram push failed: {e}")
 
     def send_startup_alert(self, mode_label: str = "LOOP") -> None:
-        """Unconditionally sends a startup push alert on every launch."""
+        """Unconditionally sends a high-priority startup push alert on every launch."""
         now_dt = now_ist()
         stocks = self.cfg.get("stocks", [])
         symbols_preview = ", ".join(
@@ -363,7 +537,7 @@ class Hourly100SMABot:
             if not ok:
                 logger.error(f"Startup ntfy push failed: {detail}")
         else:
-            logger.warning("Startup alert skipped for ntfy: queue topic is empty in .env")
+            logger.warning("Startup alert skipped for ntfy: NTFY_TOPIC_H100 is empty in .env")
 
         if self.tg_token and self.tg_chat_id:
             try:
@@ -774,6 +948,7 @@ class Hourly100SMABot:
         return self.is_nse_open() or self.is_mcx_open()
 
     def run_cycle(self) -> None:
+        self._refresh_kite_token()
         self.cfg = self._load_config()
         self.resolve_instrument_tokens()
         stocks = self.cfg.get("stocks", [])
@@ -876,4 +1051,3 @@ if __name__ == "__main__":
         sys.exit(2)
 
     bot.run(run_once="--once" in args)
-    

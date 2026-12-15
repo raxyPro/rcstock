@@ -1,4 +1,3 @@
-#
 """
 rcstock_trade_bot.py
 MySQL-Backed Zerodha Kite Connect Paper-Trading & Mobile Push Alert Bot.
@@ -22,7 +21,7 @@ import socket
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import mysql.connector
 import requests
@@ -41,13 +40,13 @@ def load_env(filepath: str) -> dict:
                     continue
                 k, v = line.split("=", 1)
                 val = v.strip().strip('"').strip("'")
-                # Skip placeholder "..." values
                 if val != "...":
                     cfg[k.strip()] = val
     return cfg
 
 
-LOCAL_ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+LOCAL_ENV = os.path.join(SCRIPT_DIR, ".env")
 _local_boot = load_env(LOCAL_ENV)
 
 BASE_DIR = (
@@ -83,7 +82,7 @@ def _resolve_broker_session_path() -> str:
         os.path.join(BASE_DIR, "broker_session.json"),
         os.path.join(BASE_DIR, "market", "broker_session.json"),
         os.path.join(BASE_DIR, "autotrade", "broker_session.json"),
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "broker_session.json"),
+        os.path.join(SCRIPT_DIR, "broker_session.json"),
     ]
     for path in candidates:
         if os.path.exists(path):
@@ -99,7 +98,7 @@ def _resolve_log_file() -> str:
         log_dir = os.path.join(DATA_DIR, "logs")
         os.makedirs(log_dir, exist_ok=True)
         return os.path.join(log_dir, "rcstock_kite_paper.log")
-    return "rcstock_kite_paper.log"
+    return os.path.join(SCRIPT_DIR, "rcstock_kite_paper.log")
 
 
 BROKER_SESSION = _resolve_broker_session_path()
@@ -339,7 +338,7 @@ class KitePaperBotDB:
             return ok
 
         print("\n" + "=" * 78)
-        print(" STARTUP DIAGNOSTICS  (MySQL + Kite connectivity check)")
+        print(" STARTUP DIAGNOSTICS  (rcstock Daily MySQL + Kite Paper Bot)")
         print("=" * 78)
 
         ist_now = now_ist()
@@ -351,6 +350,7 @@ class KitePaperBotDB:
         report(os.path.exists(LIBS_ENV), "LIBS_ENV", LIBS_ENV, critical=False)
         report(os.path.exists(self.broker_session_path), "BROKER_SESSION", self.broker_session_path)
         report(True, "Clock (IST)", ist_now.strftime("%Y-%m-%d %H:%M:%S %Z"), critical=False)
+        report(bool(self.ntfy_topic), "Notification Queue", self.ntfy_topic or "NTFY_TOPIC_DAILY not set", critical=False)
 
         # DB check
         try:
@@ -439,26 +439,6 @@ class KitePaperBotDB:
             else:
                 report(True, "Market data (quote)", "0 active/pending symbols in DB", critical=False)
 
-        if self.ntfy_topic:
-            ok, detail = self._ntfy_post(
-                "rcstock DB bot check",
-                f"Startup check from {platform.node()} at {ist_now.strftime('%H:%M:%S IST')}",
-                "low",
-                "white_check_mark",
-            )
-            report(ok, "ntfy push", f"{detail} | topic={self.ntfy_topic}", critical=False)
-        else:
-            report(False, "ntfy push", "NTFY_TOPIC_DAILY not set", critical=False, warn=True)
-
-        tg_ok = bool(self.tg_token and self.tg_chat_id)
-        report(
-            tg_ok,
-            "Telegram push",
-            f"token={_mask_secret(self.tg_token)}, chat_id={self.tg_chat_id or '<EMPTY>'}",
-            critical=False,
-            warn=not tg_ok,
-        )
-
         crit_fail = [r for r in results if r[0] == "FAIL"]
         print("=" * 78)
         print(" RESULT: READY" if not crit_fail else f" RESULT: NOT READY ({len(crit_fail)} failures)")
@@ -480,7 +460,7 @@ class KitePaperBotDB:
             return False, f"{type(e).__name__}: {e}"
 
     def send_push_alert(self, title: str, message: str, priority: str = "default", tags: str = "chart_with_upwards_trend") -> None:
-        logger.info(f"[PUSH ALERT] {title} | {message}")
+        logger.info(f"[PUSH ALERT] {title} | {message.replace(chr(10), ' ; ')}")
         if self.ntfy_topic:
             ok, detail = self._ntfy_post(title, message, priority, tags)
             if not ok:
@@ -494,6 +474,22 @@ class KitePaperBotDB:
                 )
             except Exception as e:
                 logger.error(f"Telegram push failed: {e}")
+
+    def send_startup_alert(self) -> None:
+        """Unconditionally sends a high-priority push alert when the bot starts."""
+        now_dt = now_ist()
+        acct = self.get_account_summary()
+        cands = self.get_pending_candidates()
+        market_state = "OPEN" if self.is_market_open() else "CLOSED (waiting)"
+        poll_sec = max(5, int(self.config.get("poll_interval_sec", 30)))
+
+        title = "rcstock Daily Paper Bot RUNNING"
+        message = (
+            f"Host: {platform.node()} | Time: {now_dt.strftime('%Y-%m-%d %H:%M:%S IST')}\n"
+            f"Market: {market_state} | Poll: {poll_sec}s | Queue: {self.ntfy_topic or 'NONE'}\n"
+            f"Open: {acct['open_count']} | Pending: {len(cands)} | Cash: ₹{acct['available_cash']:,.0f}"
+        )
+        self.send_push_alert(title=title, message=message, priority="high", tags="rocket")
 
     # ---------------------------------------------------------------- market
     def _parse_db_time(self, val) -> datetime.time:
@@ -955,13 +951,7 @@ class KitePaperBotDB:
     # ------------------------------------------------------------------- run
     def run(self) -> None:
         poll_sec = max(5, int(self.config.get("poll_interval_sec", 30)))
-        acct = self.get_account_summary()
-        self.send_push_alert(
-            title="rcstock DB Paper Bot Started",
-            message=f"Open: {acct['open_count']} | Cash: ₹{acct['available_cash']:,.0f}",
-            priority="low",
-            tags="rocket",
-        )
+        self.send_startup_alert()
 
         open_pos = self.get_active_positions()
         cands = self.get_pending_candidates()
