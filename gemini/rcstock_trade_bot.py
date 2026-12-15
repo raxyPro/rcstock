@@ -2,9 +2,10 @@
 rcstock_trade_bot.py
 MySQL-Backed Zerodha Kite Connect Paper-Trading & Mobile Push Alert Bot.
 
-Reads strategy config, candidate queue (`db_scan_candidates`), and active
-positions (`db_positions`) from MySQL `rcstock`, batches all quotes into ONE
-`kite.quote()` call per 30s cycle, and commits all state transitions atomically.
+Reads strategy config, new candidate queue (`db_scan_candidates`), active
+positions (`db_positions`), and fresh signals on already-held positions from
+MySQL `rcstock`, batches all quotes into ONE `kite.quote()` call per 30s cycle,
+and commits all state transitions atomically.
 
 Usage:
     python rcstock_trade_bot.py              # diagnostics, then run the bot
@@ -21,7 +22,7 @@ import socket
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import mysql.connector
 import requests
@@ -177,6 +178,8 @@ class KitePaperBotDB:
         self.tg_token = self._get_local_cfg("TELEGRAM_BOT_TOKEN") or self._get_cfg("TELEGRAM_BOT_TOKEN")
         self.tg_chat_id = self._get_local_cfg("TELEGRAM_CHAT_ID") or self._get_cfg("TELEGRAM_CHAT_ID")
         self.eod_summary_sent_date = ""
+        # Deduplicate "Already in position" fresh-signal alerts once per symbol per day
+        self.held_signal_alerted: Set[str] = set()
 
         # Zerodha credentials from libs\.env + libs\broker_session.json
         self.session_meta = load_zerodha_session(self.broker_session_path, BROKER_SESSION_KEY)
@@ -255,12 +258,46 @@ class KitePaperBotDB:
         return rows
 
     def get_pending_candidates(self) -> List[Dict[str, Any]]:
+        """Returns only new candidates not currently held in db_positions."""
         self._ensure_db()
         cur = self.cn.cursor(dictionary=True)
         cur.execute(
             """
             SELECT c.*
             FROM db_scan_candidates c
+            WHERE c.strategy_id = %s
+              AND c.scan_date = (
+                  SELECT MAX(scan_date) FROM db_scan_candidates WHERE strategy_id = %s
+              )
+              AND c.status IN ('PENDING_ENTRY', 'STANDBY')
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM db_positions p
+                  WHERE p.strategy_id = c.strategy_id
+                    AND p.symbol = c.symbol
+                    AND p.status IN ('OPEN', 'PARTIAL_EXIT')
+              )
+            ORDER BY c.scan_rank ASC
+            """,
+            (self.strategy_id, self.strategy_id),
+        )
+        rows = cur.fetchall()
+        cur.close()
+        return rows
+
+    def get_held_signal_candidates(self) -> List[Dict[str, Any]]:
+        """Returns today's scan candidates that already have an OPEN / PARTIAL_EXIT position."""
+        self._ensure_db()
+        cur = self.cn.cursor(dictionary=True)
+        cur.execute(
+            """
+            SELECT c.*, p.status AS pos_status, p.filled_qty AS pos_qty,
+                   p.avg_buy_price AS pos_avg_buy, p.current_sl AS pos_curr_sl
+            FROM db_scan_candidates c
+            INNER JOIN db_positions p
+              ON p.strategy_id = c.strategy_id
+             AND p.symbol = c.symbol
+             AND p.status IN ('OPEN', 'PARTIAL_EXIT')
             WHERE c.strategy_id = %s
               AND c.scan_date = (
                   SELECT MAX(scan_date) FROM db_scan_candidates WHERE strategy_id = %s
@@ -356,10 +393,11 @@ class KitePaperBotDB:
         try:
             acct = self.get_account_summary()
             cands = self.get_pending_candidates()
+            held_cands = self.get_held_signal_candidates()
             report(
                 True,
                 "MySQL (rcstock)",
-                f"Connected | Open={acct['open_count']}, Pending={len(cands)}, Cash=Rs {acct['available_cash']:,.2f}",
+                f"Connected | Open={acct['open_count']}, NewCands={len(cands)}, HeldSignals={len(held_cands)}, Cash=Rs {acct['available_cash']:,.2f}",
             )
         except Exception as e:
             report(False, "MySQL (rcstock)", f"{type(e).__name__}: {e}")
@@ -418,9 +456,11 @@ class KitePaperBotDB:
         if profile_ok:
             open_pos = self.get_active_positions()
             cands = self.get_pending_candidates()
+            held_cands = self.get_held_signal_candidates()
             instruments = sorted(
                 {f"{p['exchange']}:{p['symbol']}" for p in open_pos}
                 | {f"{c['exchange']}:{c['symbol']}" for c in cands}
+                | {f"{h['exchange']}:{h['symbol']}" for h in held_cands}
             )
             if instruments:
                 try:
@@ -480,6 +520,7 @@ class KitePaperBotDB:
         now_dt = now_ist()
         acct = self.get_account_summary()
         cands = self.get_pending_candidates()
+        held_cands = self.get_held_signal_candidates()
         market_state = "OPEN" if self.is_market_open() else "CLOSED (waiting)"
         poll_sec = max(5, int(self.config.get("poll_interval_sec", 30)))
 
@@ -487,7 +528,8 @@ class KitePaperBotDB:
         message = (
             f"Host: {platform.node()} | Time: {now_dt.strftime('%Y-%m-%d %H:%M:%S IST')}\n"
             f"Market: {market_state} | Poll: {poll_sec}s | Queue: {self.ntfy_topic or 'NONE'}\n"
-            f"Open: {acct['open_count']} | Pending: {len(cands)} | Cash: ₹{acct['available_cash']:,.0f}"
+            f"Open: {acct['open_count']} | New Queue: {len(cands)} | Held Signals: {len(held_cands)} | "
+            f"Cash: ₹{acct['available_cash']:,.0f}"
         )
         self.send_push_alert(title=title, message=message, priority="high", tags="rocket")
 
@@ -510,11 +552,18 @@ class KitePaperBotDB:
         eod_t = self._parse_db_time(self.config["eod_sl_check_time"])
         return now_ist().time() >= eod_t
 
-    def fetch_batch_ltp(self, open_pos: List[Dict[str, Any]], cands: List[Dict[str, Any]]) -> Dict[str, float]:
+    def fetch_batch_ltp(
+        self,
+        open_pos: List[Dict[str, Any]],
+        cands: List[Dict[str, Any]],
+        held_cands: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, float]:
         self._refresh_kite_token()
+        held_cands = held_cands or []
         instruments = sorted(
             {f"{p['exchange']}:{p['symbol']}" for p in open_pos}
             | {f"{c['exchange']}:{c['symbol']}" for c in cands}
+            | {f"{h['exchange']}:{h['symbol']}" for h in held_cands}
         )
         if not instruments:
             return {}
@@ -525,15 +574,24 @@ class KitePaperBotDB:
             logger.exception(f"Error fetching batch Kite quotes: {e}")
             return {}
 
-    def print_cycle_snapshot(self, ltp_map: Dict[str, float], open_pos: List[Dict[str, Any]], cands: List[Dict[str, Any]]) -> None:
+    def print_cycle_snapshot(
+        self,
+        ltp_map: Dict[str, float],
+        open_pos: List[Dict[str, Any]],
+        cands: List[Dict[str, Any]],
+        held_cands: Optional[List[Dict[str, Any]]] = None,
+    ) -> None:
         now_str = now_ist().strftime("%Y-%m-%d %H:%M:%S")
         acct = self.get_account_summary()
+        held_cands = held_cands if held_cands is not None else self.get_held_signal_candidates()
+
         print(
             f"\n--- MARKET SNAPSHOT [{now_str} IST] | "
             f"Cash: ₹{acct['available_cash']:,.2f} | "
             f"Realized P&L: ₹{acct['realized_pnl']:+,.2f} ---"
         )
 
+        # Group 1: Open Positions
         print(f"\n[OPEN POSITIONS] ({len(open_pos)})")
         if open_pos:
             print(f"{'SYMBOL':<14} {'STATUS':<14} {'QTY':>6} {'AVG BUY':>10} {'LTP':>10} {'CURR SL':>11} {'T1 / T2':>20}")
@@ -552,7 +610,8 @@ class KitePaperBotDB:
         else:
             print("  (none)")
 
-        print(f"\n[CANDIDATE QUEUE] ({len(cands)})")
+        # Group 2: New Actionable Candidates (Not in Position)
+        print(f"\n[CANDIDATE QUEUE - NEW] ({len(cands)})")
         if cands:
             print(f"{'RANK':>4} {'SYMBOL':<14} {'STATUS':<14} {'QTY':>6} {'LTP':>10} {'ENTRY ZONE':>20} {'INIT SL':>10}")
             print("-" * 85)
@@ -566,12 +625,33 @@ class KitePaperBotDB:
                     f"{ltp_str:>10} {ez_str:>20} ₹{float(c['initial_sl']):>9,.2f}"
                 )
             print("-" * 85)
+        else:
+            print("  (none)")
+
+        # Group 3: Already in Position (Fresh Scan Signal — Alert Only, No Duplicate Buy)
+        print(f"\n[ALREADY IN POSITION - FRESH SIGNAL] ({len(held_cands)})")
+        if held_cands:
+            print(f"{'RANK':>4} {'SYMBOL':<14} {'POS STATUS':<14} {'HELD QTY':>8} {'AVG BUY':>10} {'LTP':>10} {'NEW ENTRY ZONE':>22}")
+            print("-" * 92)
+            for h in held_cands:
+                sym = h["symbol"]
+                ltp = ltp_map.get(sym)
+                ltp_str = f"₹{ltp:,.2f}" if ltp is not None else "N/A"
+                ez_str = f"₹{float(h['entry_min']):.1f} - ₹{float(h['entry_max']):.1f}"
+                print(
+                    f"{h['scan_rank']:>4} {sym:<14} {h['pos_status']:<14} {h['pos_qty']:>8} "
+                    f"₹{float(h['pos_avg_buy']):>9,.2f} {ltp_str:>10} {ez_str:>22}"
+                )
+            print("-" * 92)
+        else:
+            print("  (none)")
 
     # --------------------------------------------------------------- entries
     def evaluate_entries(self, ltp_map: Dict[str, float]) -> None:
         self._ensure_db()
         open_pos = self.get_active_positions()
         cands = self.get_pending_candidates()
+        held_cands = self.get_held_signal_candidates()
         acct = self.get_account_summary()
 
         max_slots = int(self.config["max_concurrent_slots"])
@@ -590,6 +670,7 @@ class KitePaperBotDB:
         cur = self.cn.cursor()
 
         try:
+            # 1. Evaluate new candidates for Paper Buy
             for cand in cands:
                 if active_count >= max_slots:
                     break
@@ -686,6 +767,31 @@ class KitePaperBotDB:
                         ),
                         priority="high",
                         tags="white_check_mark",
+                    )
+
+            # 2. Send remark alert (once per day) when already-held positions hit fresh scan entry zones
+            today_str = now_ist().strftime("%Y-%m-%d")
+            for h in held_cands:
+                sym = h["symbol"]
+                ltp = ltp_map.get(sym)
+                if ltp is None:
+                    continue
+
+                low = float(h["entry_min"])
+                high = float(h["entry_max"])
+                dedup_key = f"{today_str}:{sym}"
+
+                if low <= ltp <= high and dedup_key not in self.held_signal_alerted:
+                    self.held_signal_alerted.add(dedup_key)
+                    self.send_push_alert(
+                        title=f"FRESH SIGNAL: {sym} (Already in position)",
+                        message=(
+                            f"LTP ₹{ltp:.2f} in new entry zone ₹{low:.1f}-₹{high:.1f} (Rank #{h['scan_rank']})\n"
+                            f"Holding: {h['pos_qty']} qty @ ₹{float(h['pos_avg_buy']):.2f} ({h['pos_status']}) | "
+                            f"Curr SL: ₹{float(h['pos_curr_sl']):.2f} (No duplicate buy)"
+                        ),
+                        priority="low",
+                        tags="information_source",
                     )
         finally:
             cur.close()
@@ -955,8 +1061,9 @@ class KitePaperBotDB:
 
         open_pos = self.get_active_positions()
         cands = self.get_pending_candidates()
-        initial_ltp = self.fetch_batch_ltp(open_pos, cands)
-        self.print_cycle_snapshot(initial_ltp, open_pos, cands)
+        held_cands = self.get_held_signal_candidates()
+        initial_ltp = self.fetch_batch_ltp(open_pos, cands, held_cands)
+        self.print_cycle_snapshot(initial_ltp, open_pos, cands, held_cands)
 
         while True:
             try:
@@ -964,9 +1071,10 @@ class KitePaperBotDB:
                 if self.is_market_open():
                     open_pos = self.get_active_positions()
                     cands = self.get_pending_candidates()
-                    ltp_map = self.fetch_batch_ltp(open_pos, cands)
+                    held_cands = self.get_held_signal_candidates()
+                    ltp_map = self.fetch_batch_ltp(open_pos, cands, held_cands)
                     if ltp_map:
-                        self.print_cycle_snapshot(ltp_map, open_pos, cands)
+                        self.print_cycle_snapshot(ltp_map, open_pos, cands, held_cands)
                         self.evaluate_exits(ltp_map)
                         self.evaluate_entries(ltp_map)
                         self.send_eod_summary_if_due(ltp_map)
