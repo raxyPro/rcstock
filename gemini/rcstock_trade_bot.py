@@ -1,5 +1,5 @@
 """
-rcstock_kite_paper_bot.py
+rcstock_trade_bot.py
 MySQL-Backed Zerodha Kite Connect Paper-Trading & Mobile Push Alert Bot.
 
 Reads strategy config, candidate queue (`db_scan_candidates`), and active
@@ -7,11 +7,12 @@ positions (`db_positions`) from MySQL `rcstock`, batches all quotes into ONE
 `kite.quote()` call per 30s cycle, and commits all state transitions atomically.
 
 Usage:
-    python rcstock_kite_paper_bot.py              # diagnostics, then run the bot
-    python rcstock_kite_paper_bot.py --check      # diagnostics only
-    python rcstock_kite_paper_bot.py --skip-check # skip diagnostics
+    python rcstock_trade_bot.py              # diagnostics, then run the bot
+    python rcstock_trade_bot.py --check      # diagnostics only
+    python rcstock_trade_bot.py --skip-check # skip diagnostics
 """
 
+import json
 import logging
 import math
 import os
@@ -20,21 +21,89 @@ import socket
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, List, Tuple, Optional
+from typing import Dict, Any, List, Tuple
 
 import mysql.connector
 import requests
-from dotenv import find_dotenv, load_dotenv
 from kiteconnect import KiteConnect
 
-# --- REPLACE lines 28-35 in rcstock_kite_paper_bot.py ---
-ENV_PATH = find_dotenv(usecwd=True) or os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-load_dotenv(ENV_PATH, override=True)
 
-BASE_DIR = os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock").strip()
-MARKET_ENV = os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env")).strip()
-STRATEGY_NAME = os.getenv("STRATEGY_NAME", "rcstock_mtf_positional_v1").strip()
-LOG_FILE = os.getenv("LOG_FILE", "rcstock_kite_paper.log").strip()
+def load_env(filepath: str) -> dict:
+    cfg = {}
+    if os.path.exists(filepath):
+        with open(filepath, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                if line.startswith("[") and line.endswith("]"):
+                    continue
+                k, v = line.split("=", 1)
+                val = v.strip().strip('"').strip("'")
+                # Skip placeholder "..." values
+                if val != "...":
+                    cfg[k.strip()] = val
+    return cfg
+
+
+LOCAL_ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+_local_boot = load_env(LOCAL_ENV)
+
+BASE_DIR = (
+    _local_boot.get("BASE_DIR")
+    or os.getenv("BASE_DIR", r"C:\Users\Hp\Dropbox\AppDev\rcstock")
+).strip()
+DATA_DIR = (
+    _local_boot.get("DATA_DIR")
+    or os.getenv("DATA_DIR", r"C:\Users\Hp\ramsc-od\OneDrive\Data")
+).strip()
+
+MARKET_ENV = (
+    _local_boot.get("MARKET_ENV")
+    or os.getenv("MARKET_ENV", os.path.join(BASE_DIR, "market", ".env"))
+).strip()
+LIBS_ENV = (
+    _local_boot.get("LIBS_ENV")
+    or os.getenv("LIBS_ENV", os.path.join(BASE_DIR, "libs", ".env"))
+).strip()
+BROKER_SESSION_KEY = (
+    _local_boot.get("BROKER_SESSION_KEY")
+    or os.getenv("BROKER_SESSION_KEY", "zerodha-rax")
+).strip()
+
+
+def _resolve_broker_session_path() -> str:
+    explicit = (_local_boot.get("BROKER_SESSION") or os.getenv("BROKER_SESSION", "")).strip()
+    if explicit and os.path.exists(explicit):
+        return explicit
+
+    candidates = [
+        os.path.join(BASE_DIR, "libs", "broker_session.json"),
+        os.path.join(BASE_DIR, "broker_session.json"),
+        os.path.join(BASE_DIR, "market", "broker_session.json"),
+        os.path.join(BASE_DIR, "autotrade", "broker_session.json"),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "broker_session.json"),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return explicit or candidates[0]
+
+
+def _resolve_log_file() -> str:
+    explicit = (_local_boot.get("LOG_FILE") or os.getenv("LOG_FILE", "")).strip()
+    if explicit:
+        return explicit
+    if DATA_DIR and os.path.isdir(DATA_DIR):
+        log_dir = os.path.join(DATA_DIR, "logs")
+        os.makedirs(log_dir, exist_ok=True)
+        return os.path.join(log_dir, "rcstock_kite_paper.log")
+    return "rcstock_kite_paper.log"
+
+
+BROKER_SESSION = _resolve_broker_session_path()
+STRATEGY_NAME = (_local_boot.get("STRATEGY_NAME") or os.getenv("STRATEGY_NAME", "rcstock_mtf_positional_v1")).strip()
+LOG_FILE = _resolve_log_file()
 
 try:
     from zoneinfo import ZoneInfo
@@ -71,44 +140,86 @@ def _mask_secret(val: str, visible: int = 4) -> str:
     return f"{val[:visible]}...{val[-visible:]} (len={len(val)})"
 
 
-def load_env(filepath: str) -> dict:
-    cfg = {}
-    if os.path.exists(filepath):
-        with open(filepath, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                cfg[k.strip()] = v.strip().strip('"').strip("'")
-    return cfg
+def load_zerodha_session(session_file: str, session_key: str = BROKER_SESSION_KEY) -> Dict[str, Any]:
+    """Reads the Zerodha session block (e.g., 'zerodha-rax') from broker_session.json."""
+    if not os.path.exists(session_file):
+        return {}
+    try:
+        with open(session_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        entry = data.get(session_key, {})
+        return entry if isinstance(entry, dict) else {}
+    except Exception as e:
+        logger.error(f"Failed reading {session_file}: {e}")
+        return {}
 
 
 class KitePaperBotDB:
     def __init__(self, strategy_name: str = STRATEGY_NAME):
         self.strategy_name = strategy_name
-        self.db_cfg = load_env(MARKET_ENV)
+        self.local_cfg = load_env(LOCAL_ENV)
+        self.market_cfg = {**load_env(MARKET_ENV), **load_env(LIBS_ENV)}
+
+        self.base_dir = self._get_local_cfg("BASE_DIR", BASE_DIR)
+        self.data_dir = self._get_local_cfg("DATA_DIR", DATA_DIR)
+        self.broker_session_path = _resolve_broker_session_path()
+
         self.cn = self._connect_db()
         self.config = self._load_strategy_config()
         self.strategy_id = int(self.config["strategy_id"])
 
-        self.ntfy_topic = os.getenv("NTFY_TOPIC", "").strip()
-        self.tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-        self.tg_chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+        # Bot alert config from local .env (NTFY_TOPIC_DAILY, TELEGRAM_*)
+        self.ntfy_topic = (
+            self._get_local_cfg("NTFY_TOPIC_DAILY")
+            or self._get_local_cfg("NTFY_TOPIC")
+            or self._get_cfg("NTFY_TOPIC")
+        )
+        self.tg_token = self._get_local_cfg("TELEGRAM_BOT_TOKEN") or self._get_cfg("TELEGRAM_BOT_TOKEN")
+        self.tg_chat_id = self._get_local_cfg("TELEGRAM_CHAT_ID") or self._get_cfg("TELEGRAM_CHAT_ID")
         self.eod_summary_sent_date = ""
 
-        self.api_key = os.getenv("KITE_API_KEY", "").strip()
-        self.access_token = os.getenv("KITE_ACCESS_TOKEN", "").strip()
+        # Zerodha credentials from libs\.env + libs\broker_session.json
+        self.session_meta = load_zerodha_session(self.broker_session_path, BROKER_SESSION_KEY)
+        self.api_key = (
+            str(self.session_meta.get("api_key", "")).strip()
+            or self._get_first_cfg(["ZERODHA_RAX_API_KEY", "KITE_API_KEY", "ZERODHA_API_KEY", "API_KEY"])
+        )
+        self.access_token = (
+            str(self.session_meta.get("token", "")).strip()
+            or self._get_first_cfg(["ZERODHA_RAX_ACCESS_TOKEN", "KITE_ACCESS_TOKEN", "ZERODHA_ACCESS_TOKEN"])
+        )
         self.kite = self._init_kite()
+
+    def _get_local_cfg(self, key: str, default: str = "") -> str:
+        val = self.local_cfg.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+        return default
+
+    def _get_cfg(self, key: str, default: str = "") -> str:
+        val = self.market_cfg.get(key)
+        if val is not None and str(val).strip() != "":
+            return str(val).strip()
+        val_local = self.local_cfg.get(key)
+        if val_local is not None and str(val_local).strip() != "":
+            return str(val_local).strip()
+        return os.getenv(key, default).strip()
+
+    def _get_first_cfg(self, keys: List[str], default: str = "") -> str:
+        for k in keys:
+            val = self._get_cfg(k)
+            if val:
+                return val
+        return default
 
     # ------------------------------------------------------------------ MySQL
     def _connect_db(self):
         return mysql.connector.connect(
-            host=os.getenv("DB_HOST") or self.db_cfg.get("DB_HOST", "localhost"),
-            port=int(os.getenv("DB_PORT") or self.db_cfg.get("DB_PORT", 3306)),
-            user=os.getenv("DB_USER") or self.db_cfg.get("DB_USER"),
-            password=os.getenv("DB_PASS") or self.db_cfg.get("DB_PASS"),
-            database=os.getenv("DB_NAME") or self.db_cfg.get("DB_NAME", "rcstock"),
+            host=self._get_cfg("DB_HOST", "localhost"),
+            port=int(self._get_cfg("DB_PORT", "3306")),
+            user=self._get_cfg("DB_USER"),
+            password=self._get_cfg("DB_PASS"),
+            database=self._get_cfg("DB_NAME", "rcstock"),
             use_pure=True,
         )
 
@@ -202,6 +313,20 @@ class KitePaperBotDB:
             kite.set_access_token(self.access_token)
         return kite
 
+    def _refresh_kite_token(self) -> None:
+        """Hot-reloads token from broker_session.json if updated on disk."""
+        self.broker_session_path = _resolve_broker_session_path()
+        meta = load_zerodha_session(self.broker_session_path, BROKER_SESSION_KEY)
+        latest_token = str(meta.get("token", "")).strip()
+        if latest_token and latest_token != self.access_token:
+            self.session_meta = meta
+            self.access_token = latest_token
+            self.kite.set_access_token(self.access_token)
+            logger.info(
+                f"Reloaded Zerodha token from {self.broker_session_path} "
+                f"[{BROKER_SESSION_KEY} | {meta.get('client_code', '?')} | expires {meta.get('expires', '?')}]"
+            )
+
     # ----------------------------------------------------------- diagnostics
     def run_startup_diagnostics(self) -> bool:
         results: List[Tuple[str, str, str, bool]] = []
@@ -218,7 +343,12 @@ class KitePaperBotDB:
 
         ist_now = now_ist()
         report(True, "Machine", f"{platform.node()} | {platform.system()} {platform.release()} | Python {platform.python_version()}")
-        report(bool(ENV_PATH), ".env file", ENV_PATH or "NOT FOUND")
+        report(os.path.exists(LOCAL_ENV), "LOCAL_ENV", LOCAL_ENV, critical=False)
+        report(os.path.isdir(self.base_dir), "BASE_DIR", self.base_dir, critical=False)
+        report(os.path.isdir(self.data_dir), "DATA_DIR", f"{self.data_dir} | log={LOG_FILE}", critical=False)
+        report(os.path.exists(MARKET_ENV), "MARKET_ENV", MARKET_ENV, critical=False)
+        report(os.path.exists(LIBS_ENV), "LIBS_ENV", LIBS_ENV, critical=False)
+        report(os.path.exists(self.broker_session_path), "BROKER_SESSION", self.broker_session_path)
         report(True, "Clock (IST)", ist_now.strftime("%Y-%m-%d %H:%M:%S %Z"), critical=False)
 
         # DB check
@@ -233,8 +363,33 @@ class KitePaperBotDB:
         except Exception as e:
             report(False, "MySQL (rcstock)", f"{type(e).__name__}: {e}")
 
-        report(bool(self.api_key), "KITE_API_KEY", _mask_secret(self.api_key))
-        report(bool(self.access_token), "KITE_ACCESS_TOKEN", _mask_secret(self.access_token))
+        report(bool(self.api_key), "ZERODHA_RAX_API_KEY", _mask_secret(self.api_key))
+
+        sess_info = ""
+        if self.session_meta:
+            sess_info = (
+                f" | {BROKER_SESSION_KEY} ({self.session_meta.get('client_code', '?')} - "
+                f"{self.session_meta.get('client_name', '?')}, exp={self.session_meta.get('expires', '?')})"
+            )
+        report(bool(self.access_token), "KITE_ACCESS_TOKEN", _mask_secret(self.access_token) + sess_info)
+
+        exp_str = str(self.session_meta.get("expires", "")).strip()
+        if exp_str:
+            try:
+                exp_dt = datetime.fromisoformat(exp_str)
+                if exp_dt.tzinfo is None:
+                    exp_dt = exp_dt.replace(tzinfo=IST)
+                is_fresh = ist_now < exp_dt
+                report(
+                    is_fresh,
+                    "Session expiry",
+                    f"{exp_str} IST ({'valid' if is_fresh else 'EXPIRED - refresh token'})",
+                    critical=False,
+                    warn=not is_fresh,
+                )
+            except Exception:
+                pass
+
         creds_ok = bool(self.api_key and self.access_token)
 
         net_ok = False
@@ -291,6 +446,17 @@ class KitePaperBotDB:
                 "white_check_mark",
             )
             report(ok, "ntfy push", f"{detail} | topic={self.ntfy_topic}", critical=False)
+        else:
+            report(False, "ntfy push", "NTFY_TOPIC_DAILY not set", critical=False, warn=True)
+
+        tg_ok = bool(self.tg_token and self.tg_chat_id)
+        report(
+            tg_ok,
+            "Telegram push",
+            f"token={_mask_secret(self.tg_token)}, chat_id={self.tg_chat_id or '<EMPTY>'}",
+            critical=False,
+            warn=not tg_ok,
+        )
 
         crit_fail = [r for r in results if r[0] == "FAIL"]
         print("=" * 78)
@@ -348,6 +514,7 @@ class KitePaperBotDB:
         return now_ist().time() >= eod_t
 
     def fetch_batch_ltp(self, open_pos: List[Dict[str, Any]], cands: List[Dict[str, Any]]) -> Dict[str, float]:
+        self._refresh_kite_token()
         instruments = sorted(
             {f"{p['exchange']}:{p['symbol']}" for p in open_pos}
             | {f"{c['exchange']}:{c['symbol']}" for c in cands}
@@ -472,7 +639,6 @@ class KitePaperBotDB:
                     now_dt = now_ist()
                     order_ref = f"PAPER_BUY_{int(time.time())}"
 
-                    # Atomic DB transaction: Candidate -> Position -> Ledger
                     cur.execute(
                         "UPDATE db_scan_candidates SET status = 'TRIGGERED' WHERE candidate_id = %s",
                         (cand["candidate_id"],),
@@ -554,7 +720,6 @@ class KitePaperBotDB:
                 now_dt = now_ist()
                 now_sql = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
-                # Ratchet Trailing SL after T1
                 if ltp > highest_ltp:
                     highest_ltp = ltp
                     if t1_booked:
@@ -581,7 +746,6 @@ class KitePaperBotDB:
                     )
                     self.cn.commit()
 
-                # 1. Stop-Loss Check
                 hard_intraday_sl = round(curr_sl * (1.0 - intraday_buf), 2)
                 sl_triggered = (ltp <= hard_intraday_sl) or (self.is_eod_sl_window() and ltp <= curr_sl)
 
@@ -626,7 +790,6 @@ class KitePaperBotDB:
                     )
                     continue
 
-                # 2. Target 1 Partial Booking
                 if not t1_booked and ltp >= t1:
                     sell_qty = max(1, math.floor(rem_qty * float(pos["target_1_exit_pct"])))
                     new_rem_qty = rem_qty - sell_qty
@@ -678,7 +841,6 @@ class KitePaperBotDB:
                     )
                     continue
 
-                # 3. Target 2 Full Exit
                 if ltp >= t2:
                     gross = round(rem_qty * ltp, 2)
                     pnl = round((ltp - avg_buy) * rem_qty, 2)
