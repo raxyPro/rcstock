@@ -159,6 +159,8 @@ class KitePaperBotDB:
     def __init__(self, strategy_name: str = STRATEGY_NAME):
         self.strategy_name = strategy_name
         self.local_cfg = load_env(LOCAL_ENV)
+        print(self.local_cfg)
+        #exit(1)
         self.market_cfg = {**load_env(MARKET_ENV), **load_env(LIBS_ENV)}
 
         self.base_dir = self._get_local_cfg("BASE_DIR", BASE_DIR)
@@ -217,6 +219,9 @@ class KitePaperBotDB:
 
     # ------------------------------------------------------------------ MySQL
     def _connect_db(self):
+        
+        #print(self._get_cfg("DB_PORT", "3306"))
+        #exit(1)
         return mysql.connector.connect(
             host=self._get_cfg("DB_HOST", "localhost"),
             port=int(self._get_cfg("DB_PORT", "3306")),
