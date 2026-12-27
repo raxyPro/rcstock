@@ -6,3 +6,13 @@ mysqldump -u rax -p --single-transaction --routines --triggers --events stockdat
 
 tar -czf db_backups\stockdata.sql.gz -C db_backups stockdata.sql
 scp db_backups\stockdata.sql.gz ram@93.127.136.201:/home/ram/db_backup
+
+mysql -h 127.0.0.1 -u root -p -e "CREATE DATABASE IF NOT EXISTS stockdata CHARACTER SET utf8
+mb4 COLLATE utf8mb4_unicode_ci;"
+
+extract the files
+
+tar -xzf stockdata.sql.gz -C .
+
+REM restore
+mysql -h 127.0.0.1 -u root -p stockdata < stockdata.sql
