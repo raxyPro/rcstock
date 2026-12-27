@@ -1,11 +1,12 @@
 """
 rcstock_trade_bot.py
-MySQL-Backed Zerodha Kite Connect Paper-Trading & Mobile Push Alert Bot.
+MySQL-Backed Zerodha Kite Connect Paper-Trading, ICICI Direct MTF Mirroring & Mobile Push Alert Bot.
 
 Reads strategy config, new candidate queue (`db_scan_candidates`), active
 positions (`db_positions`), and fresh signals on already-held positions from
 MySQL `rcstock`, batches all quotes into ONE `kite.quote()` call per 30s cycle,
-and commits all state transitions atomically.
+commits all state transitions atomically, and mirrors allowed entries/exits
+to ICICI Direct via `rcdealer.py`.
 
 Usage:
     python rcstock_trade_bot.py              # diagnostics, then run the bot
@@ -13,6 +14,7 @@ Usage:
     python rcstock_trade_bot.py --skip-check # skip diagnostics
 """
 
+import configparser
 import json
 import logging
 import math
@@ -27,6 +29,8 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import mysql.connector
 import requests
 from kiteconnect import KiteConnect
+
+from rcdealer import RcIciciDealer
 
 
 def load_env(filepath: str) -> dict:
@@ -48,6 +52,7 @@ def load_env(filepath: str) -> dict:
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_ENV = os.path.join(SCRIPT_DIR, ".env")
+INI_FILE = os.path.join(SCRIPT_DIR, "rcstock_trade_bot.ini")
 _local_boot = load_env(LOCAL_ENV)
 
 BASE_DIR = (
@@ -159,8 +164,6 @@ class KitePaperBotDB:
     def __init__(self, strategy_name: str = STRATEGY_NAME):
         self.strategy_name = strategy_name
         self.local_cfg = load_env(LOCAL_ENV)
-        print(self.local_cfg)
-        #exit(1)
         self.market_cfg = {**load_env(MARKET_ENV), **load_env(LIBS_ENV)}
 
         self.base_dir = self._get_local_cfg("BASE_DIR", BASE_DIR)
@@ -171,12 +174,15 @@ class KitePaperBotDB:
         self.config = self._load_strategy_config()
         self.strategy_id = int(self.config["strategy_id"])
 
-        # Bot alert config from local .env (NTFY_TOPIC_DAILY, TELEGRAM_*)
-        self.ntfy_topic = (
-            self._get_local_cfg("NTFY_TOPIC_DAILY")
-            or self._get_local_cfg("NTFY_TOPIC")
-            or self._get_cfg("NTFY_TOPIC")
-        )
+        # Load INI settings (ntfy topics, hourly heartbeat, dealer profile & entry/exit gates)
+        self.ini = self._load_ini_config()
+        self.ntfy_topic = self.ini["bot_ntfy_topic"]
+        self.heartbeat_interval_min = max(0, int(self.ini["heartbeat_interval_min"]))
+        self.heartbeat_market_only = bool(self.ini["heartbeat_market_hours_only"])
+        self.dealer_allow_entry = bool(self.ini["dealer_allow_entry"])
+        self.dealer_allow_exit = bool(self.ini["dealer_allow_exit"])
+        self.last_heartbeat_ts: float = 0.0
+
         self.tg_token = self._get_local_cfg("TELEGRAM_BOT_TOKEN") or self._get_cfg("TELEGRAM_BOT_TOKEN")
         self.tg_chat_id = self._get_local_cfg("TELEGRAM_CHAT_ID") or self._get_cfg("TELEGRAM_CHAT_ID")
         self.eod_summary_sent_date = ""
@@ -194,6 +200,14 @@ class KitePaperBotDB:
             or self._get_first_cfg(["ZERODHA_RAX_ACCESS_TOKEN", "KITE_ACCESS_TOKEN", "ZERODHA_ACCESS_TOKEN"])
         )
         self.kite = self._init_kite()
+
+        self.dealer = RcIciciDealer(
+            profile=self.ini["dealer_profile"],
+            ntfy_topic=self.ini["dealer_ntfy_topic"],
+            tg_token=self.tg_token,
+            tg_chat_id=self.tg_chat_id,
+            live_enabled=self.ini["dealer_enabled"],
+        )
 
     def _get_local_cfg(self, key: str, default: str = "") -> str:
         val = self.local_cfg.get(key)
@@ -217,11 +231,52 @@ class KitePaperBotDB:
                 return val
         return default
 
+    # --------------------------------------------------------------- INI config
+    def _load_ini_config(self) -> Dict[str, Any]:
+        cp = configparser.ConfigParser()
+        if os.path.exists(INI_FILE):
+            cp.read(INI_FILE, encoding="utf-8")
+
+        default_ntfy = (
+            self._get_local_cfg("NTFY_TOPIC_DAILY")
+            or self._get_local_cfg("NTFY_TOPIC")
+            or self._get_cfg("NTFY_TOPIC")
+        )
+
+        return {
+            "bot_ntfy_topic": cp.get("notifications", "bot_ntfy_topic", fallback=default_ntfy).strip(),
+            "dealer_ntfy_topic": cp.get("notifications", "dealer_ntfy_topic", fallback=default_ntfy).strip(),
+            "heartbeat_interval_min": cp.getint("notifications", "heartbeat_interval_min", fallback=60),
+            "heartbeat_market_hours_only": cp.getboolean("notifications", "heartbeat_market_hours_only", fallback=False),
+            "dealer_enabled": cp.getboolean("dealer", "enabled", fallback=True),
+            "dealer_profile": cp.get(
+                "dealer",
+                "broker_profile",
+                fallback=self._get_local_cfg("ICICI_DEALER_PROFILE", "rc-llp"),
+            ).strip(),
+            "dealer_allow_entry": cp.getboolean("dealer", "allow_entry", fallback=True),
+            "dealer_allow_exit": cp.getboolean("dealer", "allow_exit", fallback=True),
+        }
+
+    def _sync_runtime_ini(self) -> None:
+        """Hot-reloads rcstock_trade_bot.ini so entry/exit switches & ntfy topics apply live."""
+        self.ini = self._load_ini_config()
+        self.ntfy_topic = self.ini["bot_ntfy_topic"]
+        self.heartbeat_interval_min = max(0, int(self.ini["heartbeat_interval_min"]))
+        self.heartbeat_market_only = bool(self.ini["heartbeat_market_hours_only"])
+        self.dealer_allow_entry = bool(self.ini["dealer_allow_entry"])
+        self.dealer_allow_exit = bool(self.ini["dealer_allow_exit"])
+
+        if hasattr(self, "dealer") and self.dealer is not None:
+            self.dealer.ntfy_topic = self.ini["dealer_ntfy_topic"]
+            self.dealer.live_enabled = bool(self.ini["dealer_enabled"])
+            if self.dealer.profile != self.ini["dealer_profile"]:
+                self.dealer.profile = self.ini["dealer_profile"]
+                self.dealer._sym_cache.clear()
+                self.dealer._init_breeze()
+
     # ------------------------------------------------------------------ MySQL
     def _connect_db(self):
-        
-        #print(self._get_cfg("DB_PORT", "3306"))
-        #exit(1)
         return mysql.connector.connect(
             host=self._get_cfg("DB_HOST", "localhost"),
             port=int(self._get_cfg("DB_PORT", "3306")),
@@ -380,19 +435,22 @@ class KitePaperBotDB:
             return ok
 
         print("\n" + "=" * 78)
-        print(" STARTUP DIAGNOSTICS  (rcstock Daily MySQL + Kite Paper Bot)")
+        print(" STARTUP DIAGNOSTICS  (rcstock Daily MySQL + Kite Paper + ICICI Dealer)")
         print("=" * 78)
 
         ist_now = now_ist()
         report(True, "Machine", f"{platform.node()} | {platform.system()} {platform.release()} | Python {platform.python_version()}")
         report(os.path.exists(LOCAL_ENV), "LOCAL_ENV", LOCAL_ENV, critical=False)
+        report(os.path.exists(INI_FILE), "INI_FILE", INI_FILE, critical=False)
         report(os.path.isdir(self.base_dir), "BASE_DIR", self.base_dir, critical=False)
         report(os.path.isdir(self.data_dir), "DATA_DIR", f"{self.data_dir} | log={LOG_FILE}", critical=False)
         report(os.path.exists(MARKET_ENV), "MARKET_ENV", MARKET_ENV, critical=False)
         report(os.path.exists(LIBS_ENV), "LIBS_ENV", LIBS_ENV, critical=False)
         report(os.path.exists(self.broker_session_path), "BROKER_SESSION", self.broker_session_path)
         report(True, "Clock (IST)", ist_now.strftime("%Y-%m-%d %H:%M:%S %Z"), critical=False)
-        report(bool(self.ntfy_topic), "Notification Queue", self.ntfy_topic or "NTFY_TOPIC_DAILY not set", critical=False)
+        report(bool(self.ntfy_topic), "Bot ntfy Channel", self.ntfy_topic or "not set", critical=False)
+        report(bool(self.dealer.ntfy_topic), "Dealer ntfy Channel", self.dealer.ntfy_topic or "not set", critical=False)
+        report(True, "Heartbeat Interval", f"{self.heartbeat_interval_min} min (market_only={self.heartbeat_market_only})", critical=False)
 
         # DB check
         try:
@@ -484,6 +542,17 @@ class KitePaperBotDB:
             else:
                 report(True, "Market data (quote)", "0 active/pending symbols in DB", critical=False)
 
+        # Unconditional ICICI Direct dealer check (works even when market is closed or 0 symbols in DB)
+        ic_ok, ic_detail = self.dealer.check_session()
+        mode_str = f"enabled={self.dealer.live_enabled}, entry={self.dealer_allow_entry}, exit={self.dealer_allow_exit}"
+        report(
+            ic_ok,
+            f"ICICI Dealer ({self.dealer.profile})",
+            f"{ic_detail} | {mode_str}",
+            critical=False,
+            warn=not ic_ok,
+        )
+
         crit_fail = [r for r in results if r[0] == "FAIL"]
         print("=" * 78)
         print(" RESULT: READY" if not crit_fail else f" RESULT: NOT READY ({len(crit_fail)} failures)")
@@ -528,15 +597,57 @@ class KitePaperBotDB:
         held_cands = self.get_held_signal_candidates()
         market_state = "OPEN" if self.is_market_open() else "CLOSED (waiting)"
         poll_sec = max(5, int(self.config.get("poll_interval_sec", 30)))
+        dealer_mode = (
+            f"{self.dealer.profile} (entry={'ON' if self.dealer_allow_entry else 'OFF'}, "
+            f"exit={'ON' if self.dealer_allow_exit else 'OFF'})"
+            if self.dealer.live_enabled
+            else "DISABLED"
+        )
 
-        title = "rcstock Daily Paper Bot RUNNING"
+        title = "rcstock Daily Bot RUNNING"
         message = (
             f"Host: {platform.node()} | Time: {now_dt.strftime('%Y-%m-%d %H:%M:%S IST')}\n"
-            f"Market: {market_state} | Poll: {poll_sec}s | Queue: {self.ntfy_topic or 'NONE'}\n"
+            f"Market: {market_state} | Poll: {poll_sec}s | BotQueue: {self.ntfy_topic or 'NONE'}\n"
             f"Open: {acct['open_count']} | New Queue: {len(cands)} | Held Signals: {len(held_cands)} | "
-            f"Cash: ₹{acct['available_cash']:,.0f}"
+            f"Cash: ₹{acct['available_cash']:,.0f}\n"
+            f"Dealer: {dealer_mode} | DealerQueue: {self.dealer.ntfy_topic or 'NONE'}"
         )
         self.send_push_alert(title=title, message=message, priority="high", tags="rocket")
+        self.last_heartbeat_ts = time.time()
+
+    def send_hourly_heartbeat_if_due(self) -> None:
+        """Sends a periodic heartbeat to ntfy confirming the bot is alive."""
+        if self.heartbeat_interval_min <= 0:
+            return
+        if self.heartbeat_market_only and not self.is_market_open():
+            return
+
+        now_ts = time.time()
+        if (now_ts - self.last_heartbeat_ts) < (self.heartbeat_interval_min * 60):
+            return
+
+        self.last_heartbeat_ts = now_ts
+        now_dt = now_ist()
+        acct = self.get_account_summary()
+        cands = self.get_pending_candidates()
+        market_state = "OPEN" if self.is_market_open() else "CLOSED"
+        dealer_mode = (
+            f"{self.dealer.profile} (entry={'ON' if self.dealer_allow_entry else 'OFF'}, "
+            f"exit={'ON' if self.dealer_allow_exit else 'OFF'})"
+            if self.dealer.live_enabled
+            else "DISABLED"
+        )
+
+        self.send_push_alert(
+            title=f"Heartbeat: rcstock Bot Running ({now_dt.strftime('%H:%M IST')})",
+            message=(
+                f"Market: {market_state} | Open: {acct['open_count']} | Queue: {len(cands)}\n"
+                f"Cash: ₹{acct['available_cash']:,.0f} | Realized P&L: ₹{acct['realized_pnl']:+,.0f}\n"
+                f"Dealer: {dealer_mode}"
+            ),
+            priority="low",
+            tags="heartbeat",
+        )
 
     # ---------------------------------------------------------------- market
     def _parse_db_time(self, val) -> datetime.time:
@@ -675,7 +786,7 @@ class KitePaperBotDB:
         cur = self.cn.cursor()
 
         try:
-            # 1. Evaluate new candidates for Paper Buy
+            # 1. Evaluate new candidates for Paper Buy + Live MTF Mirror
             for cand in cands:
                 if active_count >= max_slots:
                     break
@@ -774,6 +885,18 @@ class KitePaperBotDB:
                         tags="white_check_mark",
                     )
 
+                    if self.dealer_allow_entry:
+                        self.dealer.execute_buy(
+                            symbol=sym,
+                            qty=qty,
+                            ref_price=ltp,
+                            remark=f"rcpos{pos_id}",
+                        )
+                    else:
+                        logger.info(
+                            f"[DEALER] allow_entry=false in INI; skipped live MTF BUY {sym} ({qty} qty @ ₹{ltp:.2f})"
+                        )
+
             # 2. Send remark alert (once per day) when already-held positions hit fresh scan entry zones
             today_str = now_ist().strftime("%Y-%m-%d")
             for h in held_cands:
@@ -842,11 +965,9 @@ class KitePaperBotDB:
                                 """,
                                 (pid, now_sql, ltp, old_sl, curr_sl),
                             )
-                            self.send_push_alert(
-                                title=f"Trailing SL Raised: {sym}",
-                                message=f"LTP ₹{ltp:.2f} | SL moved ₹{old_sl:.2f} -> ₹{curr_sl:.2f}",
-                                priority="low",
-                                tags="shield",
+                            logger.info(
+                                f"[TRAILING SL] {sym} (pos_id={pid}) | LTP Rs {ltp:.2f} | "
+                                f"SL moved Rs {old_sl:.2f} -> Rs {curr_sl:.2f}"
                             )
                     cur.execute(
                         "UPDATE db_positions SET highest_ltp = %s, current_sl = %s WHERE position_id = %s",
@@ -896,6 +1017,19 @@ class KitePaperBotDB:
                         priority="urgent",
                         tags="rotating_light",
                     )
+
+                    if self.dealer_allow_exit:
+                        self.dealer.execute_sell(
+                            symbol=sym,
+                            qty=rem_qty,
+                            ref_price=ltp,
+                            reason=reason,
+                            remark=f"rcsl{pid}",
+                        )
+                    else:
+                        logger.info(
+                            f"[DEALER] allow_exit=false in INI; skipped live MTF SELL {sym} ({reason})"
+                        )
                     continue
 
                 if not t1_booked and ltp >= t1:
@@ -947,6 +1081,19 @@ class KitePaperBotDB:
                         priority="high",
                         tags="moneybag",
                     )
+
+                    if self.dealer_allow_exit:
+                        self.dealer.execute_sell(
+                            symbol=sym,
+                            qty=sell_qty,
+                            ref_price=ltp,
+                            reason="Target 1 (50%)",
+                            remark=f"rct1{pid}",
+                        )
+                    else:
+                        logger.info(
+                            f"[DEALER] allow_exit=false in INI; skipped live MTF SELL {sym} (Target 1)"
+                        )
                     continue
 
                 if ltp >= t2:
@@ -987,6 +1134,19 @@ class KitePaperBotDB:
                         priority="high",
                         tags="trophy",
                     )
+
+                    if self.dealer_allow_exit:
+                        self.dealer.execute_sell(
+                            symbol=sym,
+                            qty=rem_qty,
+                            ref_price=ltp,
+                            reason="Target 2 Full",
+                            remark=f"rct2{pid}",
+                        )
+                    else:
+                        logger.info(
+                            f"[DEALER] allow_exit=false in INI; skipped live MTF SELL {sym} (Target 2)"
+                        )
         finally:
             cur.close()
 
@@ -1070,10 +1230,28 @@ class KitePaperBotDB:
         initial_ltp = self.fetch_batch_ltp(open_pos, cands, held_cands)
         self.print_cycle_snapshot(initial_ltp, open_pos, cands, held_cands)
 
+        was_market_open = self.is_market_open()
+
         while True:
             try:
                 self.config = self._load_strategy_config()
-                if self.is_market_open():
+                self._sync_runtime_ini()
+                self.send_hourly_heartbeat_if_due()
+
+                market_open = self.is_market_open()
+                if market_open:
+                    if not was_market_open:
+                        # Re-verify ICICI Direct dealer session right as NSE opens
+                        self.dealer._init_breeze()
+                        ic_ok, ic_detail = self.dealer.check_session()
+                        self.dealer.notify(
+                            title=f"Market Open: ICICI Dealer {'READY' if ic_ok else 'NOT READY'}",
+                            message=f"{ic_detail} | entry={self.dealer_allow_entry}, exit={self.dealer_allow_exit}",
+                            priority="high" if ic_ok else "urgent",
+                            tags="bell" if ic_ok else "rotating_light",
+                        )
+                    was_market_open = True
+
                     open_pos = self.get_active_positions()
                     cands = self.get_pending_candidates()
                     held_cands = self.get_held_signal_candidates()
@@ -1084,6 +1262,7 @@ class KitePaperBotDB:
                         self.evaluate_entries(ltp_map)
                         self.send_eod_summary_if_due(ltp_map)
                 else:
+                    was_market_open = False
                     logger.info(
                         f"NSE closed ({now_ist().strftime('%H:%M:%S')} IST). Waiting..."
                     )

@@ -1,16 +1,16 @@
 {
     "ic-rax": {
-        "token": "57765382",
-        "date": "2026-11-20",
-        "time": "07:12:10",
+        "token": "58221964",
+        "date": "2026-12-27",
+        "time": "17:19:08",
         "client_code": "AH687070",
         "client_name": "RAMPAL SINGH CHAUHAN"
     },
     "zerodha-rax": {
-        "token": "f5uOOUwKAJWTTBJACmkYHAtLVNfugI6t",
-        "date": "2026-12-24",
-        "time": "08:54:23",
-        "expires": "2026-12-25T06:00:00",
+        "token": "KQ437PhYHwoxb3fphi9QMrZEGc6VRFqM",
+        "date": "2026-12-27",
+        "time": "18:29:08",
+        "expires": "2026-12-28T06:00:00",
         "client_code": "PD2119",
         "client_name": "Rita Singh"
     },
@@ -23,9 +23,9 @@
         "client_name": ""
     },
     "ic-llp": {
-        "token": "58202506",
-        "date": "2026-12-24",
-        "time": "10:25:56",
+        "token": "58221965",
+        "date": "2026-12-27",
+        "time": "17:20:51",
         "client_code": "AK326606",
         "client_name": "RCPRO VENTURES LLP"
     }
