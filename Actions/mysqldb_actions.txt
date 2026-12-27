@@ -1,0 +1,8 @@
+REM Backup and restore to VPS use root password
+
+on powershell
+mkdir db_backups -Force
+mysqldump -u rax -p --single-transaction --routines --triggers --events stockdata --result-file=db_backups\stockdata.sql
+
+tar -czf db_backups\stockdata.sql.gz -C db_backups stockdata.sql
+scp db_backups\stockdata.sql.gz ram@93.127.136.201:/home/ram/db_backup

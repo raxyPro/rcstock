@@ -1,0 +1,27 @@
+dsma100
+
+# 1. Run via runprg.py across any universe (consolidates CSV + prints active hits)
+python runprg.py d100sma_trading.py --universe FNO --only-triggered
+python runprg.py d100sma_trading.py --universe NIFTY50 --date 2026-12-16 --only-triggered
+
+# 2. Standalone EOD actionable scan (uses d100sma_trading.json or --universe)
+python d100sma_trading.py --eod --only-triggered
+python d100sma_trading.py --eod --universe FNO --date 2026-12-16 --only-triggered
+
+# 3. Live / Intraday 15-minute Kite loop (existing behavior)
+python d100sma_trading.py
+python d100sma_trading.py --once
+
+
+sma100_streak
+# Scan every active stock in rcstock (sorted by longest streak in calendar days)
+python sma100_streak.py
+
+# Show only stocks ABOVE 100-SMA for at least 60 calendar days
+python sma100_streak.py --side ABOVE --min-days 60
+
+# Show only stocks BELOW 100-SMA as of a specific date and export CSV
+python sma100_streak.py --side BELOW --date 2026-12-16 --export-csv
+
+# Fresh crossovers (e.g., crossed within the last 5 trading bars)
+python sma100_streak.py --sort-by bars --top 100 --export-csv

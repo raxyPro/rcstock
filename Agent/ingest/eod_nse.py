@@ -172,6 +172,7 @@ class NseMysqlAgent:
         return True
 
     # ---------- CM import ----------
+    # ---------- CM import ----------
     def import_cm_zip(self, directory_path: str, zip_name: str, chunksize: int = 100_000):
         """
         Import CM (cash market) bhavcopy zip into tblcm using chunked UPSERT.
@@ -179,11 +180,11 @@ class NseMysqlAgent:
         """
         zip_path = self._zip_path(directory_path, zip_name)
 
-        # minimal columns only
         usecols = [
             "TradDt",
             "TckrSymb",
             "SctySrs",
+            "ISIN",
             "OpnPric",
             "HghPric",
             "LwPric",
@@ -198,10 +199,11 @@ class NseMysqlAgent:
 
         upsert_sql = """
             INSERT INTO tblcm
-              (dt, sym, ss, opn, hgh, low, cls, lst, pcls, stlcls, tvol, tval, notrn)
+              (dt, sym, ss, isin, opn, hgh, low, cls, lst, pcls, stlcls, tvol, tval, notrn)
             VALUES
-              (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+              (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON DUPLICATE KEY UPDATE
+              isin=VALUES(isin),
               opn=VALUES(opn),
               hgh=VALUES(hgh),
               low=VALUES(low),
@@ -215,64 +217,47 @@ class NseMysqlAgent:
         """
 
         total = 0
-        if self._is_imported(conn, zip_name):
-            log(f"[CM] Already imported: {zip_name}")
-            return None
+        with self.db.get_con() as cnx:
+            if self._is_imported(cnx, zip_name):
+                log(f"[CM] Already imported: {zip_name}")
+                return None
 
-        log(f"[CM] Importing: {zip_name}")
+            log(f"[CM] Importing: {zip_name}")
 
-        for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
-            # clean NaN -> None
-            chunk = chunk.where(pd.notna(chunk), None)
+            for chunk in pd.read_csv(zip_path, compression="zip", usecols=usecols, chunksize=chunksize):
+                chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
+                chunk["TckrSymb"] = chunk["TckrSymb"].astype(str).str.strip()
+                chunk["SctySrs"] = chunk["SctySrs"].fillna("NA").astype(str).str.strip()
+                chunk["ISIN"] = chunk["ISIN"].where(pd.notna(chunk["ISIN"]), None)
 
-            # Ensure dt is DATE (python date)
-            # Incoming is usually "YYYY-MM-DD" already, but we normalize:
-            chunk["TradDt"] = pd.to_datetime(chunk["TradDt"], errors="coerce").dt.date
-
-            # Coerce numeric columns safely
-            num_cols = [
-                "OpnPric",
-                "HghPric",
-                "LwPric",
-                "ClsPric",
-                "LastPric",
-                "PrvsClsgPric",
-                "SttlmPric",
-                "TtlTradgVol",
-                "TtlTrfVal",
-                "TtlNbOfTxsExctd",
-            ]
-            for c in num_cols:
-                if c in chunk.columns:
+                num_cols = [
+                    "OpnPric",
+                    "HghPric",
+                    "LwPric",
+                    "ClsPric",
+                    "LastPric",
+                    "PrvsClsgPric",
+                    "SttlmPric",
+                    "TtlTradgVol",
+                    "TtlTrfVal",
+                    "TtlNbOfTxsExctd",
+                ]
+                for c in num_cols:
                     chunk[c] = pd.to_numeric(chunk[c], errors="coerce")
 
-            # Build rows quickly
-            rows = list(
-                chunk.itertuples(index=False, name=None)
-            )
-            # rows currently are in order of usecols; map to insert order
-            # (TradDt, TckrSymb, SctySrs, OpnPric, ...)
-            # Convert missing values to None, which mysql.connector sends as SQL NULL.
-            # Also convert NumPy scalar values to native Python types.
-            with conn.cursor() as cur:
-                rows = [
-                    tuple(
-                        None if pd.isna(value)
-                        else value.item() if hasattr(value, "item")
-                        else value
-                        for value in row
-                    )
-                    for row in rows
-                ]
-                cur.executemany(upsert_sql, rows)
-            conn.commit()
+                mapped = chunk[usecols].astype(object).where(pd.notna(chunk), None)
+                rows = list(mapped.itertuples(index=False, name=None))
 
-            total += len(rows)
-            log(f"  inserted/updated {total}")
+                with cnx.cursor() as cur:
+                    cur.executemany(upsert_sql, rows)
+                cnx.commit()
 
-        self._log_file(conn, zip_name, total)
-        conn.commit()
-        log(f"[CM] Done: {zip_name} records={total}")
+                total += len(rows)
+                log(f"  inserted/updated {total}")
+
+            self._log_file(cnx, zip_name, total)
+            cnx.commit()
+            log(f"[CM] Done: {zip_name} records={total}")
         return total
 
     # ---------- FO import ----------
