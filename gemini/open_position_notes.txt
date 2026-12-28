@@ -1,0 +1,25 @@
+{ac="ic-llp", symbol="APOLLOHOSP","type":"Bull Call Spread","entry":"","exit":""}
+{ac="ic-llp", symbol="BSE","type":"Bull Call Spread","entry":"","exit":""}
+{ac="ic-llp", symbol="CIPLA","type":"Bull Call Spread","entry":"","exit":""}
+{ac="ic-llp", symbol="EICHERMOT","type":"Bull Call Spread","entry":"","exit":""}
+{ac="ic-llp", symbol="EICHERMOT","type":"Bull Call Spread","entry":"","exit":""}
+ic-llp,NIFTY,Buy Future with Hedge 23500 PE - there is lot mismatch so i wish to close one Put, 28-dec-26 one lot bought to make it good
+ic-llp,GOLDMI,"28-Dec-26","closed position and took hit of 24k because 2 days to go to expiry and risk reward ration is not in favor"
+ 
+ 
+ic-llp-gold is just one day to expiry should close and buy next week call option
+
+weekly SMA Review
+bearish cross
+HDFC bank is week and look for selling opportunities
+SBI Life - look to go long if 100 SMA is regained again
+Bajaj holding - weekly 100 sma is broken but 100 sma is holding on daily chart
+Cummuins india - looks to go long fallen a lot on daily c but weekly it is look like supporting 
+bullish cross
+GMR Airport - go long on confirmation
+UJJIVANSFB - weekly sma 100 support go long  - analyze and buy
+HCG - buy short list  - analyze and buy 
+vishnu chemical - analyze and buy
+INDOTECH - analyze and buy
+
+in uptrend adding bearish cross over in watch list is good becuase that gives you chance to study and buy at good price and that may be selling is getting over

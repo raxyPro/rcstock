@@ -1,31 +1,31 @@
 {
     "ic-rax": {
-        "token": "58221964",
-        "date": "2026-12-27",
-        "time": "17:19:08",
+        "token": "58224698",
+        "date": "2026-12-28",
+        "time": "08:14:47",
         "client_code": "AH687070",
         "client_name": "RAMPAL SINGH CHAUHAN"
     },
     "zerodha-rax": {
-        "token": "KQ437PhYHwoxb3fphi9QMrZEGc6VRFqM",
-        "date": "2026-12-27",
-        "time": "18:29:08",
-        "expires": "2026-12-28T06:00:00",
+        "token": "fgr3yIjw2Nr2g2aiIJ87ROQMVdrRvn7Z",
+        "date": "2026-12-28",
+        "time": "08:17:15",
+        "expires": "2026-12-29T06:00:00",
         "client_code": "PD2119",
         "client_name": "Rita Singh"
     },
     "dhan-rax": {
-        "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ1c2VyUmVnaW9uIjoiUjEiLCJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzkzNzkxOTA4LCJpYXQiOjE3OTM3MDU1MDgsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.f-C53L22lkW3ajjWWwk1Nuhh_W4OeTfY2BQZEmzMYRSV5Wu-hOOqq9JWn5RUhxco2oHtOQZ73e5OvFS92-Wvig",
-        "date": "2026-11-03",
-        "time": "17:01:38",
-        "expires": "2026-11-04T17:01:48",
+        "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJ1c2VyUmVnaW9uIjoiUjEiLCJpc3MiOiJkaGFuIiwicGFydG5lcklkIjoiIiwiZXhwIjoxNzk4NDcxODcxLCJpYXQiOjE3OTgzODU0NzEsInRva2VuQ29uc3VtZXJUeXBlIjoiU0VMRiIsIndlYmhvb2tVcmwiOiIiLCJkaGFuQ2xpZW50SWQiOiIxMTA1NjM2MTc0In0.Wb-e9D_IAUxk0uZOVpsjdixEV00geIvXOmwQrdl4eOZDm5eVcu4e3XeSx4beg1hz-tvjH5GEMqDmHk5Y15BUDw",
+        "date": "2026-12-27",
+        "time": "21:01:19",
+        "expires": "2026-12-28T21:01:11",
         "client_code": "1105636174",
         "client_name": ""
     },
     "ic-llp": {
-        "token": "58221965",
-        "date": "2026-12-27",
-        "time": "17:20:51",
+        "token": "58224723",
+        "date": "2026-12-28",
+        "time": "08:15:55",
         "client_code": "AK326606",
         "client_name": "RCPRO VENTURES LLP"
     }
