@@ -1,6 +1,6 @@
 import socket
 import requests
-
+###
 # 1. Local Windows/LAN adapter IP chosen for api.icicidirect.com
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
     s.connect(("api.icicidirect.com", 443))
