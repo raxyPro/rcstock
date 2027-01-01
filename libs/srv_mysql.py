@@ -14,7 +14,7 @@ except ImportError:  # keep a working fallback if SQLAlchemy isn't installed
 def get_mysql_conn():
     MYSQL_CONFIG = {
         "host": "localhost",
-        "user": "rax",
+        "user": "raxst",
         "password": srv_env.get("DB_PASS"),
         "database": "stockdata",
         "port": 3306,
