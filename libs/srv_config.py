@@ -33,6 +33,11 @@ if pc=="I5HP-LP":
         'mysqlcon':{'host':'localhost','user':'rax','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
         'mysqlcon-live':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3310}
     }
+if pc=="VPS-CLOUDPANEL-0889":
+    config={
+        'datafiles': '/home/rcprhkdi/data/',
+        'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
+    }
 elif pc=="SERVER270.WEB-HOSTING.COM":
     config={
         'datafiles': '/home/rcprhkdi/data/',
