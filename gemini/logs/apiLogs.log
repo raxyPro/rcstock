@@ -26,3 +26,9 @@
 2026-12-28 22:17:26,269 - Get Names response : {'exchange_code': 'NSE', 'exchange_stock_code': 'TCS', 'isec_stock_code': 'TCS', 'isec_token': '11536', 'company name': 'TATA CONSULTANCY SERVICES LTD', 'isec_token_level1': '4.1!11536', 'isec_token_level2': '4.2!11536'}
 2026-12-28 22:17:27,202 - <Response [200]>
 2026-12-28 22:17:27,204 - Place Order response : {'Success': {'order_id': '20261229K600002610', 'message': 'Equity MTF Order placed successfully through RI reference no 20261229K600002610', 'user_remark': None}, 'Status': 200, 'Error': None}
+2027-01-01 08:37:30,160 - Get Names response : {'exchange_code': 'NSE', 'exchange_stock_code': 'NIFTY 50', 'isec_stock_code': 'NIFTY', 'isec_token': 'NIFTY 50', 'company name': 'NIFTY 50', 'isec_token_level1': '4.1!NIFTY 50', 'isec_token_level2': '4.2!NIFTY 50'}
+2027-01-01 08:37:32,376 - Exception in get_names : ' "ExchangeCode"'
+2027-01-01 08:37:33,099 - Get Historical data V2 response
+2027-01-01 08:37:33,595 - Get Historical data V2 response
+2027-01-01 08:37:34,519 - Get Historical data V2 response
+2027-01-01 08:37:35,182 - Get Historical data V2 response
