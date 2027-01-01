@@ -13,7 +13,7 @@ except ImportError:  # keep a working fallback if SQLAlchemy isn't installed
 # -----------------------------
 def get_mysql_conn():
     MYSQL_CONFIG = {
-        "host": "localhost",
+        "host": "127.0.0.1",
         "user": "raxst",
         "password": srv_env.get("DB_PASS"),
         "database": "stockdata",
@@ -22,12 +22,13 @@ def get_mysql_conn():
     cfg = MYSQL_CONFIG
 
     # Support both "clean" and your older "weird key" config style
-    host = cfg.get("host") or cfg.get("localhost") or "localhost"
-    user = cfg.get("user") or cfg.get("rax") or "rax"
+    host = cfg.get("host") or cfg.get("localhost") or "127.0.0.1"
+    user = cfg.get("user") or cfg.get("rax") or "raxst"
     password = cfg.get("password") or ""
     database = cfg.get("database") or cfg.get("stockdata") or "stockdata"
     port = int(cfg.get("port") or cfg.get("3306") or 3306)
 
+    print(f"Connecting to MySQL: host={host}, user={user}, database={database}, port={port}")
     return mysql.connector.connect(
         host=host,
         user=user,
@@ -49,11 +50,11 @@ def get_mysql_engine():
         "database": "stockdata",
         "port": 3306,
     }
-    
+    print(f"MYSQL_CONFIG={MYSQL_CONFIG}")
     cfg = MYSQL_CONFIG
 
-    host = cfg.get("host") or cfg.get("localhost") or "localhost"
-    user = cfg.get("user") or cfg.get("rax") or "rax"
+    host = cfg.get("host") or cfg.get("localhost") or "127.0.0.1"
+    user = cfg.get("user") or cfg.get("rax") or "raxst"
     password = cfg.get("password") or ""
     database = cfg.get("database") or cfg.get("stockdata") or "stockdata"
     port = int(cfg.get("port") or cfg.get("3306") or 3306)

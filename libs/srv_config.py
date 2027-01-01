@@ -25,23 +25,23 @@ config={}
 if pc=="AMD5JC":
     config={
         'datafiles': 'C:\\Users\\rcpro\\OneDrive\\Data\\',
-        'mysqlcon':{'host':'localhost','user':'rax','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
+        'mysqlcon':{'host':'127.0.0.1','user':'raxst','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
     }            
 if pc=="I5HP-LP":
     config={
         'datafiles': 'C:\\Users\\Hp\\ramsc-od\\OneDrive\\Data\\',
-        'mysqlcon':{'host':'localhost','user':'rax','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
-        'mysqlcon-live':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3310}
+        'mysqlcon':{'host':'127.0.0.1','user':'raxst','password':srv_env.get('DB_PASS'),'database':'stockdata','port':3306},
+        'mysqlcon-live':{'host':'127.0.0.1','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3310}
     }
 if pc=="VPS-CLOUDPANEL-0889":
     config={
         'datafiles': '/home/rcprhkdi/data/',
-        'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
+        'mysqlcon':{'host':'127.0.0.1','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
     }
 elif pc=="SERVER270.WEB-HOSTING.COM":
     config={
         'datafiles': '/home/rcprhkdi/data/',
-        'mysqlcon':{'host':'localhost','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
+        'mysqlcon':{'host':'127.0.0.1','user':'rcprhkdi_rax','password':srv_env.get('LIVE_DB_PASS'),'database':'rcprhkdi_rcpro','port':3306}
     }
     #these lines for pandas to load properly in web hosting server
 data_dir=config['datafiles']
