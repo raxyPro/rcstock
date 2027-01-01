@@ -17,7 +17,6 @@ Modes:
 import argparse
 import configparser
 import json
-import math
 import os
 import socket
 import sys
@@ -32,7 +31,7 @@ import pandas as pd
 import requests
 import urllib3.util.connection as urllib3_cn
 
-# Force IPv4 if running on dual-stack networks where only IPv4 is whitelisted
+# Force IPv4 on dual-stack VPS setups where only IPv4 is whitelisted
 urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -215,8 +214,9 @@ def build_mtf_indicators(df_5m: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFra
 # Main Trading & Backtesting Engine
 # ---------------------------------------------------------------------------
 class Nifty15MinTradeBot:
-    def __init__(self, cfg: Dict[str, Any]):
+    def __init__(self, cfg: Dict[str, Any], ini_path: Path = INI_PATH):
         self.cfg = cfg
+        self.ini_path = ini_path
         self.mode = cfg["mode"]
         self.jlog = JsonActivityLogger(SCRIPT_DIR / "logs")
         self.breeze = SrvBreeze(cfg["broker_profile"])
@@ -273,11 +273,12 @@ class Nifty15MinTradeBot:
             tmp = STATE_PATH.with_suffix(".tmp")
             tmp.write_text(json.dumps(self.state, indent=2, default=str), encoding="utf-8")
             tmp.replace(STATE_PATH)
+
     def _is_run_enabled(self) -> bool:
         """Hot-reloads `run` from nifty15min_trade_bot.ini so the bot can be paused live."""
         cp = configparser.ConfigParser()
-        if INI_PATH.exists():
-            cp.read(INI_PATH, encoding="utf-8")
+        if self.ini_path.exists():
+            cp.read(self.ini_path, encoding="utf-8")
         enabled = cp.getboolean("general", "run", fallback=True)
         if enabled != self.cfg.get("run"):
             self.cfg["run"] = enabled
@@ -349,7 +350,7 @@ class Nifty15MinTradeBot:
                         if text in ("hi", "hello", "status", "ping"):
                             self.jlog.log("ntfy_command_received", command=text, sender_id=pkt.get("id"))
                             self._reply_bot_status()
-            except Exception as e:
+            except Exception:
                 if not self._stop_event.is_set():
                     time.sleep(5)
 
@@ -374,7 +375,7 @@ class Nifty15MinTradeBot:
 
     # ----------------------------------------------------------- Historical Data
     def fetch_spot_5m_history(self, from_dt: datetime, to_dt: datetime) -> pd.DataFrame:
-        """Fetches 5-minute NIFTY spot candles in 30-day chunks via SrvBreeze."""
+        """Fetches 5-minute NIFTY spot candles in ~28-day chunks via SrvBreeze."""
         frames: List[pd.DataFrame] = []
         cursor = from_dt
         while cursor <= to_dt:
@@ -422,9 +423,6 @@ class Nifty15MinTradeBot:
         and returns (expiry_yyyy_mm_dd, atm_strike, lot_size, option_ltp).
         """
         atm_strike = int(round(spot_price / 50.0) * 50)
-        today_str = now_ist().strftime("%Y-%m-%d")
-
-        # Try fetching live option chain for nearest expiry
         expiry_date = ""
         lot_size = 75
         opt_ltp = 0.0
@@ -451,7 +449,6 @@ class Nifty15MinTradeBot:
                 continue
 
         if not expiry_date:
-            # Fallback to upcoming Thursday if option chain lookup failed
             days_ahead = (3 - now_ist().weekday()) % 7
             expiry_date = (now_ist() + timedelta(days=days_ahead)).strftime("%Y-%m-%d")
 
@@ -490,7 +487,6 @@ class Nifty15MinTradeBot:
             oid = f"PAPER_{int(time.time())}"
             return True, round(ref_ltp, 2), oid
 
-        # LIVE execution via SrvBreeze
         otype = self.cfg["order_type"]
         if otype == "market":
             price_str = "0"
@@ -542,6 +538,7 @@ class Nifty15MinTradeBot:
         self.jlog.log(
             "bot_started",
             mode=self.mode,
+            run=self.cfg.get("run", True),
             profile=self.cfg["broker_profile"],
             allow_trading=self.breeze.allow_trading,
             ntfy_topic=self.cfg["ntfy_topic"],
@@ -549,7 +546,7 @@ class Nifty15MinTradeBot:
         self.start_ntfy_listener()
         self.send_ntfy(
             title=f"Nifty15m Bot Started ({self.mode})",
-            message=f"Profile: {self.cfg['broker_profile']} | Send 'hi' anytime for live status.",
+            message=f"Profile: {self.cfg['broker_profile']} | run={self.cfg.get('run', True)} | Send 'hi' anytime for live status.",
             priority="high",
             tags="rocket",
         )
@@ -573,16 +570,17 @@ class Nifty15MinTradeBot:
                     }
                     self._save_state()
 
-                    if not self._is_run_enabled():
-                            time.sleep(poll_sec)
-                            continue
-                    
+                # Hot-reload INI `run` switch on every cycle
+                if not self._is_run_enabled():
+                    time.sleep(poll_sec)
+                    continue
+
                 if not self._is_market_open():
                     self.jlog.log("market_closed_waiting", time_ist=now.strftime("%H:%M:%S"))
                     time.sleep(max(30, poll_sec))
                     continue
 
-                # Fetch last ~35 calendar days of 5m data so 1H 100-SMA has full warmup
+                # Fetch last ~38 calendar days of 5m data so 1H 100-SMA has full warmup
                 from_dt = now - timedelta(days=38)
                 df_5m = self.fetch_spot_5m_history(from_dt, now)
                 if df_5m.empty:
@@ -591,7 +589,6 @@ class Nifty15MinTradeBot:
                     continue
 
                 mtf = build_mtf_indicators(df_5m, self.cfg)
-                # Filter only fully closed 15m candles (bar_end <= current IST time)
                 now_naive = now.replace(tzinfo=None)
                 closed_bars = mtf[mtf["bar_end"] <= now_naive].dropna(subset=["sma_15", "rsi_14"])
 
@@ -616,11 +613,11 @@ class Nifty15MinTradeBot:
                 pos = self.state.get("open_position")
                 if pos:
                     curr_opt_ltp = self.get_specific_option_ltp(pos["expiry_date"], int(pos["strike"]))
-                    if curr_opt_ltp is not None:
+                    if now.time() >= self._parse_hhmm(self.cfg["eod_squareoff_time"]):
+                        self._exit_position(curr_opt_ltp or float(pos["entry_price"]), reason="EOD_SQUAREOFF")
+                    elif curr_opt_ltp is not None:
                         sl_price = pos.get("sl_price")
-                        if now.time() >= self._parse_hhmm(self.cfg["eod_squareoff_time"]):
-                            self._exit_position(curr_opt_ltp, reason="EOD_SQUAREOFF")
-                        elif sl_price and curr_opt_ltp <= float(sl_price):
+                        if sl_price and curr_opt_ltp <= float(sl_price):
                             self._exit_position(curr_opt_ltp, reason=f"OPTION_SL_HIT ({sl_price})")
 
                 # 2. Evaluate strategy rules once per newly closed 15-minute candle
@@ -771,7 +768,6 @@ class Nifty15MinTradeBot:
 
         eval_start = datetime.strptime(from_date_str, "%Y-%m-%d")
         eval_end = datetime.strptime(to_date_str, "%Y-%m-%d") if to_date_str else now_ist().replace(tzinfo=None)
-        # Fetch 35 extra calendar days prior to from_date to warm up 1H 100-SMA
         warmup_start = eval_start - timedelta(days=38)
 
         self.jlog.log("backtest_started", from_date=from_date_str, to_date=eval_end.strftime("%Y-%m-%d"))
@@ -802,7 +798,6 @@ class Nifty15MinTradeBot:
             spot = float(curr["close"])
 
             if open_pos is not None:
-                # Estimate current ATM Put premium from spot move since entry
                 spot_drop = open_pos["entry_spot"] - spot
                 est_opt_price = max(1.0, round(open_pos["entry_opt"] + (spot_drop * delta), 2))
                 sl_hit = bool(open_pos["sl_price"] and est_opt_price <= open_pos["sl_price"])
@@ -834,7 +829,6 @@ class Nifty15MinTradeBot:
                     open_pos = None
                 continue
 
-            # Check entry conditions on flat state
             is_bearish = curr["trend"] == "BEARISH"
             crossed_below_15 = (float(prev["close"]) >= float(prev["sma_15"])) and (spot < float(curr["sma_15"]))
             in_window = self._parse_hhmm(self.cfg["entry_start_time"]) <= bar_t <= self._parse_hhmm(self.cfg["entry_cutoff_time"])
@@ -912,7 +906,8 @@ def main() -> None:
     parser.add_argument("--to-date", dest="to_date", help="End date (YYYY-MM-DD) for TEST mode")
     args = parser.parse_args()
 
-    cfg = load_config(Path(args.ini))
+    ini_file = Path(args.ini)
+    cfg = load_config(ini_file)
     if args.mode:
         cfg["mode"] = args.mode.upper()
     if args.from_date:
@@ -920,7 +915,7 @@ def main() -> None:
     if args.to_date:
         cfg["to_date"] = args.to_date.strip()
 
-    bot = Nifty15MinTradeBot(cfg)
+    bot = Nifty15MinTradeBot(cfg, ini_path=ini_file)
     if cfg["mode"] == "TEST":
         bot.run_backtest(cfg["from_date"], cfg["to_date"])
     else:
