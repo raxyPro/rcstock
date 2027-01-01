@@ -1,0 +1,96 @@
+================================================================================
+NIFTY15MIN_TRADE_BOT - STRATEGY & SYSTEM DOCUMENTATION
+Files:
+  - nifty15min_trade_bot.py   (Main trading & backtesting engine)
+  - nifty15min_trade_bot.ini  (Runtime configuration & safeguards)
+  - nifty15min_trade_bot.txt  (This documentation file)
+================================================================================
+
+1. OVERVIEW
+-----------
+`nifty15min_trade_bot.py` is an automated intraday options trading and historical
+backtesting application built on ICICI Direct's Breeze API (`SrvBreeze`). It trades
+current-week At-The-Money (ATM) NIFTY Put (`PE`) options using a multi-timeframe
+trend-following and momentum-exit strategy.
+
+2. CORE TRADING LOGIC
+---------------------
+All indicators are computed strictly on completed (closed) candles anchored to
+the NSE cash session (09:15 IST to 15:30 IST) to avoid mid-candle whipsaws and
+lookahead bias.
+
+  A. Higher-Timeframe Trend Filter (1-Hour Chart):
+     - Indicator : 100-period Simple Moving Average (SMA) on 1-hour NIFTY spot bars.
+     - Rule      :
+         * If 1H Close < 1H 100-SMA  --> Market Bias is BEARISH (Put entries allowed).
+         * If 1H Close >= 1H 100-SMA --> Market Bias is BULLISH (No Put entries allowed).
+
+  B. Entry Trigger (15-Minute Chart):
+     - Condition 1 : 1-Hour Market Bias is BEARISH.
+     - Condition 2 : Closed 15-minute NIFTY spot candle crosses bearish below the
+                     15-period SMA (`Prev 15m Close >= Prev 15m 15-SMA` AND
+                     `Curr 15m Close < Curr 15m 15-SMA`).
+     - Condition 3 : No position is currently open, current time is within the
+                     allowed entry window, and daily max trades cap is not reached.
+     - Action      : Resolves the current weekly NFO expiry and ATM Put strike
+                     (`round(spot / 50) * 50`) and buys `lots` (default: 1 lot).
+
+  C. Exit Trigger (Profit Booking & Risk Exits):
+     - Primary Profit Exit : Evaluated at the close of each 15-minute candle.
+                             If 15-minute Wilder's RSI(14) drops below 30.0
+                             (`RSI < 30`), sell/square-off the open Put option.
+     - Emergency Stop-Loss : Monitored every polling cycle (`poll_interval_sec`).
+                             If option LTP drops by `option_sl_pct` (default: 30%)
+                             from entry price, exit immediately.
+     - Mandatory EOD Exit  : Any open intraday position is automatically squared off
+                             at `eod_squareoff_time` (default: 15:20 IST) so weekly
+                             options are never carried overnight.
+
+3. EXECUTION MODES (`mode` in INI or `--mode` CLI flag)
+-------------------------------------------------------
+  - PAPER : Connects to live Breeze market data, evaluates signals in real time,
+            simulates fills at live option LTP, persists state to
+            `nifty15min_state.json`, and enables two-way `ntfy.sh` alerts.
+  - LIVE  : Places actual NFO option buy/sell orders through `SrvBreeze` on the
+            configured `broker_profile` (requires `"allow_trading": true` in
+            `broker.config`), with two-way `ntfy.sh` alerts.
+  - TEST  : Backtests the exact rules on historical 5-minute NIFTY spot data
+            resampled to 15m and 1H from `from_date` to `to_date` (fetching ~38
+            prior calendar days to warm up the 1H 100-SMA) and prints a full
+            performance report (Win Rate, Net P&L, Profit Factor, Max Drawdown).
+
+4. BUILT-IN SAFEGUARDS & CONTROLS
+---------------------------------
+  - Hot-Reload Master Kill-Switch (`run = true / false`):
+      Checked on every polling cycle. Setting `run = false` in
+      `nifty15min_trade_bot.ini` immediately suspends trading actions without
+      stopping the Linux service or the `ntfy` listener.
+  - Trading Time Windows:
+      * `entry_start_time` (09:30 IST): Skips opening volatility spikes.
+      * `entry_cutoff_time` (15:00 IST): Prevents late entries near close.
+      * `eod_squareoff_time` (15:20 IST): Hard intraday square-off.
+  - Daily Trade Cap (`max_trades_per_day`):
+      Limits total Put entries per day (default: 3) to prevent overtrading.
+  - Crash Recovery State File (`nifty15min_state.json`):
+      Stores active position, processed bar timestamp, and daily P&L so a
+      service restart resumes cleanly without duplicate orders.
+
+5. LOGGING & TWO-WAY NTFY NOTIFICATIONS
+---------------------------------------
+  - JSON Activity Logs (`logs/nifty15min_activity_YYYYMMDD.jsonl`):
+      Every startup, `run` flag toggle, 15m bar evaluation, skipped signal,
+      order entry/exit, backtest trade, and error is logged in JSON format.
+  - Two-Way `ntfy.sh` Integration (Active in `PAPER` and `LIVE` modes):
+      * Outbound : Sends push alerts on startup, pause/resume, entries, exits,
+                   and order failures.
+      * Inbound  : Listens in the background for incoming messages. Sending
+                   `hi` (or `status` / `ping`) triggers an instant reply with
+                   mode, `run` flag state, uptime, 1H bias, 15m SMA/RSI, active
+                   position, and today's realized P&L.
+
+6. QUICK USAGE COMMANDS
+-----------------------
+  - Backtest : python nifty15min_trade_bot.py --mode TEST --from-date 2026-11-01
+  - Realtime : python nifty15min_trade_bot.py
+  - Service  : sudo systemctl status nifty15m-bot.service
+================================================================================

@@ -1,0 +1,46 @@
+{
+  "active_legs": [
+    {
+      "leg_id": "PAPER_1798795633942",
+      "kind": "options",
+      "strategy_tag": "bse_bull_call",
+      "ic_sym": "BSE",
+      "exchange_code": "NFO",
+      "expiry_date": "2027-01-25",
+      "strike_price": 4200.0,
+      "right": "call",
+      "action": "buy",
+      "qty": 0,
+      "fill_price": 138.9,
+      "opened_at": "2027-01-01 14:57:13"
+    },
+    {
+      "leg_id": "PAPER_1798795638731",
+      "kind": "options",
+      "strategy_tag": "bse_bull_call",
+      "ic_sym": "BSE",
+      "exchange_code": "NFO",
+      "expiry_date": "2027-01-25",
+      "strike_price": 4300.0,
+      "right": "call",
+      "action": "sell",
+      "qty": 0,
+      "fill_price": 96.05,
+      "opened_at": "2027-01-01 14:57:18"
+    }
+  ],
+  "exit_rules": {
+    "bse_bull_call": {
+      "strategy_tag": "bse_bull_call",
+      "underlying_symbol": "BSE",
+      "target_spot_above": 4395.001,
+      "target_spot_below": null,
+      "stop_loss_premium_pct": 30.001,
+      "net_premium_inr": 0.0,
+      "max_loss_trigger_inr": null,
+      "target_profit_inr": null,
+      "armed_at": "2027-01-01 14:57:30"
+    }
+  },
+  "closed_history": []
+}
