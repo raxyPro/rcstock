@@ -28,7 +28,7 @@ def get_mysql_conn():
     database = cfg.get("database") or cfg.get("stockdata") or "stockdata"
     port = int(cfg.get("port") or cfg.get("3306") or 3306)
 
-    print(f"Connecting to MySQL: host={host}, user={user}, database={database}, port={port}")
+    #print(f"Connecting to MySQL: host={host}, user={user}, database={database}, port={port}")
     return mysql.connector.connect(
         host=host,
         user=user,
@@ -50,7 +50,7 @@ def get_mysql_engine():
         "database": "stockdata",
         "port": 3306,
     }
-    print(f"MYSQL_CONFIG={MYSQL_CONFIG}")
+    #print(f"MYSQL_CONFIG={MYSQL_CONFIG}")
     cfg = MYSQL_CONFIG
 
     host = cfg.get("host") or cfg.get("localhost") or "127.0.0.1"
