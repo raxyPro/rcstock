@@ -43,13 +43,13 @@ def get_mysql_engine():
         return None
 
     MYSQL_CONFIG = {
-        "host": "localhost",
-        "user": "rax",
+        "host": "127.0.0.1",
+        "user": "raxst",
         "password": srv_env.get("DB_PASS"),
         "database": "stockdata",
         "port": 3306,
     }
-    print(f"MYSQL_CONFIG={MYSQL_CONFIG}")
+    
     cfg = MYSQL_CONFIG
 
     host = cfg.get("host") or cfg.get("localhost") or "localhost"
