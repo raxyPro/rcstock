@@ -49,6 +49,7 @@ def get_mysql_engine():
         "database": "stockdata",
         "port": 3306,
     }
+    print(f"MYSQL_CONFIG={MYSQL_CONFIG}")
     cfg = MYSQL_CONFIG
 
     host = cfg.get("host") or cfg.get("localhost") or "localhost"
