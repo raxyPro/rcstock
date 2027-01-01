@@ -11,17 +11,41 @@ Usage:
 Weekdays are fetched, plus any weekend / holiday of the last 10 days on which NIFTY actually traded
 per Yahoo (special sessions such as Diwali Muhurat trading) - see srv_tradedays.py.
 """
-import sys, time, datetime as dt
+import os, sys, time, datetime as dt
+
 from pathlib import Path
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))      # libs, also when run from the Agent stub
+LIBS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(LIBS_DIR))
 from srv_tradedays import extra_trading_days
 
-DEST = Path(r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles")
+
+def _load_env() -> None:
+    for folder in [LIBS_DIR, *LIBS_DIR.parents]:
+        env_file = folder / ".env"
+        if env_file.exists():
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            break
+_load_env()
+
+_default_dest = (
+    str(Path(os.environ["DATA_DIR"]) / "nseFiles")
+    if os.environ.get("DATA_DIR")
+    else r"C:\Users\Hp\ramsc-od\OneDrive\Data\nseFiles"
+)
+
+DEST = Path(os.environ.get("NSE_DEST", _default_dest)).expanduser()
 END = dt.date.today().isoformat()
-START = (dt.date.today() - dt.timedelta(days=10)).isoformat()
+LOOKBACK_DAYS = int(os.environ.get("NSE_LOOKBACK_DAYS", "10"))
+START = (dt.date.today() - dt.timedelta(days=LOOKBACK_DAYS)).isoformat()
 SEGMENTS = {"CM": "cm", "FO": "fo"}
+REQUEST_DELAY_SEC = float(os.environ.get("NSE_REQUEST_DELAY_SEC", "0.7"))
+REQUEST_TIMEOUT_SEC = int(os.environ.get("NSE_REQUEST_TIMEOUT_SEC", "30"))
 
 HEADERS = {
     "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -73,7 +97,7 @@ def main():
             url = f"https://nsearchives.nseindia.com/content/{path}/{name}"
             print(f"  fetching {name} ...", end=" ", flush=True)
             try:
-                r = s.get(url, timeout=30)
+                r = s.get(url, timeout=REQUEST_TIMEOUT_SEC)
             except requests.RequestException as e:
                 failed.append((name, str(e)))
                 continue
@@ -85,7 +109,7 @@ def main():
                 failed.append((name, "404 (holiday or not yet published)"))
             else:
                 failed.append((name, f"HTTP {r.status_code}"))
-            time.sleep(0.7)  # be polite to NSE
+            time.sleep(REQUEST_DELAY_SEC)  # be polite to NSE
 
     print(f"Downloaded {len(got)}, already present {len(skipped)}, failed {len(failed)}")
     for n in got:
