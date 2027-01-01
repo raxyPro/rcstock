@@ -42,7 +42,7 @@ DOWNLOAD_DIR = os.getenv("DOWNLOAD_DIR", str(cfg.download_folder))
 FO_START = "2026-01-01"  # tblfo holds FO data from this date only; older FO is archived in files
 NSE_DEST = os.getenv("NSE_DEST")
 print(f"DOWNLOAD_DIR={DOWNLOAD_DIR}  NSE_FILES_DIR={NSE_DEST}  FO_START={FO_START}")
-exit(1)
+#exit(1)
 
 conn = sdata.getConn()
 
