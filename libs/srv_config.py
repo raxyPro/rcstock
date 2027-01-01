@@ -20,7 +20,7 @@ import platform
 from datetime import date
 import pandas as pd
 pc=platform.node().upper()
-#print(pc)
+print(pc)
 config={}
 if pc=="AMD5JC":
     config={
