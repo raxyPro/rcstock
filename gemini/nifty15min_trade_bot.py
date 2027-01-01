@@ -110,6 +110,7 @@ def load_config(ini_path: Path) -> Dict[str, Any]:
 
     return {
         "mode": cp.get("general", "mode", fallback="PAPER").strip().upper(),
+        "run": cp.getboolean("general", "run", fallback=True),
         "broker_profile": cp.get("general", "broker_profile", fallback="ic-rax").strip(),
         "spot_symbol": cp.get("general", "spot_symbol", fallback="NIFTY").strip().upper(),
         "option_symbol": cp.get("general", "option_symbol", fallback="NIFTY").strip().upper(),
@@ -272,6 +273,20 @@ class Nifty15MinTradeBot:
             tmp = STATE_PATH.with_suffix(".tmp")
             tmp.write_text(json.dumps(self.state, indent=2, default=str), encoding="utf-8")
             tmp.replace(STATE_PATH)
+    def _is_run_enabled(self) -> bool:
+        """Hot-reloads `run` from nifty15min_trade_bot.ini so the bot can be paused live."""
+        cp = configparser.ConfigParser()
+        if INI_PATH.exists():
+            cp.read(INI_PATH, encoding="utf-8")
+        enabled = cp.getboolean("general", "run", fallback=True)
+        if enabled != self.cfg.get("run"):
+            self.cfg["run"] = enabled
+            self.jlog.log("run_flag_changed", run=enabled)
+            self.send_ntfy(
+                title=f"Bot {'RESUMED' if enabled else 'PAUSED'} ({self.mode})",
+                message=f"INI run={enabled}. Trading actions are now {'ACTIVE' if enabled else 'SUSPENDED'}.",
+            )
+        return enabled
 
     # ------------------------------------------------------------------ ntfy
     def send_ntfy(self, title: str, message: str, priority: str = "default", tags: str = "robot") -> None:
@@ -348,7 +363,7 @@ class Nifty15MinTradeBot:
         )
         st = self.latest_status
         msg = (
-            f"Bot is UP & RUNNING ({self.mode} mode)\n"
+            f"Bot is UP & RUNNING ({self.mode} mode | run={self.cfg.get('run', True)})\n"
             f"Account: {self.cfg['broker_profile']} | Uptime: {uptime_min}m\n"
             f"1H Trend: {st['trend']} (Spot: {st['spot']} vs 100SMA: {st['sma_100_1h']})\n"
             f"15m SMA15: {st['sma_15_15m']} | 15m RSI14: {st['rsi_14_15m']}\n"
@@ -558,6 +573,10 @@ class Nifty15MinTradeBot:
                     }
                     self._save_state()
 
+                    if not self._is_run_enabled():
+                            time.sleep(poll_sec)
+                            continue
+                    
                 if not self._is_market_open():
                     self.jlog.log("market_closed_waiting", time_ist=now.strftime("%H:%M:%S"))
                     time.sleep(max(30, poll_sec))
