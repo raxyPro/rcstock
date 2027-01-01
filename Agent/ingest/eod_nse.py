@@ -737,7 +737,7 @@ def processNSEFiles(ftype):
     agent = NseMysqlAgent()
     for t in todo:
         f = f"BhavCopy_NSE_{ftype}_0_0_0_{t.strftime('%Y%m%d')}_F_0000.csv.zip"
-        nse_dir = os.path.join(NSE_FILES_DIR, t.strftime("%Y"))
+        nse_dir = os.path.join(NSE_DEST, t.strftime("%Y"))
         p1 = os.path.join(DOWNLOAD_DIR, f)
         p2 = os.path.join(nse_dir, f)
         label = f"    {fmt_d(t)}"
